@@ -297,12 +297,14 @@ header .opts { margin-left: auto; }
 .pv-key b { color: var(--sand); }
 body.pratinjau .pz-kanan { display: contents !important; }
 body.pratinjau .pz-a, body.pratinjau .pz-c, body.pratinjau .keys, body.pratinjau .field-sub, body.pratinjau .parse, body.pratinjau #fxLabel { display: none !important; }
-/* Lanskap: panel pratinjau di kolom kanan; panel game (rencana, QTE) di bawah arena. */
+/* Lanskap: arena setinggi layar di kiri; kolom kanan berisi panel game (rencana, QTE) lalu panel
+   pratinjau. Panel game yang muncul/hilang hanya menggeser panel pratinjau, jadi ukuran arena tetap
+   (dulu panel game di bawah arena sehingga arena mengecil/membesar setiap soal atau HINDAR muncul). */
 body.pratinjau .app { grid-template-columns: minmax(0, 1fr) clamp(340px, 34vw, 460px);
-  grid-template-rows: auto auto minmax(160px, 1fr) auto;
-  grid-template-areas: "head head" "warn warn" "stage pv" "b pv"; }
-body.pratinjau .side-panel { grid-column: 1; grid-row: 4; }
-body.pratinjau .side-panel, body.pratinjau .pz-b { max-height: 34vh; }
+  grid-template-rows: auto auto minmax(0, auto) minmax(0, 1fr);
+  grid-template-areas: "head head" "warn warn" "stage b" "stage pv"; }
+body.pratinjau .side-panel { grid-column: 2; grid-row: 3; }
+body.pratinjau .side-panel, body.pratinjau .pz-b { max-height: 52vh; }
 body.pratinjau .pv-panel { min-height: 0; padding: 10px 12px; }
 body.pratinjau .intro-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 body.pratinjau .pz-b { display: flex; flex-wrap: wrap; gap: 8px; align-content: start; }
@@ -311,8 +313,10 @@ body.pratinjau .pz-b .actions { flex: none; }
 body.pratinjau .pz-b .feedback { flex: 1 1 100%; margin-top: 0; }
 /* Potret / layar sempit: arena, panel game, lalu panel pratinjau. */
 @media (orientation: portrait), (max-width: 899px) {
-  body.pratinjau .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(200px, 1fr) auto auto;
+  body.pratinjau .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, auto) minmax(150px, 1fr);
     grid-template-areas: "head" "warn" "stage" "b" "pv"; }
+  /* Arena berukuran tetap (4:3); panel game yang muncul/hilang hanya mengubah tinggi panel pratinjau. */
+  body.pratinjau .stage-wrap { aspect-ratio: 4 / 3; max-height: 46vh; min-height: 200px; }
   body.pratinjau .side-panel { grid-column: 1; grid-row: 4; }
   body.pratinjau .pv-panel { max-height: 38vh; }
   body.pratinjau .side-panel, body.pratinjau .pz-b { max-height: 25vh; }
@@ -3764,7 +3768,13 @@ openDone = function () {
 const PRATINJAU = /[?&]pratinjau(=|&|$)/.test(location.search) && !/[?&]pratinjau=0/.test(location.search);
 const PV_LEVELS = [1, 2, 3];   // level yang bisa dipilih di panel pratinjau (berkas musuh-levelN.js)
 if (PRATINJAU) {
-  const pv = { auto: true, ans: 'benar', chain: false, god: true, solve: null, stopAtAttack: false, allowNext: false, loop: null, loopT: 0, busy: null, hero: null, heroT: 0, kiri: false };
+  const pv = { auto: true, ans: 'benar', chain: false, god: true, solve: null, stopAtAttack: false, allowNext: false, loop: null, loopT: 0, busy: null, hero: null, heroT: 0, kiri: false, running: false, autoJump: false };
+  /* Timer alur game dicatat agar aksi baru membatalkan sisa aksi sebelumnya (mis. terjangan Amukan Terakhir
+     yang masih terjadwal saat guru memilih aksi lain tidak lagi berjalan di atas aksi baru). */
+  const pvTimers = new Set(), _setTimeout = window.setTimeout.bind(window), _clearTimeout = window.clearTimeout.bind(window);
+  window.setTimeout = (f, d, ...a) => { const id = _setTimeout(() => { pvTimers.delete(id); if (typeof f === 'function') f(...a); }, d); pvTimers.add(id); return id; };
+  window.clearTimeout = id => { pvTimers.delete(id); _clearTimeout(id); };
+  function pvBatalkanTimer() { for (const id of pvTimers) _clearTimeout(id); pvTimers.clear(); }
   const numStr = v => { const r = Math.round(v*1e6)/1e6; return (r < 0 ? '−' : '') + String(Math.abs(r)).replace('.', ','); };
   const fxStr = (a, b, c) => {   // ax² + bx + c yang terbaca parser game (koma desimal, tanda minus)
     let s = (Math.abs(a - 1) < 1e-9 ? '' : Math.abs(a + 1) < 1e-9 ? '−' : numStr(a)) + 'x²';
@@ -3787,8 +3797,10 @@ if (PRATINJAU) {
   const VLABEL = { lompat: { naik: 'Tinggi', turun: 'Rendah' }, gali: { naik: 'Dangkal', turun: 'Dalam' } };
 
   function pvReset(e, frenzy = false, a = 0) {
-    ui.overlay.hidden = true; $('doneModal').hidden = true; ui.qteSeq.hidden = true;
-    resetBoss(); S.ckpt = false;
+    pvBatalkanTimer(); ui.toast.hidden = true;
+    ui.overlay.hidden = true; $('doneModal').hidden = true; ui.qteSeq.hidden = true; ui.qteSeq.classList.remove('atas');
+    resetBoss(); S.ckpt = false; S.throesDone = false; S.akhirKiri = false; S.sambar = null; S.cakar = null; S.ts = 1; S.camY = 0; S.lungeT = null; S.giant = null;
+    pv.running = true; pv.autoJump = false;
     S.e = e; S.frenzy = frenzy && !!ENEMIES[e].frenzy; S.a = a;
     S.hp = 100; S.ehp = E().hp; S.bonus = 0; S.dodgeBonus = 0; S.healFx = 0;
     S.projs = []; S.floats = []; S.sparks = []; S.jump = null; S.atk = null; S.qte = null; S.mv = null; S.pan = null;
@@ -3800,11 +3812,13 @@ if (PRATINJAU) {
     renderHud();
   }
   function pvIdle(text = 'Aksi selesai. Pilih aksi lain di panel pratinjau.') {
-    S.mode = 'idle'; S.projs = []; S.channel = null; S.inferno = null; S.atk = null;
+    S.mode = 'idle'; pv.running = false; S.projs = []; S.channel = null; S.inferno = null; S.atk = null;
     ui.qteSeq.hidden = true;
     wait(text);
   }
-  const busy = () => !['idle', 'plan', 'introEnemy', 'defeat', 'done'].includes(S.mode);
+  /* Sibuk = aksi masih berjalan. 'idle' di tengah aksi (mis. jeda antarterjangan Amukan Terakhir) tetap sibuk;
+     'plan' tanpa lompatan otomatis berarti aksi berhenti di panel rencana (jawaban salah, atau "Soal: saya jawab"). */
+  const busy = () => S.mode === 'idle' ? pv.running : S.mode === 'plan' ? pv.autoJump : !['introEnemy', 'defeat', 'done'].includes(S.mode);
 
   /* Bungkus alur game. */
   const _enterPlan = enterPlan, _startAttack = startAttack, _nextAttack = nextAttack, _startFrenzy = startFrenzy;
@@ -3815,7 +3829,8 @@ if (PRATINJAU) {
     const v = pv.solve; pv.solve = null;
     ui.fx.value = answerFor(K(), v); onInput();
     $('pvKey').innerHTML = `${v === 'benar' ? 'Jawaban' : 'Lintasan salah'}: <b>y = ${escapeHtml(ui.fx.value)}</b>${v === 'benar' ? '' : ` · benar: y = ${escapeHtml(answerFor(K(), 'benar'))}`}`;
-    setTimeout(() => { if (S.mode === 'plan') startJumpQte(); }, 900);
+    pv.autoJump = true;
+    setTimeout(() => { pv.autoJump = false; if (S.mode === 'plan') startJumpQte(); }, S.akhir ? 1400 : 900);
   };
   startAttack = () => {
     if (pv.stopAtAttack) { pv.stopAtAttack = false; return setTimeout(() => pvIdle(), 500); }
@@ -3833,7 +3848,7 @@ if (PRATINJAU) {
   enemyDown = () => {
     S.mode = 'enemyDown'; S.gb.dead = 0.001;
     toast(`${E().name} kalah! (pratinjau: musuh dipulihkan)`);
-    setTimeout(() => { S.gb.dead = 0; S.gb.off = S.gb.offT = 0; S.ehp = E().hp; renderHud(); pvIdle(); }, 1800);
+    setTimeout(() => { pvReset(S.e); pvIdle(); }, S.throesDone ? 2600 : 1800);   // pulihkan arena (cermin, sapuan terakhir) untuk aksi berikutnya
   };
   update = dt => {
     _update(dt);
@@ -3869,11 +3884,25 @@ if (PRATINJAU) {
   /* Aksi panel. */
   function playAttack(frenzy, i, v) {
     pvReset(S.e, frenzy, i);
+    S.needDodge = !frenzy;   // kelas jauh: di amukan terjangan menggantikan QTE hindar (sama seperti nextAttack)
     const En = E();
     if (frenzy) S.ehp = Math.floor(En.hp*En.frenzy.at);
-    pv.stopAtAttack = !pv.chain || v !== 'benar';
+    // desakan: serangan/tembakan punggung setelah melompati musuh termasuk mekaniknya, jadi selalu diputar
+    pv.stopAtAttack = v !== 'benar' || (!pv.chain && !(En.frenzy && frenzy ? En.frenzy.attacks : En.attacks)[i].desak);
     pv.solve = v;
     enterPlan();
+  }
+  /* Serangan terakhir Amukan Terakhir (sekarat.akhir) langsung: Raja di kanan (biasa) atau di kiri petualang (cermin). */
+  function playAkhir(kiri, v) {
+    pvReset(S.e, !!E().frenzy, 0);
+    const T0 = E().throes;
+    S.ehp = 0; S.throes = { i: T0.n - 1, n: T0.n, nL: T0.n - 1, dodged: T0.n - 1, perfect: 0, hasil: [] };
+    S.pl.x = 1.5; S.pl.y = 0;
+    S.gb.off = S.gb.offT = kiri ? -1.2 - GX : 0; S.gb.balik = kiri;
+    renderHud();
+    pv.solve = v;
+    startAkhir();
+    $('pvKey').textContent = `${T0.name} · sapuan terakhir${kiri ? ' versi cermin (Raja di kiri, akar negatif)' : ''}: ${v === 'benar' ? 'terowongan tepat, lalu Tebasan Bulan Purnama' : 'terowongan salah, checkpoint kembali ke panel rencana'}.`;
   }
   function setAnim(key, frenzy) {
     pvReset(S.e);
@@ -3887,12 +3916,14 @@ if (PRATINJAU) {
     ritualOk: { label: 'Ritual: dipatahkan', when: En => En.regen, run: () => { pvReset(S.e); S.ehp = E().hp - 25; renderHud(); pvSetAns('benar'); startAttack(); } },
     ritualNo: { label: 'Ritual: musuh pulih', when: En => En.regen, run: () => { pvReset(S.e); S.ehp = E().hp - 25; renderHud(); pvSetAns('salah'); startAttack(); } },
     ult: { label: En => `Ultimate: ${En.ult.name}`, when: En => En.ult, run: () => { pvReset(S.e); S.ehp = Math.floor(E().hp*E().ult.at); renderHud(); startChannel(); $('pvKey').textContent = 'Pilih lempar batu atau paksa menyerang di panel kanan (atau biarkan waktunya habis).'; } },
-    frenzy: { label: En => `${En.frenzy.name}: ${En.frenzy.throwWeapon ? 'buang senjata' : 'ganti fase'} + ${lungeWord(En)}`, when: En => En.frenzy, run: () => {
+    frenzy: { label: En => `${En.frenzy.name}: ${En.frenzy.throwWeapon ? 'buang senjata' : 'ganti fase'} + ${En.frenzy.cakar ? 'cakar + ' : ''}${lungeWord(En)}`, when: En => En.frenzy, run: () => {
       pvReset(S.e); S.ehp = Math.floor(E().hp*E().frenzy.at); renderHud();
       pv.solve = 'benar'; pv.stopAtAttack = !pv.chain; startFrenzy(); } },
-    throes: { label: En => En.throes.name || 'Amukan Terakhir', when: En => En.throes, run: () => { pvReset(S.e, !!E().frenzy); startThroes(); } },
+    throes: { label: En => `${En.throes.name || 'Amukan Terakhir'}${En.throes.akhir ? ' + sapuan terakhir' : ''}`, when: En => En.throes, run: () => {
+      pvReset(S.e, !!E().frenzy); pv.solve = pv.ans === 'manual' ? null : 'benar'; startThroes();   // sapuan terakhir diisi jawaban benar
+      $('pvKey').textContent = `${E().throes.name}: soal terjangan mengikuti pilihan "Soal"${E().throes.akhir ? (pv.solve ? ', sapuan terakhir dijawab benar.' : ', sapuan terakhir kamu tulis sendiri.') : '.'}`; } },
     lunge: { label: En => En.frenzy.cakar ? `Cakar + ${lungeWord(En)}` : `${cap(lungeWord(En))} saja`, when: En => En.frenzy, run: () => {
-      pvReset(S.e, true, 0); S.ehp = Math.floor(E().hp*E().frenzy.at); renderHud();
+      pvReset(S.e, true, 0); S.needDodge = false; S.ehp = Math.floor(E().hp*E().frenzy.at); renderHud();
       pv.solve = 'benar'; pv.stopAtAttack = !pv.chain; E().frenzy.cakar ? startAmukCakar() : lunge(); } },
   };
   function pvSetAns(v) { pv.ans = v; $('pvAns').value = v; }
@@ -3934,12 +3965,16 @@ if (PRATINJAU) {
 
   function buildPanel() {
     const En = E();
-    const card = (Kc, i, fz) => {
+    const card = (Kc, i, fz, data = `${fz ? 1 : 0},${i}`, judul = `${fz ? 'Amukan ' : ''}${i + 1} · ${escapeHtml(Kc.title)}`, attr = 'atk') => {
       const kind = Kc.dig ? 'gali' : 'lompat', L = VLABEL[kind];
-      return `<div class="pv-atk${fz ? ' fz' : ''}"><div class="t"><b>${fz ? 'Amukan ' : ''}${i + 1} · ${escapeHtml(Kc.title)}</b><small>${kind} · ${FORMS[Kc.kind].name.replace('Bentuk ', '')}${Kc.ambush ? ' · serangan kejutan' : ''}</small></div>
-        <div class="b"><button class="pv-btn ok pv-act" data-atk="${fz ? 1 : 0},${i},benar" aria-label="Lintasan benar">Benar</button><button class="pv-btn bad pv-act" data-atk="${fz ? 1 : 0},${i},naik">${L.naik}</button><button class="pv-btn bad pv-act" data-atk="${fz ? 1 : 0},${i},turun">${L.turun}</button></div></div>`;
+      const ket = [kind, FORMS[Kc.kind].name.replace('Bentuk ', ''), Kc.ambush && 'serangan kejutan', Kc.left && 'Raja di kiri', Kc.desak && `desakan ${Kc.desak.L} langkah, lalu serangan punggung`].filter(Boolean).join(' · ');
+      const rendah = Kc.desak ? `${L.turun}: sambar` : L.turun;   // desakan terlalu rendah = Sambar Melompat
+      return `<div class="pv-atk${fz ? ' fz' : ''}"><div class="t"><b>${judul}</b><small>${escapeHtml(ket)}</small></div>
+        <div class="b"><button class="pv-btn ok pv-act" data-${attr}="${data},benar" aria-label="Lintasan benar">Benar</button><button class="pv-btn bad pv-act" data-${attr}="${data},naik">${L.naik}</button><button class="pv-btn bad pv-act" data-${attr}="${data},turun"${Kc.desak ? ' title="Lompatan terlalu rendah di atas kepala musuh: Sambar Melompat"' : ''}>${rendah}</button></div></div>`;
     };
-    $('pvAtks').innerHTML = En.attacks.map((Kc, i) => card(Kc, i, false)).join('') + (En.frenzy ? En.frenzy.attacks.map((Kc, i) => card(Kc, i, true)).join('') : '');
+    const T0 = En.throes, akhir = T0 && T0.akhir ? [['kanan', ''], ['kiri', ' (cermin)']].filter(([k]) => T0.akhirSisi && T0.akhirSisi[k])
+      .map(([k, c]) => card(T0.akhirSisi[k], 0, true, k, `${escapeHtml(T0.name)} · ${escapeHtml(T0.akhirSisi[k].title)}${c}`, 'akhir')).join('') : '';
+    $('pvAtks').innerHTML = En.attacks.map((Kc, i) => card(Kc, i, false)).join('') + (En.frenzy ? En.frenzy.attacks.map((Kc, i) => card(Kc, i, true)).join('') : '') + akhir;
     // animasi: baris sprite yang benar-benar berbeda
     const base = enemySprite(En), rows = base.rows, seen = new Set(), anims = [];
     const NAMES = { idle: 'Diam', serang: 'Serang', serang2: 'Serang 2', kena: 'Kena', channel: 'Merapal' };
@@ -3987,6 +4022,7 @@ if (PRATINJAU) {
       }
       if (busy()) return;
       if (b.dataset.atk) { const [f, i, v] = b.dataset.atk.split(','); playAttack(f === '1', +i, v); }
+      else if (b.dataset.akhir) { const [k, v] = b.dataset.akhir.split(','); playAkhir(k === 'kiri', v); }
       else if (b.dataset.ph) PHASES[b.dataset.ph].run();
       else if (b.dataset.anim) { const [k, f] = b.dataset.anim.split(','); setAnim(k, f === '1'); }
       else if (b.dataset.hero) { pilihKarakter(b.dataset.hero); const a = pv.hero; buildHero(); if (a) heroAnimLoop(a.slice(10)); }

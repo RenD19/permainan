@@ -117,6 +117,18 @@ Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset ·
 **Risiko yang perlu dipantau:** saat cakar balasan, petualang di titik pijak −1 harus maju dulu 2 langkah sebelum mundur (perilaku cakar amukan yang sudah ada), jadi terlihat seperti mendekati Raja.
 **Pelajaran untuk kerangka:** setiap kali mekanik musuh berubah (senjata dibuang, serangan diganti melee), telusuri juga cabang kelas jauh: QTE hindar dan serangan kejutan punya jalur kode sendiri yang tidak ikut berubah.
 
+### 2026-12-05 · Mode pratinjau guru mengikuti mekanik terbaru
+
+**Perubahan:** hanya `?pratinjau=1`. Arena tidak lagi berubah ukuran saat panel soal/HINDAR muncul (lanskap: panel game pindah ke kolom kanan di atas panel pratinjau; potret: arena 4:3). Tombol baru: sapuan terakhir Raja versi biasa dan cermin (Benar/Dangkal/Dalam), Amukan Terakhir lengkap sampai Tebasan Bulan Purnama, desakan lanjut ke serangan/tembakan punggung, "Rendah: sambar". Aksi baru membatalkan timer aksi lama; panel terkunci selama aksi berjalan (termasuk jeda antarterjangan).
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci, QTE, beban kognitif siswa | Tidak berubah (game biasa tidak tersentuh). | Semua perubahan di blok `if (PRATINJAU)` dan CSS `body.pratinjau`. | ✅ |
+| Alat guru | Semua mekanik baru bisa dipratinjau dan kembali ke panel. | Uji Playwright menekan 249 tombol (L1–L3, pedang + busur + tongkat): semua selesai di panel (idle, atau panel rencana untuk jawaban salah), 0 galat. Sebelumnya: menekan tombol saat jeda antarterjangan Amukan Terakhir memicu galat `S.throes` null; sapuan terakhir berhenti di panel rencana tanpa jawaban; kelas jauh di amukan mendapat QTE hindar yang di game sudah diganti terjangan. | ✅ |
+| Perangkat | Arena stabil di papan dan ponsel. | Ukuran kanvas per frame selama "Cakar + terjangan": 1366×768 tetap 858×658 (dulu 596 ↔ 374 ↔ 442), 1280×700 tetap, 820×1080 tetap 662×497, 360×670 tetap 338×254, 800×360 tetap. GIF di `pratinjau-mekanik/`. | ✅ |
+
+**Pelajaran untuk kerangka:** setiap mekanik baru perlu tombol pratinjau sendiri dan masuk uji otomatis tombol pratinjau; alur yang memakai `setTimeout` perlu dibatalkan saat guru memilih aksi lain, jadi pratinjau mencatat timer-nya sendiri.
+
 ### 2026-12-05 · Sapuan cermin, wind up ditahan, cakar melee di amukan Raja Kobold
 
 | Dimensi | Prediksi | Hasil | Status |
