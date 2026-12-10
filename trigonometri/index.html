@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../bersama/papan-pintar.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Ekspedisi Pengukur · Trigonometri</title>
+<meta name="description" content="Game trigonometri Fase E: perbandingan sin, cos, tan sudut lancip pada segitiga siku-siku.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ PETA PULAU ============ -->
+  <section id="layarPeta" class="layar">
+    <header class="bar">
+      <a class="back" href="../index.html">◀ Beranda</a>
+      <h1 class="brand">Ekspedisi <span>Pengukur</span> <small>Trigonometri · Fase E</small></h1>
+      <span class="jam" id="jamPeta" title="Lama sesi">⏱ 0 mnt</span>
+    </header>
+    <div class="peta-isi">
+      <p class="pengantar">Ukur tinggi dan jarak tanpa memanjat. Selesaikan level berurutan; skor <b>Uji Pulau</b> minimal 80% membuka pulau berikutnya. Satu pulau cukup untuk satu sesi 15–30 menit.</p>
+      <ol class="pulau-daftar" id="pulauDaftar"></ol>
+    </div>
+    <footer class="bawah">
+      <button type="button" class="tombol" id="koleksiBtn">🃏 Koleksi kartu <span id="jumlahKartu"></span></button>
+      <button type="button" class="tombol" id="ringkasanBtn">📋 Ringkasan sesi</button>
+      <span class="spasi"></span>
+      <span id="modeGuru" class="catatan" hidden>Mode guru: semua level terbuka</span>
+      <button type="button" class="linkbtn" id="hapusBtn">Hapus kemajuan</button>
+    </footer>
+  </section>
+
+  <!-- ============ MAIN ============ -->
+  <section id="layarMain" class="layar" hidden>
+    <header class="bar">
+      <a class="back" href="#peta" id="keluarBtn">◀ Peta</a>
+      <div class="judul-level"><small id="labelLevel"></small><b id="judulLevel"></b></div>
+      <div class="titik-soal" id="titikSoal" aria-label="Kemajuan soal"></div>
+      <span class="spasi"></span>
+      <button type="button" class="tombol alat" id="tabelBtn" hidden>📐 Tabel</button>
+      <button type="button" class="tombol alat" id="kalkBtn" hidden aria-pressed="false">🧮 Kalkulator</button>
+      <span class="jam" id="jamMain" title="Lama sesi">⏱ 0 mnt</span>
+    </header>
+    <div class="pita" id="pitaSesi" hidden></div>
+    <main class="arena">
+      <section class="panggung" id="panggung">
+        <svg id="svgSegitiga" aria-label="Segitiga siku-siku"></svg>
+        <svg id="svgBentuk" hidden aria-label="Bentuk untuk dipotong"></svg>
+        <div class="tanpa-gambar" id="tanpaGambar" hidden>Bayangkan segitiganya.<br><small>Gambar sketsa di kertas bila perlu.</small></div>
+        <div class="jenis-lencana" id="jenisLencana"></div>
+        <div class="kalk-panel" id="kalkPanel" hidden></div>
+      </section>
+      <section class="panel" id="panel">
+        <div class="kartu-nilai" id="kartuNilai" hidden></div>
+        <div class="soal-teks" id="soalTeks"></div>
+        <div class="lab-info" id="labInfo" hidden></div>
+        <div class="tabel-belah" id="tabelBelah" hidden></div>
+        <div class="interaksi" id="interaksi"></div>
+        <div class="umpan" id="umpan" role="status" aria-live="polite"></div>
+        <ol class="petunjuk-isi" id="petunjukIsi"></ol>
+        <div class="aksi">
+          <button type="button" class="tombol" id="petunjukBtn">💡 Petunjuk</button>
+          <span class="spasi"></span>
+          <button type="button" class="tombol utama" id="periksaBtn">Periksa</button>
+          <button type="button" class="tombol utama" id="lanjutBtn" hidden>Lanjut ▶</button>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ============ HASIL LEVEL ============ -->
+  <section id="layarHasil" class="layar" hidden>
+    <header class="bar">
+      <a class="back" href="#peta" id="hasilPetaBtn">◀ Peta</a>
+      <h1 class="brand" id="hasilJudul">Hasil</h1>
+      <span class="spasi"></span>
+      <span class="jam" id="jamHasil">⏱ 0 mnt</span>
+    </header>
+    <div class="hasil-isi window" id="hasilIsi"></div>
+  </section>
+
+  <!-- ============ RINGKASAN SESI ============ -->
+  <section id="layarRingkasan" class="layar" hidden>
+    <header class="bar">
+      <a class="back" href="#peta" id="ringkasanPetaBtn">◀ Peta</a>
+      <h1 class="brand">Ringkasan <span>sesi</span></h1>
+      <span class="spasi"></span>
+      <span class="jam" id="jamRingkasan">⏱ 0 mnt</span>
+    </header>
+    <div class="hasil-isi window" id="ringkasanIsi"></div>
+  </section>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-kotak window" role="dialog" aria-modal="true" aria-labelledby="modalJudul">
+      <div class="modal-kepala"><h2 id="modalJudul"></h2><button type="button" class="tombol" id="modalTutup">Tutup ✕</button></div>
+      <div id="modalIsi"></div>
+    </div>
+  </div>
+  <div class="label-seret" id="labelSeret" hidden></div>
+</div>
+
+<script src="js/jawaban.js"></script>
+<script src="js/segitiga.js"></script>
+<script src="js/kalkulator.js"></script>
+<script src="js/soal.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
