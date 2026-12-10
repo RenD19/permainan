@@ -24,6 +24,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Dukungan:** 3 petunjuk bertahap per serangan (petunjuk 1 memuat kalimat ide kunci), kartu "Ide kunci level ini", umpan balik meleset (nilai fungsi di x sasaran, arah musuh menghindar), mode santai, pratinjau guru `?pratinjau=1`.
 - **Hukuman:** ritual pemulihan bos (pedang) **bertingkat**: tiap jawaban benar mengurangi pemulihan (Kepala Goblin 0/1/2 benar = +12/+8/+4, 3 benar patah). **Checkpoint bos** tiap level di 50% (Raja Kobold dan Griffin: awal amukan/mengudara; Kepala Goblin: 50% nyawa); tumbang sebelum checkpoint tetap reset penuh, musuh biasa reset penuh.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
+- **Penilaian tembakan kelas jauh** (2026-12-10): kena hanya bila lintasan melewati tangan dan sasaran (toleransi 0,05) **dan** a < 0, tidak menembus tanah, puncak ≤ 8. Gagal lepas karena pembulatan a = 1 soal hindar; koefisien ditampilkan sebagai pecahan.
 
 ## Dimensi yang dinilai
 
@@ -100,6 +101,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-10 · Validasi tembakan kelas jauh (Tahap 1 dari evaluasi 2026-12-06)
+
+**Perubahan:** (1) `cekTembakan`: tembakan kena hanya bila lintasan juga masuk akal secara fisik: a < 0, tidak turun di bawah tanah sebelum sasaran, puncak ≤ `BATAS_ATAS`. Pelanggaran disebut di umpan balik dan toast ("Parabolamu membuka ke atas…", "menancap di tanah…", "melesat keluar layar dan hilang di langit"). Proyektil yang terlalu tinggi kini hilang di tepi atas layar, bukan turun ke musuh. (2) Toleransi titik tangan dan sasaran 0,02 → 0,05 (`TOL_TEMBAK`). Bila lintasan sudah melewati sasaran dan a hanya meleset ≤ 0,05 dari a yang tepat, tembakan "Hampir tepat!": gagal lepas dengan 1 soal hindar (bukan 3, tanpa bonus sempurna; saat amukan Raja Kobold 1 langkah cakar, bukan 2), dan umpan balik menyebut a yang tepat sebagai pecahan. (3) Baris "Terbaca sebagai" memakai pecahan untuk koefisien yang bukan dua desimal tepat: y = (−5/32)x² + 1,25x + 1.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan L1 (tanda a): lintasan lembah tidak lagi lolos. Netral L2/L3. | Playwright: lembah (1/12)(x − 7)(x − 3) di Goblin Pemanah dan 0,5(x − 4)² + 3,5 di Kelelawar kini meleset dengan pesan "membuka ke atas". Puncak 25–30 (−2(x − 5)(x + 0,1), Raja Kobold) meleset "hilang di langit". Semua 23 jawaban contoh (L1–L3) dan 8 jawaban amukan/mengudara (termasuk sisi cermin Raja) tetap kena. | ✅ |
+| Beban kognitif | Sedikit naik (3 syarat baru), tertolong pesan yang menyebut syarat yang dilanggar. | Tiap pelanggaran punya kalimat sendiri; syarat fisik baru dibahas setelah kedua titik sudah benar, jadi siswa tidak menerima dua koreksi sekaligus (kecuali a > 0 yang juga salah titik: satu kalimat tambahan). Pemahaman siswa belum diamati. | ⏳ siswa |
+| QTE | Pembulatan 1 soal, salah konsep tetap 3. | Terukur: −0,16(x − 4)² + 3,5 → "Jawab 1 soal cepat"; lembah dan puncak tinggi → 3 soal. | ✅ |
+| Motivasi | Naik bagi siswa yang menghitung benar tapi membulatkan. | Umpan balik "Hampir tepat! … Tulis a sebagai pecahan, a = −5/32." −0,17 untuk −1/6 (Goblin Pemanah) kini langsung kena (dulu gagal lepas + 3 soal). Reaksi siswa belum ada. | ⏳ siswa |
+| Siswa lemah vs kuat | Lemah: tebak a > 0 tidak lolos, alasan jelas. Kuat: tidak terpengaruh. | Sesuai uji. Catatan: untuk a kecil (−1/24, −1/32 di Griffin), pembulatan dua desimal (−0,04, −0,03) masih di luar 0,05 di titik tangan, jadi masuk jalur "Hampir tepat" (1 soal), bukan kena. | ⚠️ |
+| Perangkat | Pesan lebih panjang; cek 360×670 dan 1366×768. | GIF di `validasi-tembakan-jauh/` (4 kasus × papan/ponsel), tanpa galat. Toast memuat satu kalimat; umpan balik panjang tampil di panel rencana seperti sebelumnya. Halaman ponsel 763 px untuk layar 670 juga terjadi pada tembakan kena (kondisi lama, bukan dari perubahan ini). | ✅ |
+
+**Risiko yang perlu dipantau:** siswa menerima "Hampir tepat" berulang lalu menebak a sedikit demi sedikit (hukuman 1 soal murah); hitung percobaan per serangan di kelas. Untuk a sangat kecil, pertimbangkan toleransi relatif.
+**Pelajaran untuk kerangka:** penilaian yang hanya memeriksa titik (substitusi) meloloskan lintasan yang mustahil; setiap mekanik yang menilai fungsi perlu syarat bentuk (arah buka, batas arena, tanah), dan setiap hukuman perlu membedakan salah konsep dari salah pembulatan.
 
 ### 2026-12-05 · Kelas jauh diselaraskan dengan mekanik kobold Level 2
 
@@ -413,4 +430,5 @@ Briefing (desain) diposting di thread sebelum mengode; desain slider a, b, c dar
 - Untuk perubahan hukuman/nyawa: hitung kerusakan bersih per giliran untuk 0–4 jawaban benar sebelum dan sesudah. *(ritual bertingkat)*
 - Fitur yang menyembunyikan informasi (titik "?") harus dicek di semua tempat yang bisa membocorkannya: petunjuk otomatis, umpan balik, lintasan yang tergambar, legenda yang menutupi titik. *(Desakan Cakar)*
 - Sprite proyektil harus dicerminkan (bukan hanya diputar) saat bergerak ke arah sebaliknya; uji kedua arah setiap kali alur membalik posisi pemain atau musuh. *(lompatan kelas jauh)*
+- Penilaian titik saja (f(x₁) = y₁, f(x₂) = y₂) tidak cukup: tambahkan syarat bentuk/fisik dan tampilkan nilai tepat (pecahan), lalu bedakan hukuman salah pembulatan dari salah konsep. *(validasi tembakan jauh)*
 - Untuk fitur yang mengganti cara menjawab (slider, pilihan): uji bahwa jawaban benar bisa dicapai lewat kontrol baru di semua bentuk soal (pecahan, cermin kiri, kelas jauh), bukan hanya bahwa UI-nya tampil. *(PR #32)*
