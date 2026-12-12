@@ -49,7 +49,7 @@ MUSUH.push({
   serangan: [
     { judul: 'Sonar menyapu', bentuk: 'puncak',
       titik: [[0, 0, 'titik pijak'], [2, 2, 'puncak di bawah sonar'], [4, 0, 'titik mendarat']] },          // y = −0,5(x − 2)² + 2
-    { judul: 'Sonar dari lereng', bentuk: 'puncak',
+    { judul: 'Sonar dari lereng', tebing: [2, 2.5], bentuk: 'puncak',
       titik: [[0, 1, 'pijakan di lereng'], [2, 3, 'puncak di bawah sonar'], [4, 1, 'pijakan di lereng']] }, // y = −0,5(x − 2)² + 3
     { judul: 'Sonar bergeser', bentuk: 'puncak',
       titik: [[1, 0, 'titik pijak'], [3, 2, 'puncak di bawah sonar'], [5, 0, 'titik mendarat']] },          // y = −0,5(x − 3)² + 2
@@ -95,7 +95,7 @@ MUSUH.push({
   regenerasi: { jumlah: 10, batasBenar: 3 },     // membatu: kulit batunya menutup retakan
   // Ide kunci: puncak dan pendaratan di lereng (titik mendarat tidak setinggi titik pijak).
   serangan: [
-    { judul: 'Lemparan bongkah', bentuk: 'puncak',
+    { judul: 'Lemparan bongkah', tebing: [2, 2], bentuk: 'puncak',
       titik: [[0, 0, 'titik pijak'], [2.5, 2.5, 'puncak lompatan'], [4, 1.6, 'batu di lereng']] },                 // y = −0,4(x − 2,5)² + 2,5
     { judul: 'Longsoran tebing', jenis: 'gali', kerusakan: 30, bentuk: 'puncak', galiMenyerang: 8,
       titik: [[2, 0, 'lubang masuk'], [4, -2, 'titik terdalam'], [6, 0, 'lubang keluar di kaki tugu']] },           // y = 0,5(x − 4)² − 2
@@ -128,7 +128,7 @@ MUSUH.push({
   // Fase bertengger: bulu = proyektil (lompat), hembusan sayap = angin rendah + bulu tinggi, topan = gali.
   // Ide kunci: nilai maksimum. "Tak ada Path yang lebih tinggi dari puncakku": tiap puncak adalah batas tertinggi lompatan.
   serangan: [
-    { judul: 'Hujan bulu', bentuk: 'puncak',
+    { judul: 'Hujan bulu', tebing: [2.5, 1.5], bentuk: 'puncak',
       titik: [[0, 0, 'titik pijak'], [3, 4.5, 'puncak lompatan'], [6, 0, 'titik mendarat']] },                  // y = −0,5(x − 3)² + 4,5
     { judul: 'Hembusan sayap', bentuk: 'puncak', animasi: 'serang2',
       titik: [[0, 0.5, 'titik pijak di atas batu'], [2, 4.5, 'puncak di atas angin'], [4, 0.5, 'batu pendaratan']],

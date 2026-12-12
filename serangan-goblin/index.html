@@ -930,6 +930,12 @@ function normalizeEnemy(m, n) {
       if (c < 0.05) { WARN.push(`${at}: proyektil ${h[0]} di x = ${fmt(h[1])} bisa mengenai petualang walau lintasannya benar. Dilewati.`); return false; }
       return true;
     });
+    if (a.tebing) {   // tebing penghalang tembakan kelas jauh: [x, tinggi] (x asli), proyektil tidak bisa menembusnya
+      const [tx, th, tl] = a.tebing.map(Number), lb = tl || 0.8, xw = wx(tx);
+      if (!Number.isFinite(tx) || !(th > 0) || xw - lb/2 <= p + 0.3 || xw + lb/2 >= q - 0.6)
+        WARN.push(`${at}: tebing ${JSON.stringify(a.tebing)} harus berada di antara titik pijak dan musuh, dengan tinggi positif. Tebing dilewati.`);
+      else K.tebing = { x0: xw - lb/2, x1: xw + lb/2, y1: th };
+    }
     K.idx = list.length; K.attempts = 0; K.hintsUsed = 0; K.answer = null; K.jumpGrade = null; K.slashHits = null;
     K.label = (label === 'serangan ' ? '' : 'amukan ') + (i + 1);
     K.ambush = dig ? Number(a.galiMenyerang) || 0 : 0;   // gali tepat = muncul dari tanah dan menyerang
@@ -1224,7 +1230,7 @@ function skalaWaktu(rdt) {
   return S.ts;
 }
 function lambatSelesaiMenghindar() { if (S.lambat && S.lambat.end == null) S.lambat.end = S.lambat.t + S.lambat.lama; }
-function resetBoss() { S.pusing = null; S.akhirSelesai = false; S.kejutan = null; S.rajaLompat = null; S.akhir = false; S.lambat = null; S.tembus = null; S.gb.balik = false; S.bulan = null; S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; S.needDodge = true; S.perch = null; S.missFb = null; S.shot = null; S.target = null; S.desakDone = false; S.punggung = false; S.mundur = null; S.amukCakar = null; setMirror(false); }
+function resetBoss() { S.pusing = null; S.akhirSelesai = false; S.kejutan = null; S.rajaLompat = null; S.akhir = false; S.lambat = null; S.tembus = null; S.gb.balik = false; S.bulan = null; S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; S.needDodge = true; S.perch = null; S.missFb = null; S.shot = null; S.target = null; S.desakDone = false; S.punggung = false; S.mundur = null; S.amukCakar = null; S.tembakSoal = 0; S.tembakHabis = false; S.habisSiap = false; S.contohF = null; ui.fx.disabled = false; setMirror(false); }
 /* Kamera cermin untuk serangan arah kiri: layar = camM·u + camT (u = posisi layar biasa).
    camM = −1 berarti dunia dicerminkan; label sumbu x menampilkan −x. */
 function setMirror(m) { S.mirror = m; S.camM = m ? -1 : 1; S.camT = m ? Wpx : 0; }
@@ -1291,6 +1297,7 @@ function moveTo(Kn, then) {
 function enterPlan() {
   const Kc = K();
   S.mode = 'plan'; S.guess = null; S.jump = null; S.projs = []; S.pl.face = 1;
+  S.tembakSoal = 0; S.tembakHabis = false; S.habisSiap = false; S.contohF = null; ui.fx.disabled = false;
   if (!!Kc.left !== !!S.mirror) setMirror(!!Kc.left);
   S.gb.anim = 'idle';
   if (jauhTembak()) {   // musuh maju ke titik sasaran: di tanah (akar) atau melayang (titik indikator)
@@ -1309,7 +1316,7 @@ function enterPlan() {
   $('pzEyebrow').textContent = `${E().name} · ${S.akhir ? E().throes.name + ' · serangan terakhir' : `serangan ${round}${S.a >= E().attacks.length ? ' (ulangan)' : ''}`} · ${jauhTembak() ? (S.target.fly ? 'Tembak ke titik' : 'Tembak ke akar') : FORMS[Kc.kind].name}`;
   $('pzTitle').textContent = Kc.title;
   $('pzForm').textContent = jauhTembak() ? (S.target.fly ? FORMS.vertex.form : FORMS.roots.form) : FORMS[Kc.kind].form;
-  $('pzClues').innerHTML = jauhTembak() ? `<li title="tempat ${projKata()} lepas"><span class="dot"></span><span class="coord">${pt(S.target.rp, S.target.hy)}</span><span class="what">tanganmu</span></li><li title="${S.target.fly ? 'posisi musuh' : 'pijakan musuh'}"><span class="dot"></span><span class="coord">${pt(S.target.rx, S.target.y)}</span><span class="what">${S.target.fly ? 'posisi musuh' : 'pijakan musuh'}</span></li>` : (Kc.desak ? [[Kc.h, null, `${Kc.desak.nama} di sumbu simetri`], ...Kc.clues] : (Kc.w || Kc).clues).map(([x, y, w, h]) => `<li title="${escapeHtml(w)}"><span class="dot${h ? ' sembunyi' : ''}"></span><span class="coord">${y === null ? 'x = ' + fmt(x) : h ? `(?, ${fmt(y)})` : pt(x, y)}</span><span class="what">${escapeHtml(labelChip(w))}${h ? ' (cari dengan simetri)' : ''}</span></li>`).join('');
+  $('pzClues').innerHTML = jauhTembak() ? `<li title="tempat ${projKata()} lepas"><span class="dot"></span><span class="coord">${pt(S.target.rp, S.target.hy)}</span><span class="what">tanganmu</span></li><li title="${S.target.fly ? 'posisi musuh' : 'pijakan musuh'}"><span class="dot"></span><span class="coord">${pt(S.target.rx, S.target.y)}</span><span class="what">${S.target.fly ? 'inti: posisi musuh' : 'inti: pijakan musuh'}</span></li>` : (Kc.desak ? [[Kc.h, null, `${Kc.desak.nama} di sumbu simetri`], ...Kc.clues] : (Kc.w || Kc).clues).map(([x, y, w, h]) => `<li title="${escapeHtml(w)}"><span class="dot${h ? ' sembunyi' : ''}"></span><span class="coord">${y === null ? 'x = ' + fmt(x) : h ? `(?, ${fmt(y)})` : pt(x, y)}</span><span class="what">${escapeHtml(labelChip(w))}${h ? ' (cari dengan simetri)' : ''}</span></li>`).join('');
   renderHints();
   $('fxLabel').textContent = jauhTembak() ? `Fungsi lintasan ${projKata()}mu` : Kc.dig ? 'Fungsi lintasan terowonganmu' : 'Fungsi lintasan lompatanmu';
   $('legendTxt').textContent = jauhTembak() ? `lintasan ${projKata()}mu` : Kc.dig ? 'lintasan terowonganmu' : 'lintasan lompatanmu';
@@ -1367,6 +1374,7 @@ ui.ready.addEventListener('click', startJumpQte);
 
 /* QTE lompat: lingkaran emas mengecil menuju lingkaran putih. */
 function startJumpQte() {
+  if (S.habisSiap && S.mode === 'plan') return lanjutSetelahHabis();
   if (S.mode !== 'plan' || !S.guess) return;
   const Kc = K();
   Kc.attempts++;
@@ -1844,9 +1852,37 @@ function finishDodge(hits) {
     enterPlan();
   }, 800);
 }
+/* Tembakan ke-3 meleset: panel rencana menampilkan umpan balik + contoh lintasan (garis hijau), kotak fungsi
+   dikunci, dan tombol membawa ke serangan berikutnya. Musuh tidak terluka di soal ini. */
+function tembakHabisPanel() {
+  const Kc = K(), T = S.target;
+  S.mode = 'plan'; S.jump = null; S.shot = null; S.projs = [];
+  S.pl.x = Kc.p; S.pl.y = Kc.yp; S.pl.anim = 'petualang_idle';
+  try { const c = analyse(contohJauh(T).s); S.contohF = Kc.left ? x => c.f(-x) : c.f; } catch (e) { S.contohF = null; }
+  showPanel('plan');
+  ui.fb.className = 'feedback bad'; ui.fb.hidden = false; ui.fb.innerHTML = S.missFb; S.missFb = null;
+  S.tembakHabis = false; S.habisSiap = true; Kc.habis = (Kc.habis || 0) + 1;
+  ui.fx.disabled = true; ui.ready.disabled = false; ui.ready.textContent = 'Serangan berikutnya ▶';
+  ui.parse.className = 'parse'; ui.parse.textContent = 'Garis hijau: contoh lintasan yang tepat di inti.';
+  setTimeout(() => ui.ready.focus({ preventScroll: true }), 50);
+}
+function lanjutSetelahHabis() {
+  S.habisSiap = false; S.contohF = null; ui.fx.disabled = false; ui.fb.hidden = true;
+  const frenzy = S.frenzy;
+  nextAttack();
+  if (!frenzy) S.needDodge = false;   // musuh baru saja menyerang: soal berikutnya langsung dibidik
+}
+/* Catatan tiap tembakan kelas jauh (untuk ringkasan akhir dan pengukuran indeks tebakan di kelas). */
+function catatTembak(cek) {
+  if (!cek) return;
+  (S.logTembak = S.logTembak || []).push({ musuh: E().name, serangan: K().label, ke: S.tembakSoal || 1,
+    hasil: cek.kena || (cek.tangan ? (cek.fisik || cek.kontak.jenis) : 'gagal lepas'), jarak: Math.round(cek.jarak*100)/100 });
+}
+window.__tembak = () => S.logTembak || [];
 /* Kembali ke panel rencana setelah tembakan meleset (fungsi yang diketik tetap ada). */
 function backToPlan() {
   const Kc = K();
+  if (S.tembakHabis) return tembakHabisPanel();
   S.mode = 'plan'; S.jump = null; S.shot = null; S.projs = [];
   S.pl.x = Kc.p; S.pl.y = Kc.yp; S.pl.anim = 'petualang_idle';
   showPanel('plan');
@@ -1891,27 +1927,64 @@ function petunjukJauh(T) {
     `Contoh: y = ${C.s}. Saat x = ${xp} nilainya ${hy} (tanganmu), dan x = ${x} akarnya (kaki musuh).`,
   ];
 }
-/* Penilaian tembakan kelas jauh (koordinat mesin). Toleransi titik 0,05: pembulatan dua desimal tetap kena.
-   Syarat fisik: proyektil melengkung ke bawah (a < 0), tidak menembus tanah sebelum sasaran, puncak ≤ BATAS_ATAS.
+/* Penilaian tembakan kelas jauh (koordinat mesin), dengan kotak musuh (hitbox) dan benda padat.
+   Proyektil ditelusuri titik demi titik di sepanjang parabola dari tangan; benda pertama yang disentuh menentukan
+   hasilnya: kotak badan musuh = kena, tanah atau tebing/tugu batu = berhenti. Tidak ada batas tinggi: lintasan
+   boleh melesat keluar layar (penanda puncak tampil di tepi atas).
+   Kena dinilai bertingkat: inti (nilai fungsi di x musuh paling jauh 0,25 dari sasaran: akar di kaki musuh atau
+   titik indikator musuh terbang) = kritikal; selain itu pinggir = kerusakan biasa.
+   Syarat tetap: lintasan berawal dari tangan (toleransi 0,05) dan membuka ke bawah (a < 0).
    Pembulatan: lintasan sudah melewati sasaran dan hanya a yang meleset paling banyak 0,05 (a dibulatkan ke satu
    desimal) dari a yang membuatnya berawal tepat di tangan: gagal lepas dengan hukuman ringan. */
-const TOL_TEMBAK = 0.05;
-function cekTembakan(Kc, T, g) {
-  const p = Kc.p, x1 = T.x, vh = g.f(p), vs = g.f(x1);
-  const tangan = Math.abs(vh - T.hy) < TOL_TEMBAK, kenaSasaran = Math.abs(vs - T.y) < TOL_TEMBAK;
-  let fisik = null;
-  if (g.a > 0) fisik = 'atas';
-  else {
-    const arah = x1 >= p ? 1 : -1, ujung = x1 - arah*0.15;   // ujung yang masuk ke kaki musuh boleh menyentuh tanah
-    for (let i = 1; i <= 80 && !fisik; i++) { const x = p + (ujung - p)*i/80; if (g.f(x) < -TOL_TEMBAK) fisik = 'tanah'; }
-    if (!fisik && puncakLintasan(g, p, x1).y > BATAS_ATAS + 1e-9) fisik = 'tinggi';
+const TOL_TEMBAK = 0.05, INTI_TEMBAK = 0.25, MAKS_TEMBAKAN = 3, KRITIKAL = 1.5;
+const KOTAK_W = 0.8, KOTAK_H = 1.9;   // kotak badan musuh (dikali skala musuh), dari kaki ke atas kepala
+function kotakMusuh(T, sk = E().scale) {
+  const y0 = T.fly ? T.y - BADAN*sk : 0;
+  return { x0: T.x - KOTAK_W*sk/2, x1: T.x + KOTAK_W*sk/2, y0, y1: y0 + KOTAK_H*sk };
+}
+/* Benda padat yang menghentikan proyektil (koordinat mesin): tugu batu musuh penjaga tebing, dan tebing
+   penghalang serangan (`tebing: [x, tinggi]` di data serangan, x asli). */
+function rintanganJauh(Kc = K()) {
+  const R = [], F0 = E().fly;
+  if (F0.cliff && F0.h > 0.05) { const w = 1.3*Math.max(1, E().scale*0.85); R.push({ x0: GX - w/2, x1: GX + w/2, y1: F0.h, jenis: 'tugu' }); }
+  if (Kc.tebing) R.push({ ...Kc.tebing, jenis: 'tebing' });
+  return R;
+}
+/* Telusuri lintasan g dari tangan (x = p) ke arah musuh sampai menyentuh sesuatu. */
+function lintasKontak(g, p, T, Kc = K()) {
+  const arah = T.x >= p ? 1 : -1, B = kotakMusuh(T), R = rintanganJauh(Kc), d = 0.01;
+  let px = p, py = g.f(p);
+  for (let i = 1; i < 4000; i++) {
+    const x = p + arah*(0.02 + i*d), y = g.f(x);
+    if (!Number.isFinite(y)) break;
+    if (x >= B.x0 && x <= B.x1 && y >= B.y0 && y <= B.y1) return { jenis: 'musuh', x, y };
+    if (py >= B.y1 && y < B.y0 && x >= B.x0 && x <= B.x1) return { jenis: 'musuh', x, y: B.y1 };   // menembus dari atas dalam satu langkah
+    if (y < 0) { const t = py/(py - y); return { jenis: 'tanah', x: px + (x - px)*t, y: 0 }; }
+    for (const r of R) if (x >= r.x0 && x <= r.x1 && y <= r.y1) return { jenis: r.jenis, x, y, r };
+    if (x > XMAX + 3 || x < XMIN - 3) return { jenis: 'lewat', x, y };
+    px = x; py = y;
   }
+  return { jenis: 'lewat', x: px, y: py };
+}
+function cekTembakan(Kc, T, g) {
+  const p = Kc.p, vh = g.f(p), vs = g.f(T.x);
+  const tangan = Math.abs(vh - T.hy) < TOL_TEMBAK, kenaSasaran = Math.abs(vs - T.y) < TOL_TEMBAK;
+  const fisik = g.a > 0 ? 'atas' : null;
+  const kontak = fisik ? { jenis: 'lewat', x: XMAX + 2, y: g.f(XMAX + 2) } : lintasKontak(g, p, T, Kc);
+  const inti = Math.abs(vs - T.y) <= INTI_TEMBAK + 1e-9;
+  const kena = kontak.jenis === 'musuh' ? (inti ? 'inti' : 'pinggir') : null;
   let bulat = null;
   if (!tangan && kenaSasaran && Math.abs(vh - T.y) > 1e-6) {
     const s = (T.hy - T.y)/(vh - T.y), aTepat = g.a*s;
     if (s > 0 && aTepat < 0 && Math.abs(g.a - aTepat) <= 0.051 + 1e-9) bulat = { a: g.a, aTepat };
   }
-  return { tangan, kenaSasaran, fisik, bulat, ok: tangan && kenaSasaran && !fisik };
+  return { tangan, kenaSasaran, inti, kena, kontak, fisik, bulat, jarak: Math.abs(vs - T.y), ok: tangan && !!kena && !fisik };
+}
+/* Titik tertinggi lintasan yang ditempuh proyektil (untuk penanda puncak di luar layar). */
+function puncakTembak(f, x0, x1) {
+  let best = { x: x0, y: f(x0) };
+  for (let i = 1; i <= 200; i++) { const x = x0 + (x1 - x0)*i/200, y = f(x); if (y > best.y) best = { x, y }; }
+  return best;
 }
 /* Angka tepat untuk ditampilkan: dua desimal bila tepat, selain itu pecahan (−5/32, penyebut sampai 64), atau desimal. */
 const angkaTepat = v => isInt(v*100) ? fmt(v) : pecahanV(v);
@@ -1935,9 +2008,18 @@ function feedbackJauh(T, g, cek) {
     const gw = g.w || g;
     return `Hampir tepat! Lintasanmu sudah ${T.fly ? `melewati musuh di ${pt(T.rx, T.y)}` : `jatuh di kaki musuh x = ${fmt(T.rx)}`}, tapi a = ${angkaTepat(gw.a)} masih hasil pembulatan: saat x = ${fmt(T.rp)} lintasanmu di y = ${fmt(gw.f(T.rp))}, bukan ${fmt(T.hy)}. Tulis a sebagai pecahan, a = ${pecahanV(cek.bulat.aTepat)}.`;
   }
-  if (cek && cek.fisik && cek.tangan && cek.kenaSasaran) return alasanFisik(T, g, cek.fisik);
-  const tambahan = cek && cek.fisik === 'atas' ? ` ${alasanFisik(T, g, 'atas')}` : '';
-  return feedbackJauhTitik(T, g) + tambahan;
+  if (!cek || !cek.tangan) return feedbackJauhTitik(T, g) + (cek && cek.fisik === 'atas' ? ` ${alasanFisik(T, g, 'atas')}` : '');
+  if (cek.fisik === 'atas') return alasanFisik(T, g, 'atas');
+  const gw = g.w || g, k = cek.kontak, kx = x => fmt(Math.round((K().left ? -x : x)*100)/100);
+  if (k.jenis === 'tebing' || k.jenis === 'tugu') {
+    const r = k.r, xs = K().left ? [-r.x1, -r.x0] : [r.x0, r.x1], xm = Math.round(Math.min(...xs)*100)/100;
+    const xM = Math.round(Math.max(...xs)*100)/100;
+    return `${cap(projKata())}mu menabrak ${k.jenis === 'tugu' ? 'tugu batu' : 'tebing'} setinggi y = ${fmt(r.y1)} (dari x = ${fmt(xm)} sampai x = ${fmt(xM)}). Saat x = ${kx(k.x)} lintasanmu baru setinggi y = ${fmt(Math.round(Math.max(0, gw.f(K().left ? -k.x : k.x))*100)/100)}, di bawah puncak tebing. Lintasan harus lebih tinggi dari y = ${fmt(r.y1)} di sepanjang tebing${T.fly ? '' : ': pilih akar kedua yang lebih dekat ke tanganmu supaya lintasannya melengkung lebih tinggi'}.`;
+  }
+  const lewat = (k.x - T.x)*(T.x >= K().p ? 1 : -1) > 0;   // kontak di belakang musuh: lintasan lewat di atasnya
+  const pre = k.jenis === 'tanah' && !lewat ? `${cap(projKata())}mu jatuh ke tanah di x ≈ ${kx(k.x)}, sebelum sampai ke musuh. `
+    : `${cap(projKata())}mu melesat di atas ${E().name} tanpa mengenai badannya${k.jenis === 'tanah' ? ` dan jatuh di x ≈ ${kx(k.x)}` : ''}. `;
+  return pre + feedbackJauhTitik(T, g);
 }
 function feedbackJauhTitik(T, g) {
   const gw = g.w || g, v = gw.f(T.rx), vh = gw.f(T.rp);
@@ -1954,9 +2036,8 @@ function feedbackJauhTitik(T, g) {
 const SHOT_PAD = 0.2;
 function shotPos(SH, u) {
   const x = SH.p + (SH.x1 - SH.p)*u;
-  let y = Math.max(-0.1, Math.min(YMAX + 1.5, SH.f(x)));   // proyektil tidak menembus tanah
+  let y = Math.max(-0.1, SH.f(x));   // proyektil tidak menembus tanah; tanpa batas atas (boleh keluar layar)
   y += SH.off0*Math.max(0, 1 - u/SHOT_PAD);
-  if (SH.ok && !SH.fly) y += BADAN*E().scale*Math.max(0, (u - (1 - SHOT_PAD/2))/(SHOT_PAD/2));
   return [x, y];
 }
 function launchShot(grade) {
@@ -1965,11 +2046,14 @@ function launchShot(grade) {
   const cek = cekTembakan(Kc, T, g), tangan = cek.tangan, ok = cek.ok;
   // lintasan tidak berawal dari tangan: proyektil gagal lepas dan jatuh di depan kaki
   const gagal = !tangan, fGagal = x => T.hy*(1 - (x - Kc.p)**2);
-  const P = SENJ.proyektil || {}, span = T.x - Kc.p, x1 = ok ? T.x : gagal ? Kc.p + 1.3 : XMAX + 2;
-  S.shot = { t: -(P.jeda ?? 0.1), dur: gagal ? 0.55 : (x1 - Kc.p)*(SENJ.kataSerang === 'Sihir' ? 0.2 : 0.15) + 0.35, p: Kc.p, x1, f: gagal ? fGagal : g.f, ok, gagal, fly: T.fly, grade,
-             uQ: span/(x1 - Kc.p), off0: gagal ? 0 : Math.max(-6, Math.min(6, T.hy - Math.max(-0.1, Math.min(YMAX + 1.5, g.f(Kc.p))))),
-             src: ui.fx.value.trim(), trail: [], done: false, cek, langit: !gagal && cek.fisik === 'tinggi',
-             arah: cek.fisik ? 1 : g.f(T.x) > T.y ? -1 : 1 };   // meleset terlalu tinggi: musuh maju (−1); terlalu rendah: mundur (+1)
+  S.tembakSoal = (S.tembakSoal || 0) + 1;
+  const P = SENJ.proyektil || {}, x1 = gagal ? Kc.p + 1.3 : Math.max(Math.min(cek.kontak.x, XMAX + 2), XMIN - 2);
+  // lama terbang mengikuti panjang lintasan (lob tinggi butuh waktu lebih lama), dibatasi 2,4 dtk
+  let panjang = 0; if (!gagal) for (let i = 0, y0 = g.f(Kc.p); i < 60; i++) { const xa = Kc.p + (x1 - Kc.p)*(i + 1)/60, y1 = g.f(xa); panjang += Math.hypot((x1 - Kc.p)/60, y1 - y0); y0 = y1; }
+  S.shot = { t: -(P.jeda ?? 0.1), dur: gagal ? 0.55 : Math.min(2.4, panjang*(SENJ.kataSerang === 'Sihir' ? 0.2 : 0.15) + 0.35), p: Kc.p, x1, f: gagal ? fGagal : g.f, ok, gagal, fly: T.fly, grade,
+             off0: gagal ? 0 : Math.max(-6, Math.min(6, T.hy - Math.max(-0.1, g.f(Kc.p)))),
+             src: ui.fx.value.trim(), trail: [], done: false, cek, kontak: gagal ? 'gagal' : cek.kontak.jenis,
+             puncak: gagal ? null : puncakTembak(g.f, Kc.p, x1) };
   S.mode = 'shoot';
   S.pl.anim = 'petualang_tebas'; S.pl.frame = 0; S.pl.ft = 0; S.pl.face = 1;
   const label = { sempurna: 'SEMPURNA!', bagus: 'Bagus!', 'terlalu cepat': 'Terlalu cepat…', telat: 'Telat…' }[grade];
@@ -1983,25 +2067,34 @@ function updateShot(dt) {
   SH.pos = shotPos(SH, u); SH.u = u;
   SH.trail.push(SH.pos); if (SH.trail.length > 70) SH.trail.shift();
   if (SH.ok) { if (u >= 1) { SH.done = true; shotHit(); } return; }
-  if (SH.langit && SH.pos[1] >= YMAX + 1.4) { SH.done = true; return shotMiss(); }   // puncak > batas atas: hilang di langit
-  // meleset: musuh bergeser (maju bila lintasan terlalu tinggi, mundur bila terlalu rendah) saat proyektil mendekat
-  const turun = SH.pos[1] <= 0 && u > 0.06 && SH.trail.length > 2 && SH.trail[SH.trail.length - 2][1] > SH.pos[1] - 1e-9;
-  if (!SH.dodged && !SH.gagal && (u >= SH.uQ*0.75 || turun)) { SH.dodged = true; menghindar(1.0, SH.arah); }
-  if (turun) { SH.done = true; SH.landed = true; jatuhKeTanah(SH); return shotMiss(); }
+  // meleset: proyektil berhenti di benda pertama yang disentuh (tanah, tebing/tugu), atau terus melesat
+  const turun = SH.gagal && SH.pos[1] <= 0 && u > 0.06 && SH.trail.length > 2 && SH.trail[SH.trail.length - 2][1] > SH.pos[1] - 1e-9;
+  if (turun || (u >= 1 && SH.kontak === 'tanah')) { SH.done = true; SH.landed = true; jatuhKeTanah(SH); return shotMiss(); }
+  if (u >= 1 && (SH.kontak === 'tebing' || SH.kontak === 'tugu')) {
+    SH.done = true; SH.landed = true;
+    for (let i = 0; i < 14; i++) S.sparks.push({ x: SH.pos[0], y: SH.pos[1], vx: -(1 + Math.random()*4), vy: (Math.random() - 0.3)*5, t: 0, c: i % 3 ? '#9a92a6' : (SENJ.warnaPercikan || '#ffffff') });
+    S.gb.shake = 0;
+    return shotMiss();
+  }
   if (u >= 1) { SH.done = true; shotMiss(); }
 }
 function shotHit() {
-  const Kc = K(), SH = S.shot, gb = S.gb, lemah = SH.grade === 'telat' || SH.grade === 'terlalu cepat';
-  const dmg = Math.round(((SENJ.tembak || 30) + (SH.grade === 'sempurna' ? 4 : 0) + S.dodgeBonus)*(lemah ? 0.6 : 1));
+  const Kc = K(), SH = S.shot, gb = S.gb, lemah = SH.grade === 'telat' || SH.grade === 'terlalu cepat', inti = SH.cek.kena === 'inti';
+  const dmg = Math.round(((SENJ.tembak || 30) + (SH.grade === 'sempurna' ? 4 : 0) + S.dodgeBonus)*(lemah ? 0.6 : 1)*(inti ? KRITIKAL : 1));
+  catatTembak(SH.cek);
   S.dodgeBonus = 0; S.ehp -= dmg;
   Kc.answer = Kc.answer || SH.src; Kc.jumpGrade = SH.grade;
   gb.flash = 0.35; gb.anim = 'kena'; gb.frame = 0; gb.shake = 0.25; gb.hop = 0.3;
   gb.offT = Math.min(gb.offT + 0.8, 1.8); gb.ease = 6;
-  S.floats.push({ wx: SH.pos[0], wy: SH.pos[1] + 1.2, text: `${lemah ? 'Kurang kuat ' : ''}−${dmg}`, t: 0, good: true });
+  S.floats.push({ wx: SH.pos[0], wy: SH.pos[1] + 1.2, text: `${inti ? 'KRITIKAL ' : lemah ? 'Kurang kuat ' : ''}−${dmg}`, t: 0, good: true });
+  if (inti) S.floats.push({ wx: SH.pos[0], wy: SH.pos[1] + 2.1, text: 'Tepat di inti!', t: 0, good: true });
   for (let i = 0; i < 12; i++) S.sparks.push({ x: SH.pos[0], y: SH.pos[1], vx: (Math.random() - 0.3)*6, vy: Math.random()*5, t: 0, c: SENJ.warnaPercikan || '#ffffff' });
   ui.fb.className = 'feedback good'; ui.fb.hidden = false;
-  ui.fb.innerHTML = `<span class="tag">Kena!</span>Lintasan y = ${escapeHtml(SH.src)} ${SH.fly ? `melewati ${pt(S.target.rx, S.target.y)}` : `jatuh tepat di x = ${fmt(S.target.rx)}`} dan mengenai ${E().name}.${lemah ? ' Tembakanmu goyah karena waktunya kurang pas.' : ''}`;
-  if (lemah) toast(`Lintasan tepat, tapi kamu menembak ${SH.grade}. Kerusakan berkurang.`);
+  const T = S.target, vs = (S.guess.w || S.guess).f(T.rx), vsT = fmt(Math.round(vs*100)/100);
+  ui.fb.innerHTML = inti
+    ? `<span class="tag">Kritikal!</span>Lintasan y = ${escapeHtml(SH.src)} ${T.fly ? `melewati ${pt(T.rx, T.y)}` : `jatuh tepat di x = ${fmt(T.rx)}`}, tepat di inti ${E().name}. Kerusakan ×${fmt(KRITIKAL)}.${lemah ? ' Tembakanmu goyah karena waktunya kurang pas.' : ''}`
+    : `<span class="tag">Kena pinggir</span>${cap(projKata())}mu mengenai badan ${E().name}, tapi belum di intinya: saat x = ${fmt(T.rx)} lintasanmu di y = ${vsT}, padahal inti ${T.fly ? `di ${pt(T.rx, T.y)}` : `di kakinya, ${pt(T.rx, 0)} (x = ${fmt(T.rx)} sebagai akar)`}. Tembakan tepat di inti memberi kerusakan ×${fmt(KRITIKAL)}.${lemah ? ' Tembakanmu juga goyah karena waktunya kurang pas.' : ''}`;
+  if (lemah) toast(`${inti ? 'Lintasan tepat' : 'Kena'}, tapi kamu menembak ${SH.grade}. Kerusakan berkurang.`);
   renderHud();
   setTimeout(() => {
     S.shot = null;
@@ -2012,16 +2105,21 @@ function shotHit() {
 function shotMiss() {
   const Kc = K(), T = S.target;
   S.floats.push({ wx: T.x, wy: T.y + 2.4, text: 'Meleset!', t: 0 });
-  const cek = S.shot.cek, ringan = !!(cek && cek.bulat);
-  S.missFb = `<span class="tag">${ringan ? 'Hampir tepat!' : 'Meleset!'} (percobaan ${Kc.attempts})</span>${feedbackJauh(T, S.guess, cek)}`;
-  const tinggi = S.shot.arah < 0;
+  const cek = S.shot.cek, ringan = !!(cek && cek.bulat), ke = S.tembakSoal || 1, habis = ke >= MAKS_TEMBAKAN;
+  catatTembak(cek);
+  S.missFb = `<span class="tag">${ringan ? 'Hampir tepat!' : 'Meleset!'} (tembakan ${ke} dari ${MAKS_TEMBAKAN})</span>${feedbackJauh(T, S.guess, cek)}`;
+  if (habis) {   // tembakan habis: soal ini selesai tanpa kerusakan, contoh lintasan ditunjukkan, lanjut ke serangan berikutnya
+    S.tembakHabis = true;
+    S.missFb += `<br><b>Tembakanmu untuk soal ini habis.</b> Contoh lintasan yang tepat di inti: y = ${contohJauh(T).s}. Coba periksa: saat x = ${fmt(T.rp)} nilainya ${fmt(T.hy)}, dan saat x = ${fmt(T.rx)} nilainya ${fmt(T.y)}.`;
+  }
   S.hindarRingan = ringan;
+  const diBelakang = cek && cek.kontak && (cek.kontak.x - T.x)*(T.x >= Kc.p ? 1 : -1) > 0;
+  const lagi = habis ? `Tembakanmu habis. ${E().name} menyerang!` : `${E().name} menyerang lagi!`;
   if (ringan) toast(`${cap(projKata())}mu goyah karena a dibulatkan. ${E().name} menyerang, tapi cukup 1 soal untuk menghindar.`, 2600); else
-  if (cek && cek.fisik && cek.tangan && cek.kenaSasaran) toast({ atas: `Parabola membuka ke atas: ${projKata()}mu tidak bisa melengkung naik. ${E().name} menyerang lagi!`,
-    tanah: `${cap(projKata())}mu menancap di tanah sebelum sampai. ${E().name} menyerang lagi!`,
-    tinggi: `${cap(projKata())}mu melesat keluar layar dan hilang di langit. ${E().name} menyerang lagi!` }[cek.fisik], 2600); else
-  if (S.shot.gagal) toast(`${cap(projKata())}mu gagal lepas: lintasan harus berawal dari tanganmu di ${pt(T.rp, T.hy)}. ${E().name} menyerang lagi!`, 2600); else
-  toast(`${cap(projKata())}mu terlalu ${tinggi ? 'tinggi' : 'rendah'}: ${E().name} ${tinggi ? 'maju menghindar' : 'mundur menghindar'}. Ia menyerang lagi!`, 2400);
+  if (S.shot.gagal) toast(`${cap(projKata())}mu gagal lepas: lintasan harus berawal dari tanganmu di ${pt(T.rp, T.hy)}. ${lagi}`, 2600); else
+  if (cek && cek.fisik === 'atas') toast(`Parabola membuka ke atas: ${projKata()}mu tidak bisa melengkung naik. ${lagi}`, 2600); else
+  toast({ tanah: diBelakang ? `${cap(projKata())}mu melesat di atas ${E().name}. ${lagi}` : `${cap(projKata())}mu jatuh ke tanah sebelum sampai. ${lagi}`, tebing: `${cap(projKata())}mu menabrak tebing. ${lagi}`,
+    tugu: `${cap(projKata())}mu menabrak tugu batu. ${lagi}` }[S.shot.kontak] || `${cap(projKata())}mu melesat di atas ${E().name}. ${lagi}`, 2400);
   // amukan dengan cakar (Raja sudah membuang busur silangnya): balasan = cakar jarak dekat, bukan proyektil
   setTimeout(() => { S.shot = null; if (S.frenzy && E().frenzy && E().frenzy.cakar) return startAmukCakar(true, ringan); startDodge(); }, 1100);
 }
@@ -2600,7 +2698,7 @@ $('copyBtn').addEventListener('click', () => {
 $('againBtn').addEventListener('click', () => {
   ENEMIES.forEach(En => [...En.attacks, ...(En.frenzy ? En.frenzy.attacks : [])].forEach(Kc => { Kc.attempts = 0; Kc.hintsUsed = 0; Kc.answer = null; Kc.jumpGrade = null; Kc.slashHits = null; }));
   $('doneModal').hidden = true; $('copyBtn').textContent = 'Salin catatan'; $('copyFallback').hidden = true;
-  S.e = 0; S.hp = 100; S.qRight = 0; S.qTotal = 0; S.hindar = null; introEnemy();
+  S.e = 0; S.hp = 100; S.qRight = 0; S.qTotal = 0; S.hindar = null; S.logTembak = []; introEnemy();
 });
 
 /* ---------- Update ---------- */
@@ -2955,6 +3053,52 @@ function drawAxes() {
     path(); ctx.strokeStyle = LT.warna; ctx.lineWidth = 3.5; ctx.setLineDash([9, 6]); ctx.lineDashOffset = -S.t*20; ctx.stroke();
     ctx.restore();
   }
+}
+/* Kelas jauh: tebing penghalang (selalu tampak selama serangan itu) dan kotak badan musuh (garis putus-putus tipis,
+   saat merencanakan dan menembak). Titik sasaran yang sudah ada = inti. */
+function drawTebingJauh() {
+  const Kc = K(); if (!jauh() || !Kc.tebing || Kc.dig || Kc.desak) return;
+  if (!['plan', 'qteJump', 'shoot', 'dodgeIntro', 'dodge', 'atkEnd', 'wait', 'idle'].includes(S.mode) && !S.shot) return;
+  const r = Kc.tebing, x0 = sx(Math.min(r.x0, r.x1)), x1 = sx(Math.max(r.x0, r.x1)), L = Math.min(x0, x1), W = Math.abs(x1 - x0), top = sy(r.y1), g0 = sy(0);
+  ctx.save();
+  ctx.fillStyle = '#5c5662'; ctx.fillRect(L, top, W, g0 - top);
+  ctx.fillStyle = '#7a7484'; ctx.fillRect(L, top, W, Math.max(3, U*0.14));
+  ctx.fillStyle = '#433e4a'; ctx.fillRect(L + W*0.66, top + U*0.18, W*0.34, g0 - top - U*0.18);
+  for (let k = 0.8; k < r.y1; k += 0.9) ctx.fillRect(L + W*0.15, sy(k), W*0.4, Math.max(2, U*0.06));
+  ctx.strokeStyle = '#1a1626'; ctx.lineWidth = 2; ctx.strokeRect(L, top, W, g0 - top);
+  if (['plan', 'qteJump'].includes(S.mode)) {
+    const fs = Math.max(10, Math.round(U*0.28)), t = `tebing y = ${fmt(r.y1)}`;
+    ctx.font = `700 ${fs}px "JetBrains Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(15,29,33,.85)'; ctx.strokeText(t, L + W/2, top - 4); ctx.fillStyle = '#e6dcff'; ctx.fillText(t, L + W/2, top - 4);
+  }
+  ctx.restore();
+}
+function drawKotakMusuh() {
+  if (!jauhTembak() || !S.target || !['plan', 'qteJump', 'shoot'].includes(S.mode)) return;
+  const B = kotakMusuh(S.target), bob = 0;
+  const L = Math.min(sx(B.x0), sx(B.x1)), W = Math.abs(sx(B.x1) - sx(B.x0));
+  const Y = sy(B.y1 + bob), Hh = (B.y1 - B.y0)*U;
+  ctx.save(); ctx.globalAlpha = 0.8 + 0.15*Math.sin(S.t*3); ctx.setLineDash([6, 4]);
+  ctx.strokeStyle = 'rgba(15,29,33,.8)'; ctx.lineWidth = 4; ctx.strokeRect(L, Y, W, Hh);
+  ctx.strokeStyle = '#ffb3a6'; ctx.lineWidth = 2; ctx.strokeRect(L, Y, W, Hh); ctx.restore();
+}
+/* Penanda puncak kelas jauh: lintasan (jejak, contoh, atau proyektil yang sedang terbang) yang keluar dari tepi
+   atas layar ditandai segitiga di tepi atas, dengan tinggi puncaknya. */
+function drawPuncakJauh() {
+  if (!jauhTembak() || !S.target) return;
+  const top = groundY/U - S.camY, Kc = K(), SH = S.shot;
+  const fs = Math.max(11, Math.round(U*0.32));
+  ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
+  const tanda = (x, t, c) => {
+    const X = sx(x), s0 = Math.max(9, U*0.3);
+    ctx.fillStyle = c; ctx.strokeStyle = 'rgba(15,29,33,.85)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(X, 4); ctx.lineTo(X - s0*0.8, 4 + s0); ctx.lineTo(X + s0*0.8, 4 + s0); ctx.closePath(); ctx.stroke(); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.lineWidth = 3; ctx.strokeText(t, X, 6 + s0);
+    ctx.fillStyle = '#ffe9b0'; ctx.fillText(t, X, 6 + s0);
+  };
+  if (SH && SH.pos && !SH.done && SH.pos[1] > top) return tanda(SH.pos[0], `y = ${fmt(Math.round(SH.pos[1]*10)/10)}`, '#e8c040');
+  const LT = lintasanTampil(), P = SH && SH.puncak ? SH.puncak : LT && LT.f ? puncakTembak(LT.f, Kc.p, S.target.x) : null;
+  if (P && P.y > top) tanda(P.x, `puncak y = ${fmt(Math.round(P.y*10)/10)}`, LT && LT.warna === '#7ee07e' ? '#7ee07e' : '#ff8f7c');
 }
 /* Garis batas langit (y = BATAS_ATAS, hanya terlihat di layar yang lebih tinggi) dan penanda saat petualang di atas layar. */
 function drawLangit() {
@@ -3552,9 +3696,9 @@ function frame() {
   ctx.setTransform(dpr*m, 0, 0, dpr, dpr*(S.camT || 0), 0);
   drawRocks(); drawDig();
   ctx.globalAlpha = S.axA; drawAxes(); ctx.globalAlpha = 1;
-  drawBulanWind(); drawGoblin(); drawPlayer(); drawLangit(); drawStorm();
-  ctx.globalAlpha = S.axA; drawClues(); ctx.globalAlpha = 1;
-  drawTanah(); drawProjs(); drawThrown(); drawShots(); drawShot(); drawXbow(); drawGiant(); drawKejutan(); drawPusing(); drawQte(); drawInferno(); drawFx();
+  drawTebingJauh(); drawBulanWind(); drawGoblin(); drawPlayer(); drawLangit(); drawStorm();
+  ctx.globalAlpha = S.axA; drawClues(); drawKotakMusuh(); ctx.globalAlpha = 1;
+  drawTanah(); drawProjs(); drawThrown(); drawShots(); drawShot(); drawPuncakJauh(); drawXbow(); drawGiant(); drawKejutan(); drawPusing(); drawQte(); drawInferno(); drawFx();
   drawLambat();
 }
 /* Bingkai gerak lambat: tepi layar menggelap dan sedikit keunguan selama waktu melambat. */
@@ -3627,13 +3771,14 @@ const KES = (() => {
   return { nilai: KES_NAMA[kunci] ? kunci : KES_NAMA[pilih] ? pilih : 'normal', kunci: !!KES_NAMA[kunci], tulis,
            lolos: 0, ketik: false, salahKetik: 0, jejak: null, sl: null, perluSiap: false };
 })();
-const kesSlider = () => KES.nilai === 'mudah' && !KES.ketik;
+const kesSlider = () => KES.nilai === 'mudah' && !KES.ketik && !jauhTembak();   // kelas jauh: selalu mengetik
 const aksiKata = () => jauhTembak() ? 'menembak' : K().dig ? 'menggali' : 'melompat';
 /* Lintasan yang digambar di arena (lihat drawAxes): saat melompat selalu; saat merencanakan/QTE kecuali Sulit. */
 function lintasanTampil() {
   if (S.mode === 'jump') return S.jump && S.jump.f ? { f: S.jump.f, warna: S.jump.hit ? '#ff8f7c' : '#e8c040' } : null;
   if (S.mode !== 'plan' && S.mode !== 'qteJump') return null;
-  if (KES.nilai === 'sulit') return S.mode === 'plan' && KES.jejak ? { f: KES.jejak, warna: 'rgba(255,143,124,.7)' } : null;
+  if (S.contohF && S.mode === 'plan') return { f: S.contohF, warna: '#7ee07e' };
+  if (KES.nilai === 'sulit' || jauhTembak()) return S.mode === 'plan' && KES.jejak ? { f: KES.jejak, warna: 'rgba(255,143,124,.7)' } : null;
   return S.guess && S.guess.f ? { f: S.guess.f, warna: '#e8c040' } : null;
 }
 
@@ -3730,14 +3875,17 @@ function kesTampilan() {
   const slider = kesSlider(), sasaranTeks = jauhTembak() ? 'tanganmu dan musuh' : 'semua titik';
   $('sliderArea').hidden = !slider; $('ketikArea').hidden = slider; $('fieldSub').hidden = slider;
   const note = $('kesNote');
-  note.innerHTML = slider ? ((window.LEVEL || 1) === 1 && !jauhTembak()
+  note.innerHTML = jauhTembak() ? `<b>Kelas jauh</b> · Lintasan baru terlihat setelah kamu menembak. Kena badan musuh = kerusakan biasa, tepat di inti = kritikal ×${fmt(KRITIKAL)}. Tembakan ${Math.min(MAKS_TEMBAKAN, (S.tembakSoal || 0) + 1)} dari ${MAKS_TEMBAKAN}.${KES.nilai === 'sulit' ? ' Petunjuk hanya 1.' : ''}`
+    : slider ? ((window.LEVEL || 1) === 1 && !jauhTembak()
       ? `<b>Mudah</b> · Geser <b>a</b> sampai lintasan melewati ${sasaranTeks}. Tanda a menentukan arah buka, besarnya menentukan lebar.`
       : `<b>Mudah</b> · Atur letaknya dulu, lalu geser <b>a</b> sampai lintasan melewati ${sasaranTeks}.`)
     : KES.nilai === 'mudah' ? '<b>Giliran mengetik</b> · Dua serangan berhasil dengan slider. Sekarang tulis sendiri fungsinya; lintasan tetap tergambar.'
     : KES.nilai === 'sulit' ? `<b>Sulit</b> · Lintasan baru terlihat setelah kamu ${aksiKata()}. Hitung dari titik-titiknya. Petunjuk hanya 1.`
     : '';
   note.hidden = !note.innerHTML;
-  if (KES.nilai === 'sulit' && !ui.fx.value.trim()) ui.parse.textContent = `Mode Sulit: lintasanmu tidak digambar sebelum kamu ${aksiKata()}.`;
+  if (S.habisSiap) return;
+  if (jauhTembak() && !ui.fx.value.trim()) ui.parse.textContent = 'Kelas jauh: lintasanmu tidak digambar sebelum kamu menembak.';
+  else if (KES.nilai === 'sulit' && !ui.fx.value.trim()) ui.parse.textContent = `Mode Sulit: lintasanmu tidak digambar sebelum kamu ${aksiKata()}.`;
 }
 function kesSetel(v, simpan = true) {
   if (!KES_NAMA[v]) return;
@@ -3757,7 +3905,7 @@ if (KES.kunci) $('kesulitan').title = 'Dikunci guru';
 $('kesulitan').addEventListener('change', e => kesSetel(e.target.value));
 window.__kes = { KES, kesSetel };   // untuk uji otomatis
 /* Sulit: jejak percobaan terakhir hilang begitu fungsinya diubah; teks kosong tetap menyebut mode Sulit. */
-ui.fx.addEventListener('input', () => { KES.jejak = null; if (KES.nilai === 'sulit' && !ui.fx.value.trim()) kesTampilan(); });
+ui.fx.addEventListener('input', () => { KES.jejak = null; if ((KES.nilai === 'sulit' || jauhTembak()) && !ui.fx.value.trim()) kesTampilan(); });
 $('keys').addEventListener('click', () => { KES.jejak = null; });
 
 /* Hasil tiap serangan: hitung bantuan memudar di Mudah, catat cara menyelesaikan untuk catatan pertarungan. */
@@ -3815,6 +3963,8 @@ openDone = function () {
   let s = ` Kesulitan: ${KES_NAMA[KES.nilai]}${KES.kunci ? ' (dikunci guru)' : ''}.`;
   if (n('mudah-slider') || n('mudah-ketik')) s += ` Dengan slider: ${n('mudah-slider')} lintasan, diketik sendiri: ${n('mudah-ketik')}.`;
   if (n('sulit')) s += ` Tanpa grafik (Sulit): ${n('sulit')} lintasan.`;
+  const L = S.logTembak || [], ki = L.filter(t => t.hasil === 'inti').length, kp = L.filter(t => t.hasil === 'pinggir').length;
+  if (L.length) s += ` Tembakan: ${L.length} kali, ${ki} kena inti (kritikal), ${kp} kena pinggir${ki + kp ? `, rata-rata ${fmt(Math.round(L.length/(ki + kp)*10)/10)} tembakan per kena` : ''}.`;
   $('doneSummary').textContent += s;
   return r;
 };
@@ -3844,8 +3994,17 @@ if (PRATINJAU) {
      tapi lintasannya lebih tinggi/rendah (lompat) atau lebih dangkal/dalam (gali). */
   function answerFor(Kc, v) {
     if (jauhTembak()) {   // kelas jauh: akar di pijakan musuh (darat) atau puncak di titik musuh (terbang)
-      const T = sasaran(Kc), d = v === 'benar' ? 0 : v === 'naik' ? 1 : -1;
-      return contohJauh(T, d).s;   // titik tangan tetap; naik = melewati di atas musuh / jatuh di belakangnya
+      const T = sasaran(Kc); if (v === 'benar') return contohJauh(T).s;
+      const hasil = s => { try { const g0 = analyse(s), g = Kc.left ? { f: x => g0.f(-x), a: g0.a, b: -g0.b, c: g0.c } : g0; return cekTembakan(Kc, T, g).kena; } catch (e) { return 'x'; } };
+      if (v === 'pinggir') {   // masih mengenai badan, tapi di luar inti
+        for (let d = 0.25; d <= 4; d += 0.25) for (const sg of [1, -1]) { const s = contohJauh(T, sg*d).s; if (hasil(s) === 'pinggir') return s; }
+        return contohJauh(T).s;
+      }
+      for (let d = 1; d <= 12; d += 0.5) {   // geser sampai lintasan benar-benar meleset dari kotak musuh
+        const s = contohJauh(T, v === 'naik' ? d : -d).s;
+        if (!hasil(s)) return s;
+      }
+      return contohJauh(T, v === 'naik' ? 1 : -1).s;   // titik tangan tetap; naik = melewati di atas musuh / jatuh di belakangnya
     }
     Kc = Kc.w || Kc;   // serangan arah kiri: jawaban dalam koordinat asli
     if (v === 'benar') return fxStr(Kc.A, Kc.B, Kc.C);
@@ -4028,7 +4187,7 @@ if (PRATINJAU) {
       const ket = [kind, FORMS[Kc.kind].name.replace('Bentuk ', ''), Kc.ambush && 'serangan kejutan', Kc.left && 'Raja di kiri', Kc.desak && `desakan ${Kc.desak.L} langkah, lalu serangan punggung`].filter(Boolean).join(' · ');
       const rendah = Kc.desak ? `${L.turun}: sambar` : L.turun;   // desakan terlalu rendah = Sambar Melompat
       return `<div class="pv-atk${fz ? ' fz' : ''}"><div class="t"><b>${judul}</b><small>${escapeHtml(ket)}</small></div>
-        <div class="b"><button class="pv-btn ok pv-act" data-${attr}="${data},benar" aria-label="Lintasan benar">Benar</button><button class="pv-btn bad pv-act" data-${attr}="${data},naik">${L.naik}</button><button class="pv-btn bad pv-act" data-${attr}="${data},turun"${Kc.desak ? ' title="Lompatan terlalu rendah di atas kepala musuh: Sambar Melompat"' : ''}>${rendah}</button></div></div>`;
+        <div class="b"><button class="pv-btn ok pv-act" data-${attr}="${data},benar" aria-label="Lintasan benar">Benar</button><button class="pv-btn bad pv-act" data-${attr}="${data},naik">${L.naik}</button><button class="pv-btn bad pv-act" data-${attr}="${data},turun"${Kc.desak ? ' title="Lompatan terlalu rendah di atas kepala musuh: Sambar Melompat"' : ''}>${rendah}</button>${jauh() && !Kc.dig && !Kc.desak ? `<button class="pv-btn pv-act" data-${attr}="${data},pinggir" title="Kena badan musuh di luar inti: kerusakan biasa">Pinggir</button>` : ''}</div></div>`;
     };
     const T0 = En.throes, akhir = T0 && T0.akhir ? [['kanan', ''], ['kiri', ' (cermin)']].filter(([k]) => T0.akhirSisi && T0.akhirSisi[k])
       .map(([k, c]) => card(T0.akhirSisi[k], 0, true, k, `${escapeHtml(T0.name)} · ${escapeHtml(T0.akhirSisi[k].title)}${c}`, 'akhir')).join('') : '';
@@ -4083,7 +4242,7 @@ if (PRATINJAU) {
       else if (b.dataset.akhir) { const [k, v] = b.dataset.akhir.split(','); playAkhir(k === 'kiri', v); }
       else if (b.dataset.ph) PHASES[b.dataset.ph].run();
       else if (b.dataset.anim) { const [k, f] = b.dataset.anim.split(','); setAnim(k, f === '1'); }
-      else if (b.dataset.hero) { pilihKarakter(b.dataset.hero); const a = pv.hero; buildHero(); if (a) heroAnimLoop(a.slice(10)); }
+      else if (b.dataset.hero) { pilihKarakter(b.dataset.hero); const a = pv.hero; buildHero(); buildPanel(); if (a) heroAnimLoop(a.slice(10)); }
       else if (b.dataset.hanim) heroAnimLoop(b.dataset.hanim);
       else if (b.dataset.hatk) heroAttack(b.dataset.hatk === '1');
     });
