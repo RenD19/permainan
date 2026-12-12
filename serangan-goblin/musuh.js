@@ -37,7 +37,7 @@ MUSUH.push({
   latar: { langit: ['#3b5f6b', '#9cc7b8'], pohon: '#2f5547', tanah: '#4b6b3a' },
   // Ide kunci: besar a. Tiga lompatan dengan a = −0,25 (lebar), −2 (sempit), dan −0,5.
   serangan: [
-    { judul: 'Panah rendah, lompatan landai', bentuk: 'puncak',
+    { judul: 'Panah rendah, lompatan landai', tebing: [3.5, 1.5], bentuk: 'puncak',
       titik: [[1, 0, 'titik pijak (kaki petualang)'], [4, 2.25, 'puncak lompatan'], [7, 0, 'titik mendarat']] }, // y = −0,25(x − 4)² + 2,25
     { judul: 'Panah rapat, lompatan curam', bentuk: 'puncak',
       titik: [[0, 0, 'titik pijak'], [1.5, 4.5, 'puncak lompatan'], [3, 0, 'titik mendarat']] },                     // y = −2(x − 1,5)² + 4,5
@@ -66,7 +66,7 @@ MUSUH.push({
       titik: [[1, 0, 'titik pijak'], [3, 3, 'puncak lompatan'], [5, 0, 'titik mendarat']] },                       // y = −0,75(x − 3)² + 3
     { judul: 'Rune pembalik!', jenis: 'gali', kerusakan: 25, bentuk: 'puncak',
       titik: [[1, 0, 'lubang masuk'], [3, -3, 'titik terdalam'], [5, 0, 'lubang keluar']] },                     // y = 0,75(x − 3)² − 3
-    { judul: 'Gelombang rune merayap', bentuk: 'akar',
+    { judul: 'Gelombang rune merayap', tebing: [1.5, 1.5], bentuk: 'akar',
       titik: [[-1, 0, 'titik pijak'], [5, 0, 'titik mendarat'], [1, 4, 'celah aman']],
       proyektil: [['gelombang', 2], ['bola', 0.5, 'atas'], ['bola', 3.5, 'bawah']] },                             // y = −0,5(x + 1)(x − 5)
   ],
@@ -96,7 +96,7 @@ MUSUH.push({
       titik: [[0, 3, 'titik pijak di atas batu'], [2, 4, 'puncak lompatan'], [5, 1.75, 'batu pendaratan']] },   // y = −0,25(x − 2)² + 4
     { judul: 'Panah kilat', bentuk: 'puncak',
       titik: [[0, 0, 'titik pijak'], [1, 3, 'puncak lompatan'], [2, 0, 'titik mendarat']] },                     // y = −3(x − 1)² + 3
-    { judul: 'Hujan panah pemburu', bentuk: 'puncak',
+    { judul: 'Hujan panah pemburu', tebing: [2.5, 3.5], bentuk: 'puncak',
       titik: [[0, 1, 'titik pijak di atas batu'], [3, 5.5, 'puncak lompatan'], [6, 1, 'batu pendaratan']] },      // y = −0,5(x − 3)² + 5,5
   ],
 });
@@ -132,7 +132,7 @@ MUSUH.push({
   },
   // Ide kunci: tanda a. Bola api (lompat, a < 0) dan Badai Api (gali, a > 0) bergantian.
   serangan: [
-    { judul: 'Bola api beruntun', bentuk: 'puncak',
+    { judul: 'Bola api beruntun', tebing: [2, 1], bentuk: 'puncak',
       titik: [[0, 0, 'titik pijak'], [2, 3, 'puncak lompatan'], [4, 0, 'titik mendarat']] },           // y = −0,75(x − 2)² + 3
     { judul: 'Badai Api!', jenis: 'gali', kerusakan: 30, bentuk: 'akar',
       titik: [[0, 0, 'lubang masuk'], [6, 0, 'lubang keluar'], [2, -2, 'celah di antara batu']] },
