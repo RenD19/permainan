@@ -101,6 +101,17 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-14 · Ekspedisi Pengukur: GIF tiap level dan perbaikan dari rekaman
+
+**Perubahan:** GIF tiap level di `trigonometri/gif/` (direkam lewat kontrol sungguhan). Dari rekaman ditemukan dan diperbaiki: (1) di Belah Persegi pada layar 1180×720, tabel + papan kepingan mendorong tombol Periksa/Lanjut ke luar layar; kini baris tombol menempel di dasar panel dan sel tabel lebih pendek di layar lanskap rendah. (2) Tangga bayangan untuk jawaban salah tertutup rel tangga; kini digeser sejajar sehingga terlihat. (3) Faktor skala soal bayangan dibatasi ≤ 3 agar label segitiga kecil tidak bertumpuk.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Perangkat | Tombol utama selalu terlihat tanpa menggulir panel. | Rekaman Belah selesai sampai akhir di 1180×720; uji ulang 8 level di 4 ukuran tanpa galat. | ✅ |
+| Motivasi/alur | Umpan balik tangga lebih jelas. | Garis merah putus-putus terlihat di samping tangga, dengan teks "kependekan/kepanjangan". Reaksi siswa belum diamati. | ⏳ siswa |
+
+**Pelajaran untuk kerangka:** merekam GIF dengan klik sungguhan menemukan masalah tata letak yang tidak terlihat oleh uji yang mengisi jawaban langsung; untuk layar dengan banyak isi (tabel + papan), uji di tinggi layar 720.
+
 ### 2026-12-10 · Ekspedisi Pengukur tahap 1 (game trigonometri baru, Pulau 1 dan 2)
 
 **Perubahan:** game baru di `trigonometri/` untuk CP Fase E (sin, cos, tan sudut lancip). Pulau 1: Tukang Tangga (TK 0), Tandai Sisinya (TK 1), Uji Pulau 1. Pulau 2: Lab Bayangan (TK 2, perkenalan dengan kalkulator), Pabrik Rasio (TK 3), Detektif Segitiga (TK 4), Belah Persegi/Segitiga (TK 5), Uji Pulau 2. Gerbang 80% antarpulau. Game fungsi kuadrat tidak tersentuh.

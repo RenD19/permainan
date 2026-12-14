@@ -108,7 +108,9 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .petunjuk-isi:empty { display: none; }
 .petunjuk-isi li { margin: 2px 0; }
 .petunjuk-isi li::marker { color: var(--gold); font-family: var(--f-display); }
-.aksi { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: auto; }
+.aksi { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: auto;
+  /* Tetap terlihat di dasar panel walau isinya (tabel + papan) lebih tinggi dari layar. */
+  position: sticky; bottom: -14px; z-index: 2; background: var(--panel); padding: 8px 0 14px; margin-bottom: -14px; }
 
 /* ---------- Matematika ---------- */
 .mat { display: inline-flex; align-items: center; vertical-align: middle; font-weight: 700; }
@@ -169,6 +171,7 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .lab-info td.alfa-sel { color: var(--gold); }
 .lab-info .kunci-sudut { margin-top: 6px; font-size: 15px; color: var(--gold); }
 .tabel-belah td { font-size: 20px; min-width: 64px; height: 50px; }
+@media (max-height: 860px) and (orientation: landscape) { .tabel-belah td { height: 40px; font-size: 17px; padding: 1px 6px; } .tabel-belah th { padding: 2px 6px; } }
 .tabel-belah td.kini { outline: 3px solid var(--gold); outline-offset: -3px; }
 .tabel-belah td.terkunci { color: var(--muted); }
 

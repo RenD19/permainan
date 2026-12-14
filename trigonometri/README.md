@@ -18,6 +18,21 @@ Game memuat huruf dari Google Fonts. Tanpa internet, game tetap jalan dengan hur
 
 **Layar penuh:** ketuk **⛶ Layar penuh** di sebelah "◀ Beranda" pada peta pulau.
 
+## Cuplikan tiap level (GIF)
+
+Lingkaran putih menandai jari siswa. Beberapa cuplikan sengaja memuat satu jawaban salah agar umpan baliknya terlihat.
+
+| Level | Cuplikan |
+|---|---|
+| 1.1 Tukang Tangga: jawaban salah memunculkan tangga bayangan merah (kependekan/kepanjangan), lalu soal bayangan sebangun | ![Tukang Tangga](gif/p1-tangga.gif) |
+| 1.2 Tandai Sisinya: label diseret, depan dan samping tertukar dulu, lalu diperbaiki | ![Tandai Sisinya](gif/p1-tandai.gif) |
+| 1.3 Uji Pulau 1: tanpa petunjuk | ![Uji Pulau 1](gif/p1-uji.gif) |
+| 2.1 Lab Bayangan: seret ke sudut tertentu, kunci sudut, kalkulator (hanya di sini) | ![Lab Bayangan](gif/p2-lab.gif) |
+| 2.2 Pabrik Rasio: ketuk sisi atas lalu bawah; rasio terbalik dibetulkan | ![Pabrik Rasio](gif/p2-pabrik.gif) |
+| 2.3 Detektif Segitiga: bentuk segitiga di petak dari satu rasio, lalu cari rasio lain | ![Detektif Segitiga](gif/p2-detektif.gif) |
+| 2.4 Belah Persegi, Belah Segitiga: potong dengan jari, lalu isi tabel sudut istimewa | ![Belah Persegi, Belah Segitiga](gif/p2-belah.gif) |
+| 2.5 Uji Pulau 2: jawaban salah langsung diberi kunci dan pembahasan | ![Uji Pulau 2](gif/p2-uji.gif) |
+
 ## Alur satu sesi (15–30 menit)
 
 | Pulau | Level | Isi (tugas kecil) | Jenis | Waktu |

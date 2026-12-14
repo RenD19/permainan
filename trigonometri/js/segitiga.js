@@ -145,6 +145,11 @@
     if (c.hantu) {
       var h = c.hantu, awal = h.sisi === 'AB' ? B : C, arah = satuan(awal, h.sisi === 'CA' ? A : h.sisi === 'CB' ? B : A);
       var pj = h.panjang * P.u;
+      // Digeser sejajar ke luar segitiga agar tidak tertutup sisi aslinya (mis. rel tangga).
+      var nrm = { x: -arah.y, y: arah.x };
+      if ((awal.x + arah.x * pj / 2 - pusat.x) * nrm.x + (awal.y + arah.y * pj / 2 - pusat.y) * nrm.y < 0) nrm = { x: -nrm.x, y: -nrm.y };
+      var geser = c.gaya === 'tangga' && h.sisi === 'CA' ? -22 : 26;
+      awal = { x: awal.x + nrm.x * geser, y: awal.y + nrm.y * geser };
       var ujungH = { x: awal.x + arah.x * pj, y: awal.y + arah.y * pj };
       el('line', { x1: awal.x, y1: awal.y, x2: ujungH.x, y2: ujungH.y, 'class': 'hantu' }, g);
       el('circle', { cx: ujungH.x, cy: ujungH.y, r: 8, 'class': 'hantu-titik' }, g);
