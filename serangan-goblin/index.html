@@ -1764,7 +1764,7 @@ function lanjutGiliran() {
    Lintasan tepat = kena; salah = tertangkis di titik pertama yang menyimpang, lalu musuh menyerang lagi.
    Tidak ada lompatan: fungsi kuadrat dipakai untuk menyerang. Pengaturan di karakter.js (tembak, hindar). */
 const projKata = () => SENJ.kataSerang === 'Sihir' ? 'bola sihir' : 'panah';
-const kerusakanBalik = () => Math.max(4, Math.round(K().dmg*(SENJ.hindar.kerusakan ?? 0.34)));
+const kerusakanBalik = () => S.pgHindar ? S.pgHindar.dmg : Math.max(4, Math.round(K().dmg*(SENJ.hindar.kerusakan ?? 0.34)));
 /* ---------- Desakan cakar (serangan jarak dekat) ----------
    Musuh mendekat lalu maju satu langkah tiap soal QTE; petualang mundur satu langkah (benar = selamat,
    salah = tergores, tetap mundur sehingga soal fungsi sama). Setelah terdesak di titik pijak, siswa
@@ -1811,7 +1811,7 @@ function finishDesak(hits) {
     enterPlan();
   }, 800);
 }
-const soalHindar = () => S.hindarRingan ? 1 : SENJ.hindar.soal;   // gagal lepas karena pembulatan: cukup 1 soal
+const soalHindar = () => S.pgHindar ? S.pgHindar.n : S.hindarRingan ? 1 : SENJ.hindar.soal;   // gagal lepas karena pembulatan: cukup 1 soal
 function startDodge() {
   const En = E();
   S.mode = 'dodgeIntro'; bidik();
@@ -1842,7 +1842,7 @@ function finishDodge(hits) {
   S.qRight = (S.qRight || 0) + hits; S.qTotal = (S.qTotal || 0) + n;
   S.hindar = { benar: (S.hindar?.benar || 0) + hits, total: (S.hindar?.total || 0) + n };
   const ringan = S.hindarRingan; S.hindarRingan = false;
-  if (hits === n && S.hp > 0 && !ringan) {
+  if (hits === n && S.hp > 0 && !ringan && !S.pgHindar) {
     const b = SENJ.hindar.bonus || 0;
     S.dodgeBonus += b;
     S.floats.push({ wx: S.pl.x, wy: S.pl.y + 3.2, text: b ? (jauh() ? `Sempurna! Tembakan +${b}` : `Hindaran sempurna! +${b}`) : 'Hindaran sempurna!', t: 0, good: true });
@@ -3979,6 +3979,35 @@ function pgTeksCara() {
 const _teksCaraPg = teksCara;
 teksCara = function () { const r = _teksCaraPg.apply(this, arguments); pgTeksCara(); return r; };
 pgTeksCara();
+/* Pilihan salah (pedang, termasuk gali): lompatan/terowongan salah tetap diputar, tetapi kerusakan otomatis
+   diganti serangan balik musuh yang dihindari lewat QTE hindar, sama seperti kelas jauh setelah meleset.
+   Soal hindar bertambah tiap pilihan salah di serangan yang sama (2, 3, 4) agar menebak tidak gratis;
+   −8 tiap soal salah, tanpa bonus hindaran sempurna. Kelas jauh tetap memakai QTE hindar bawaannya. */
+const PG_HINDAR_RUSAK = 8;
+function pgSalahDipilih() { const P = K().pg, o = P && P.opsi[P.pilih]; return !!(PG.aktif && o && !o.benar && !jauhTembak() && !S.akhir); }
+if (PG.aktif) {
+  const _hitPlayerP = hitPlayer, _afterJumpP = afterJump, _backToPlanP = backToPlan;
+  hitPlayer = function (dmg, msg) {   // selama lompatan salah: tampak terkena, kerusakannya lewat QTE hindar
+    if (S.pgTanpaRusak && S.mode === 'jump') { S.pl.flash = 0.6; S.pl.anim = 'petualang_kena'; S.pl.frame = 0; if (msg) toast(msg); return; }
+    return _hitPlayerP.apply(this, arguments);
+  };
+  ui.ready.addEventListener('click', () => { S.pgTanpaRusak = pgSalahDipilih(); }, true);   // sebelum startJumpQte (terikat langsung)
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && S.mode === 'plan') S.pgTanpaRusak = pgSalahDipilih(); }, true);
+  afterJump = function () {
+    const J = S.jump, Kc = K();
+    if (!S.pgTanpaRusak || !J || J.ok) { S.pgTanpaRusak = false; return _afterJumpP.apply(this, arguments); }
+    S.pgTanpaRusak = false; KES.jejak = J.f; pgMelesetCatat(); kesHasil(false);
+    S.missFb = J.mendarat ? `<span class="tag">Jatuh keras! (percobaan ${Kc.attempts})</span>${feedbackTinggi(Kc, S.guess)}`
+      : `<span class="tag">Pilihan salah! (percobaan ${Kc.attempts})</span>${feedbackFor(Kc.w || Kc, S.guess.w || S.guess)}`;
+    S.mode = 'pgJeda';
+    setTimeout(() => {
+      S.pgHindar = { n: Math.min(4, 1 + (Kc.pgSalah || []).length), dmg: PG_HINDAR_RUSAK };
+      S.pl.x = Kc.p; S.pl.y = Kc.yp; S.pl.anim = 'petualang_idle'; S.pl.dig = null; S.jump = null; S.projs = [];
+      startDodge();
+    }, 900);
+  };
+  backToPlan = function () { S.pgHindar = null; return _backToPlanP.apply(this, arguments); };
+}
 window.__pg = { PG, pgSoal, pgOpsi, pgPilih, pgMeleset, enterPlan: () => enterPlan(), openDone: () => openDone(), journalText: () => journalText() };   // untuk uji otomatis
 
 /* ---------- Mode pratinjau (?pratinjau=1) ----------

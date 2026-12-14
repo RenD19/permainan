@@ -103,6 +103,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-14 · Pilihan salah → serangan balik dengan QTE hindar (pedang, L1 pilihan ganda)
+
+**Perubahan (keputusan j, opsi A dari 3 GIF):** lompatan/terowongan dari pilihan salah tetap diputar dan tampak terkena, tetapi kerusakan otomatis (−25 sampai −30) diganti serangan balik musuh: QTE hindar 2 soal untuk pilihan salah pertama di serangan itu, lalu 3, lalu 4; −8 tiap soal salah; tanpa bonus hindaran sempurna. Pedang kini seragam dengan kelas jauh.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral bila lintasan salah tetap terlihat. | Lompatan salah diputar, jejak merah dan umpan balik tanda a tetap muncul setelah QTE (diuji: lompat dan rune pembalik). | ✅ |
+| Beban kognitif | Naik sedikit (pindah ke hitung lalu kembali). | Umpan balik meleset tampil di panel setelah QTE, tidak hilang. Pengamatan siswa belum ada. | ⏳ siswa |
+| QTE | Porsi naik, ±3 soal tiap salah. | Terukur: soal hindar 2, 3, 4 untuk pilihan salah ke-1, 2, 3. Satu pilihan salah menambah ±8–12 dtk. | ✅ |
+| Motivasi/alur | Naik: ada kesempatan menyelamatkan diri. | Nyawa setelah 1 pilihan salah: 100 (semua benar), 92 (1 salah), dulu 75. Reaksi siswa belum ada. | ⏳ siswa |
+| Siswa lemah vs kuat | Lemah: kerusakan kecil per soal. Kuat: menebak jadi murah. | Menebak semua 3 pengecoh dengan hitung sempurna: 9 soal hindar, 0 kerusakan. Biayanya waktu, bukan nyawa. | ⚠️ risiko menebak |
+| Perangkat | Panel QTE hindar sudah teruji. | Papan 1366×768 dan ponsel 360×670 tanpa galat; GIF di `pilihan-ganda-level1/opsi-salah-pilih/`. | ✅ |
+
+**Risiko yang perlu dipantau:** siswa kuat menebak lalu menghindar sempurna; bandingkan jumlah pilihan salah per serangan di jurnal sebelum dan sesudah. Bila naik, pertimbangkan kerusakan kecil yang tidak bisa dihindari atau bonus tebasan hilang setelah salah pilih.
+**Pelajaran untuk kerangka:** hukuman yang bisa dihindari lewat keterampilan lain (hitung cepat) memindahkan biaya salah konsep menjadi biaya waktu; ukur keduanya.
+
 ### 2026-12-14 · Level 1 pilihan ganda (cabang `claude/project-thread-7680f7`)
 
 **Perubahan:** di Level 1, panel rencana menampilkan pilihan fungsi lintasan sebagai tombol, menggantikan kolom ketik dan slider. Pilihan dibuat otomatis dari titik serangan dalam bentuk soal serangan itu (juga tembakan kelas jauh). Pengecohnya: tanda a terbalik (selalu ada), a dibagi jarak alih-alih jarak kuadrat, pembagian a terbalik, tanda h/akar terbalik, tanda b/c terbalik. Pilihan salah tetap dijalankan (melompat, menggali, menembak), lalu dicoret dan meninggalkan jejak merah. Mudah: 3 pilihan, lintasan pilihan tergambar. Normal: 4 pilihan, lintasan baru terlihat setelah bergerak. Sulit: seperti Normal, petunjuk 1, diacak ulang setelah salah. Catatan pertarungan mencatat jenis kesalahan tiap pilihan salah.
