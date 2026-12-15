@@ -3285,7 +3285,19 @@ function drawTint(anim, frame, x, y, scale, sp, color, alpha, flip = false) {
    Tebasan pedang dan cakar kobold bergiliran dari atas, samping, dan bawah. */
 const JEJAK_WARNA = { pemain: ['#ffffff', '#ffe08a', '#f0a040'], musuh: ['#ffd8c8', '#e04838', '#7a1e22'] };
 const AYUN_GAYA = ['atas', 'samping', 'bawah'];
-const AYUN_SUDUT = { atas: [150, -45, 1], samping: [178, 2, 0.22], bawah: [-150, 55, 0.8] };   // [sudut awal, akhir, pipih vertikal]
+/* Ujung bilah pedang di tiap frame sprite ayunan (piksel 32×32, diukur dari atlas): [bahu x, bahu y, sudut°, jari-jari].
+   Jejak dibangun dari frame 'mulai' sampai frame yang sedang tampil, jadi ujung jejak selalu tepat di ujung pedang.
+   Di antara dua frame titik diinterpolasi melingkari bahu (k = pipih vertikal untuk sapuan samping). */
+const AYUN_UJUNG = {
+  atas: { k: 1, mulai: 1, f: [[16, 20, 163.8, 16.14], [16, 22, 149.6, 16.81], [16, 20, 69.6, 18.67], [16, 22, -39.6, 14.92], [16, 22, -51.7, 12.1]] },
+  samping: { k: 0.25, mulai: 0, f: [[16, 20, -172.6, 15.63], [16, 20, -392.8, 18.45], [16, 21, -367.4, 15.63], [16, 21, -381.2, 16.62], [16, 21, -381.2, 16.62]] },
+  bawah: { k: 1, mulai: 1, f: [[16, 21, -144.1, 17.9], [16, 22, -120.1, 10.98], [16, 21, -31.5, 18.18], [16, 19, 55.9, 18.72], [16, 18, 72.6, 18.34]] },
+};
+function ujungPedang(g, s) {   // titik piksel sprite ujung pedang pada 'frame' kontinu s
+  const D = AYUN_UJUNG[g], n = D.f.length - 1, i = Math.max(0, Math.min(n - 1, Math.floor(s))), u = Math.max(0, Math.min(1, s - i));
+  const a = D.f[i], b = D.f[i + 1], L = (j) => a[j] + (b[j] - a[j])*u, th = L(2)*Math.PI/180;
+  return [L(0) + L(3)*Math.cos(th), Math.min(31.5, L(1) - L(3)*Math.sin(th)*D.k)];
+}
 const CAKAR_SUDUT = { atas: [100, -50, 1], samping: [140, -5, 0.35], bawah: [-100, 50, 0.8] };   // cakar: hanya sisi depan musuh
 const ukuranPiksel = () => Math.max(2, Math.round(U/12));
 function jejakPiksel(pts, cols, tebal) {   // pts: titik layar dari ekor ke ujung
@@ -3300,26 +3312,36 @@ function jejakPiksel(pts, cols, tebal) {   // pts: titik layar dari ekor ke ujun
 function ayunkan() {   // tebasan pedang: pose ayunan + Jejak Piksel, bergiliran atas, samping, bawah
   const pl = S.pl, g = AYUN_GAYA[(S.ayunN = (S.ayunN ?? -1) + 1) % 3];
   const ada = HERO.sprite === 'petualang' || IDX[`${HERO.sprite}_ayun_${g}`];
-  pl.anim = ada ? `petualang_ayun_${g}` : 'petualang_tebas'; pl.frame = ada ? 1 : 0; pl.ft = 0;   // mulai dari frame tahan agar cepat
-  S.jejak.push({ siapa: 'pl', gaya: g, t0: S.t + (ada ? 0.05 : 0), dur: 0.12, pudar: 0.22 });
+  pl.anim = ada ? `petualang_ayun_${g}` : 'petualang_tebas'; pl.frame = 0; pl.ft = 0;
+  if (ada) S.jejak.push({ siapa: 'pl', gaya: g, n: S.ayunN, t0: S.t, pudar: 0.18, selesai: null });
+}
+function jejakPedang(J) {   // jejak dari ujung pedang frame demi frame, ekor mengejar ujung setelah ayunan selesai
+  const pl = S.pl, D = AYUN_UJUNG[J.gaya], akhir = D.f.length - 1;
+  const aktif = pl.anim === `petualang_ayun_${J.gaya}` && S.ayunN === J.n;
+  if (J.selesai === null && (!aktif || pl.frame > akhir)) J.selesai = S.t;
+  let ekor = D.mulai, ujung = aktif ? Math.min(akhir, pl.frame) : akhir;
+  if (J.selesai !== null) { ujung = akhir; ekor = D.mulai + (akhir - D.mulai)*Math.min(1, (S.t - J.selesai)/J.pudar); }
+  if (ujung - ekor < 0.05) return;
+  const sc = U*2/32, dir = pl.face < 0 ? -1 : 1, x0 = sx(pl.x) + 2*sc*dir, y0 = sy(pl.y) + sc;   // sama dengan drawPlayer
+  const P = ukuranPiksel(); let pts = [];
+  for (let i = 0, m = Math.ceil((ujung - ekor)*40); i <= m; i++) { const [px, py] = ujungPedang(J.gaya, ekor + (ujung - ekor)*i/m); pts.push([x0 + dir*(px - 16)*sc, y0 + (py - 32)*sc]); }
+  const rapat = [pts[0]];   // sisipkan titik agar jarak antartitik ≤ setengah piksel jejak (tanpa putus-putus)
+  for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], k = Math.ceil(Math.hypot(bx - ax, by - ay)/(P*0.5)); for (let j = 1; j <= k; j++) rapat.push([ax + (bx - ax)*j/k, ay + (by - ay)*j/k]); }
+  pts = rapat;
+  jejakPiksel(pts, JEJAK_WARNA.pemain, (J.gaya === 'samping' ? 2.4 : 3.2)*sc);
 }
 function drawJejak() {
   if (!S.jejak.length) return;
-  S.jejak = S.jejak.filter(J => S.t - J.t0 < J.dur + J.pudar);
+  S.jejak = S.jejak.filter(J => J.siapa === 'pl' ? !(J.selesai !== null && S.t - J.selesai > J.pudar) : S.t - J.t0 < J.dur + J.pudar);
   ctx.save();
   for (const J of S.jejak) {
+    if (J.siapa === 'pl') { jejakPedang(J); continue; }
     const e = S.t - J.t0; if (e < 0) continue;
     const k = 1 - (1 - Math.min(1, e/J.dur))**2, ujung = k, ekor = e < J.dur ? Math.max(0, k - 0.65) : 0.35 + 0.65*(e - J.dur)/J.pudar;
     if (ujung - ekor < 0.06) continue;
-    const [a0, a1, ry] = (J.siapa === 'pl' ? AYUN_SUDUT : CAKAR_SUDUT)[J.gaya];
-    let cx, cy, dir, r, tebal, jalur, cols;
-    if (J.siapa === 'pl') {
-      const pl = S.pl, sc = U*2/32; dir = pl.face < 0 ? -1 : 1;
-      cx = sx(pl.x) + 2*sc*dir; cy = sy(pl.y) + sc - 12*sc; r = 18*sc; tebal = (J.gaya === 'samping' ? 3.6 : 5)*sc; jalur = [0]; cols = JEJAK_WARNA.pemain;
-    } else {
-      const gb = S.gb, sc = U*2.3*E().scale/32; dir = S.pl.x < GX + gb.off ? -1 : 1;
-      cx = sx(GX + gb.off) + 5*sc*dir; cy = sy(0) + sc - 11*sc; r = 14*sc; tebal = 0.8*sc; jalur = [-5*sc, 0, 5*sc]; cols = JEJAK_WARNA.musuh;
-    }
+    const [a0, a1, ry] = CAKAR_SUDUT[J.gaya];
+    const gb = S.gb, sc = U*2.3*E().scale/32, dir = S.pl.x < GX + gb.off ? -1 : 1;
+    const cx = sx(GX + gb.off) + 5*sc*dir, cy = sy(0) + sc - 11*sc, r = 14*sc, tebal = 0.8*sc, jalur = [-5*sc, 0, 5*sc], cols = JEJAK_WARNA.musuh;
     const n = Math.max(3, Math.ceil(Math.abs(a1 - a0)*Math.PI/180*r*(ujung - ekor)/(ukuranPiksel()*0.5)));
     for (const o of jalur) {
       const pts = [];
