@@ -2403,7 +2403,15 @@ function drawKejutan() {
   const a = Math.max(0, 1 - (t - KJ.beku)/(KJ.akhir - KJ.beku));
   if (t < KJ.tebas + 0.06) { ctx.save(); ctx.fillStyle = `rgba(255,250,230,${0.55*(1 - (t - KJ.beku)/0.2)})`; ctx.fillRect(-Wpx, -Wpx, Wpx*3, Wpx*3); ctx.restore(); }
   const x0 = sx(Kj.xt - 0.4), y0 = sy(Kj.ny), x1 = Kj.jauh ? sx(Kj.px ?? Kj.xt - 0.4) : sx(t < KJ.tebas ? S.pl.x - 0.4 : Kj.xl - 0.4), y1 = y0;   // jejak setinggi leher
-  if (a > 0 && Math.abs(x1 - x0)*a > U*0.3) {   // Jejak Piksel lurus: ekor mengejar ujung saat memudar (tanpa transparansi)
+  if (!Kj.jauh && a > 0) {   // pedang: siluet bayangan petualang di sepanjang terjangan (bukan garis lurus), memudar bersama gerak lambat
+    const pl = S.pl, sc = U*2/32, dir = pl.face < 0 ? -1 : 1, xa = Kj.xt, xb = t < KJ.tebas ? pl.x : Kj.xl;
+    const sp = { img, size: 32, rows: { [pl.anim]: IDX[heroAnim(pl.anim)] } };
+    for (let i = 4; i >= 1; i--) {
+      const xi = xb + (xa - xb)*i/5;
+      if (Math.abs(xi - xb) > 0.15) drawTint(pl.anim, pl.frame, sx(xi) + 2*sc*dir, sy(Kj.yt) + sc, sc, sp, i % 2 ? '#ffe9a8' : '#ffffff', a*(0.62 - 0.12*i), dir < 0);
+    }
+  }
+  if (Kj.jauh && a > 0 && Math.abs(x1 - x0)*a > U*0.3) {   // kelas jauh: jejak piksel lurus di belakang proyektil
     const ek = x1 + (x0 - x1)*a, n = Math.max(2, Math.ceil(Math.abs(x1 - ek)/(ukuranPiksel()*0.5)));
     jejakPiksel(Array.from({ length: n + 1 }, (_, i) => [ek + (x1 - ek)*i/n, y1]), JEJAK_WARNA.pemain, U*0.34);
   }
@@ -3328,7 +3336,13 @@ function jejakPedang(J) {   // jejak dari ujung pedang frame demi frame, ekor me
   const rapat = [pts[0]];   // sisipkan titik agar jarak antartitik ≤ setengah piksel jejak (tanpa putus-putus)
   for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], k = Math.ceil(Math.hypot(bx - ax, by - ay)/(P*0.5)); for (let j = 1; j <= k; j++) rapat.push([ax + (bx - ax)*j/k, ay + (by - ay)*j/k]); }
   pts = rapat;
-  jejakPiksel(pts, JEJAK_WARNA.pemain, (J.gaya === 'samping' ? 2.4 : 3.2)*sc);
+  // siluet bekas tebasan: isi daerah yang disapu bilah, dari ujung ke arah gagang; makin ke ujung sapuan makin lebar dan terang
+  const bx = x0 + dir*(J.gaya === 'samping' ? 0 : 0)*sc, by = y0 + (20.5 - 32)*sc, N = pts.length - 1, cols = JEJAK_WARNA.pemain, snap = v => Math.floor(v/P)*P;
+  for (let i = 0; i <= N; i++) {
+    const u = N ? i/N : 1, [tx, ty] = pts[i], f = 0.12 + 0.33*u, m = Math.max(1, Math.ceil(Math.hypot(tx - bx, ty - by)*f/(P*0.6)));
+    ctx.fillStyle = cols[u > 0.75 ? 0 : u > 0.4 ? 1 : 2];
+    for (let j = 0; j <= m; j++) { const q = 1 - f*j/m; ctx.fillRect(snap(bx + (tx - bx)*q), snap(by + (ty - by)*q), P, P); }
+  }
 }
 function drawJejak() {
   if (!S.jejak.length) return;
