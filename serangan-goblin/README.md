@@ -106,6 +106,16 @@ Pilihan **Kesulitan** di kepala layar (tersimpan di perangkat, `localStorage 'pe
 - **Kunci guru:** buka `serangan-goblin/index.html?level=1&kesulitan=mudah` (atau `normal`/`sulit`). Kunci tersimpan di perangkat itu dan pilihan di kepala layar terkunci 🔒; `?kesulitan=bebas` membukanya.
 - **Catatan pertarungan** menyebut kesulitan dan berapa lintasan diselesaikan dengan slider, diketik sendiri, atau tanpa grafik.
 
+## Bentuk soal: pilihan ganda (Level 1)
+
+`TEKS_LEVEL.bentukSoal = 'pilihan'` (di `musuh.js`) membuat siswa **memilih** fungsi lintasan dari 4 pilihan, bukan mengetik atau menggeser slider. Level lain tetap mengetik. Guru bisa menimpanya lewat URL: `?soal=ketik` (kembali mengetik) atau `?soal=pilihan` (pilihan ganda di level mana pun). Pratinjau guru selalu memakai kolom ketik.
+
+- **Pilihan dibuat otomatis** dari titik-titik serangan, dalam bentuk soal serangan itu (puncak, akar, umum), juga untuk tembakan kelas jauh. Pengecoh berasal dari kesalahan yang umum: tanda a terbalik (bukit ↔ lembah, selalu ada), a dibagi jarak alih-alih jarak kuadrat, pembagian a terbalik, tanda h/akar terbalik, tanda b/c terbalik (bentuk umum). Tiap pengecoh diperiksa benar-benar meleset; jawaban benar selalu tepat satu. Urutan diacak.
+- **Pilihan salah tetap dijalankan:** petualang melompat/menggali/menembak mengikuti pilihan itu. Pedang: kerusakan otomatis diganti serangan balik musuh yang dihindari lewat QTE hindar (keputusan j 2026-12-14): 2 soal untuk pilihan salah pertama di serangan itu, lalu 3, lalu 4, −8 tiap soal salah, tanpa bonus hindaran sempurna. Kelas jauh memakai QTE hindar bawaannya. Setelah itu pilihan dicoret dan jejak merahnya tertinggal di arena bersama umpan balik biasa.
+- **Kesulitan:** Mudah = 3 pilihan, lintasan pilihan langsung tergambar. Normal = 4 pilihan, lintasan baru terlihat setelah bergerak. Sulit = seperti Normal, petunjuk 1, dan setelah salah pilihan diacak ulang tanpa coretan (tidak bisa menang dengan eliminasi).
+- Di Mac: tombol 1–4 atau A–D memilih, Enter melompat.
+- **Catatan pertarungan** mencatat jumlah pilihan salah dan jenis kesalahannya (mis. "tanda a terbalik 2×"), juga per serangan di teks yang disalin.
+
 ## Mode pratinjau (untuk guru)
 
 Buka `index.html?pratinjau=1` (atau tautan kecil **Pratinjau musuh** di bawah layar pilihan level) untuk memeriksa aksi tiap musuh tanpa bermain dari awal. Gabungkan dengan level: `?level=2&pratinjau=1`, dan pilih musuh langsung dengan `&musuh=<id>` (misalnya `&musuh=kobold-raja`).

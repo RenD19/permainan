@@ -21,6 +21,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Kelas jauh** (busur/tongkat, terbuka setelah Griffin): **QTE hindar** 3 soal → **tulis fungsi** lintasan proyektil dari tangan (x₀, y₀ + 1) ke sasaran (akar di kaki musuh darat, atau titik indikator musuh terbang) → QTE tembak. Sejak 2026-12-12 tembakan dinilai dengan **kotak musuh** (hitbox) dan benda padat (tanah, tugu batu, tebing penghalang di 9 serangan): kena inti (±0,25 dari sasaran) = kritikal ×1,5, kena badan = pinggir; paling banyak 3 tembakan per soal, lalu contoh lintasan dan soal berikutnya; lintasan baru tampil setelah menembak (tanpa slider), tanpa batas tinggi (penanda puncak di tepi atas). Saat bos memakai skill area, kelas jauh menggali seperti pedang lalu serangan kejutan (PR #28). Saat terdesak cakar kobold (desakan), kelas jauh melompati musuh ke titik cerminan seperti pedang, lalu berbalik dan menembak punggungnya lewat 4 soal QTE. Saat amukan Raja Kobold, tembakan meleset dibalas cakar jarak dekat (2 soal mundur), dan serangan kejutan terakhir berupa tembakan ke leher.
 - **QTE hitung cepat:** bilangan negatif, satu soal per operasi + − × :, angka naik per level (L1 × sampai 5, L2 sampai 9, L3 sampai 12). Sengaja bukan soal kuadrat.
 - **Kesulitan** (PR #32): Mudah = slider per bentuk soal (L1 hanya a) dengan bantuan memudar ke mengetik; Normal = lintasan tergambar saat mengetik; Sulit = lintasan hanya tampil setelah melompat/menembak + jejak percobaan terakhir, petunjuk 1. Kunci guru `?kesulitan=`.
+- **Bentuk soal Level 1** (2026-12-14): pilihan ganda. Siswa memilih fungsi lintasan dari 4 pilihan (Mudah 3, lintasan tergambar; Sulit diacak ulang setelah salah). Pengecoh dari kesalahan umum (tanda a selalu ada). Pilihan salah tetap dijalankan dan dicoret. `?soal=ketik` kembali mengetik. Level 2 dan 3 tetap mengetik.
 - **Dukungan:** 3 petunjuk bertahap per serangan (petunjuk 1 memuat kalimat ide kunci), kartu "Ide kunci level ini", umpan balik meleset (nilai fungsi di x sasaran, arah musuh menghindar), mode santai, pratinjau guru `?pratinjau=1`.
 - **Hukuman:** ritual pemulihan bos (pedang) **bertingkat**: tiap jawaban benar mengurangi pemulihan (Kepala Goblin 0/1/2 benar = +12/+8/+4, 3 benar patah). **Checkpoint bos** tiap level di 50% (Raja Kobold dan Griffin: awal amukan/mengudara; Kepala Goblin: 50% nyawa); tumbang sebelum checkpoint tetap reset penuh, musuh biasa reset penuh.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
@@ -102,6 +103,91 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-16 · Penggabungan PR #43–#47 (interaksi antar fitur)
+
+**Perubahan:** lima PR digabung sekaligus. Titik temu yang perlu diputuskan: kelas jauh di Level 1 pilihan ganda (#44 × #45). Aturan #44 dipakai: lintasan kelas jauh tidak digambar sebelum menembak, juga di Mudah pilihan ganda (teks Mudah kelas jauh jadi "Substitusi titik-titiknya…"), batas 3 tembakan dan kritikal tetap tampil di catatan. Pengecoh tetap dinilai dengan `cekTembakan` baru (hitbox), jadi pengecoh yang kebetulan kena pinggir tidak dipakai. Jejak Piksel (#46) digambar bersama tebing dan kotak musuh (#44).
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Tetap: tiap PR sudah dievaluasi sendiri. | Playwright: pemanah Normal 3 pilihan salah → panel contoh hijau → serangan 2 pilihan benar kena inti; penyihir Mudah benar kena inti; pedang Sulit salah lalu benar. | ✅ |
+| Beban kognitif | Kelas jauh Mudah sedikit lebih berat (tanpa gambar lintasan). | Sesuai aturan #44; belum diamati pada siswa. | ⏳ siswa |
+| Lainnya | Risiko macet di titik temu. | Ditemukan dan diperbaiki: setelah tembakan ke-3 meleset di pilihan ganda, tombol "Serangan berikutnya" terkunci (pengatur pilihan ganda menonaktifkannya). | ✅ diperbaiki |
+
+**Pelajaran untuk kerangka:** saat beberapa PR menyentuh alur giliran yang sama, uji kombinasi kelas × bentuk soal × kesulitan setelah digabung, bukan hanya tiap PR sendiri.
+
+### 2026-12-16 · Refaktor ringan: batas piksel kanvas, latar disimpan, gambar 30 fps saat tenang
+
+Perubahan teknis tanpa perubahan soal, waktu QTE, atau kerusakan. Kanvas dibatasi ±1,2 juta piksel (`MAKS_PIKSEL`), latar langit dan medan disimpan di kanvas cadangan (`lapisLatar`), dan saat mode tenang (`intro`, `plan`, `done`, `defeat`) arena digambar 30 kali per detik sementara `update()` tetap jalan tiap frame.
+
+| Prediksi | Hasil | Status |
+|---|---|---|
+| Beban kognitif, ide kunci, siswa lemah/kuat: tidak berubah | Tangkapan layar sebelum/sesudah identik selain fase animasi (L1–L3, 360×670 dan 1366×768, termasuk kamera bawah tanah dan geser arena Desakan Cakar) | ✅ |
+| QTE: jendela waktu tetap; di papan jeda frame terburuk turun 34 → 17 ms | Papan 1366×768 kerapatan 2,81, CPU 4× lambat: 41 → 60 fps, jeda terburuk 33 → 17 ms | ✅ (headless) |
+| vivo Y21: prosesor lebih santai saat siswa mengetik | 360×670, CPU 6× lambat, mode plan: sibuk 56% → 23%; saat bertarung (gambar penuh) 56% → 47% | ✅ (headless) |
+| Papan pintar 60 fps, gambar sedikit kurang tajam | Kanvas 1796×1114 → 1391×863, piksel sprite tetap kotak | ✅ / ⏳ ketajaman teks dari bangku belakang |
+| Risiko latar tertinggal saat kamera bergeser | Kunci lapis memuat posisi kamera, camY, ukuran, musuh; gali Dukun dan geser arena cocok dengan versi lama | ✅ |
+| Hasil di perangkat asli | Headless memakai raster perangkat lunak, bukan GPU | ⏳ coba di Smartboard dan vivo Y21 |
+
+### 2026-12-15 · Jejak Piksel + tebasan dari atas, samping, bawah
+
+**Perubahan:** garis lurus tebasan diganti Jejak Piksel (jejak berpiksel kasar 3 warna, tanpa transparansi). Tebasan pedang di QTE serang kini bergiliran atas → samping → bawah dengan pose ayunan baru (baris atlas `<sprite>_ayun_atas|samping|bawah` untuk petualang dan putri pedang). Cakar kobold saat Desakan Cakar mendapat jejak merah 3 jalur yang juga bergiliran arah. Garis leher serangan kejutan terakhir memakai jejak piksel lurus. Titik garis lurus bawaan di sprite tebas dan cakar kobold dihapus. Soal, waktu, dan kerusakan tidak berubah.
+
+| Dimensi | Prediksi (briefing sebelum kode) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral: hanya visual. | Tidak ada kode soal/lintasan yang disentuh. | ✅ |
+| Beban kognitif | Naik sedikit sekali; jejak tidak menutupi tombol atau panel. | Jejak hanya di arena dekat petualang, hilang ±0,34 dtk; angka −6 di atas musuh tidak tertutup (1366×768 dan 360×670). | ✅ |
+| QTE | Waktu tidak berubah; animasi tetap di dalam jeda 0,9 dtk. | Ayunan 5 frame × 18 fps ≈ 0,28 dtk, jejak selesai ≈ 0,39 dtk setelah jawaban, jauh di bawah jeda 0,9 dtk. | ✅ |
+| Motivasi/alur | Naik: 4 tebasan beruntun tidak terlihat sama. | Playthrough otomatis: 4 tebasan = atas, samping, bawah, atas. Rasa "beragam" belum ditanyakan ke siswa. | ⏳ |
+| Siswa lemah vs kuat | Sama; tebasan meleset juga memakai ayunan. | Meleset memakai `ayunkan()` yang sama, musuh menghindar seperti sebelumnya. | ✅ |
+| Perangkat | Ringan untuk vivo Y21; ukuran piksel ikut satuan arena. | Kotak piksel = max(2, U/12) px; di 360×670 jejak tipis (2 px) tetapi terbaca. FPS di vivo Y21 asli belum diukur. | ⚠️ |
+
+**Risiko yang perlu dipantau:** jejak cakar merah menimpa petualang saat mundur (bisa terbaca "kena" padahal jawaban benar); karakter pedang baru tanpa baris ayunan jatuh ke tebasan lama.
+**Cara mengukur berikutnya:** uji di vivo Y21 dan Smartboard asli (FPS, keterbacaan); saat uji kelas tanya apakah siswa membedakan cakar "kena" dan "luput".
+**Pelajaran untuk kerangka:** efek visual yang berulang (4 tebasan per giliran) perlu variasi terjadwal; ukur durasi animasi terhadap jeda soal QTE sebelum menambah frame.
+
+### 2026-12-14 · Ekspedisi Pengukur: GIF tiap level dan perbaikan dari rekaman
+
+**Perubahan:** GIF tiap level di `trigonometri/gif/` (direkam lewat kontrol sungguhan). Dari rekaman ditemukan dan diperbaiki: (1) di Belah Persegi pada layar 1180×720, tabel + papan kepingan mendorong tombol Periksa/Lanjut ke luar layar; kini baris tombol menempel di dasar panel dan sel tabel lebih pendek di layar lanskap rendah. (2) Tangga bayangan untuk jawaban salah tertutup rel tangga; kini digeser sejajar sehingga terlihat. (3) Faktor skala soal bayangan dibatasi ≤ 3 agar label segitiga kecil tidak bertumpuk.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Perangkat | Tombol utama selalu terlihat tanpa menggulir panel. | Rekaman Belah selesai sampai akhir di 1180×720; uji ulang 8 level di 4 ukuran tanpa galat. | ✅ |
+| Motivasi/alur | Umpan balik tangga lebih jelas. | Garis merah putus-putus terlihat di samping tangga, dengan teks "kependekan/kepanjangan". Reaksi siswa belum diamati. | ⏳ siswa |
+
+**Pelajaran untuk kerangka:** merekam GIF dengan klik sungguhan menemukan masalah tata letak yang tidak terlihat oleh uji yang mengisi jawaban langsung; untuk layar dengan banyak isi (tabel + papan), uji di tinggi layar 720.
+
+### 2026-12-14 · Pilihan salah → serangan balik dengan QTE hindar (pedang, L1 pilihan ganda)
+
+**Perubahan (keputusan j, opsi A dari 3 GIF):** lompatan/terowongan dari pilihan salah tetap diputar dan tampak terkena, tetapi kerusakan otomatis (−25 sampai −30) diganti serangan balik musuh: QTE hindar 2 soal untuk pilihan salah pertama di serangan itu, lalu 3, lalu 4; −8 tiap soal salah; tanpa bonus hindaran sempurna. Pedang kini seragam dengan kelas jauh.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral bila lintasan salah tetap terlihat. | Lompatan salah diputar, jejak merah dan umpan balik tanda a tetap muncul setelah QTE (diuji: lompat dan rune pembalik). | ✅ |
+| Beban kognitif | Naik sedikit (pindah ke hitung lalu kembali). | Umpan balik meleset tampil di panel setelah QTE, tidak hilang. Pengamatan siswa belum ada. | ⏳ siswa |
+| QTE | Porsi naik, ±3 soal tiap salah. | Terukur: soal hindar 2, 3, 4 untuk pilihan salah ke-1, 2, 3. Satu pilihan salah menambah ±8–12 dtk. | ✅ |
+| Motivasi/alur | Naik: ada kesempatan menyelamatkan diri. | Nyawa setelah 1 pilihan salah: 100 (semua benar), 92 (1 salah), dulu 75. Reaksi siswa belum ada. | ⏳ siswa |
+| Siswa lemah vs kuat | Lemah: kerusakan kecil per soal. Kuat: menebak jadi murah. | Menebak semua 3 pengecoh dengan hitung sempurna: 9 soal hindar, 0 kerusakan. Biayanya waktu, bukan nyawa. | ⚠️ risiko menebak |
+| Perangkat | Panel QTE hindar sudah teruji. | Papan 1366×768 dan ponsel 360×670 tanpa galat; GIF di `pilihan-ganda-level1/opsi-salah-pilih/`. | ✅ |
+
+**Risiko yang perlu dipantau:** siswa kuat menebak lalu menghindar sempurna; bandingkan jumlah pilihan salah per serangan di jurnal sebelum dan sesudah. Bila naik, pertimbangkan kerusakan kecil yang tidak bisa dihindari atau bonus tebasan hilang setelah salah pilih.
+**Pelajaran untuk kerangka:** hukuman yang bisa dihindari lewat keterampilan lain (hitung cepat) memindahkan biaya salah konsep menjadi biaya waktu; ukur keduanya.
+
+### 2026-12-14 · Level 1 pilihan ganda (cabang `claude/project-thread-7680f7`)
+
+**Perubahan:** di Level 1, panel rencana menampilkan pilihan fungsi lintasan sebagai tombol, menggantikan kolom ketik dan slider. Pilihan dibuat otomatis dari titik serangan dalam bentuk soal serangan itu (juga tembakan kelas jauh). Pengecohnya: tanda a terbalik (selalu ada), a dibagi jarak alih-alih jarak kuadrat, pembagian a terbalik, tanda h/akar terbalik, tanda b/c terbalik. Pilihan salah tetap dijalankan (melompat, menggali, menembak), lalu dicoret dan meninggalkan jejak merah. Mudah: 3 pilihan, lintasan pilihan tergambar. Normal: 4 pilihan, lintasan baru terlihat setelah bergerak. Sulit: seperti Normal, petunjuk 1, diacak ulang setelah salah. Catatan pertarungan mencatat jenis kesalahan tiap pilihan salah.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan L1 bila pengecohnya tepat (tanda dan besar a). | Uji Playwright: 13 serangan × 3 kesulitan × 3 kelas (pedang, busur, tongkat) = 117 soal, semuanya tepat satu jawaban benar, setiap pengecoh dinilai meleset oleh penilaian mesin yang sama (lompatan: koefisien; tembakan: `cekTembakan`, bukan sekadar pembulatan). Pengecoh tanda a ada di 117 dari 117 soal; memilihnya memberi umpan balik "Grafikmu terbuka ke atas karena a positif…" (lompat) atau "…terbuka ke bawah… terowongan" (rune pembalik). Apakah siswa memakai ide kunci atau hanya mengeliminasi: belum diamati. | ⏳ siswa |
+| Beban kognitif | Turun: tanpa sintaks ketikan. | Satu giliran kini 2 ketukan (pilihan, siap) dibanding ±15–25 ketukan tombol untuk `-0,25(x-4)^2+2,25`. Tidak ada pesan galat sintaks lagi di L1. Pemahaman siswa belum diamati. | ✅ / ⏳ siswa |
+| QTE | Tidak berubah. | QTE lompat/tembak/tebas/hindar memakai jalur yang sama (`startJumpQte`); playthrough salah → benar berakhir di QTE tebas (pedang) dan hindar (busur). | ✅ |
+| Motivasi/alur | Naik, giliran lebih cepat; salah tetap mahal (terkena). | Pilihan salah tetap kena 25–30 nyawa seperti dulu. Waktu giliran siswa belum diukur. | ⏳ siswa |
+| Siswa lemah vs kuat | Lemah: lolos tanpa macet sintaks. Kuat: risiko bosan/eliminasi; Sulit diacak ulang. | Sulit: setelah salah, coretan hilang dan pilihan diacak (diuji). Normal masih bisa dieliminasi sampai 3 kali salah (−75 nyawa, jadi tumbang sebelum mencoba semua di musuh kedua). | ⚠️ |
+| Perangkat | 4 tombol muat di vivo 360×670 tanpa gulir, besar di papan 1366. | Papan 1366×768 (`papan=1`), 1180×740, 1024×680, 820×1080, 768×940: tanpa gulir, tombol 44–50 px, rumus tidak terpotong. vivo 360×670: halaman memang sudah bergulir di mode ketik (1069 px Normal, 1177 Mudah); pilihan ganda 1173 (Normal, +104) dan 1123 (Mudah, −54). Tombol 40 px. GIF di `pilihan-ganda-level1/`. | ⚠️ |
+
+**Risiko yang perlu dipantau:** (1) eliminasi di Normal: hitung di kelas berapa siswa yang menang di percobaan ke-3 atau ke-4; (2) siswa tidak lagi berlatih menulis rumus di L1, jadi perhatikan apakah lompatan ke L2 (mengetik bentuk akar) terasa terlalu jauh. Bila ya, pertimbangkan pilihan ganda di serangan awal tiap musuh lalu mengetik di serangan terakhir; (3) di Mudah, lintasan pilihan yang tergambar membuat soal bisa dijawab hanya dengan melihat grafik.
+**Pelajaran untuk kerangka:** pengecoh pilihan ganda harus dinilai dengan penilaian mesin yang sama dengan jawaban siswa, karena kesalahan umum kadang kebetulan menghasilkan jawaban benar (mis. "a dibagi jarak" sama dengan a benar bila jarak titik ke puncak 1) atau lolos sebagai pembulatan di kelas jauh.
+
 ### 2026-12-12 · Kelas jauh: kotak musuh, tebing penghalang, skor inti/pinggir, 3 tembakan
 
 **Perubahan:** tembakan ditelusuri titik demi titik; benda pertama yang disentuh menentukan hasil (kotak badan musuh 0,8 × 1,9 dikali skala = kena; tanah, tugu batu, tebing = berhenti). Kena inti (nilai fungsi di x musuh ±0,25 dari sasaran) = kritikal ×1,5, kena badan di luar inti = kerusakan biasa. Paling banyak 3 tembakan per soal; tembakan ketiga meleset → contoh lintasan hijau → soal berikutnya tanpa QTE hindar tambahan. Lintasan kelas jauh baru digambar setelah menembak di semua tingkat (slider Mudah tidak dipakai). Tidak ada batas tinggi; penanda puncak di tepi atas. Tebing penghalang di 1 serangan per musuh (pilihan yang direkomendasikan; Prajurit Kobold tidak, jaraknya hanya 2 satuan). Syarat tangan (0,05), a < 0, dan "Hampir tepat" dari PR #42 tetap.
@@ -118,6 +204,21 @@ Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset ·
 **Risiko yang perlu dipantau:** kena pinggir terlalu mudah bagi penebak (ukur persentase pinggir vs inti dari catatan akhir atau `window.__tembak()`); siswa Mudah yang memilih kelas jauh tanpa slider; giliran panjang bila 3 tembakan meleset (±9 soal hindar).
 **Cara mengukur berikutnya:** di kelas, catat rata-rata tembakan per kena dan rasio inti : pinggir per siswa; bandingkan tembakan pertama vs ketiga. Bila pinggir dominan setelah banyak percobaan, perkecil kotak atau kurangi kerusakan pinggir.
 **Pelajaran untuk kerangka:** saat aturan kena dilonggarkan, ukur "indeks tebakan" pada keluarga jawaban yang sudah benar di titik wajib (tangan), bukan seluruh ruang fungsi. Rintangan hanya menekan tebakan bila keluarga jawaban dari petunjuk juga harus disesuaikan.
+
+### 2026-12-10 · Ekspedisi Pengukur tahap 1 (game trigonometri baru, Pulau 1 dan 2)
+
+**Perubahan:** game baru di `trigonometri/` untuk CP Fase E (sin, cos, tan sudut lancip). Pulau 1: Tukang Tangga (TK 0), Tandai Sisinya (TK 1), Uji Pulau 1. Pulau 2: Lab Bayangan (TK 2, perkenalan dengan kalkulator), Pabrik Rasio (TK 3), Detektif Segitiga (TK 4), Belah Persegi/Segitiga (TK 5), Uji Pulau 2. Gerbang 80% antarpulau. Game fungsi kuadrat tidak tersentuh.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan TK 0–5: rasio dibangun dengan menyeret/mengetuk sisi, bukan pilihan ganda. | Playwright menyelesaikan 8 level lewat kontrol sungguhan (seret titik, ketuk sisi, label, potong, kepingan). Jawaban salah memunculkan diagnosis spesifik: rasio terbalik, depan/samping tertukar, menjumlahkan sisi tanpa kuadrat, desimal untuk nilai eksak. | ✅ |
+| Beban kognitif | Sedang: satu cara menjawab per langkah. | Setiap langkah hanya punya satu kontrol aktif. Belum diamati pada siswa. | ⏳ siswa |
+| Motivasi/alur | Level 3–6 menit, bintang, kartu, ringkasan sesi. | Jumlah langkah: Tangga 6, Tandai 6, Uji 1 6, Lab 7, Pabrik 6, Detektif 8, Belah 13, Uji 2 8. Durasi nyata per level belum diukur. Belah (13 langkah) paling berisiko melewati 6 menit. | ⏳ siswa |
+| Siswa lemah vs kuat | Lemah: 3 petunjuk, 3 kesempatan, pembahasan. Kuat: soal acak, segitiga diputar, bentuk akar. | Sesuai. Ujian memberi saran level yang perlu diulang berdasarkan TK yang salah. | ✅ |
+| Perangkat | Sentuh di iPad, laptop, smartboard 1366 tanpa papan ketik. | Tanpa galat di 1366×768, 1180×820, 820×1180, 360×670. Emulasi smartboard (Android, layar 1920, sentuh): lebar tata letak 1366, seret label, seret titik, dan potong dengan sentuhan berhasil; kalkulator hilang di latihan. | ⚠️ perlu dicoba di smartboard asli |
+
+**Risiko yang perlu dipantau:** di emulasi Chrome, ketukan pertama sesudah menyeret di area `touch-action: none` kadang tidak menjadi klik (juga terjadi di halaman kosong tanpa skrip game, jadi kemungkinan artefak emulasi). Bila di smartboard asli tombol Periksa terasa perlu diketuk dua kali setelah menyeret, ini penyebabnya.
+**Pelajaran untuk kerangka:** untuk game berbasis seret, uji juga ketukan tombol sesudah menyeret di perangkat sentuh asli, bukan hanya seretnya.
 
 ### 2026-12-10 · Validasi tembakan kelas jauh (Tahap 1 dari evaluasi 2026-12-06)
 
@@ -437,6 +538,7 @@ Briefing (desain) diposting di thread sebelum mengode; desain slider a, b, c dar
 
 ## Pelajaran yang sudah terkumpul
 
+- Untuk kinerja, ukur dulu di mana waktunya habis: di game ini JavaScript hanya 5–6% waktu frame, sisanya menggambar piksel, jadi yang menolong adalah jumlah piksel dan frekuensi gambar, bukan memecah kode. Ukur dengan CPU diperlambat (vivo 6×, papan 4×) dan catat bahwa headless tidak memakai GPU. *(refaktor ringan)*
 - Fitur yang bergantung pada posisi (sisi kiri/kanan) harus dicek terhadap alur nyata: dengan jumlah terjangan genap Raja selalu kembali ke kanan, jadi versi cermin tidak muncul tanpa mengubah jumlah terjangan. *(sapuan cermin)*
 - Perubahan kecepatan waktu (gerak lambat) mengubah jendela QTE dalam detik nyata walaupun angka di data sama; selalu hitung ulang dalam detik nyata. *(gerak lambat)*
 - Aturan yang bergantung pada "tepi layar" harus memakai koordinat dunia tetap (misalnya batas y = 8), karena tepi atas arena berbeda per perangkat (≈7,9 di ponsel dan papan pintar). *(PR #30)*
@@ -448,5 +550,6 @@ Briefing (desain) diposting di thread sebelum mengode; desain slider a, b, c dar
 - Fitur yang menyembunyikan informasi (titik "?") harus dicek di semua tempat yang bisa membocorkannya: petunjuk otomatis, umpan balik, lintasan yang tergambar, legenda yang menutupi titik. *(Desakan Cakar)*
 - Sprite proyektil harus dicerminkan (bukan hanya diputar) saat bergerak ke arah sebaliknya; uji kedua arah setiap kali alur membalik posisi pemain atau musuh. *(lompatan kelas jauh)*
 - Penilaian titik saja (f(x₁) = y₁, f(x₂) = y₂) tidak cukup: tambahkan syarat bentuk/fisik dan tampilkan nilai tepat (pecahan), lalu bedakan hukuman salah pembulatan dari salah konsep. *(validasi tembakan jauh)*
+- Pengecoh pilihan ganda dinilai dengan penilaian mesin yang sama dengan jawaban siswa, dan diuji untuk semua serangan, kesulitan, dan kelas; kesalahan umum bisa kebetulan menghasilkan jawaban benar. *(pilihan ganda L1)*
 - Aturan kena yang dilonggarkan (hitbox) perlu indeks tebakan: lebar jendela kena ÷ jendela inti, dan peluang penebak dalam batas percobaan, dihitung pada jawaban yang sudah memenuhi titik wajib. *(hitbox kelas jauh)*
 - Untuk fitur yang mengganti cara menjawab (slider, pilihan): uji bahwa jawaban benar bisa dicapai lewat kontrol baru di semua bentuk soal (pecahan, cermin kiri, kelas jauh), bukan hanya bahwa UI-nya tampil. *(PR #32)*
