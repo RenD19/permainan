@@ -103,6 +103,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-15 · Jejak Piksel + tebasan dari atas, samping, bawah
+
+**Perubahan:** garis lurus tebasan diganti Jejak Piksel (jejak berpiksel kasar 3 warna, tanpa transparansi). Tebasan pedang di QTE serang kini bergiliran atas → samping → bawah dengan pose ayunan baru (baris atlas `<sprite>_ayun_atas|samping|bawah` untuk petualang dan putri pedang). Cakar kobold saat Desakan Cakar mendapat jejak merah 3 jalur yang juga bergiliran arah. Garis leher serangan kejutan terakhir memakai jejak piksel lurus. Titik garis lurus bawaan di sprite tebas dan cakar kobold dihapus. Soal, waktu, dan kerusakan tidak berubah.
+
+| Dimensi | Prediksi (briefing sebelum kode) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral: hanya visual. | Tidak ada kode soal/lintasan yang disentuh. | ✅ |
+| Beban kognitif | Naik sedikit sekali; jejak tidak menutupi tombol atau panel. | Jejak hanya di arena dekat petualang, hilang ±0,34 dtk; angka −6 di atas musuh tidak tertutup (1366×768 dan 360×670). | ✅ |
+| QTE | Waktu tidak berubah; animasi tetap di dalam jeda 0,9 dtk. | Ayunan 5 frame × 18 fps ≈ 0,28 dtk, jejak selesai ≈ 0,39 dtk setelah jawaban, jauh di bawah jeda 0,9 dtk. | ✅ |
+| Motivasi/alur | Naik: 4 tebasan beruntun tidak terlihat sama. | Playthrough otomatis: 4 tebasan = atas, samping, bawah, atas. Rasa "beragam" belum ditanyakan ke siswa. | ⏳ |
+| Siswa lemah vs kuat | Sama; tebasan meleset juga memakai ayunan. | Meleset memakai `ayunkan()` yang sama, musuh menghindar seperti sebelumnya. | ✅ |
+| Perangkat | Ringan untuk vivo Y21; ukuran piksel ikut satuan arena. | Kotak piksel = max(2, U/12) px; di 360×670 jejak tipis (2 px) tetapi terbaca. FPS di vivo Y21 asli belum diukur. | ⚠️ |
+
+**Risiko yang perlu dipantau:** jejak cakar merah menimpa petualang saat mundur (bisa terbaca "kena" padahal jawaban benar); karakter pedang baru tanpa baris ayunan jatuh ke tebasan lama.
+**Cara mengukur berikutnya:** uji di vivo Y21 dan Smartboard asli (FPS, keterbacaan); saat uji kelas tanya apakah siswa membedakan cakar "kena" dan "luput".
+**Pelajaran untuk kerangka:** efek visual yang berulang (4 tebasan per giliran) perlu variasi terjadwal; ukur durasi animasi terhadap jeda soal QTE sebelum menambah frame.
+
 ### 2026-12-14 · Pilihan salah → serangan balik dengan QTE hindar (pedang, L1 pilihan ganda)
 
 **Perubahan (keputusan j, opsi A dari 3 GIF):** lompatan/terowongan dari pilihan salah tetap diputar dan tampak terkena, tetapi kerusakan otomatis (−25 sampai −30) diganti serangan balik musuh: QTE hindar 2 soal untuk pilihan salah pertama di serangan itu, lalu 3, lalu 4; −8 tiap soal salah; tanpa bonus hindaran sempurna. Pedang kini seragam dengan kelas jauh.
