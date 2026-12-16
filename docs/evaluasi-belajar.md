@@ -102,6 +102,19 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-16 · Refaktor ringan: batas piksel kanvas, latar disimpan, gambar 30 fps saat tenang
+
+Perubahan teknis tanpa perubahan soal, waktu QTE, atau kerusakan. Kanvas dibatasi ±1,2 juta piksel (`MAKS_PIKSEL`), latar langit dan medan disimpan di kanvas cadangan (`lapisLatar`), dan saat mode tenang (`intro`, `plan`, `done`, `defeat`) arena digambar 30 kali per detik sementara `update()` tetap jalan tiap frame.
+
+| Prediksi | Hasil | Status |
+|---|---|---|
+| Beban kognitif, ide kunci, siswa lemah/kuat: tidak berubah | Tangkapan layar sebelum/sesudah identik selain fase animasi (L1–L3, 360×670 dan 1366×768, termasuk kamera bawah tanah dan geser arena Desakan Cakar) | ✅ |
+| QTE: jendela waktu tetap; di papan jeda frame terburuk turun 34 → 17 ms | Papan 1366×768 kerapatan 2,81, CPU 4× lambat: 41 → 60 fps, jeda terburuk 33 → 17 ms | ✅ (headless) |
+| vivo Y21: prosesor lebih santai saat siswa mengetik | 360×670, CPU 6× lambat, mode plan: sibuk 56% → 23%; saat bertarung (gambar penuh) 56% → 47% | ✅ (headless) |
+| Papan pintar 60 fps, gambar sedikit kurang tajam | Kanvas 1796×1114 → 1391×863, piksel sprite tetap kotak | ✅ / ⏳ ketajaman teks dari bangku belakang |
+| Risiko latar tertinggal saat kamera bergeser | Kunci lapis memuat posisi kamera, camY, ukuran, musuh; gali Dukun dan geser arena cocok dengan versi lama | ✅ |
+| Hasil di perangkat asli | Headless memakai raster perangkat lunak, bukan GPU | ⏳ coba di Smartboard dan vivo Y21 |
+
 ### 2026-12-10 · Validasi tembakan kelas jauh (Tahap 1 dari evaluasi 2026-12-06)
 
 **Perubahan:** (1) `cekTembakan`: tembakan kena hanya bila lintasan juga masuk akal secara fisik: a < 0, tidak turun di bawah tanah sebelum sasaran, puncak ≤ `BATAS_ATAS`. Pelanggaran disebut di umpan balik dan toast ("Parabolamu membuka ke atas…", "menancap di tanah…", "melesat keluar layar dan hilang di langit"). Proyektil yang terlalu tinggi kini hilang di tepi atas layar, bukan turun ke musuh. (2) Toleransi titik tangan dan sasaran 0,02 → 0,05 (`TOL_TEMBAK`). Bila lintasan sudah melewati sasaran dan a hanya meleset ≤ 0,05 dari a yang tepat, tembakan "Hampir tepat!": gagal lepas dengan 1 soal hindar (bukan 3, tanpa bonus sempurna; saat amukan Raja Kobold 1 langkah cakar, bukan 2), dan umpan balik menyebut a yang tepat sebagai pecahan. (3) Baris "Terbaca sebagai" memakai pecahan untuk koefisien yang bukan dua desimal tepat: y = (−5/32)x² + 1,25x + 1.
@@ -420,6 +433,7 @@ Briefing (desain) diposting di thread sebelum mengode; desain slider a, b, c dar
 
 ## Pelajaran yang sudah terkumpul
 
+- Untuk kinerja, ukur dulu di mana waktunya habis: di game ini JavaScript hanya 5–6% waktu frame, sisanya menggambar piksel, jadi yang menolong adalah jumlah piksel dan frekuensi gambar, bukan memecah kode. Ukur dengan CPU diperlambat (vivo 6×, papan 4×) dan catat bahwa headless tidak memakai GPU. *(refaktor ringan)*
 - Fitur yang bergantung pada posisi (sisi kiri/kanan) harus dicek terhadap alur nyata: dengan jumlah terjangan genap Raja selalu kembali ke kanan, jadi versi cermin tidak muncul tanpa mengubah jumlah terjangan. *(sapuan cermin)*
 - Perubahan kecepatan waktu (gerak lambat) mengubah jendela QTE dalam detik nyata walaupun angka di data sama; selalu hitung ulang dalam detik nyata. *(gerak lambat)*
 - Aturan yang bergantung pada "tepi layar" harus memakai koordinat dunia tetap (misalnya batas y = 8), karena tepi atas arena berbeda per perangkat (≈7,9 di ponsel dan papan pintar). *(PR #30)*

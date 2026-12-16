@@ -1075,12 +1075,17 @@ for (const n of ['fillText', 'strokeText']) {
 }
 const SENTUH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);   // layar sentuh: label QTE "KETUK!"
 const img = new Image(); img.src = ATLAS;
-let Wpx = 800, Hpx = 450, U = 40, groundY = 380, originX = 100, dpr = 1;
+let Wpx = 800, Hpx = 450, U = 40, groundY = 380, originX = 100, dpr = 1, jedaGambar = 0;
 const XMIN = -1.8, XMAX = 10.6, YMIN = -1.3, YMAX = 7.9;
+/* Batas piksel kanvas: tiap frame seluruh kanvas digambar ulang, jadi biayanya sebanding dengan jumlah piksel.
+   Layar 4K (Smartboard) dengan kerapatan 2 menggambar ±2 juta piksel per frame; dibatasi ±1,2 juta.
+   Gaya pixel art tetap kotak-kotak, hanya sedikit kurang tajam. Ponsel (kanvas kecil) tidak terpengaruh. */
+const MAKS_PIKSEL = 1.2e6;
 function resize() {
   const r = cv.getBoundingClientRect();
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
   Wpx = Math.max(200, r.width); Hpx = Math.max(150, r.height);
+  dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAKS_PIKSEL/(Wpx*Hpx))));
+  jedaGambar = 0;   // ukuran baru mengosongkan kanvas: gambar ulang pada frame berikutnya
   cv.width = Math.round(Wpx*dpr); cv.height = Math.round(Hpx*dpr);
   U = Math.min(Wpx/(XMAX - XMIN), Hpx/(YMAX - YMIN));
   originX = (Wpx - (XMAX - XMIN)*U)/2 - XMIN*U;
@@ -2843,69 +2848,91 @@ function surfaceAt(x) {
 
 /* ---------- Gambar ---------- */
 const hash = (a, b) => { let h = (a*374761393 + b*668265263) | 0; h = (h ^ (h >>> 13))*1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0)/4294967295; };
+/* Latar dibagi dua lapis yang disimpan di kanvas cadangan (langit + bulan, lalu pepohonan/gunung + tanah).
+   Lapis hanya digambar ulang bila kamera, ukuran layar, atau musuh berubah; bintang berkelip dan awan
+   bergerak tetap digambar tiap frame di antaranya. */
+const LATAR = { langit: { cv: null, kunci: '' }, medan: { cv: null, kunci: '' } };
+function lapisLatar(L, kunci, gambar) {
+  const w = Math.round(Wpx*dpr), h = Math.round(Hpx*dpr);
+  if (!L.cv) L.cv = document.createElement('canvas');
+  if (L.kunci !== kunci || L.cv.width !== w || L.cv.height !== h) {
+    if (L.cv.width !== w || L.cv.height !== h) { L.cv.width = w; L.cv.height = h; }
+    const g = L.cv.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gambar(g); L.kunci = kunci;
+  }
+  ctx.drawImage(L.cv, 0, 0, Wpx, Hpx);
+}
 function drawBg() {
   const En = E(), GY = sy(0);
-  const g = ctx.createLinearGradient(0, 0, 0, GY);
-  g.addColorStop(0, En.sky[0]); g.addColorStop(1, En.sky[1]);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, Wpx, Hpx);
-  if (En.stars || En.moon) { // bintang & bulan
-    ctx.fillStyle = 'rgba(255,255,255,.7)';
-    if (En.stars) for (let i = 0; i < 40; i++) { const x = hash(i, 1)*Wpx, y = hash(i, 2)*GY*0.6; const s = hash(i, 3) < 0.2 ? 3 : 2; if ((S.t*2 + i) % 7 > 0.4) ctx.fillRect(x, y, s, s); }
-    const mx = Wpx*0.86, my = U*1.6, mr = U*0.6;
-    if (En.moon) {
-    ctx.fillStyle = '#efe6c8'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = En.sky[0]; ctx.beginPath(); ctx.arc(mx + mr*0.45, my - mr*0.25, mr*0.85, 0, Math.PI*2); ctx.fill();
-    }
-  }
-  // pepohonan berlapis (atau pegunungan bersalju untuk latar gunung)
   const cam = S.camW - S.scrollX;   // posisi kamera di dunia (bertambah tiap pindah arena)
-  if (En.mountain) {
-    for (let layer = 0; layer < 3; layer++) {
-      const col = layer === 2 ? En.hill : shade(En.hill, 0.45 - layer*0.2);
-      const base = GY - U*(1.1 - layer*0.45), step = U*(3.4 - layer*0.9), off = cam*U*(0.15 + layer*0.25), i0 = Math.floor(off/step) - 2;
-      for (let i = i0; i < i0 + Math.ceil(Wpx/step) + 4; i++) {
-        const x = i*step - off, h = U*(2.6 + hash(i, layer + 30)*(4.2 - layer*1.1)), w = step*(1.1 + hash(i, layer + 31)*0.5);
-        const px0 = x - w*0.5, px1 = x + w*0.5, tx = x + (hash(i, layer + 32) - 0.5)*w*0.3;
-        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(px0, base); ctx.lineTo(tx, base - h); ctx.lineTo(px1, base); ctx.fill();
-        ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.beginPath(); ctx.moveTo(tx, base - h); ctx.lineTo(px1, base); ctx.lineTo(tx + w*0.08, base); ctx.fill();
-        if (layer < 2 && h > U*2.4) {   // puncak bersalju
-          const k = 0.26; ctx.fillStyle = En.snow || '#eef2f6';
-          ctx.beginPath(); ctx.moveTo(tx, base - h); ctx.lineTo(tx + (px1 - tx)*k, base - h*(1 - k));
-          ctx.lineTo(tx + (px1 - tx)*k*0.4, base - h*(1 - k*0.75)); ctx.lineTo(tx, base - h*(1 - k*1.05));
-          ctx.lineTo(tx - (tx - px0)*k*0.5, base - h*(1 - k*0.7)); ctx.lineTo(tx - (tx - px0)*k, base - h*(1 - k)); ctx.fill();
+  const dasar = [En.key, Wpx, Hpx, dpr, U, GY].join('|');
+  lapisLatar(LATAR.langit, dasar, g => {
+    const gr = g.createLinearGradient(0, 0, 0, GY);
+    gr.addColorStop(0, En.sky[0]); gr.addColorStop(1, En.sky[1]);
+    g.fillStyle = gr; g.fillRect(0, 0, Wpx, Hpx);
+    if (En.moon) {
+      const mx = Wpx*0.86, my = U*1.6, mr = U*0.6;
+      g.fillStyle = '#efe6c8'; g.beginPath(); g.arc(mx, my, mr, 0, Math.PI*2); g.fill();
+      g.fillStyle = En.sky[0]; g.beginPath(); g.arc(mx + mr*0.45, my - mr*0.25, mr*0.85, 0, Math.PI*2); g.fill();
+    }
+  });
+  if (En.stars) { // bintang berkelip
+    ctx.fillStyle = 'rgba(255,255,255,.7)';
+    for (let i = 0; i < 40; i++) { const x = hash(i, 1)*Wpx, y = hash(i, 2)*GY*0.6; const s = hash(i, 3) < 0.2 ? 3 : 2; if ((S.t*2 + i) % 7 > 0.4) ctx.fillRect(x, y, s, s); }
+  }
+  lapisLatar(LATAR.medan, dasar + '|' + cam + '|' + S.camY + '|' + S.camW, g => {
+    // pepohonan berlapis (atau pegunungan bersalju untuk latar gunung)
+    if (En.mountain) {
+      for (let layer = 0; layer < 3; layer++) {
+        const col = layer === 2 ? En.hill : shade(En.hill, 0.45 - layer*0.2);
+        const base = GY - U*(1.1 - layer*0.45), step = U*(3.4 - layer*0.9), off = cam*U*(0.15 + layer*0.25), i0 = Math.floor(off/step) - 2;
+        for (let i = i0; i < i0 + Math.ceil(Wpx/step) + 4; i++) {
+          const x = i*step - off, h = U*(2.6 + hash(i, layer + 30)*(4.2 - layer*1.1)), w = step*(1.1 + hash(i, layer + 31)*0.5);
+          const px0 = x - w*0.5, px1 = x + w*0.5, tx = x + (hash(i, layer + 32) - 0.5)*w*0.3;
+          g.fillStyle = col; g.beginPath(); g.moveTo(px0, base); g.lineTo(tx, base - h); g.lineTo(px1, base); g.fill();
+          g.fillStyle = 'rgba(0,0,0,.14)'; g.beginPath(); g.moveTo(tx, base - h); g.lineTo(px1, base); g.lineTo(tx + w*0.08, base); g.fill();
+          if (layer < 2 && h > U*2.4) {   // puncak bersalju
+            const k = 0.26; g.fillStyle = En.snow || '#eef2f6';
+            g.beginPath(); g.moveTo(tx, base - h); g.lineTo(tx + (px1 - tx)*k, base - h*(1 - k));
+            g.lineTo(tx + (px1 - tx)*k*0.4, base - h*(1 - k*0.75)); g.lineTo(tx, base - h*(1 - k*1.05));
+            g.lineTo(tx - (tx - px0)*k*0.5, base - h*(1 - k*0.7)); g.lineTo(tx - (tx - px0)*k, base - h*(1 - k)); g.fill();
+          }
         }
       }
+    } else
+    for (let layer = 0; layer < 2; layer++) {
+      g.fillStyle = layer ? En.hill : shade(En.hill, 0.25);
+      const base = GY - (layer ? U*0.2 : U*1.2);
+      const step = U*0.85, off = cam*U*(layer ? 0.6 : 0.3), i0 = Math.floor(off/step) - 2;
+      for (let i = i0; i < i0 + Math.ceil(Wpx/step) + 4; i++) {
+        const w = U*(0.9 + hash(i, layer + 5)*0.8), x = i*step + hash(i, layer)*U*0.4 - U - off;
+        const h = U*(1.6 + hash(i, layer + 9)*(layer ? 1.6 : 2.4));
+        for (let k = 0; k < 4; k++) { const ww = w*(1 - k*0.22); g.fillRect(x + (w - ww)/2, base - h + k*h*0.24, ww, h*0.3); }
+        g.fillRect(x + w*0.42, base - h*0.1, w*0.16, h*0.1 + U*1.4);
+      }
     }
+    g.fillStyle = En.ground; g.fillRect(0, GY, Wpx, Hpx - GY);
+    if (S.camY > 0.05) {   // penampang tanah: makin dalam makin gelap, dengan lapisan batuan
+      const sg = g.createLinearGradient(0, GY + U*0.3, 0, Hpx);
+      sg.addColorStop(0, 'rgba(40,20,10,0)'); sg.addColorStop(1, 'rgba(20,10,5,.55)');
+      g.fillStyle = sg; g.fillRect(0, GY + U*0.3, Wpx, Hpx - GY);
+      g.fillStyle = 'rgba(0,0,0,.12)';
+      for (const d of [1.7, 3.3, 4.8]) { const y0 = sy(-d); for (let x = 0; x < Wpx; x += U*0.5) g.fillRect(x, y0 + Math.sin((x/U + S.camW)*1.3)*U*0.08, U*0.5, U*0.12); }
+    }
+    g.fillStyle = shade(En.ground, -0.15); g.fillRect(0, GY, Wpx, Math.max(3, U*0.12));
+    g.fillStyle = shade(En.ground, 0.3);
+    const cell = U*0.9, goff = cam*U, c0 = Math.floor(goff/cell) - 1;
+    for (let i = c0; i < c0 + Math.ceil(Wpx/cell) + 2; i++) for (let r = 0; r < 3; r++) {
+      if (hash(i, r + 20) > 0.55) continue;
+      const x = i*cell + hash(i, r + 11)*cell - goff, y = GY + U*0.3 + hash(i, r + 12)*(Hpx - GY - U*0.4);
+      g.fillRect(x, y, U*0.16, U*0.08);
+    }
+  });
+  if (En.mountain) {
     ctx.fillStyle = 'rgba(255,255,255,.55)';            // awan tipis yang bergeser pelan
     for (let i = 0; i < 4; i++) { const cx = ((hash(i, 40)*Wpx + S.t*U*0.15*(1 + i%2) - cam*U*0.1) % (Wpx + U*4)) - U*2, cy = GY*(0.15 + hash(i, 41)*0.35);
       ctx.fillRect(cx, cy, U*(1.6 + hash(i, 42)*1.4), U*0.22); ctx.fillRect(cx + U*0.4, cy - U*0.16, U*0.9, U*0.18); }
-  } else
-  for (let layer = 0; layer < 2; layer++) {
-    ctx.fillStyle = layer ? En.hill : shade(En.hill, 0.25);
-    const base = GY - (layer ? U*0.2 : U*1.2);
-    const step = U*0.85, off = cam*U*(layer ? 0.6 : 0.3), i0 = Math.floor(off/step) - 2;
-    for (let i = i0; i < i0 + Math.ceil(Wpx/step) + 4; i++) {
-      const w = U*(0.9 + hash(i, layer + 5)*0.8), x = i*step + hash(i, layer)*U*0.4 - U - off;
-      const h = U*(1.6 + hash(i, layer + 9)*(layer ? 1.6 : 2.4));
-      for (let k = 0; k < 4; k++) { const ww = w*(1 - k*0.22); ctx.fillRect(x + (w - ww)/2, base - h + k*h*0.24, ww, h*0.3); }
-      ctx.fillRect(x + w*0.42, base - h*0.1, w*0.16, h*0.1 + U*1.4);
-    }
-  }
-  ctx.fillStyle = En.ground; ctx.fillRect(0, GY, Wpx, Hpx - GY);
-  if (S.camY > 0.05) {   // penampang tanah: makin dalam makin gelap, dengan lapisan batuan
-    const sg = ctx.createLinearGradient(0, GY + U*0.3, 0, Hpx);
-    sg.addColorStop(0, 'rgba(40,20,10,0)'); sg.addColorStop(1, 'rgba(20,10,5,.55)');
-    ctx.fillStyle = sg; ctx.fillRect(0, GY + U*0.3, Wpx, Hpx - GY);
-    ctx.fillStyle = 'rgba(0,0,0,.12)';
-    for (const d of [1.7, 3.3, 4.8]) { const y0 = sy(-d); for (let x = 0; x < Wpx; x += U*0.5) ctx.fillRect(x, y0 + Math.sin((x/U + S.camW)*1.3)*U*0.08, U*0.5, U*0.12); }
-  }
-  ctx.fillStyle = shade(En.ground, -0.15); ctx.fillRect(0, GY, Wpx, Math.max(3, U*0.12));
-  ctx.fillStyle = shade(En.ground, 0.3);
-  const cell = U*0.9, goff = cam*U, c0 = Math.floor(goff/cell) - 1;
-  for (let i = c0; i < c0 + Math.ceil(Wpx/cell) + 2; i++) for (let r = 0; r < 3; r++) {
-    if (hash(i, r + 20) > 0.55) continue;
-    const x = i*cell + hash(i, r + 11)*cell - goff, y = GY + U*0.3 + hash(i, r + 12)*(Hpx - GY - U*0.4);
-    ctx.fillRect(x, y, U*0.16, U*0.08);
   }
 }
 function shade(hex, k) {
@@ -3569,9 +3596,17 @@ function drawLambat() {
   ctx.restore();
 }
 let lastT = performance.now();
+/* Saat tenang (siswa mengetik fungsi, layar pembuka/akhir) hanya animasi diam dan bintang yang bergerak,
+   jadi arena cukup digambar 30 kali per detik. update() tetap berjalan tiap frame, jadi waktu QTE tidak berubah. */
+const MODE_TENANG = { intro: 1, plan: 1, done: 1, defeat: 1 }, JEDA_TENANG = 1/30;
 function loop(now) {
   const dt = Math.min(0.05, (now - lastT)/1000); lastT = now;
-  if (img.complete && img.naturalWidth) { update(dt*skalaWaktu(dt)); frame(); }
+  if (img.complete && img.naturalWidth) {
+    update(dt*skalaWaktu(dt));
+    jedaGambar -= dt;
+    const tenang = MODE_TENANG[S.mode] && !S.pan && !S.mv;
+    if (!tenang || jedaGambar <= 0.004) { frame(); jedaGambar = tenang ? JEDA_TENANG : 0; }
+  }
   requestAnimationFrame(loop);
 }
 /* Teks per level: musuh-levelN.js boleh mengisi window.TEKS_LEVEL; yang kosong memakai teks Level 1. */
