@@ -103,6 +103,18 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-16 · Penggabungan PR #43–#47 (interaksi antar fitur)
+
+**Perubahan:** lima PR digabung sekaligus. Titik temu yang perlu diputuskan: kelas jauh di Level 1 pilihan ganda (#44 × #45). Aturan #44 dipakai: lintasan kelas jauh tidak digambar sebelum menembak, juga di Mudah pilihan ganda (teks Mudah kelas jauh jadi "Substitusi titik-titiknya…"), batas 3 tembakan dan kritikal tetap tampil di catatan. Pengecoh tetap dinilai dengan `cekTembakan` baru (hitbox), jadi pengecoh yang kebetulan kena pinggir tidak dipakai. Jejak Piksel (#46) digambar bersama tebing dan kotak musuh (#44).
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Tetap: tiap PR sudah dievaluasi sendiri. | Playwright: pemanah Normal 3 pilihan salah → panel contoh hijau → serangan 2 pilihan benar kena inti; penyihir Mudah benar kena inti; pedang Sulit salah lalu benar. | ✅ |
+| Beban kognitif | Kelas jauh Mudah sedikit lebih berat (tanpa gambar lintasan). | Sesuai aturan #44; belum diamati pada siswa. | ⏳ siswa |
+| Lainnya | Risiko macet di titik temu. | Ditemukan dan diperbaiki: setelah tembakan ke-3 meleset di pilihan ganda, tombol "Serangan berikutnya" terkunci (pengatur pilihan ganda menonaktifkannya). | ✅ diperbaiki |
+
+**Pelajaran untuk kerangka:** saat beberapa PR menyentuh alur giliran yang sama, uji kombinasi kelas × bentuk soal × kesulitan setelah digabung, bukan hanya tiap PR sendiri.
+
 ### 2026-12-16 · Refaktor ringan: batas piksel kanvas, latar disimpan, gambar 30 fps saat tenang
 
 Perubahan teknis tanpa perubahan soal, waktu QTE, atau kerusakan. Kanvas dibatasi ±1,2 juta piksel (`MAKS_PIKSEL`), latar langit dan medan disimpan di kanvas cadangan (`lapisLatar`), dan saat mode tenang (`intro`, `plan`, `done`, `defeat`) arena digambar 30 kali per detik sementara `update()` tetap jalan tiap frame.

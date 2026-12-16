@@ -4198,7 +4198,7 @@ function pgTampil() {
   $('pgArea').innerHTML = P.opsi.map((o, i) => `<button type="button" class="pg-opsi${P.salah.includes(i) ? ' salah' : ''}" role="radio" data-i="${i}" aria-checked="${i === sel}"${P.salah.includes(i) ? ' disabled' : ''}><span class="pg-huruf">${PG_HURUF[i]}</span><span>y = ${escapeHtml(o.rumus)}</span></button>`).join('');
   // pilihan lama (yang baru saja meleset) dilepas setelah umpan balik meleset selesai dihitung dari S.guess
   if (sel < 0) setTimeout(() => {
-    if (S.mode !== 'plan' || pgSoal() !== P || P.pilih >= 0 && !P.salah.includes(P.pilih)) return;
+    if (S.mode !== 'plan' || S.habisSiap || pgSoal() !== P || P.pilih >= 0 && !P.salah.includes(P.pilih)) return;
     ui.fx.value = ''; S.guess = null; ui.ready.disabled = true;
     ui.parse.className = 'parse'; ui.parse.textContent = P.diacak ? 'Pilihan sudah diacak ulang. Hitung lagi dari titik-titiknya.' : P.salah.length ? 'Pilihan yang dicoret sudah dicoba. Pilih yang lain.' : 'Ketuk satu pilihan, lalu tekan tombol siap.';
   }, 0);
