@@ -17,7 +17,7 @@
      kataKena       teks setelah jawaban benar
      warnaPercikan  warna percikan saat musuh terkena
      kunci          (opsional) { level: 'level2', label, pesan } → senjata terkunci sampai level itu selesai
-                    (localStorage 'permainan.selesai.level3'). Kartu karakternya tampil abu-abu dengan gembok.
+                    (localStorage 'permainan.selesai.<level>'; busur: level2, tongkat: level3). Kartu karakternya tampil abu-abu dengan gembok.
      proyektil      (senjata jauh) { tinggi: puncak lengkung parabola di atas garis lurus (satuan grafik),
                      lama: detik terbang, jeda: detik sebelum lepas, putar: ikut arah lintasan, jejak: warna jejak }
      hindar         (senjata jauh) di awal tiap giliran (dan setelah tembakan meleset) musuh menyerang dan
@@ -40,14 +40,14 @@ window.SENJATA = {
   },
   busur: {
     nama: 'Busur', jarak: 'jauh', kerusakan: 6, kombo: 4, tembak: 30, tambahanWaktu: 1,
-    kunci: { level: 'level3', label: 'Kalahkan Griffin', pesan: 'Kalahkan Griffin Raja Langit di Level 3 untuk membuka busur dan tongkat sihir.' },
+    kunci: { level: 'level2', label: 'Kalahkan Raja Kobold', pesan: 'Selesaikan Sarang Kobold di Level 2: Busur Rimba tersimpan di gudang senjata kobold.' },
     kataSerang: 'Panah', kataKena: 'Panah tepat sasaran', warnaPercikan: '#e8d8a8',
     proyektil: { tinggi: 1.1, lama: 0.45, jeda: 0.1, putar: true, jejak: 'rgba(255,240,200,.5)' },
     hindar: { soal: 3, kerusakan: 0.34, bonus: 4 },
   },
   tongkat: {
     nama: 'Tongkat sihir', jarak: 'jauh', kerusakan: 5, kombo: 10, tembak: 34, tambahanWaktu: 0,
-    kunci: { level: 'level3', label: 'Kalahkan Griffin', pesan: 'Kalahkan Griffin Raja Langit di Level 3 untuk membuka busur dan tongkat sihir.' },
+    kunci: { level: 'level3', label: 'Kalahkan Griffin', pesan: 'Selesaikan Puncak Griffin di Level 3: sihir dipelajari setelah menyaksikan peristiwa arcana di puncak.' },
     kataSerang: 'Sihir', kataKena: 'Bola sihir meledak', warnaPercikan: '#a8e8ff',
     proyektil: { tinggi: 2.4, lama: 0.6, jeda: 0.12, putar: false, jejak: 'rgba(120,210,255,.55)' },
     hindar: { soal: 3, kerusakan: 0.34, bonus: 4 },
