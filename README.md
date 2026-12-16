@@ -2,6 +2,8 @@
 
 Kumpulan game pendidikan matematika berbahasa Indonesia tentang fungsi kuadrat. Buka `index.html` di browser untuk masuk ke layar **pilihan level**.
 
+Game trigonometri Fase E **Ekspedisi Pengukur** ada di folder terpisah: buka `trigonometri/index.html`. Cara memakainya di kelas ada di `trigonometri/README.md`.
+
 | Level | Game | Topik | Berkas |
 | --- | --- | --- | --- |
 | Tutorial | Jejak Parabola | Fungsi kuadrat (bentuk puncak, akar, umum) | `jejak-parabola/index.html` |

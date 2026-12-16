@@ -133,6 +133,17 @@ Perubahan teknis tanpa perubahan soal, waktu QTE, atau kerusakan. Kanvas dibatas
 **Cara mengukur berikutnya:** uji di vivo Y21 dan Smartboard asli (FPS, keterbacaan); saat uji kelas tanya apakah siswa membedakan cakar "kena" dan "luput".
 **Pelajaran untuk kerangka:** efek visual yang berulang (4 tebasan per giliran) perlu variasi terjadwal; ukur durasi animasi terhadap jeda soal QTE sebelum menambah frame.
 
+### 2026-12-14 · Ekspedisi Pengukur: GIF tiap level dan perbaikan dari rekaman
+
+**Perubahan:** GIF tiap level di `trigonometri/gif/` (direkam lewat kontrol sungguhan). Dari rekaman ditemukan dan diperbaiki: (1) di Belah Persegi pada layar 1180×720, tabel + papan kepingan mendorong tombol Periksa/Lanjut ke luar layar; kini baris tombol menempel di dasar panel dan sel tabel lebih pendek di layar lanskap rendah. (2) Tangga bayangan untuk jawaban salah tertutup rel tangga; kini digeser sejajar sehingga terlihat. (3) Faktor skala soal bayangan dibatasi ≤ 3 agar label segitiga kecil tidak bertumpuk.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Perangkat | Tombol utama selalu terlihat tanpa menggulir panel. | Rekaman Belah selesai sampai akhir di 1180×720; uji ulang 8 level di 4 ukuran tanpa galat. | ✅ |
+| Motivasi/alur | Umpan balik tangga lebih jelas. | Garis merah putus-putus terlihat di samping tangga, dengan teks "kependekan/kepanjangan". Reaksi siswa belum diamati. | ⏳ siswa |
+
+**Pelajaran untuk kerangka:** merekam GIF dengan klik sungguhan menemukan masalah tata letak yang tidak terlihat oleh uji yang mengisi jawaban langsung; untuk layar dengan banyak isi (tabel + papan), uji di tinggi layar 720.
+
 ### 2026-12-14 · Pilihan salah → serangan balik dengan QTE hindar (pedang, L1 pilihan ganda)
 
 **Perubahan (keputusan j, opsi A dari 3 GIF):** lompatan/terowongan dari pilihan salah tetap diputar dan tampak terkena, tetapi kerusakan otomatis (−25 sampai −30) diganti serangan balik musuh: QTE hindar 2 soal untuk pilihan salah pertama di serangan itu, lalu 3, lalu 4; −8 tiap soal salah; tanpa bonus hindaran sempurna. Pedang kini seragam dengan kelas jauh.
@@ -181,6 +192,21 @@ Perubahan teknis tanpa perubahan soal, waktu QTE, atau kerusakan. Kanvas dibatas
 **Risiko yang perlu dipantau:** kena pinggir terlalu mudah bagi penebak (ukur persentase pinggir vs inti dari catatan akhir atau `window.__tembak()`); siswa Mudah yang memilih kelas jauh tanpa slider; giliran panjang bila 3 tembakan meleset (±9 soal hindar).
 **Cara mengukur berikutnya:** di kelas, catat rata-rata tembakan per kena dan rasio inti : pinggir per siswa; bandingkan tembakan pertama vs ketiga. Bila pinggir dominan setelah banyak percobaan, perkecil kotak atau kurangi kerusakan pinggir.
 **Pelajaran untuk kerangka:** saat aturan kena dilonggarkan, ukur "indeks tebakan" pada keluarga jawaban yang sudah benar di titik wajib (tangan), bukan seluruh ruang fungsi. Rintangan hanya menekan tebakan bila keluarga jawaban dari petunjuk juga harus disesuaikan.
+
+### 2026-12-10 · Ekspedisi Pengukur tahap 1 (game trigonometri baru, Pulau 1 dan 2)
+
+**Perubahan:** game baru di `trigonometri/` untuk CP Fase E (sin, cos, tan sudut lancip). Pulau 1: Tukang Tangga (TK 0), Tandai Sisinya (TK 1), Uji Pulau 1. Pulau 2: Lab Bayangan (TK 2, perkenalan dengan kalkulator), Pabrik Rasio (TK 3), Detektif Segitiga (TK 4), Belah Persegi/Segitiga (TK 5), Uji Pulau 2. Gerbang 80% antarpulau. Game fungsi kuadrat tidak tersentuh.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan TK 0–5: rasio dibangun dengan menyeret/mengetuk sisi, bukan pilihan ganda. | Playwright menyelesaikan 8 level lewat kontrol sungguhan (seret titik, ketuk sisi, label, potong, kepingan). Jawaban salah memunculkan diagnosis spesifik: rasio terbalik, depan/samping tertukar, menjumlahkan sisi tanpa kuadrat, desimal untuk nilai eksak. | ✅ |
+| Beban kognitif | Sedang: satu cara menjawab per langkah. | Setiap langkah hanya punya satu kontrol aktif. Belum diamati pada siswa. | ⏳ siswa |
+| Motivasi/alur | Level 3–6 menit, bintang, kartu, ringkasan sesi. | Jumlah langkah: Tangga 6, Tandai 6, Uji 1 6, Lab 7, Pabrik 6, Detektif 8, Belah 13, Uji 2 8. Durasi nyata per level belum diukur. Belah (13 langkah) paling berisiko melewati 6 menit. | ⏳ siswa |
+| Siswa lemah vs kuat | Lemah: 3 petunjuk, 3 kesempatan, pembahasan. Kuat: soal acak, segitiga diputar, bentuk akar. | Sesuai. Ujian memberi saran level yang perlu diulang berdasarkan TK yang salah. | ✅ |
+| Perangkat | Sentuh di iPad, laptop, smartboard 1366 tanpa papan ketik. | Tanpa galat di 1366×768, 1180×820, 820×1180, 360×670. Emulasi smartboard (Android, layar 1920, sentuh): lebar tata letak 1366, seret label, seret titik, dan potong dengan sentuhan berhasil; kalkulator hilang di latihan. | ⚠️ perlu dicoba di smartboard asli |
+
+**Risiko yang perlu dipantau:** di emulasi Chrome, ketukan pertama sesudah menyeret di area `touch-action: none` kadang tidak menjadi klik (juga terjadi di halaman kosong tanpa skrip game, jadi kemungkinan artefak emulasi). Bila di smartboard asli tombol Periksa terasa perlu diketuk dua kali setelah menyeret, ini penyebabnya.
+**Pelajaran untuk kerangka:** untuk game berbasis seret, uji juga ketukan tombol sesudah menyeret di perangkat sentuh asli, bukan hanya seretnya.
 
 ### 2026-12-10 · Validasi tembakan kelas jauh (Tahap 1 dari evaluasi 2026-12-06)
 
