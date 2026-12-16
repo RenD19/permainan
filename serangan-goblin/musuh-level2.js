@@ -68,7 +68,7 @@ MUSUH.push({
   // Ide kunci: dari dua akar ke tinggi puncak. Titik ketiga BUKAN puncak; puncaknya (di tengah akar)
   // selalu rendah, di bawah baut.
   serangan: [
-    { judul: 'Baut setinggi kepala', bentuk: 'akar',
+    { judul: 'Baut setinggi kepala', tebing: [2.5, 1.5], bentuk: 'akar',
       titik: [[0, 0, 'titik pijak'], [6, 0, 'titik mendarat'], [1, 1.25, 'celah di bawah baut']],
       proyektil: [['baut', 1.5, 'atas'], ['baut', 3, 'atas'], ['baut', 4.5, 'atas']] },                     // y = −0,25x(x − 6), puncak (3; 2,25)
     { judul: 'Baut beruntun', bentuk: 'akar',
@@ -102,7 +102,7 @@ MUSUH.push({
   // galiMenyerang: terowongan yang tepat membuat petualang muncul dari tanah dan langsung menyerang.
   // Ide kunci: akar, termasuk lubang terowongan (gali) yang juga akar.
   serangan: [
-    { judul: 'Baut raja', bentuk: 'akar', animasi: 'serang2',
+    { judul: 'Baut raja', tebing: [2.5, 1], bentuk: 'akar', animasi: 'serang2',
       titik: [[0, 0, 'titik pijak'], [5, 0, 'titik mendarat'], [1, 2, 'celah aman']] },                      // y = −0,5x(x − 5)
     { judul: 'Hentakan cakar bumi', jenis: 'gali', kerusakan: 30, bentuk: 'akar', animasi: 'serang', galiMenyerang: 10,
       titik: [[1, 0, 'lubang masuk'], [5, 0, 'lubang keluar di belakang Raja'], [2, -1.5, 'celah di antara batu']] }, // y = 0,5(x − 1)(x − 5)
