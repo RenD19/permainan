@@ -147,6 +147,17 @@ label.field-label { display: block; font-family: var(--f-display); font-size: 16
 .sl-nilai { font-family: var(--f-math); font-size: 16px; text-align: right; white-space: nowrap; }
 .sl-row.tetap { grid-template-columns: 30px minmax(0, 1fr); color: var(--muted); font-size: 14px; min-height: 30px; }
 .sl-row.tetap b { font-family: var(--f-math); color: var(--sand); }
+/* Pilihan ganda (Level 1): empat tombol rumus (satu kolom, dua kolom bila lebar); salah dicoret. */
+.pg { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 6px; }
+.pg-opsi { display: flex; align-items: center; gap: 6px; text-align: left; min-height: 44px; padding: 5px 8px; font-family: var(--f-math); font-weight: 700; font-size: 15px; line-height: 1.2;
+  background: var(--panel-2); color: var(--sand); border: 2px solid var(--line); white-space: nowrap; overflow: hidden; cursor: pointer; }
+.pg-opsi:hover { border-color: var(--muted); }
+.pg-opsi .pg-huruf { flex: none; display: grid; place-items: center; width: 24px; height: 24px; font-family: var(--f-display); font-size: 14px; background: var(--ink); color: var(--gold); border: 2px solid #000; }
+.pg-opsi[aria-checked="true"] { background: var(--sand); color: var(--ink); border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.pg-opsi.salah { opacity: .55; text-decoration: line-through; text-decoration-color: #ff8f7c; cursor: not-allowed; }
+.pg-opsi.salah .pg-huruf { color: #ff8f7c; }
+@media (max-width: 420px) { .pg { gap: 4px; } .pg-opsi { font-size: 13.5px; padding: 4px 6px; gap: 4px; min-height: 40px; } .pg-opsi .pg-huruf { width: 20px; height: 20px; font-size: 12px; } }
+.papan .pg-opsi { font-size: 17px; min-height: 50px; }
 @media (max-width: 640px) { header .opt-ket { display: none; } .kes-pilih { gap: 4px !important; } .sl-row { grid-template-columns: 24px 40px minmax(0, 1fr) 40px 46px; gap: 4px; } }
 .feedback { margin-top: 12px; padding: 10px 12px; border: 2px solid var(--line); background: var(--ink); font-size: 15px; }
 .feedback.bad { border-color: var(--scarf); } .feedback.good { border-color: var(--ok); }
@@ -462,6 +473,7 @@ body.pratinjau .pz-b .feedback { flex: 1 1 100%; margin-top: 0; }
       <label class="field-label" for="fx" id="fxLabel">Fungsi lintasan lompatanmu</label>
       <p class="kes-note" id="kesNote" hidden></p>
       <div class="sliders" id="sliderArea" hidden></div>
+      <div class="pg" id="pgArea" role="radiogroup" aria-label="Pilihan fungsi lintasan" hidden></div>
       <div id="ketikArea">
       <div class="fx-row"><span class="prefix">y =</span><input id="fx" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="misal -(x-2)^2+4"></div>
       <div class="keys" id="keys">
@@ -1760,7 +1772,7 @@ function lanjutGiliran() {
    Lintasan tepat = kena; salah = tertangkis di titik pertama yang menyimpang, lalu musuh menyerang lagi.
    Tidak ada lompatan: fungsi kuadrat dipakai untuk menyerang. Pengaturan di karakter.js (tembak, hindar). */
 const projKata = () => SENJ.kataSerang === 'Sihir' ? 'bola sihir' : 'panah';
-const kerusakanBalik = () => Math.max(4, Math.round(K().dmg*(SENJ.hindar.kerusakan ?? 0.34)));
+const kerusakanBalik = () => S.pgHindar ? S.pgHindar.dmg : Math.max(4, Math.round(K().dmg*(SENJ.hindar.kerusakan ?? 0.34)));
 /* ---------- Desakan cakar (serangan jarak dekat) ----------
    Musuh mendekat lalu maju satu langkah tiap soal QTE; petualang mundur satu langkah (benar = selamat,
    salah = tergores, tetap mundur sehingga soal fungsi sama). Setelah terdesak di titik pijak, siswa
@@ -1807,7 +1819,7 @@ function finishDesak(hits) {
     enterPlan();
   }, 800);
 }
-const soalHindar = () => S.hindarRingan ? 1 : SENJ.hindar.soal;   // gagal lepas karena pembulatan: cukup 1 soal
+const soalHindar = () => S.pgHindar ? S.pgHindar.n : S.hindarRingan ? 1 : SENJ.hindar.soal;   // gagal lepas karena pembulatan: cukup 1 soal
 function startDodge() {
   const En = E();
   S.mode = 'dodgeIntro'; bidik();
@@ -1838,7 +1850,7 @@ function finishDodge(hits) {
   S.qRight = (S.qRight || 0) + hits; S.qTotal = (S.qTotal || 0) + n;
   S.hindar = { benar: (S.hindar?.benar || 0) + hits, total: (S.hindar?.total || 0) + n };
   const ringan = S.hindarRingan; S.hindarRingan = false;
-  if (hits === n && S.hp > 0 && !ringan) {
+  if (hits === n && S.hp > 0 && !ringan && !S.pgHindar) {
     const b = SENJ.hindar.bonus || 0;
     S.dodgeBonus += b;
     S.floats.push({ wx: S.pl.x, wy: S.pl.y + 3.2, text: b ? (jauh() ? `Sempurna! Tembakan +${b}` : `Hindaran sempurna! +${b}`) : 'Hindaran sempurna!', t: 0, good: true });
@@ -2696,7 +2708,7 @@ $('copyBtn').addEventListener('click', () => {
   try { navigator.clipboard.writeText(txt).then(() => { $('copyBtn').textContent = 'Tersalin!'; }, fb); } catch (e) { fb(); }
 });
 $('againBtn').addEventListener('click', () => {
-  ENEMIES.forEach(En => [...En.attacks, ...(En.frenzy ? En.frenzy.attacks : [])].forEach(Kc => { Kc.attempts = 0; Kc.hintsUsed = 0; Kc.answer = null; Kc.jumpGrade = null; Kc.slashHits = null; }));
+  ENEMIES.forEach(En => [...En.attacks, ...(En.frenzy ? En.frenzy.attacks : [])].forEach(Kc => { Kc.attempts = 0; Kc.hintsUsed = 0; Kc.answer = null; Kc.jumpGrade = null; Kc.slashHits = null; Kc.pg = null; Kc.pgSalah = null; }));
   $('doneModal').hidden = true; $('copyBtn').textContent = 'Salin catatan'; $('copyFallback').hidden = true;
   S.e = 0; S.hp = 100; S.qRight = 0; S.qTotal = 0; S.hindar = null; S.logTembak = []; introEnemy();
 });
@@ -3322,7 +3334,7 @@ function drawClues() {
   const Kc = K(), fs = Math.max(10, Math.round(U*0.3));
   if (['plan', 'qteJump', 'jump', 'shoot', 'move', 'pan'].includes(S.mode)) {
     // desakan: garis sumbu simetri lewat musuh, titik mendarat tersembunyi sampai lintasan siswa melewatinya
-    const ungkap = S.mode === 'jump' || (S.guess && KES.nilai !== 'sulit' && Kc.clues.some(c => c[3] && close(S.guess.f(c[0]), c[1], 0.01)));
+    const ungkap = S.mode === 'jump' || (S.guess && KES.nilai !== 'sulit' && !(PG.aktif && KES.nilai !== 'mudah') && Kc.clues.some(c => c[3] && close(S.guess.f(c[0]), c[1], 0.01)));
     if (Kc.desak && !jauhTembak()) {
       const X = sx(Kc.h);
       ctx.save(); ctx.strokeStyle = 'rgba(232,192,64,.85)'; ctx.lineWidth = 2; ctx.setLineDash([7, 6]);
@@ -3771,14 +3783,22 @@ const KES = (() => {
   return { nilai: KES_NAMA[kunci] ? kunci : KES_NAMA[pilih] ? pilih : 'normal', kunci: !!KES_NAMA[kunci], tulis,
            lolos: 0, ketik: false, salahKetik: 0, jejak: null, sl: null, perluSiap: false };
 })();
-const kesSlider = () => KES.nilai === 'mudah' && !KES.ketik && !jauhTembak();   // kelas jauh: selalu mengetik
+/* Bentuk soal lintasan per level (TEKS_LEVEL.bentukSoal): 'pilihan' = pilihan ganda, selain itu mengetik.
+   ?soal=ketik|pilihan menimpanya (untuk membandingkan). Pratinjau guru selalu memakai kolom ketik. */
+const PG = (() => {
+  const m = /[?&]soal=([a-z]+)/.exec(location.search), q = m && m[1];
+  const pratinjau = /[?&]pratinjau(=|&|$)/.test(location.search) && !/[?&]pratinjau=0/.test(location.search);
+  const aktif = !pratinjau && (q === 'ketik' ? false : q === 'pilihan' ? true : (window.TEKS_LEVEL || {}).bentukSoal === 'pilihan');
+  return { aktif };
+})();
+const kesSlider = () => KES.nilai === 'mudah' && !KES.ketik && !PG.aktif && !jauhTembak();   // kelas jauh: selalu mengetik
 const aksiKata = () => jauhTembak() ? 'menembak' : K().dig ? 'menggali' : 'melompat';
 /* Lintasan yang digambar di arena (lihat drawAxes): saat melompat selalu; saat merencanakan/QTE kecuali Sulit. */
 function lintasanTampil() {
   if (S.mode === 'jump') return S.jump && S.jump.f ? { f: S.jump.f, warna: S.jump.hit ? '#ff8f7c' : '#e8c040' } : null;
   if (S.mode !== 'plan' && S.mode !== 'qteJump') return null;
   if (S.contohF && S.mode === 'plan') return { f: S.contohF, warna: '#7ee07e' };
-  if (KES.nilai === 'sulit' || jauhTembak()) return S.mode === 'plan' && KES.jejak ? { f: KES.jejak, warna: 'rgba(255,143,124,.7)' } : null;
+  if (KES.nilai === 'sulit' || jauhTembak() || (PG.aktif && KES.nilai !== 'mudah')) return S.mode === 'plan' && KES.jejak ? { f: KES.jejak, warna: 'rgba(255,143,124,.7)' } : null;
   return S.guess && S.guess.f ? { f: S.guess.f, warna: '#e8c040' } : null;
 }
 
@@ -3873,9 +3893,11 @@ $('sliderArea').addEventListener('click', e => {
 function kesTampilan() {
   if (KES.perluSiap && kesSlider()) { KES.perluSiap = false; setTimeout(kesSiapkan, 0); }   // setelah umpan balik meleset dihitung
   const slider = kesSlider(), sasaranTeks = jauhTembak() ? 'tanganmu dan musuh' : 'semua titik';
-  $('sliderArea').hidden = !slider; $('ketikArea').hidden = slider; $('fieldSub').hidden = slider;
+  $('sliderArea').hidden = !slider; $('ketikArea').hidden = slider || PG.aktif; $('fieldSub').hidden = slider || PG.aktif; $('pgArea').hidden = !PG.aktif;
   const note = $('kesNote');
-  note.innerHTML = jauhTembak() ? `<b>Kelas jauh</b> · Lintasan baru terlihat setelah kamu menembak. Kena badan musuh = kerusakan biasa, tepat di inti = kritikal ×${fmt(KRITIKAL)}. Tembakan ${Math.min(MAKS_TEMBAKAN, (S.tembakSoal || 0) + 1)} dari ${MAKS_TEMBAKAN}.${KES.nilai === 'sulit' ? ' Petunjuk hanya 1.' : ''}`
+  const jauhCatatan = `<b>Kelas jauh</b> · Lintasan baru terlihat setelah kamu menembak. Kena badan musuh = kerusakan biasa, tepat di inti = kritikal ×${fmt(KRITIKAL)}. Tembakan ${Math.min(MAKS_TEMBAKAN, (S.tembakSoal || 0) + 1)} dari ${MAKS_TEMBAKAN}.${KES.nilai === 'sulit' ? ' Petunjuk hanya 1.' : ''}`;
+  note.innerHTML = PG.aktif ? pgCatatan() + (jauhTembak() ? ` Tembakan ${Math.min(MAKS_TEMBAKAN, (S.tembakSoal || 0) + 1)} dari ${MAKS_TEMBAKAN}; tepat di inti = kritikal ×${fmt(KRITIKAL)}.` : '')
+    : jauhTembak() ? jauhCatatan
     : slider ? ((window.LEVEL || 1) === 1 && !jauhTembak()
       ? `<b>Mudah</b> · Geser <b>a</b> sampai lintasan melewati ${sasaranTeks}. Tanda a menentukan arah buka, besarnya menentukan lebar.`
       : `<b>Mudah</b> · Atur letaknya dulu, lalu geser <b>a</b> sampai lintasan melewati ${sasaranTeks}.`)
@@ -3884,6 +3906,7 @@ function kesTampilan() {
     : '';
   note.hidden = !note.innerHTML;
   if (S.habisSiap) return;
+  if (PG.aktif) return pgTampil();
   if (jauhTembak() && !ui.fx.value.trim()) ui.parse.textContent = 'Kelas jauh: lintasanmu tidak digambar sebelum kamu menembak.';
   else if (KES.nilai === 'sulit' && !ui.fx.value.trim()) ui.parse.textContent = `Mode Sulit: lintasanmu tidak digambar sebelum kamu ${aksiKata()}.`;
 }
@@ -3895,7 +3918,7 @@ function kesSetel(v, simpan = true) {
   $('kesulitan').value = v;
   if (S.mode !== 'plan') { KES.perluSiap = true; return; }
   if (kesSlider()) kesSiapkan();
-  else if (dariSlider) { ui.fx.value = ''; onInput(); }
+  else if (dariSlider || PG.aktif) { ui.fx.value = ''; onInput(); }
   kesTampilan(); renderHints();
 }
 $('kesulitan').value = KES.nilai;
@@ -3911,8 +3934,8 @@ $('keys').addEventListener('click', () => { KES.jejak = null; });
 /* Hasil tiap serangan: hitung bantuan memudar di Mudah, catat cara menyelesaikan untuk catatan pertarungan. */
 function kesHasil(ok) {
   const Kc = K();
-  if (ok) Kc.kes = KES.nilai === 'mudah' ? (KES.ketik ? 'mudah-ketik' : 'mudah-slider') : KES.nilai;
-  if (KES.nilai !== 'mudah') return;
+  if (ok) Kc.kes = PG.aktif ? 'pilihan-' + KES.nilai : KES.nilai === 'mudah' ? (KES.ketik ? 'mudah-ketik' : 'mudah-slider') : KES.nilai;
+  if (KES.nilai !== 'mudah' || PG.aktif) return;
   if (KES.ketik) {
     if (ok) { KES.ketik = false; KES.lolos = 0; KES.perluSiap = true; setTimeout(() => toast('Hebat! Kamu menulis fungsinya sendiri.', 2400), 900); }
     else if (++KES.salahKetik >= 2) { KES.ketik = false; KES.lolos = 0; KES.perluSiap = true; setTimeout(() => toast('Slider dipakai lagi. Perhatikan rumus di atas slider; giliran mengetik akan datang lagi.', 3000), 1400); }
@@ -3951,10 +3974,10 @@ enemyDown = function () {
   if (tawar) setTimeout(() => {
     const nb = $('nextBtn'); if (!nb || ui.overlay.hidden) return;
     const p = document.createElement('p'), b = document.createElement('button');
-    p.textContent = `${En.name} kalah tanpa petunjuk. Siap menulis fungsi sendiri di tingkat Normal?`;
+    p.textContent = PG.aktif ? `${En.name} kalah tanpa petunjuk. Siap memilih tanpa melihat lintasan lebih dulu, di tingkat Normal?` : `${En.name} kalah tanpa petunjuk. Siap menulis fungsi sendiri di tingkat Normal?`;
     b.className = 'btn ghost'; b.textContent = 'Naik ke Normal'; b.style.marginLeft = '10px';
     nb.parentNode.before(p); nb.after(b);
-    b.addEventListener('click', () => { kesSetel('normal'); b.remove(); p.textContent = 'Tingkat Normal aktif. Lintasan tetap tergambar saat kamu mengetik.'; nb.focus(); });
+    b.addEventListener('click', () => { kesSetel('normal'); b.remove(); p.textContent = PG.aktif ? 'Tingkat Normal aktif. Empat pilihan; lintasan baru terlihat setelah kamu bergerak.' : 'Tingkat Normal aktif. Lintasan tetap tergambar saat kamu mengetik.'; nb.focus(); });
   }, 1500);
   return r;
 };
@@ -3968,6 +3991,177 @@ openDone = function () {
   $('doneSummary').textContent += s;
   return r;
 };
+/* ---------- Pilihan ganda (TEKS_LEVEL.bentukSoal = 'pilihan', Level 1) ----------
+   Siswa memilih satu fungsi lintasan dari 4 pilihan (Mudah: 3). Pilihan ditulis dalam bentuk soal serangan itu
+   (puncak, akar, atau umum) dan dibuat dari jawaban benar (kesBentuk, koordinat siswa) ditambah pengecoh dari
+   kesalahan yang umum: tanda a terbalik (bukit ↔ lembah, ide kunci Level 1), a dibagi jarak alih-alih jarak
+   kuadrat, pembagian a terbalik, tanda h/akar terbalik. Tiap pengecoh diperiksa benar-benar meleset (lompatan:
+   koefisien berbeda; tembakan: cekTembakan tidak kena dan bukan sekadar pembulatan).
+   Pilihan yang salah tetap dijalankan: petualang melompat/menggali/menembak mengikuti pilihan itu, lalu jejak
+   merahnya tertinggal di arena dan pilihannya dicoret. Mudah: lintasan pilihan tergambar sebelum bergerak.
+   Normal: tidak tergambar sebelum bergerak. Sulit: seperti Normal, dan setelah salah pilihan diacak ulang
+   (tanpa coretan, jadi tidak bisa menang dengan eliminasi); petunjuk hanya 1.
+   Catatan pertarungan mencatat pilihan salah per serangan beserta jenis kesalahannya. */
+const PG_HURUF = 'ABCD';
+const PG_ALASAN = { 'tanda-a': 'tanda a terbalik', 'lupa-kuadrat': 'a dibagi jarak (bukan jarak²)', 'a-terbalik': 'pembagian a terbalik',
+  'tanda-h': 'tanda h terbalik', 'tanda-k': 'tanda k terbalik', 'tanda-akar': 'tanda akar terbalik', 'tanda-b': 'tanda b terbalik', 'tanda-c': 'tanda c terbalik',
+  'a-ganda': 'a dua kali lipat', 'a-separuh': 'a separuhnya' };
+function pgCatatan() {
+  const n = KES.nilai === 'mudah' ? 3 : 4, aksi = aksiKata();
+  if (KES.nilai === 'mudah' && !jauhTembak()) return `<b>Mudah</b> · Pilih satu dari ${n} fungsi. Lintasan pilihanmu langsung tergambar di arena; periksa apakah melewati ${jauhTembak() ? 'tanganmu dan musuh' : 'semua titik'}.`;
+  if (KES.nilai === 'sulit') return `<b>Sulit</b> · Substitusi titik-titiknya ke tiap pilihan. Lintasan baru terlihat setelah kamu ${aksi}, dan pilihan diacak ulang bila salah. Petunjuk hanya 1.`;
+  return `<b>Pilihan ganda</b> · Substitusi titik-titiknya ke tiap pilihan. Lintasan baru terlihat setelah kamu ${aksi}.`;
+}
+/* Fungsi pilihan dalam koordinat mesin, persis seperti onInput membacanya (termasuk serangan arah kiri). */
+function pgTebakan(rumus) {
+  let g = analyse(rumus);
+  if (K().left) { const w = g; g = { f: x => w.f(-x), a: w.a, b: -w.b, c: w.c, w }; }
+  return g;
+}
+function pgMeleset(rumus) {
+  const Kc = K(), g = pgTebakan(rumus);
+  if (jauhTembak() && S.target) { const c = cekTembakan(Kc, S.target, g); return !c.ok && !c.bulat; }
+  return !(close(g.a, Kc.A) && close(g.b, Kc.B) && close(g.c, Kc.C));
+}
+function pgOpsi() {
+  const n = KES.nilai === 'mudah' ? 3 : 4, B = kesBentuk(), kind = B.kind, v = B.benar;
+  const rumus = w => kesRumus({ v: w, bentuk: { kind } });
+  const calon = [], tambah = (w, alasan) => calon.push({ v: { ...v, ...w }, alasan });
+  // titik jangkar selain puncak/akar: dipakai untuk pengecoh besar a
+  const J = B.jangkar.find(([x, y]) => kind === 'vertex' ? Math.abs(x - v.h) > 1e-6 && Math.abs(y - v.k) > 1e-6
+    : kind === 'roots' ? Math.abs((x - v.x1)*(x - v.x2)) > 1e-6 : false);
+  tambah({ a: -v.a }, 'tanda-a');
+  if (kind === 'vertex') {
+    // urutan: satu salah besar a, lalu satu salah letak puncak (siswa tetap harus memeriksa puncak), lalu sisanya
+    const d = J && J[0] - v.h, t = J && J[1] - v.k;
+    if (J) tambah({ a: t/Math.abs(d) }, 'lupa-kuadrat');
+    if (Math.abs(v.h) > 1e-9) tambah({ h: -v.h }, 'tanda-h');
+    if (J) tambah({ a: d*d/t }, 'a-terbalik');
+    if (Math.abs(v.k) > 1e-9) tambah({ k: -v.k }, 'tanda-k');
+  } else if (kind === 'roots') {
+    if (Math.abs(v.x1 + v.x2) > 1e-9 || Math.abs(v.x1) > 1e-9) tambah({ x1: -v.x1, x2: -v.x2 }, 'tanda-akar');
+    if (J) { const u = (J[0] - v.x1)*(J[0] - v.x2); tambah({ a: u/J[1] }, 'a-terbalik'); }
+  } else {
+    if (Math.abs(v.b) > 1e-9) tambah({ b: -v.b }, 'tanda-b');
+    if (Math.abs(v.c) > 1e-9) tambah({ c: -v.c }, 'tanda-c');
+  }
+  tambah({ a: 2*v.a }, 'a-ganda'); tambah({ a: v.a/2 }, 'a-separuh');
+  const benar = { rumus: rumus(v), benar: true }, dipakai = [benar], X = [-3, -1, 0, 1, 2, 4, 6];
+  const fBeda = (r1, r2) => { const f1 = analyse(r1).f, f2 = analyse(r2).f; return X.some(x => Math.abs(f1(x) - f2(x)) > 0.01); };
+  for (const c of calon) {
+    if (dipakai.length >= n) break;
+    if (!Number.isFinite(c.v.a) || Math.abs(c.v.a) < 1e-6 || Math.abs(c.v.a) > 8) continue;
+    let r; try { r = rumus(c.v); analyse(r); } catch (e) { continue; }
+    if (r.length > 30 || !dipakai.every(o => fBeda(o.rumus, r)) || !pgMeleset(r)) continue;
+    dipakai.push({ rumus: r, alasan: c.alasan });
+  }
+  for (let i = dipakai.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i + 1)); [dipakai[i], dipakai[j]] = [dipakai[j], dipakai[i]]; }
+  return dipakai;
+}
+/* Soal pilihan untuk serangan sekarang. Disimpan di serangan itu (sasaran kelas jauh dan kesulitan ikut kunci),
+   jadi coretan pilihan salah tetap ada setelah petualang kembali ke titik pijak. */
+function pgSoal() {
+  const Kc = K(), T = jauhTembak() && S.target;
+  const kunci = `${KES.nilai}|${T ? [T.rx, T.y, T.rp, T.hy].join(',') : 'lintasan'}`;
+  if (!Kc.pg || Kc.pg.kunci !== kunci) Kc.pg = { kunci, opsi: pgOpsi(), salah: [], pilih: -1 };
+  return Kc.pg;
+}
+function pgTampil() {
+  const P = pgSoal(), sel = P.pilih >= 0 && !P.salah.includes(P.pilih) ? P.pilih : -1;
+  $('fxLabel').textContent = jauhTembak() ? `Pilih fungsi lintasan ${projKata()}mu` : K().dig ? 'Pilih fungsi lintasan terowonganmu' : 'Pilih fungsi lintasan lompatanmu';
+  $('pgArea').innerHTML = P.opsi.map((o, i) => `<button type="button" class="pg-opsi${P.salah.includes(i) ? ' salah' : ''}" role="radio" data-i="${i}" aria-checked="${i === sel}"${P.salah.includes(i) ? ' disabled' : ''}><span class="pg-huruf">${PG_HURUF[i]}</span><span>y = ${escapeHtml(o.rumus)}</span></button>`).join('');
+  // pilihan lama (yang baru saja meleset) dilepas setelah umpan balik meleset selesai dihitung dari S.guess
+  if (sel < 0) setTimeout(() => {
+    if (S.mode !== 'plan' || pgSoal() !== P || P.pilih >= 0 && !P.salah.includes(P.pilih)) return;
+    ui.fx.value = ''; S.guess = null; ui.ready.disabled = true;
+    ui.parse.className = 'parse'; ui.parse.textContent = P.diacak ? 'Pilihan sudah diacak ulang. Hitung lagi dari titik-titiknya.' : P.salah.length ? 'Pilihan yang dicoret sudah dicoba. Pilih yang lain.' : 'Ketuk satu pilihan, lalu tekan tombol siap.';
+  }, 0);
+}
+function pgPilih(i) {
+  const P = pgSoal(), o = P.opsi[i];
+  if (!o || P.salah.includes(i) || S.mode !== 'plan' || S.habisSiap) return;
+  P.pilih = i; ui.fx.value = o.rumus; onInput();
+  ui.parse.className = 'parse ok';
+  ui.parse.textContent = `Pilihan ${PG_HURUF[i]} dipilih. ${KES.nilai === 'mudah' && !jauhTembak() ? 'Lintasannya tergambar di arena.' : `Lintasannya terlihat setelah kamu ${aksiKata()}.`}`;
+  for (const b of $('pgArea').querySelectorAll('.pg-opsi')) b.setAttribute('aria-checked', String(+b.dataset.i === i));
+}
+$('pgArea').addEventListener('click', e => { const b = e.target.closest('.pg-opsi'); if (b) pgPilih(+b.dataset.i); });
+document.addEventListener('keydown', e => {   // Mac/papan ketik: 1–4 atau A–D memilih, Enter melompat
+  if (!PG.aktif || S.mode !== 'plan' || ui.panels.plan.hidden || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const k = e.key.toUpperCase(), i = '1234'.includes(k) && k !== '' ? +k - 1 : PG_HURUF.indexOf(k);
+  if (i >= 0 && k.length === 1) { e.preventDefault(); pgPilih(i); }
+  else if (e.key === 'Enter' && !ui.ready.disabled && !e.target.closest('button')) { e.preventDefault(); startJumpQte(); }
+});
+/* Pilihan yang meleset: dicatat (jenis kesalahan untuk catatan guru), dicoret, atau di Sulit diacak ulang. */
+function pgMelesetCatat() {
+  const Kc = K(), P = Kc.pg;
+  if (!PG.aktif || !P || P.pilih < 0 || !P.opsi[P.pilih] || P.opsi[P.pilih].benar) return;
+  (Kc.pgSalah = Kc.pgSalah || []).push(P.opsi[P.pilih].alasan);
+  if (KES.nilai === 'sulit') { P.opsi = pgOpsi(); P.salah = []; P.pilih = -1; P.diacak = true; }
+  else P.salah.push(P.pilih);
+}
+const _enterPlanPg = enterPlan;
+enterPlan = function () { if (PG.aktif) K().pg = null; return _enterPlanPg.apply(this, arguments); };   // serangan baru/ulangan: pilihan baru
+const _afterJumpPg = afterJump, _shotMissPg = shotMiss, _journalPg = journalText, _openDonePg = openDone;
+afterJump = function () { if (S.jump && !S.jump.ok) pgMelesetCatat(); return _afterJumpPg.apply(this, arguments); };
+shotMiss = function () { pgMelesetCatat(); return _shotMissPg.apply(this, arguments); };
+journalText = function () {
+  let t = _journalPg.apply(this, arguments);
+  if (!PG.aktif) return t;
+  const R = rows(), salah = R.flatMap(({ Kc }) => Kc.pgSalah || []);
+  t += `\nBentuk soal: pilihan ganda. Pilihan salah: ${salah.length}.`;
+  R.forEach(({ En, Kc }) => { if (Kc.pgSalah && Kc.pgSalah.length) t += `\n- ${En.name} ${Kc.label}: ${Kc.pgSalah.map(a => PG_ALASAN[a] || a).join('; ')}`; });
+  return t + '\n';
+};
+openDone = function () {
+  const r = _openDonePg.apply(this, arguments);
+  if (PG.aktif) {
+    const salah = rows().flatMap(({ Kc }) => Kc.pgSalah || []), hit = {};
+    salah.forEach(a => hit[a] = (hit[a] || 0) + 1);
+    const pola = Object.entries(hit).sort((u, v) => v[1] - u[1]).map(([a, n]) => `${PG_ALASAN[a] || a} ${n}×`).join(', ');
+    $('doneSummary').textContent += ` Pilihan ganda: ${salah.length ? `${salah.length} pilihan salah (${pola}).` : 'semua lintasan benar pada pilihan pertama.'}`;
+  }
+  return r;
+};
+/* Panel "Cara bertarung": menulis → memilih. */
+function pgTeksCara() {
+  if (!PG.aktif) return;
+  for (const id of ['cara1', 'cara2']) { const el = $(id); if (el) el.innerHTML = el.innerHTML.replace(/Tulis fungsi kuadrat/g, 'Pilih fungsi kuadrat (dari 4 pilihan)'); }
+}
+const _teksCaraPg = teksCara;
+teksCara = function () { const r = _teksCaraPg.apply(this, arguments); pgTeksCara(); return r; };
+pgTeksCara();
+/* Pilihan salah (pedang, termasuk gali): lompatan/terowongan salah tetap diputar, tetapi kerusakan otomatis
+   diganti serangan balik musuh yang dihindari lewat QTE hindar, sama seperti kelas jauh setelah meleset.
+   Soal hindar bertambah tiap pilihan salah di serangan yang sama (2, 3, 4) agar menebak tidak gratis;
+   −8 tiap soal salah, tanpa bonus hindaran sempurna. Kelas jauh tetap memakai QTE hindar bawaannya. */
+const PG_HINDAR_RUSAK = 8;
+function pgSalahDipilih() { const P = K().pg, o = P && P.opsi[P.pilih]; return !!(PG.aktif && o && !o.benar && !jauhTembak() && !S.akhir); }
+if (PG.aktif) {
+  const _hitPlayerP = hitPlayer, _afterJumpP = afterJump, _backToPlanP = backToPlan;
+  hitPlayer = function (dmg, msg) {   // selama lompatan salah: tampak terkena, kerusakannya lewat QTE hindar
+    if (S.pgTanpaRusak && S.mode === 'jump') { S.pl.flash = 0.6; S.pl.anim = 'petualang_kena'; S.pl.frame = 0; if (msg) toast(msg); return; }
+    return _hitPlayerP.apply(this, arguments);
+  };
+  ui.ready.addEventListener('click', () => { S.pgTanpaRusak = pgSalahDipilih(); }, true);   // sebelum startJumpQte (terikat langsung)
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && S.mode === 'plan') S.pgTanpaRusak = pgSalahDipilih(); }, true);
+  afterJump = function () {
+    const J = S.jump, Kc = K();
+    if (!S.pgTanpaRusak || !J || J.ok) { S.pgTanpaRusak = false; return _afterJumpP.apply(this, arguments); }
+    S.pgTanpaRusak = false; KES.jejak = J.f; pgMelesetCatat(); kesHasil(false);
+    S.missFb = J.mendarat ? `<span class="tag">Jatuh keras! (percobaan ${Kc.attempts})</span>${feedbackTinggi(Kc, S.guess)}`
+      : `<span class="tag">Pilihan salah! (percobaan ${Kc.attempts})</span>${feedbackFor(Kc.w || Kc, S.guess.w || S.guess)}`;
+    S.mode = 'pgJeda';
+    setTimeout(() => {
+      S.pgHindar = { n: Math.min(4, 1 + (Kc.pgSalah || []).length), dmg: PG_HINDAR_RUSAK };
+      S.pl.x = Kc.p; S.pl.y = Kc.yp; S.pl.anim = 'petualang_idle'; S.pl.dig = null; S.jump = null; S.projs = [];
+      startDodge();
+    }, 900);
+  };
+  backToPlan = function () { S.pgHindar = null; return _backToPlanP.apply(this, arguments); };
+}
+window.__pg = { PG, pgSoal, pgOpsi, pgPilih, pgMeleset, enterPlan: () => enterPlan(), openDone: () => openDone(), journalText: () => journalText() };   // untuk uji otomatis
+
 /* ---------- Mode pratinjau (?pratinjau=1) ----------
    Panel guru untuk memeriksa aksi tiap musuh tanpa bermain dari awal: pilih musuh, picu
    serangan dengan lintasan benar atau salah (jawaban diisi otomatis), animasi sprite, dan

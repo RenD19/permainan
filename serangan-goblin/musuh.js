@@ -21,6 +21,9 @@ window.MUSUH = [];
    pengingat tanda a ke petunjuk pertama tiap serangan. */
 window.TEKS_LEVEL = {
   ideKunci: 'koefisien <b>a</b>. Tanda a menentukan arah buka: a negatif = bukit (lompat), a positif = lembah (gali). Makin besar nilai mutlak a, makin sempit lengkungnya.',
+  // Bentuk soal lintasan: 'pilihan' = pilihan ganda (empat persamaan, pilih satu; Mudah tiga),
+  // 'ketik' = menulis fungsi sendiri (Mudah memakai slider). Guru bisa menimpanya lewat ?soal=ketik atau ?soal=pilihan.
+  bentukSoal: 'pilihan',
 };
 
 MUSUH.push({
