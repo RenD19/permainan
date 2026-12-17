@@ -1,0 +1,11 @@
+# Duel Pertama (WIP)
+
+Versi kecil Level 1 (pertarungan pertama) untuk mencoba aset baru: **pendekar pedang** (lompatan Terjang Lari, 4 tebasan) melawan **goblin petarung** (siaga, tebasan + telegraf, hindar, kena, tumbang). Latar hutan perbatasan dan gelombang tebasan dibuat dengan ChatGPT lalu dibedah (skrip di folder proyek `duel-pertama/aset-chatgpt/skrip/`).
+
+Alur satu serangan: pilih fungsi lompatan (4 pilihan, bentuk puncak) → goblin melepas gelombang tebasan → pendekar melompat mengikuti pilihan itu → benar: mendarat di depan goblin, QTE tebas 4 soal; salah: kena, pilihan dicoret, ulangi.
+
+- Titik serangan sama dengan Goblin Pemanah (`serangan-goblin/musuh.js`). Ubah di `SERANGAN` pada `game.js`.
+- Tidak memberi rune dan tidak menyimpan kemajuan.
+- Uji: `?uji=1` menghentikan putaran animasi (jam dimajukan lewat `__duel.langkah(ms)`), `?cepat=1` animasi 3× lebih cepat.
+
+Sprite (`sprite/`): strip mendatar. Pendekar 96×60, telapak (40, 57), menghadap kanan. Goblin 56×44, telapak (33, 43), menghadap kiri. Gelombang 62×38, jangkar dasar depan (7, 38). Latar 4 lapis skala ½ dari gambar asli, permukaan tanah di baris 17 lapisan `latar-tanah.png`.

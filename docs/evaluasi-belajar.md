@@ -104,6 +104,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-17 · Duel Pertama (WIP): Level 1 versi kecil dengan aset pendekar pedang + goblin petarung
+
+**Perubahan:** folder baru `duel-pertama/` dan kartu "WIP" di lobby (tidak memberi rune, tidak menyimpan kemajuan). Satu pertarungan: 3 serangan dengan titik Goblin Pemanah (a = −0,25, −2, −0,5), soal pilihan ganda bentuk puncak (pengecoh tanda a, a dibagi jarak, tanda h, a terbalik), gelombang tebasan goblin meluncur di tanah, pendekar melompat (Terjang Lari) mengikuti fungsi **pilihan siswa**; benar = mendarat di depan goblin lalu QTE tebas 4 soal (L1, × sampai 5), salah = kena 25 dan pilihan dicoret. Latar hutan 4 lapis dan gelombang tebasan dari ChatGPT.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Pendekar mendarat tepat di depan goblin, jadi "lebar lengkung = jarak lompatan" lebih terlihat. Risiko: pengecoh tanda a (lembah) tanpa animasi gali. | Lintasan salah tetap dijalankan dan jejak merahnya tertinggal: tanda a terbalik terbang membentuk lembah dengan puncak yang sama (4; 2,25), a terlalu besar berlari di tanah lalu melompat sempit dan jatuh sebelum titik mendarat. Lembah ternyata justru terlihat jelas tanpa animasi gali. Umpan balik menyebut nilai f(x pijak) dan "terlalu lebar/sempit". | ✅ mekanik / ⏳ siswa |
+| Beban kognitif | Lebih ringan dari L1 penuh (tanpa petunjuk bertingkat, tanpa ritual). Risiko: siswa lemah kehilangan petunjuk. | Hanya satu baris umpan balik setelah salah; tidak ada petunjuk bertingkat atau kartu ide kunci. Risiko tetap. | ⚠️ |
+| QTE | Tetap 4 soal, satu per operasi; tebasan berganti tiap soal. | 4 soal (+ − × :) dengan aturan pengecoh L1; tebas naik, sapu dari kiri, sapu dari kanan, tebas diagonal; salah = goblin menghindar + pembahasan. 9 tebasan benar (−10) mengalahkan goblin, jadi satu giliran dengan beberapa salah tidak menghentikan kemajuan. | ✅ |
+| Motivasi | Sprite besar dan ekspresif menarik. Risiko: animasi memperpanjang giliran, target < 60 detik. | Animasi per giliran benar ±10 detik (lompat ±3 d, 4 tebasan ±1,3 d, pindah serangan ±1,2 d); sisanya waktu berpikir. | ✅ animasi / ⏳ siswa |
+| Lemah vs kuat | (tidak diprediksi) | Tidak ada tingkat kesulitan; semua siswa mendapat 4 pilihan tanpa pratinjau lintasan (setara Normal). | ⏳ |
+| Perangkat | Tanpa gulir di 360×800 dan 1440×790. | Tanpa gulir di 360×800, 800×360, 1180×740, 1280×720, 1440×790. Potret: arena dibuat rasio tetap 1,45 karena dunia dibatasi lebar (awalnya arena tinggi dengan dunia kecil di tengah). | ✅ |
+
+**Temuan saat uji:** lompatan benar sempat terkena gelombang karena gelombang ikut naik ke atas batu di bawah puncak. Sekarang gelombang pecah saat menabrak batu dan tabrakan dihitung dari ketinggian gelombang, bukan tanah di bawah pendekar. Pelajaran: **uji jawaban benar di tiap serangan sampai selesai** setiap kali ada fisika baru (proyektil, medan), karena jawaban benar yang dihukum paling merusak kepercayaan siswa.
+
+**Cara mengukur:** catat urutan pilihan salah tiap serangan (jenis kesalahan) dan waktu satu giliran; tanya siswa setelah lembah tanda a: "kenapa pendekar terbang ke atas?".
+
 ### 2026-12-16 · Lobby perkemahan: rune per level + pilih senjata dari ransel
 
 **Perubahan:** `index.html` diganti lobby tampak atas (aset di `lobby/`). Rune gaya Kristal untuk Tutorial (Pathfinder Seal), L1 Direction Stone, L2 Root Stone, L3 Vertex Stone, final Quadratic Codex. Glif rune = ide kunci level (bukit/lembah, dua akar + sumbu, puncak). Upacara 4,2 d saat rune baru (bisa dilewati), kunci `permainan.runeDilihat`. Ransel membuka pilihan senjata (disimpan ke `permainan.karakter`). Busur kini terbuka setelah Level 2 (`karakter.js`), tongkat tetap setelah Level 3.
