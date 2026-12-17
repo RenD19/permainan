@@ -117,6 +117,8 @@ Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset ·
 | Lemah vs kuat | (tidak diprediksi) | Tidak ada tingkat kesulitan; semua siswa mendapat 4 pilihan tanpa pratinjau lintasan (setara Normal). | ⏳ |
 | Perangkat | Tanpa gulir di 360×800 dan 1440×790. | Tanpa gulir di 360×800, 800×360, 1180×740, 1280×720, 1440×790. Potret: arena dibuat rasio tetap 1,45 karena dunia dibatasi lebar (awalnya arena tinggi dengan dunia kecil di tengah). | ✅ |
 
+**Tambahan (versi tajam, pilihan j: keduanya rinci):** goblin diganti versi 2× lebih rinci dari lembar asli (wajah, mata, pedang terbaca jelas di ponsel). Prediksi: musuh lebih mudah dibaca sebagai "goblin bersenjata" tanpa mengubah beban soal. Risiko: kepadatan piksel campur sampai pendekar rinci datang. Ukuran piksel pendekar dibulatkan ke genap, jadi di papan karakter sedikit lebih besar (±1,5 satuan). ⏳ siswa.
+
 **Temuan saat uji:** lompatan benar sempat terkena gelombang karena gelombang ikut naik ke atas batu di bawah puncak. Sekarang gelombang pecah saat menabrak batu dan tabrakan dihitung dari ketinggian gelombang, bukan tanah di bawah pendekar. Pelajaran: **uji jawaban benar di tiap serangan sampai selesai** setiap kali ada fisika baru (proyektil, medan), karena jawaban benar yang dihukum paling merusak kepercayaan siswa.
 
 **Cara mengukur:** catat urutan pilihan salah tiap serangan (jenis kesalahan) dan waktu satu giliran; tanya siswa setelah lembah tanda a: "kenapa pendekar terbang ke atas?".

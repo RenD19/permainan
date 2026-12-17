@@ -29,12 +29,12 @@ const STRIP = {
   sapu_dari_kiri:  { src: 'sapu_dari_kiri',  w: 96, h: 60, ax: 40, ay: 57, d: [160, 90, 150, 40, 60, 80, 110, 110, 200] },
   sapu_dari_kanan: { src: 'sapu_dari_kanan', w: 96, h: 60, ax: 40, ay: 57, d: [160, 90, 150, 40, 60, 80, 110, 110, 200] },
   tebas_diagonal:  { src: 'tebas_diagonal',  w: 96, h: 60, ax: 40, ay: 57, d: [160, 90, 150, 40, 60, 80, 110, 110, 200] },
-  g_siaga:   { src: 'goblin-siaga',   w: 56, h: 44, ax: 33, ay: 43, d: Array(4).fill(180), ulang: true },
-  g_jalan:   { src: 'goblin-jalan',   w: 56, h: 44, ax: 33, ay: 43, d: Array(8).fill(110), ulang: true },
-  g_telegraf:{ src: 'goblin-telegraf',w: 56, h: 44, ax: 33, ay: 43, d: [150, 120, 80, 70, 70, 70, 70, 70, 60, 70, 60, 90, 110, 160, 300] },
-  g_hindar:  { src: 'goblin-hindar',  w: 56, h: 44, ax: 33, ay: 43, d: [200, 80, 70, 70, 70, 90, 90, 250, 110, 110, 110, 110] },
-  g_kena:    { src: 'goblin-kena',    w: 56, h: 44, ax: 33, ay: 43, d: [250, 60, 60, 60, 90, 110, 110, 140, 250] },
-  g_tumbang: { src: 'goblin-tumbang', w: 56, h: 44, ax: 33, ay: 43, d: [250, 60, 90, 80, 90, 60, 70, 80, 300, 80, 80, 80, 80, 80, 80, 80, 80, 500] },
+  // Goblin versi rinci (2× native, dari lembar asli j): frame 112×88, telapak (67, 87), digambar setengah ukuran piksel pendekar.
+  g_siaga:   { src: 'goblin-siaga',   w: 112, h: 88, ax: 67, ay: 87, k: 0.5, d: Array(4).fill(180), ulang: true },
+  g_telegraf:{ src: 'goblin-telegraf',w: 112, h: 88, ax: 67, ay: 87, k: 0.5, d: [150, 120, 80, 70, 70, 70, 70, 70, 60, 70, 60, 90, 110, 160, 300] },
+  g_hindar:  { src: 'goblin-hindar',  w: 112, h: 88, ax: 67, ay: 87, k: 0.5, d: [200, 80, 70, 70, 70, 90, 90, 250, 110, 110, 110, 110] },
+  g_kena:    { src: 'goblin-kena',    w: 112, h: 88, ax: 67, ay: 87, k: 0.5, d: [250, 60, 60, 60, 90, 110, 110, 140, 250] },
+  g_tumbang: { src: 'goblin-tumbang', w: 112, h: 88, ax: 67, ay: 87, k: 0.5, d: [250, 60, 90, 80, 90, 60, 70, 80, 300, 80, 80, 80, 80, 80, 80, 80, 80, 500] },
 };
 const TELEGRAF_LEPAS = 830;   // ms: frame tebasan goblin (indeks 10) → gelombang lepas
 const TEBAS_KENA = 400;       // ms: frame 4 serangan pendekar = saat bilah mengenai
@@ -363,7 +363,8 @@ function ukur() {
   W = Math.max(1, Math.round(r.width * DPR)); H = Math.max(1, Math.round(r.height * DPR)); cv.width = W; cv.height = H;
   sk = Math.min(W / (XMAKS - XMIN), H / (YMAKS - YMIN));
   ox = (W - sk * (XMAKS - XMIN)) / 2 - XMIN * sk; oy = H - ((H - sk * (YMAKS - YMIN)) / 2) + YMIN * sk;
-  px = sk * 1.3 / 34; if (px >= 2) px = Math.round(px);   // tinggi pendekar ≈ 1,3 satuan
+  // tinggi pendekar ≈ 1,3 satuan. Piksel rinci (goblin) = px/2, jadi px dibulatkan ke bilangan genap agar keduanya tetap tajam.
+  const pr = sk * 1.3 / 68; px = pr >= 1 ? 2 * Math.round(pr) : 2 * pr;
   latar = null;
 }
 const SX = x => ox + x * sk, SY = y => oy - y * sk;
@@ -441,12 +442,14 @@ function sprite(e, sKey, frame, hadap) {
   const s = STRIP[sKey]; if (!s.img.complete || !s.img.naturalWidth) return;
   const x = Math.round(SX(e.x)), y = Math.round(SY(e.y));
   g.save(); g.translate(x, y); if (hadap < 0) g.scale(-1, 1);
-  g.drawImage(s.img, frame * s.w, 0, s.w, s.h, -s.ax * px, -s.ay * px, s.w * px, s.h * px);
+  const p = px * (s.k || 1);
+  g.drawImage(s.img, frame * s.w, 0, s.w, s.h, -s.ax * p, -s.ay * p, s.w * p, s.h * p);
   if (e.putih > G.t) { g.globalCompositeOperation = 'source-atop'; }
   g.restore();
   if (e.putih > G.t) {   // kedip putih saat kena: gambar ulang siluet putih
     const o = kedip(s, frame);
-    g.save(); g.translate(x, y); if (hadap < 0) g.scale(-1, 1); g.drawImage(o, -s.ax * px, -s.ay * px, s.w * px, s.h * px); g.restore();
+    const p = px * (s.k || 1);
+    g.save(); g.translate(x, y); if (hadap < 0) g.scale(-1, 1); g.drawImage(o, -s.ax * p, -s.ay * p, s.w * p, s.h * p); g.restore();
   }
 }
 const _kedip = {};
