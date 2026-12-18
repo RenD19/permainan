@@ -11,8 +11,9 @@
         dijalankan). Benar: mendarat di depan goblin → QTE tebas 4 soal
         (bilangan negatif, + − × :, perkalian sampai 5). Salah: kena,
         pilihan dicoret, ulangi serangan yang sama.
-   Sprite: sprite/*.png (strip horizontal). Pendekar 96×60, telapak (40, 57),
-   menghadap kanan. Goblin 56×44, telapak (33, 43), menghadap kiri.
+   Sprite: sprite/*.png (strip horizontal), versi rinci 2× native (k: 0.5 = piksel setengah ukuran).
+   Pendekar 192×120, telapak (80, 114), menghadap kanan (digambar ulang ChatGPT, dibedah).
+   Goblin 112×88, telapak (67, 87), menghadap kiri (dari lembar asli j).
    ===================================================================== */
 'use strict';
 const Q = new URLSearchParams(location.search);
@@ -20,15 +21,15 @@ const LAJU = Q.get('cepat') ? 3 : 1;   // ?cepat=1 untuk menguji
 
 /* ---------- Sprite ---------- */
 const STRIP = {
-  diam:  { src: 'diam',  w: 96, h: 60, ax: 40, ay: 57, d: [260, 200, 260, 200], ulang: true },
-  jalan: { src: 'jalan', w: 96, h: 60, ax: 40, ay: 57, d: Array(8).fill(90), ulang: true },
-  kena:  { src: 'kena',  w: 96, h: 60, ax: 40, ay: 57, d: [60, 60, 60, 90, 110, 110, 160] },
+  diam:  { src: 'diam',  w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [260, 200, 260, 200], ulang: true },
+  jalan: { src: 'jalan', w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: Array(8).fill(90), ulang: true },
+  kena:  { src: 'kena',  w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [60, 60, 60, 90, 110, 110, 160] },
   // Terjang Lari (lompatan natural yang disetujui): 0–2 ancang-ancang, 3–8 di udara, 9–13 mendarat
-  lompat: { src: 'lompat', w: 96, h: 60, ax: 40, ay: 57, d: [140, 70, 80, 70, 150, 120, 50, 60, 50, 110, 240, 130, 120, 220] },
-  tebas_naik:      { src: 'tebas_naik',      w: 96, h: 60, ax: 40, ay: 57, d: [160, 90, 150, 40, 60, 80, 110, 110, 200] },
-  sapu_dari_kiri:  { src: 'sapu_dari_kiri',  w: 96, h: 60, ax: 40, ay: 57, d: [160, 90, 150, 40, 60, 80, 110, 110, 200] },
-  sapu_dari_kanan: { src: 'sapu_dari_kanan', w: 96, h: 60, ax: 40, ay: 57, d: [160, 90, 150, 40, 60, 80, 110, 110, 200] },
-  tebas_diagonal:  { src: 'tebas_diagonal',  w: 96, h: 60, ax: 40, ay: 57, d: [160, 90, 150, 40, 60, 80, 110, 110, 200] },
+  lompat: { src: 'lompat', w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [140, 70, 80, 70, 150, 120, 50, 60, 50, 110, 240, 130, 120, 220] },
+  tebas_naik:      { src: 'tebas_naik',      w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [160, 90, 150, 40, 60, 80, 110, 110, 200] },
+  sapu_dari_kiri:  { src: 'sapu_dari_kiri',  w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [160, 90, 150, 40, 60, 80, 110, 110, 200] },
+  sapu_dari_kanan: { src: 'sapu_dari_kanan', w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [160, 90, 150, 40, 60, 80, 110, 110, 200] },
+  tebas_diagonal:  { src: 'tebas_diagonal',  w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [160, 90, 150, 40, 60, 80, 110, 110, 200] },
   // Goblin versi rinci (2× native, dari lembar asli j): frame 112×88, telapak (67, 87), digambar setengah ukuran piksel pendekar.
   g_siaga:   { src: 'goblin-siaga',   w: 112, h: 88, ax: 67, ay: 87, k: 0.5, d: Array(4).fill(180), ulang: true },
   g_telegraf:{ src: 'goblin-telegraf',w: 112, h: 88, ax: 67, ay: 87, k: 0.5, d: [150, 120, 80, 70, 70, 70, 70, 70, 60, 70, 60, 90, 110, 160, 300] },

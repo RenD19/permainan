@@ -119,6 +119,8 @@ Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset ·
 
 **Tambahan (versi tajam, pilihan j: keduanya rinci):** goblin diganti versi 2× lebih rinci dari lembar asli (wajah, mata, pedang terbaca jelas di ponsel). Prediksi: musuh lebih mudah dibaca sebagai "goblin bersenjata" tanpa mengubah beban soal. Risiko: kepadatan piksel campur sampai pendekar rinci datang. Ukuran piksel pendekar dibulatkan ke genap, jadi di papan karakter sedikit lebih besar (±1,5 satuan). ⏳ siswa.
 
+**Tambahan 2026-12-18 (pendekar rinci terpasang):** semua animasi pendekar (diam, jalan, kena, lompat, 4 tebasan) diganti versi 2× yang digambar ulang ChatGPT dari lembar acuan, dicocokkan per frame ke gerak lama (IoU 0,75–0,88), warna disamakan ke palet diam. Jalan memakai gerak lama (v2 dan v3 dari ChatGPT ditolak). Prediksi: pendekar dan goblin kini sama tajam, jadi tidak ada lagi kesan dua gaya; beban soal dan waktu giliran tidak berubah karena jumlah frame dan durasi tetap. Hasil: main penuh 1180×740 tanpa galat, durasi animasi sama. ✅ mekanik / ⏳ siswa.
+
 **Temuan saat uji:** lompatan benar sempat terkena gelombang karena gelombang ikut naik ke atas batu di bawah puncak. Sekarang gelombang pecah saat menabrak batu dan tabrakan dihitung dari ketinggian gelombang, bukan tanah di bawah pendekar. Pelajaran: **uji jawaban benar di tiap serangan sampai selesai** setiap kali ada fisika baru (proyektil, medan), karena jawaban benar yang dihukum paling merusak kepercayaan siswa.
 
 **Cara mengukur:** catat urutan pilihan salah tiap serangan (jenis kesalahan) dan waktu satu giliran; tanya siswa setelah lembah tanda a: "kenapa pendekar terbang ke atas?".
