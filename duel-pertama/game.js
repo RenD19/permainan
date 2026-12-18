@@ -148,13 +148,14 @@ function soalQte(op) {
 const buatSoalQte = () => ['+', '−', '×', ':'].sort(() => Math.random() - 0.5).map(soalQte);
 
 /* ---------- Keadaan ---------- */
-const HP_P = 100, HP_G = 90, KENA_GELOMBANG = 25, KENA_TEBAS = 10, WAKTU_SOAL = 8.8;
+const HP_P = 100, HP_G = 120, KENA_GELOMBANG = 25, KENA_TEBAS = 10, WAKTU_SOAL = 8.8;
 const G = {
   t: 0, idx: 0, hpP: HP_P, hpG: HP_G, opsi: null, salah: [], pilih: -1, mode: 'rencana',
   ketik: Q.get('soal') === 'ketik', kotak: { a: '', h: '', k: '' }, aktif: 'a',
   hero: { x: 0, y: 0, anim: 'diam', t0: 0, hadap: 1, putih: 0 },
   gob: { x: 0, y: 0, anim: 'g_siaga', t0: 0, putih: 0, dorong: 0 },
   gerak: null, gelombang: [], jejak: null, efek: [], angka: [], gelap: 0, goyang: 0, tunggu: [],
+  kombo: 0, ult: null, impact: null,   // kombo + ultimate: ultimate.js
 };
 const S = () => SERANGAN[G.idx % SERANGAN.length];
 const main = (e, anim) => { e.anim = anim; e.t0 = G.t; };
@@ -314,6 +315,7 @@ async function lompat() {
   $('umpan').className = 'umpan benar'; $('umpan').textContent = 'Tepat! Lompatan melewati gelombang dan mendarat di titik mendarat.';
   await tunggu(560);
   await majuKe(Sx.gx - 1.15, tanah(Sx.gx));
+  if (G.kombo >= KOMBO_MAKS) return pilihSerangan();   // kombo penuh: pilih Tebas biasa atau ULTIMATE
   qte();
 }
 function setTimeout0(fn, ms) { tunggu(ms).then(fn); }
@@ -400,9 +402,10 @@ async function qte() {
     });
     G.jawabQte = null;
     const benar = j >= 0 && q.opts[j] === q.ans; hasil.push(benar);
+    tambahKombo(benar);   // benar +1 (maks 8), salah → 0
     isi.querySelectorAll('.jawab button').forEach((b, k) => { b.disabled = true; if (q.opts[k] === q.ans) b.classList.add('ok'); else if (k === j) b.classList.add('no'); });
     $('umpan').className = 'umpan ' + (benar ? 'benar' : 'salah');
-    $('umpan').textContent = benar ? 'Kena!' : (j < 0 ? 'Waktu habis. ' : 'Goblin menghindar. ') + q.why;
+    $('umpan').textContent = benar ? (G.kombo >= KOMBO_MAKS ? `Kena! Kombo penuh ×${KOMBO_MAKS}: ULTIMATE siap setelah lompatan benar berikutnya.` : `Kena! Kombo ${G.kombo}.`) : (j < 0 ? 'Waktu habis. ' : 'Goblin menghindar. ') + q.why + ' Kombo kembali ke 0.';
     const nama = SERANGAN_PENDEKAR[i % 4];
     main(G.hero, nama);
     await tunggu(benar ? TEBAS_KENA : 250);
@@ -437,7 +440,9 @@ function layarAkhir(judul, teks) {
 function menang() { main(G.hero, 'diam'); layarAkhir('Goblin Petarung tumbang!', 'Kamu memakai tanda dan besar <b>a</b> untuk mengatur lompatan. Ini versi uji coba, kemajuan belum disimpan.'); }
 function kalah() { layarAkhir('Pendekar tumbang', 'Ingat: a negatif = bukit (lompat). Makin besar nilai mutlak a, makin sempit lengkungnya. Coba lagi!'); }
 function mulaiBaru() {
-  Object.assign(G, { idx: 0, hpP: HP_P, hpG: HP_G, opsi: null, salah: [], pilih: -1, efek: [], angka: [], jejakLama: null, jejakSalah: null });
+  Object.assign(G, { idx: 0, hpP: HP_P, hpG: HP_G, opsi: null, salah: [], pilih: -1, efek: [], angka: [], jejakLama: null, jejakSalah: null, kombo: 0, ult: null, impact: null });
+  G.hero.paksa = null; G.hero.alpha = 1;
+  if (typeof perbaruiKombo === 'function') perbaruiKombo();
   perbaruiHp(); tempatkan(); tampilRencana();
 }
 
@@ -577,10 +582,10 @@ function sprite(e, sKey, frame, hadap) {
   }
 }
 const _kedip = {};
-function kedip(s, f) {
-  const k = s.src + f; if (_kedip[k]) return _kedip[k];
+function kedip(s, f, warna = '#fff') {
+  const k = s.src + f + warna; if (_kedip[k]) return _kedip[k];
   const c = document.createElement('canvas'); c.width = s.w; c.height = s.h; const b = c.getContext('2d');
-  b.drawImage(s.img, f * s.w, 0, s.w, s.h, 0, 0, s.w, s.h); b.globalCompositeOperation = 'source-in'; b.fillStyle = '#fff'; b.fillRect(0, 0, s.w, s.h);
+  b.drawImage(s.img, f * s.w, 0, s.w, s.h, 0, 0, s.w, s.h); b.globalCompositeOperation = 'source-in'; b.fillStyle = warna; b.fillRect(0, 0, s.w, s.h);
   return (_kedip[k] = c);
 }
 /* Gelombang tebasan (ChatGPT): 13 frame 62×38, jangkar dasar depan (7, 38), menghadap kiri.
@@ -614,12 +619,16 @@ function gambar() {
   const go = G.gob, sg = STRIP[go.anim], fg = frameDari(sg, G.t - go.t0);
   const gx = go.x; go.x = gx + go.dorong * Math.max(0, 1 - (G.t - go.t0) / 300); sprite(go, go.anim, fg, 1); go.x = gx;
   // pendekar
+  if (typeof ultBelakang === 'function') ultBelakang();
   const he = G.hero;
   let kunci = he.anim, fh;
   if (G.gerak && he.anim === 'lompat') { if (he.lariTanah) { kunci = 'jalan'; fh = frameDari(STRIP.jalan, G.t); } else fh = he.frame != null ? he.frame : frameDari(STRIP.lompat, G.t - he.t0); }
   else fh = frameDari(STRIP[kunci], G.t - he.t0);
   if (kunci === 'lompat' && !G.gerak && G.t - he.t0 >= STRIP.lompat.total) { kunci = 'diam'; fh = frameDari(STRIP.diam, G.t); }
-  sprite(he, kunci, fh, he.hadap);
+  if (he.paksa) { kunci = he.paksa.kunci; fh = he.paksa.f; }   // frame ultimate diatur langsung
+  if (he.alpha != null && he.alpha < 1) { g.save(); g.globalAlpha = Math.max(0, he.alpha); sprite(he, kunci, fh, he.hadap); g.restore(); }
+  else sprite(he, kunci, fh, he.hadap);
+  if (typeof ultDepan === 'function') ultDepan();
   for (const w of G.gelombang) gelombang(w);
   // percikan
   for (const e of G.efek) {
@@ -633,6 +642,10 @@ function gambar() {
     g.save(); g.globalAlpha = 1 - Math.max(0, s - 0.6) / 0.4; g.font = `700 ${Math.round(sk * 0.42)}px "Atkinson Hyperlegible", system-ui, sans-serif`; g.textAlign = 'center';
     const y = SY(a.y + s * 0.6); g.lineWidth = 4 * DPR; g.strokeStyle = '#000'; g.strokeText(a.teks, SX(a.x), y); g.fillStyle = a.warna; g.fillText(a.teks, SX(a.x), y); g.restore();
   }
+  if (G.impact && G.t < G.impact.sampai && typeof ultImpact === 'function') ultImpact(w => {   // impact frame: siluet dua warna
+    const s1 = (e, k, f, hd) => { const s = STRIP[k], p = px * (s.k || 1); g.save(); g.translate(Math.round(SX(e.x)), Math.round(SY(e.y))); if (hd < 0) g.scale(-1, 1); g.drawImage(kedip(s, f, w), -s.ax * p, -s.ay * p, s.w * p, s.h * p); g.restore(); };
+    s1(go, go.anim, fg, 1); s1(he, kunci, fh, he.hadap);
+  });
   g.restore();
   if (G.gelap) { g.fillStyle = 'rgba(15,29,33,0.85)'; g.fillRect(0, 0, W, H); }
 }

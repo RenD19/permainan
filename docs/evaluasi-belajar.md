@@ -581,6 +581,25 @@ Briefing (desain) diposting di thread sebelum mengode; desain slider a, b, c dar
 **Cara mengukur berikutnya:** playthrough Raja Kobold kelas jauh di 360×670 dan 1366×768 (tangkapan layar panel saat berganti aturan); saat uji kelas, hitung berapa siswa yang memasukkan titik tangan pada soal gali.
 **Pelajaran untuk kerangka:** uji perangkat sering terlewat untuk perubahan "hanya alur"; masukkan cek 360×670 dan 1366×768 ke setiap perubahan yang mengganti isi panel.
 
+### 2026-12-18 · Duel Pertama: kombo maks 8 + ULTIMATE (charge 3 soal)
+
+Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charge = 3 soal QTE, tiap soal benar menaikkan aura satu tingkat dan membuka satu aksi (terjang kiri → kanan, terjang kanan → kiri, meteor parabola). Aturan dari kartu keputusan j: QTE tebasan benar +1 kombo, **QTE salah → kombo kembali ke 0**. Damage 15/15/30 (usulan Claude). HP goblin dinaikkan 90 → 120 (asumsi Claude) supaya ultimate sempat dipakai: tanpa ultimate perlu 12 tebasan (3 serangan sempurna), dengan 8 tebasan beruntun + ultimate penuh goblin kalah di serangan ke-3.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (a) | Tidak berubah: tombol ULTIMATE hanya muncul setelah lompatan benar, jadi pilihan fungsi tetap gerbangnya. Meteor menampilkan lintasan parabola putus-putus + label y = a(x − h)² + k sebagai pengingat bentuk. | Sesuai rancangan, diuji di 3 serangan (termasuk batu). Apakah siswa memperhatikan label: belum diamati. | ⏳ |
+| Beban kognitif | Naik sedikit saat memilih Tebas/ULTIMATE (satu keputusan tambahan); soal charge sama jenisnya dengan QTE tebas. Impact frame (layar dua warna 70–80 ms) bisa mengagetkan. | Panel pilihan dan charge muat tanpa gulir di 360×800, 800×360, 1180×740; mode ketik tetap 0 gulir di 5 ukuran. | ⚠️ |
+| QTE / hitung cepat | Naik: aturan "salah → 0" membuat ketelitian tiap soal penting; 8 benar beruntun = latihan bilangan negatif yang lebih panjang. | Kombo naik/turun sesuai aturan (uji main penuh: kombo 8 tercapai setelah 2 serangan sempurna). | ✅ |
+| Motivasi | Naik untuk siswa kuat: ultimate terasa sebagai hadiah dengan aura dan 3 aksi. | Animasi lengkap berjalan, GIF dari game. Rasa "seru" belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Risiko: dengan "salah → 0", siswa lemah jarang mencapai 8 sehingga ultimate menjadi milik siswa kuat; HP goblin yang lebih tinggi membuat duel lebih panjang (siswa yang salah lompat sekali tiap serangan tetap selamat setelah 3 serangan, 75 kerusakan). Charge yang salah hanya melewati aksinya, tidak menghukum. | Semua pola charge (111, 011, 001, 010, 101, 000) diuji tanpa error; aksi yang dilewati diganti langkah kilat ke sisi yang benar. | ⚠️ |
+| Perangkat | Angka kombo: penjumlahan bersusun (15 + 15 + 30 = 60) bila kanvas ≥ 700 px (papan pintar, laptop), TOTAL di atas goblin di ponsel, sesuai keputusan j 2026-12-15. Frame dash/pose meteor native (piksel 2× lebih kasar dari pendekar rinci). | Diuji headless di 360×800, 800×360, 1180×740. Belum di vivo Y21 dan Smartboard asli. | ⏳ |
+
+**Risiko yang perlu dipantau:** berapa siswa yang pernah mencapai kombo 8 (jika hampir tidak ada, longgarkan jadi "salah −2"); siswa memilih Tebas biasa karena takut soal charge; impact frame berkedip di papan pintar besar.
+**Cara mengukur berikutnya:** saat uji kelas catat kombo tertinggi tiap siswa dan pilihan Tebas/ULTIMATE; tanya 2–3 siswa apa arti label parabola saat meteor.
+**Revisi 2026-12-18 (j):** setelah charge pendekar langsung menerjang dari pose charge (aura padam saat terjangan dimulai), tanpa kembali ke pose diam. Efek ke belajar: tidak ada; hanya kesinambungan gerak. Diuji pola 111, 011, 001 tanpa error.
+**Revisi 2 (j):** jeda charge → dash dipersingkat lagi: soal charge terakhir benar 350 ms (sebelumnya 900 + 250), frame dash 0–1 (kuda-kuda) dilewati karena pose charge sudah menjadi ancang-ancang. Diuji pola 111, 100, 011 tanpa error.
+**Pelajaran untuk kerangka:** aturan hadiah beruntun ("salah → 0") perlu dihitung dari sisi peluang siswa lemah mencapainya, dan HP musuh harus disetel ulang setiap kali sumber kerusakan baru ditambahkan.
+
 ## Pelajaran yang sudah terkumpul
 
 - Untuk kinerja, ukur dulu di mana waktunya habis: di game ini JavaScript hanya 5–6% waktu frame, sisanya menggambar piksel, jadi yang menolong adalah jumlah piksel dan frekuensi gambar, bukan memecah kode. Ukur dengan CPU diperlambat (vivo 6×, papan 4×) dan catat bahwa headless tidak memakai GPU. *(refaktor ringan)*
@@ -597,4 +616,5 @@ Briefing (desain) diposting di thread sebelum mengode; desain slider a, b, c dar
 - Penilaian titik saja (f(x₁) = y₁, f(x₂) = y₂) tidak cukup: tambahkan syarat bentuk/fisik dan tampilkan nilai tepat (pecahan), lalu bedakan hukuman salah pembulatan dari salah konsep. *(validasi tembakan jauh)*
 - Pengecoh pilihan ganda dinilai dengan penilaian mesin yang sama dengan jawaban siswa, dan diuji untuk semua serangan, kesulitan, dan kelas; kesalahan umum bisa kebetulan menghasilkan jawaban benar. *(pilihan ganda L1)*
 - Aturan kena yang dilonggarkan (hitbox) perlu indeks tebakan: lebar jendela kena ÷ jendela inti, dan peluang penebak dalam batas percobaan, dihitung pada jawaban yang sudah memenuhi titik wajib. *(hitbox kelas jauh)*
+- Hadiah beruntun (kombo) dihitung dari peluang siswa lemah mencapainya, dan HP musuh disetel ulang tiap kali ada sumber kerusakan baru. *(ultimate Duel Pertama)*
 - Untuk fitur yang mengganti cara menjawab (slider, pilihan): uji bahwa jawaban benar bisa dicapai lewat kontrol baru di semua bentuk soal (pecahan, cermin kiri, kelas jauh), bukan hanya bahwa UI-nya tampil. *(PR #32)*
