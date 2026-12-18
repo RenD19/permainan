@@ -492,10 +492,11 @@ function grid() {
   for (let y = Math.ceil(YMIN); y <= YMAKS; y++) { g.moveTo(SX(XMIN), SY(y)); g.lineTo(SX(XMAKS), SY(y)); }
   g.stroke();
   g.strokeStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.moveTo(SX(0), SY(YMIN)); g.lineTo(SX(0), SY(YMAKS)); g.stroke();
-  g.fillStyle = '#fff'; g.font = `500 ${Math.round(Math.max(11 * DPR, sk * 0.3))}px "Atkinson Hyperlegible", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
-  g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 3 * DPR; g.lineJoin = 'round';
+  // angka sumbu kecil dan redup, supaya label koordinat titik yang menonjol
+  g.fillStyle = 'rgba(255,255,255,.82)'; g.font = `500 ${Math.round(Math.max(9 * DPR, sk * 0.21))}px "Atkinson Hyperlegible", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 2.5 * DPR; g.lineJoin = 'round';
   const tulis = (t, x, y) => { g.strokeText(t, x, y); g.fillText(t, x, y); };
-  for (let x = Math.ceil(XMIN); x <= XMAKS; x++) tulis(x < 0 ? '−' + -x : String(x), SX(x), SY(0) + sk * 0.12);
+  for (let x = Math.ceil(XMIN); x <= XMAKS; x++) tulis(x < 0 ? '−' + -x : String(x), SX(x), SY(0) + sk * 0.08);
   g.textAlign = 'right'; g.textBaseline = 'middle';
   for (let y = 1; y <= YMAKS; y++) tulis(String(y), SX(0) - sk * 0.08, SY(y));
   g.restore();
@@ -515,18 +516,27 @@ function titik(Sx) {
     const r = sk * 0.11;
     g.fillStyle = '#e8c040'; g.strokeStyle = '#000'; g.lineWidth = Math.max(2, DPR * 1.5);
     g.beginPath(); g.arc(SX(x), SY(y), r, 0, 7); g.fill(); g.stroke();
-    const ty = y > 3 ? SY(y) - r * 1.6 : SY(y) - sk * 1.45;
-    tulisPotong(potongTitik([x, y]), SX(x), ty);
+    // puncak: tepat di atas titik; titik lain: di bawah titik (di tanah: di bawah angka sumbu; di batu: menempel sisi batu)
+    if (nama === 'puncak') tulisPotong(potongTitik([x, y]), SX(x), SY(y) - r * 1.9, true);
+    else tulisPotong(potongTitik([x, y]), SX(x), y === 0 ? SY(0) + sk * 0.34 : SY(y) + r * 1.7, false);
   }
   g.restore();
 }
-/* Tulis potongan teks (string atau pecahan {n, d} bertingkat) rata tengah, dasar di y. Font g sudah diatur. */
-function tulisPotong(pot, cx, y) {
+/* Label koordinat: potongan teks (string atau pecahan {n, d} bertingkat) rata tengah di dalam kotak gelap bergaris emas.
+   atas = true: y = tepi bawah kotak (label di atas titik); false: y = tepi atas kotak (label di bawah titik). Font g sudah diatur. */
+const LABEL_TEKS = '#ffe14a', LABEL_KOTAK = 'rgba(14,22,26,0.9)', LABEL_GARIS = '#e8c040';
+function tulisPotong(pot, cx, y, atas = true) {
   const fs = parseFloat(g.font.match(/(\d+(\.\d+)?)px/)[1]), kecil = g.font.replace(/\d+(\.\d+)?px/, Math.round(fs * 0.72) + 'px'), besar = g.font;
   const lebar = p => typeof p === 'string' ? (g.font = besar, g.measureText(p).width) : (g.font = kecil, Math.max(g.measureText(p.n).width, g.measureText(p.d).width) + fs * 0.12);
-  const ws = pot.map(lebar); let x = cx - ws.reduce((a, b) => a + b, 0) / 2;
-  const adaPc = pot.some(p => typeof p !== 'string'), dasar = adaPc ? y - fs * 0.32 : y;
-  g.lineWidth = 4 * DPR; g.strokeStyle = 'rgba(0,0,0,.75)'; g.fillStyle = '#fff4c8'; g.textAlign = 'left'; g.textBaseline = 'bottom';
+  const ws = pot.map(lebar), total = ws.reduce((a, b) => a + b, 0); let x = cx - total / 2;
+  const adaPc = pot.some(p => typeof p !== 'string'), tinggi = adaPc ? fs * 1.62 : fs * 1.08, pad = fs * 0.28;
+  const bawahKotak = atas ? y : y + tinggi + pad * 0.8;
+  const kx = x - pad, ky = bawahKotak - tinggi - pad * 0.8, kw = total + pad * 2, kh = tinggi + pad * 0.8;
+  g.fillStyle = LABEL_KOTAK; g.strokeStyle = LABEL_GARIS; g.lineWidth = Math.max(1.5, DPR * 1.5);
+  g.beginPath(); g.roundRect ? g.roundRect(kx, ky, kw, kh, fs * 0.22) : g.rect(kx, ky, kw, kh); g.fill(); g.stroke();
+  y = bawahKotak - pad * 0.35;
+  const dasar = adaPc ? y - fs * 0.32 : y;
+  g.lineWidth = 2 * DPR; g.strokeStyle = 'rgba(0,0,0,.6)'; g.fillStyle = LABEL_TEKS; g.textAlign = 'left'; g.textBaseline = 'bottom';
   pot.forEach((p, i) => {
     if (typeof p === 'string') { g.font = besar; g.strokeText(p, x, dasar); g.fillText(p, x, dasar); }
     else {
@@ -535,8 +545,7 @@ function tulisPotong(pot, cx, y) {
       g.strokeText(p.n, m, garis - fs * 0.04); g.fillText(p.n, m, garis - fs * 0.04);
       g.textBaseline = 'top'; g.strokeText(p.d, m, garis + fs * 0.06); g.fillText(p.d, m, garis + fs * 0.06); g.textBaseline = 'bottom';
       g.textAlign = 'left';
-      const lw = Math.max(1.5, fs * 0.08); g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(x + fs * 0.02, garis - lw, ws[i] - fs * 0.04, lw * 2 + 2 * DPR);
-      g.fillStyle = '#fff4c8'; g.fillRect(x + fs * 0.06, garis - lw / 2, ws[i] - fs * 0.12, lw);
+      const lw = Math.max(1.5, fs * 0.08); g.fillStyle = LABEL_TEKS; g.fillRect(x + fs * 0.06, garis - lw / 2, ws[i] - fs * 0.12, lw);
     }
     x += ws[i];
   });
