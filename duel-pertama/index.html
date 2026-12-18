@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Duel Pertama (WIP) · Pendekar vs Goblin Petarung</title>
+<title>Duel Pertama (WIP) · Pendekar vs Goblin Petarung + Goblin Shaman</title>
 <script src="../bersama/papan-pintar.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
@@ -123,12 +123,13 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
   <header><a class="back" href="../index.html">◀ Level</a><h1>Duel Pertama <span class="badge">WIP</span></h1></header>
   <section class="arena" aria-label="Arena duel"><canvas id="cv" aria-hidden="true"></canvas></section>
   <section class="panel window" id="panel" aria-live="polite">
-    <div class="hp"><span>Pendekar</span><div class="bar"><i id="hpP"></i></div><span>Goblin</span><div class="bar musuh"><i id="hpG"></i></div><span id="komboT">Kombo 0/8</span><div class="kombo" id="kombo"></div></div>
+    <div class="hp"><span>Pendekar</span><div class="bar"><i id="hpP"></i></div><span id="namaG">Goblin</span><div class="bar musuh"><i id="hpG"></i></div><span id="komboT">Kombo 0/8</span><div class="kombo" id="kombo"></div></div>
     <div id="isi"></div>
-    <p class="wip">Versi uji coba: aset pendekar pedang dan goblin petarung. Kemajuan tidak disimpan ke lobby.</p>
+    <p class="wip">Versi uji coba: aset pendekar pedang, goblin petarung, dan boss Goblin Shaman. Kemajuan tidak disimpan ke lobby.</p>
   </section>
 </main>
 <script src="game.js"></script>
 <script src="ultimate.js"></script>
+<script src="bos.js"></script>
 </body>
 </html>

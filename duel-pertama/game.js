@@ -36,6 +36,9 @@ const STRIP = {
   g_hindar:  { src: 'goblin-hindar',  w: 112, h: 88, ax: 67, ay: 87, k: 0.5, d: [200, 80, 70, 70, 70, 90, 90, 250, 110, 110, 110, 110] },
   g_kena:    { src: 'goblin-kena',    w: 112, h: 88, ax: 67, ay: 87, k: 0.5, d: [250, 60, 60, 60, 90, 110, 110, 140, 250] },
   g_tumbang: { src: 'goblin-tumbang', w: 112, h: 88, ax: 67, ay: 87, k: 0.5, d: [250, 60, 90, 80, 90, 60, 70, 80, 300, 80, 80, 80, 80, 80, 80, 80, 80, 500] },
+  // Goblin Shaman (boss): desain ChatGPT kiriman j, dibedah 1 px rinci ≈ 4 px gambar, 176×128, telapak (92, 123), menghadap kiri.
+  // Baru siaga; animasi lain menunggu lembar ChatGPT (bos.js memetakan g_* ke s_* yang ada, sisanya siaga + efek kode).
+  s_siaga:   { src: 'shaman-siaga',   w: 176, h: 128, ax: 92, ay: 123, k: 0.5, d: [260, 200, 260, 200], ulang: true },
 };
 const TELEGRAF_LEPAS = 830;   // ms: frame tebasan goblin (indeks 10) → gelombang lepas
 const TEBAS_KENA = 400;       // ms: frame 4 serangan pendekar = saat bilah mengenai
@@ -109,8 +112,9 @@ function buatOpsi(S) {
 }
 function alasanSalah(o, S) {
   const [[x0, y0], , [x1, y1]] = S.titik, f = x => o.a * (x - o.h) ** 2 + o.k;
-  const sub = `Substitusi titik pijak x = ${angka(x0)}: pilihanmu memberi y = ${angka(f(x0))}, padahal titik pijak y = ${angka(y0)}.`;
-  if (o.alasan === 'tanda-a') return `a positif membuat lengkung terbuka ke atas (lembah), jadi kaki pendekar tidak bisa lepas dari tanah. Untuk lompatan, a harus negatif.`;
+  const nm = S.titik[0][2];
+  const sub = `Substitusi ${nm} x = ${angka(x0)}: pilihanmu memberi y = ${angka(f(x0))}, padahal ${nm} y = ${angka(y0)}.`;
+  if (o.alasan === 'tanda-a') return S.magic ? `a positif membuat lengkung terbuka ke atas (lembah), padahal bola arwah melengkung seperti bukit. Lintasan bukit punya a negatif.` : `a positif membuat lengkung terbuka ke atas (lembah), jadi kaki pendekar tidak bisa lepas dari tanah. Untuk lompatan, a harus negatif.`;
   if (o.alasan === 'tanda-h') return `Tanda h terbalik: ${o.h < 0 ? `(x + ${angka(-o.h)})²` : `(x − ${angka(o.h)})²`} berpuncak di x = ${angka(o.h)}, bukan di x = ${angka(S.h)}.`;
   if (o.alasan === 'puncak') return `Puncak fungsimu (${angka(o.h)}; ${angka(o.k)}), padahal puncak lompatan (${angka(S.h)}; ${angka(S.k)}). Pada y = a(x − h)² + k, puncaknya (h, k).`;
   const lebar = Math.abs(o.a) < Math.abs(S.a);
@@ -157,7 +161,8 @@ const G = {
   gerak: null, gelombang: [], jejak: null, efek: [], angka: [], gelap: 0, goyang: 0, tunggu: [],
   kombo: 0, ult: null, impact: null,   // kombo + ultimate: ultimate.js
 };
-const S = () => SERANGAN[G.idx % SERANGAN.length];
+const daftar = () => G.daftar || SERANGAN;   // daftar serangan lawan sekarang (bos.js menggantinya untuk Goblin Shaman)
+const S = () => daftar()[G.idx % daftar().length];
 const main = (e, anim) => { e.anim = anim; e.t0 = G.t; };
 const tunggu = ms => new Promise(r => G.tunggu.push({ akhir: G.t + ms, r }));
 function tanah(x, Sx = S()) { let y = 0; for (const [a, b, h] of Sx.batu) if (x >= a && x <= b) y = Math.max(y, h); return y; }
@@ -165,28 +170,31 @@ function tanah(x, Sx = S()) { let y = 0; for (const [a, b, h] of Sx.batu) if (x 
 /* ---------- UI panel ---------- */
 const $ = id => document.getElementById(id);
 const isi = $('isi');
-function perbaruiHp() { $('hpP').style.width = Math.max(0, G.hpP) / HP_P * 100 + '%'; $('hpG').style.width = Math.max(0, G.hpG) / HP_G * 100 + '%'; }
+function perbaruiHp() { $('hpP').style.width = Math.max(0, G.hpP) / HP_P * 100 + '%'; $('hpG').style.width = Math.max(0, G.hpG) / (G.hpMaks || HP_G) * 100 + '%'; }
 function tampilRencana(umpan, kelas) {
   const Sx = S();
   if (!G.opsi) { G.opsi = buatOpsi(Sx); G.salah = []; G.pilih = -1; G.kotak = { a: '', h: '', k: '' }; G.aktif = 'a'; }
   G.mode = 'rencana';
-  const kepala = `<p class="judulS">Serangan ${G.idx % 3 + 1}/3 · ${Sx.judul}</p>
-    <p class="ket">${Sx.ket} ${G.ketik ? 'Tulis' : 'Pilih'} fungsi lintasan lompatanmu.</p>
-    <p class="titik">${Sx.titik.map(t => `${t[2]} <b>${titikTeks(t)}</b>`).join(' · ')}</p>`;
+  const n = daftar().length, sasaran = Sx.magic ? 'bola arwah' : 'lompatanmu';
+  const titikDitulis = Sx.magic && !G.labelMagic ? [Sx.titik[1]] : Sx.titik.slice(0, Sx.magic ? 2 : 3);
+  const kepala = `<p class="judulS">${G.fase ? G.fase + ' · ' : ''}Serangan ${G.idx % n + 1}/${n} · ${Sx.judul}</p>
+    <p class="ket">${Sx.ket} ${G.ketik ? 'Tulis' : 'Pilih'} fungsi lintasan ${sasaran}.</p>
+    <p class="titik">${titikDitulis.map(t => `${t[2]} <b>${titikTeks(t)}</b>`).join(' · ')}${Sx.magic && !G.labelMagic ? ' · titik lain baca dari grid' : ''}</p>`;
+  const tombol = Sx.magic ? 'Tangkis!' : 'Lompat!';
   const ganti = `<button class="ganti" id="ganti" type="button">${G.ketik ? '☰ Pilihan ganda' : '✎ Ketik sendiri'}</button>`;
   if (G.ketik) {
     isi.innerHTML = kepala + `<div class="cetak" role="group" aria-label="Isi a, h, k">y = ${kotakHtml('a')}(x − ${kotakHtml('h')})² + ${kotakHtml('k')}</div>
     <p class="pratinjau" id="pratinjau"></p>
     <div class="papan" id="papan">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '−', ',', '/', '⌫', '▶'].map(t =>
       `<button type="button" data-k="${t}" aria-label="${{ '/': 'pecahan', '⌫': 'hapus', '▶': 'kotak berikutnya', '−': 'minus', ',': 'koma' }[t] || t}">${t === '/' ? '<span class="ikon-pc"><i></i><i></i></span>' : t}</button>`).join('')}</div>
-    <div class="aksi"><button class="play" id="lompat" type="button" disabled>Lompat!</button>${ganti}</div>
+    <div class="aksi"><button class="play" id="lompat" type="button" disabled>${tombol}</button>${ganti}</div>
     <p class="umpan ${kelas || ''}" id="umpan">${umpan || 'Ketuk kotak a, h, atau k, lalu isi dengan papan tombol. Tombol ▭/▭ membuat pecahan.'}</p>`;
     isi.querySelector('.cetak').onclick = e => { const b = e.target.closest('[data-kotak]'); if (b) { G.aktif = b.dataset.kotak; segarKetik(); } };
     $('papan').onclick = e => { const b = e.target.closest('button'); if (b) tekanTombol(b.dataset.k); };
     segarKetik();
   } else {
     isi.innerHTML = kepala + `<div class="opsi" role="radiogroup">${G.opsi.map((o, i) => `<button type="button" role="radio" data-i="${i}" aria-checked="${i === G.pilih}" class="${G.salah.includes(i) ? 'salah' : ''}"${G.salah.includes(i) ? ' disabled' : ''}><span class="h">${'ABCD'[i]}</span>${rumus(o.a, o.h, o.k)}</button>`).join('')}</div>
-    <div class="aksi"><button class="play" id="lompat" type="button" ${G.pilih < 0 ? 'disabled' : ''}>Lompat!</button>${ganti}</div>
+    <div class="aksi"><button class="play" id="lompat" type="button" ${G.pilih < 0 ? 'disabled' : ''}>${tombol}</button>${ganti}</div>
     <p class="umpan ${kelas || ''}" id="umpan">${umpan || 'Substitusi titik-titiknya ke tiap pilihan.'}</p>`;
     isi.querySelector('.opsi').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) pilih(+b.dataset.i); };
   }
@@ -245,7 +253,7 @@ function pilih(i) {
   G.pilih = i;
   for (const b of isi.querySelectorAll('.opsi button')) b.setAttribute('aria-checked', String(+b.dataset.i === i));
   $('lompat').disabled = false;
-  $('umpan').className = 'umpan'; $('umpan').textContent = `Pilihan ${'ABCD'[i]}. Tekan Lompat! saat siap.`;
+  $('umpan').className = 'umpan'; $('umpan').textContent = `Pilihan ${'ABCD'[i]}. Tekan ${S().magic ? 'Tangkis!' : 'Lompat!'} saat siap.`;
 }
 document.addEventListener('keydown', e => {
   if (G.mode === 'rencana' && G.ketik) {
@@ -273,6 +281,7 @@ function tempatkan() {
 const PRA = 290;   // ms ancang-ancang (frame 0–2 Terjang Lari)
 async function lompat() {
   if (G.mode !== 'rencana') return;
+  if (S().magic) return tangkis();   // fase magic Goblin Shaman (bos.js)
   G.mode = 'aksi';
   const Sx = S(), o = G.ketik ? opsiKetik() : G.opsi[G.pilih];
   if (!o) { G.mode = 'rencana'; return; }
@@ -283,7 +292,7 @@ async function lompat() {
   $('umpan').className = 'umpan'; $('umpan').innerHTML = `Pendekar melompat mengikuti ${rumus(o.a, o.h, o.k)}…`;
   // Lintasan nyata pilihan siswa: y = maks(tanah, f(x)); berhenti saat menyentuh tanah lagi setelah puncak.
   const D = 0.7 + 0.09 * (x1 - x0), vx = (x1 - x0) / D;   // detik terbang dan laju mendatar (sama untuk semua pilihan)
-  const xMaks = Sx.gx - 0.9;
+  const xMaks = Sx.gx - (Sx.jarak ? Sx.jarak - 0.25 : 0.9);
   // a > 0 = lembah (terbuka ke atas): bukan lompatan. Pendekar tidak terbang menyusuri lembah;
   // kakinya tetap di tanah dan lengkung pilihannya hanya digambar sebagai bayangan.
   const lembah = o.a > 0;
@@ -294,7 +303,7 @@ async function lompat() {
   }
   if (!naik) xAkhir = x0 + 0.6;   // lintasan di bawah tanah: hanya selangkah
   // Waktu: gelombang lepas pada TELEGRAF_LEPAS, meluncur 5 satuan/detik, melintas x = h tepat saat pendekar (jawaban benar) di puncak.
-  const VG = 5, xLepas = Sx.gx - 0.7;
+  const VG = 5, xLepas = Sx.gx - (Sx.jarak ? Sx.jarak - 0.5 : 0.7);
   const tLintas = TELEGRAF_LEPAS + 240 * 0.7 + (xLepas - Sx.h) / VG * 1000;   // 240 ms pertama gelombang meluncur 0,3× (muncul)
   const tPuncak = PRA + (Sx.h - x0) / vx * 1000;
   let tHero = tLintas - tPuncak, tGob = 0;
@@ -314,7 +323,7 @@ async function lompat() {
   // Benar: mendarat, lalu maju ke depan goblin
   $('umpan').className = 'umpan benar'; $('umpan').textContent = 'Tepat! Lompatan melewati gelombang dan mendarat di titik mendarat.';
   await tunggu(560);
-  await majuKe(Sx.gx - 1.15, tanah(Sx.gx));
+  await majuKe(Sx.gx - (Sx.jarak || 1.15), tanah(Sx.gx));
   if (G.kombo >= KOMBO_MAKS) return pilihSerangan();   // kombo penuh: pilih Tebas biasa atau ULTIMATE
   qte();
 }
@@ -422,13 +431,18 @@ async function qte() {
     G.gob.dorong = 0;
   }
   // goblin mundur, serangan berikutnya
-  isi.innerHTML = `<p class="judulS">${hasil.filter(Boolean).length}/4 tebasan kena</p><p class="umpan">Goblin melompat mundur dan bersiap lagi…</p>`;
+  isi.innerHTML = `<p class="judulS">${hasil.filter(Boolean).length}/4 tebasan kena</p><p class="umpan">${namaMusuh()} melompat mundur dan bersiap lagi…</p>`;
   main(G.gob, 'g_hindar');
   await tunggu(900);
+  serangBerikutnya();
+}
+async function serangBerikutnya() {
+  if (typeof cekFaseBos === 'function' && await cekFaseBos()) return;   // Goblin Shaman: pindah ke fase magic di 50%
   G.gelap = 1; await tunggu(300);
-  G.idx++; G.opsi = null; G.jejakLama = null; tempatkan(); G.gelap = 0;
+  G.idx++; G.opsi = null; G.jejakLama = null; G.labelMagic = false; tempatkan(); G.gelap = 0;
   tampilRencana();
 }
+const namaMusuh = () => G.musuh === 'shaman' ? 'Goblin Shaman' : 'Goblin';
 
 /* ---------- Akhir ---------- */
 function layarAkhir(judul, teks) {
@@ -437,12 +451,13 @@ function layarAkhir(judul, teks) {
     <button class="play" id="ulang" type="button">Main lagi</button><a class="linkbtn" href="../index.html">Kembali ke perkemahan</a></div>`;
   $('ulang').onclick = mulaiBaru;
 }
-function menang() { main(G.hero, 'diam'); layarAkhir('Goblin Petarung tumbang!', 'Kamu memakai tanda dan besar <b>a</b> untuk mengatur lompatan. Ini versi uji coba, kemajuan belum disimpan.'); }
-function kalah() { layarAkhir('Pendekar tumbang', 'Ingat: a negatif = bukit (lompat). Makin besar nilai mutlak a, makin sempit lengkungnya. Coba lagi!'); }
+function menang() { main(G.hero, 'diam'); if (typeof menangBos === 'function' && menangBos()) return; layarAkhir('Goblin Petarung tumbang!', 'Kamu memakai tanda dan besar <b>a</b> untuk mengatur lompatan. Ini versi uji coba, kemajuan belum disimpan.'); }
+function kalah() { if (typeof kalahBos === 'function' && kalahBos()) return; layarAkhir('Pendekar tumbang', 'Ingat: a negatif = bukit (lompat). Makin besar nilai mutlak a, makin sempit lengkungnya. Coba lagi!'); }
 function mulaiBaru() {
-  Object.assign(G, { idx: 0, hpP: HP_P, hpG: HP_G, opsi: null, salah: [], pilih: -1, efek: [], angka: [], jejakLama: null, jejakSalah: null, kombo: 0, ult: null, impact: null });
+  Object.assign(G, { musuh: 'goblin', daftar: null, fase: '', hpMaks: HP_G, labelMagic: false, idx: 0, hpP: HP_P, hpG: HP_G, opsi: null, salah: [], pilih: -1, efek: [], angka: [], jejakLama: null, jejakSalah: null, kombo: 0, ult: null, impact: null });
   G.hero.paksa = null; G.hero.alpha = 1;
   if (typeof perbaruiKombo === 'function') perbaruiKombo();
+  if (typeof namaHp === 'function') namaHp();
   perbaruiHp(); tempatkan(); tampilRencana();
 }
 
@@ -517,13 +532,14 @@ function batu(Sx) {
 }
 function titik(Sx) {
   g.save(); g.font = `700 ${Math.round(Math.max(12 * DPR, sk * 0.3))}px "Atkinson Hyperlegible", system-ui, sans-serif`; g.textBaseline = 'bottom';
-  for (const [x, y, nama] of Sx.titik) {
+  for (const [i, [x, y, nama]] of Sx.titik.entries()) {
+    if (Sx.magic && i === 2) continue;
     const r = sk * 0.11;
     g.fillStyle = '#e8c040'; g.strokeStyle = '#000'; g.lineWidth = Math.max(2, DPR * 1.5);
     g.beginPath(); g.arc(SX(x), SY(y), r, 0, 7); g.fill(); g.stroke();
     // puncak: tepat di atas titik; titik lain: di bawah titik (di tanah: di bawah angka sumbu; di batu: menempel sisi batu)
     if (nama === 'puncak') tulisPotong(potongTitik([x, y]), SX(x), SY(y) - r * 1.9, true);
-    else tulisPotong(potongTitik([x, y]), SX(x), y === 0 ? SY(0) + sk * 0.34 : SY(y) + r * 1.7, false);
+    else if (!Sx.magic || G.labelMagic) tulisPotong(potongTitik([x, y]), SX(x), y === 0 ? SY(0) + sk * 0.34 : SY(y) + r * 1.7, false);
   }
   g.restore();
 }
@@ -601,7 +617,7 @@ function frameGelombang(w) {
 function gelombang(w) {
   if (!GEL.img.naturalWidth) return;
   const f = frameGelombang(w), x = Math.round(SX(w.x)), y = Math.round(SY(w.y));
-  g.drawImage(GEL.img, f * GEL.w, 0, GEL.w, GEL.h, x - GEL.ax * px, y - GEL.ay * px, GEL.w * px, GEL.h * px);
+  g.drawImage(G.musuh === 'shaman' && typeof gelombangUngu === 'function' ? gelombangUngu() : GEL.img, f * GEL.w, 0, GEL.w, GEL.h, x - GEL.ax * px, y - GEL.ay * px, GEL.w * px, GEL.h * px);
 }
 function gambar() {
   if (!W) ukur();
@@ -616,8 +632,11 @@ function gambar() {
   if (G.jejakLama) gambarJejak(G.jejakLama, 'rgba(255,110,90,0.8)');
   if (G.jejak) gambarJejak(G.jejak, G.jejak.benar ? 'rgba(255,228,92,0.9)' : 'rgba(255,110,90,0.9)');
   // goblin
-  const go = G.gob, sg = STRIP[go.anim], fg = frameDari(sg, G.t - go.t0);
-  const gx = go.x; go.x = gx + go.dorong * Math.max(0, 1 - (G.t - go.t0) / 300); sprite(go, go.anim, fg, 1); go.x = gx;
+  const go = G.gob, kg = typeof kunciMusuh === 'function' ? kunciMusuh(go.anim) : go.anim, sg = STRIP[kg], fg = frameDari(sg, G.t - go.t0);
+  if (typeof magicBelakang === 'function') magicBelakang();
+  const gx = go.x; go.x = gx + go.dorong * Math.max(0, 1 - (G.t - go.t0) / 300);
+  if (go.alpha != null && go.alpha < 1) { g.save(); g.globalAlpha = Math.max(0, go.alpha); sprite(go, kg, fg, 1); g.restore(); } else sprite(go, kg, fg, 1);
+  go.x = gx;
   // pendekar
   if (typeof ultBelakang === 'function') ultBelakang();
   const he = G.hero;
@@ -630,6 +649,7 @@ function gambar() {
   else sprite(he, kunci, fh, he.hadap);
   if (typeof ultDepan === 'function') ultDepan();
   for (const w of G.gelombang) gelombang(w);
+  if (typeof magicDepan === 'function') magicDepan();
   // percikan
   for (const e of G.efek) {
     const s = (G.t - e.t) / 260; if (s > 1) continue;
@@ -644,7 +664,7 @@ function gambar() {
   }
   if (G.impact && G.t < G.impact.sampai && typeof ultImpact === 'function') ultImpact(w => {   // impact frame: siluet dua warna
     const s1 = (e, k, f, hd) => { const s = STRIP[k], p = px * (s.k || 1); g.save(); g.translate(Math.round(SX(e.x)), Math.round(SY(e.y))); if (hd < 0) g.scale(-1, 1); g.drawImage(kedip(s, f, w), -s.ax * p, -s.ay * p, s.w * p, s.h * p); g.restore(); };
-    s1(go, go.anim, fg, 1); s1(he, kunci, fh, he.hadap);
+    s1(go, kg, fg, 1); s1(he, kunci, fh, he.hadap);
   });
   g.restore();
   if (G.gelap) { g.fillStyle = 'rgba(15,29,33,0.85)'; g.fillRect(0, 0, W, H); }
@@ -676,6 +696,6 @@ function putar(now) {
   requestAnimationFrame(putar);
 }
 // Untuk uji otomatis: majukan jam permainan tanpa menunggu waktu nyata.
-window.__duel = { G, langkah, gambar, lompat, pilih, SERANGAN };
-ukur(); mulaiBaru();
+window.__duel = { G, langkah, gambar, lompat, pilih, SERANGAN, S, tunggu };
+ukur(); mulaiBaru();   // bos.js (dimuat terakhir) bisa langsung memulai Goblin Shaman lewat ?bos=1 / ?bos=magic
 if (!Q.get('uji')) requestAnimationFrame(putar);   // ?uji=1: jam dimajukan dari luar lewat __duel.langkah

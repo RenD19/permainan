@@ -104,6 +104,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-18 · Duel Pertama: boss Goblin Shaman (fase melee + fase sihir)
+
+Permintaan j: goblin shaman (desain baru: mahkota tulang, golok tulang, tongkat kristal) menjadi boss Level 1 dengan fase serangan melee dan magic. Mekanik fase sihir dipilih j di kartu: **A. Tangkis bola arwah**. Boss muncul setelah Goblin Petarung tumbang (nyawa pendekar dipulihkan, kombo dibawa). HP 160; fase melee 160 → 80 (golok menghantam tanah, gelombang ungu, soal lompatan a = −1, −⅓, −¾ dari batu), fase sihir ≤ 80 dengan titik simpan: bola arwah melayang di ujung lintasan bukit yang tergambar (a = −¼, −4, −¾); hanya puncak yang berlabel, titik jatuh di kaki pendekar dibaca dari grid (label muncul setelah salah). Benar = tangkis tepat waktu, bola berbalik −20, lalu maju + QTE tebas. Salah = menebas terlalu cepat, kena −25, pilihan dicoret, lintasan pilihan tertinggal merah. Sprite: baru siaga; tebas/rapal/kena/tumbang/bola menunggu lembar ChatGPT (sementara efek kode).
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (a) | Menguat: 6 nilai a baru (termasuk −4 dan pecahan), fase sihir memberi representasi baru (grafik → rumus) tanpa mengganti ide kunci. | Main penuh: pengecoh tanda a, tanda h, lupa kuadrat muncul di kedua fase; lintasan pilihan salah digambar merah di samping lintasan bola. Apakah siswa membaca titik dari grid: belum diamati. | ✅ mekanik / ⏳ siswa |
+| Beban kognitif | Fase melee sama dengan yang dikenal. Fase sihir menambah satu aturan (baca titik dari grid, tombol Tangkis!). | Pesan pembuka fase sihir menjelaskan aturannya dalam satu kalimat; panel tetap tanpa gulir. | ⚠️ |
+| QTE | Tidak berubah: 4 soal tebas setelah lompatan/tangkis benar. | Sesuai. | ✅ |
+| Motivasi/alur | Naik: ada boss dan perubahan fase (murka). Risiko: duel lebih panjang. | Boss sempurna = 4 giliran (2 melee + 2 sihir). | ⏳ waktu kelas |
+| Lemah vs kuat | Titik simpan di 50% mencegah ulang dari awal; label titik jatuh muncul setelah salah. Siswa kuat mendapat a = −4 dan pecahan. | Tumbang di fase sihir → "Ulangi dari fase sihir" (HP shaman 80, nyawa penuh). | ✅ mekanik |
+| Perangkat | Sprite boss 176×128 rinci (±2 satuan tinggi) bisa menutupi label. | Tanpa gulir di 360×800, 800×360, 1180×740. Di ponsel portal bola serangan sihir 1 menempel di shaman. | ⚠️ |
+
+**Risiko yang perlu dipantau:** siswa menebak dari bentuk lintasan tanpa membaca titik jatuh; duel dua lawan melebihi satu pertemuan.
+**Cara mengukur berikutnya:** catat jenis pilihan salah di fase sihir vs fase melee (apakah tanda a/lebar lebih sering salah saat membaca grafik), waktu duel penuh.
+
 ### 2026-12-17 · Duel Pertama (WIP): Level 1 versi kecil dengan aset pendekar pedang + goblin petarung
 
 **Perubahan:** folder baru `duel-pertama/` dan kartu "WIP" di lobby (tidak memberi rune, tidak menyimpan kemajuan). Satu pertarungan: 3 serangan dengan titik Goblin Pemanah (a = −0,25, −2, −0,5), soal pilihan ganda bentuk puncak (pengecoh tanda a, a dibagi jarak, tanda h, a terbalik), gelombang tebasan goblin meluncur di tanah, pendekar melompat (Terjang Lari) mengikuti fungsi **pilihan siswa**; benar = mendarat di depan goblin lalu QTE tebas 4 soal (L1, × sampai 5), salah = kena 25 dan pilihan dicoret. Latar hutan 4 lapis dan gelombang tebasan dari ChatGPT.
