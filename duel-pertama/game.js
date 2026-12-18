@@ -63,13 +63,28 @@ for (const S of SERANGAN) {
 
 /* ---------- Format angka (koma desimal, minus asli) ---------- */
 const fmt = v => { const r = Math.round(v * 100) / 100; return (r < 0 ? '−' : '') + String(Math.abs(r)).replace('.', ','); };
-function rumus(a, h, k) {
-  const sa = Math.abs(a - 1) < 1e-9 ? '' : Math.abs(a + 1) < 1e-9 ? '−' : fmt(a);
-  const kurung = Math.abs(h) < 1e-9 ? 'x²' : `(x ${h > 0 ? '−' : '+'} ${fmt(Math.abs(h))})²`;
-  const ek = Math.abs(k) < 1e-9 ? '' : ` ${k > 0 ? '+' : '−'} ${fmt(Math.abs(k))}`;
-  return `y = ${sa}${kurung}${ek}`;
+/* Pecahan: v = ± n/d dengan penyebut kecil (≤ 16), atau null bila bukan pecahan sederhana. */
+function pec(v) {
+  for (let d = 1; d <= 16; d++) { const n = Math.round(Math.abs(v) * d); if (Math.abs(Math.abs(v) * d - n) < 1e-6) return { neg: v < 0 && n > 0, n, d }; }
+  return null;
 }
-const titikTeks = ([x, y]) => `(${fmt(x)}${Number.isInteger(x) && Number.isInteger(y) ? ',' : ';'} ${fmt(y)})`;   // titik koma bila ada desimal
+/* Angka sebagai HTML: bilangan bulat biasa, pecahan bertingkat (pembilang di atas penyebut), selain itu desimal koma. */
+function angka(v) {
+  const p = pec(v); if (!p) return fmt(v);
+  return (p.neg ? '−' : '') + (p.d === 1 ? p.n : `<span class="pc" aria-label="${p.n} per ${p.d}"><span>${p.n}</span><span>${p.d}</span></span>`);
+}
+function rumus(a, h, k) {   // HTML
+  const sa = Math.abs(a - 1) < 1e-9 ? '' : Math.abs(a + 1) < 1e-9 ? '−' : angka(a);
+  const kurung = Math.abs(h) < 1e-9 ? 'x²' : `(x ${h > 0 ? '−' : '+'} ${angka(Math.abs(h))})²`;
+  const ek = Math.abs(k) < 1e-9 ? '' : ` ${k > 0 ? '+' : '−'} ${angka(Math.abs(k))}`;
+  return `<span class="rm">y = ${sa}${kurung}${ek}</span>`;
+}
+const titikTeks = ([x, y]) => `(${angka(x)}${Number.isInteger(x) && Number.isInteger(y) ? ',' : ';'} ${angka(y)})`;   // HTML; titik koma bila ada pecahan
+/* Potongan teks titik untuk kanvas: string biasa atau {n, d} (pecahan bertingkat). */
+function potongTitik([x, y]) {
+  const bag = v => { const p = pec(v); if (!p || p.d === 1) return [fmt(v)]; return [...(p.neg ? ['−'] : []), { n: String(p.n), d: String(p.d) }]; };
+  return ['(', ...bag(x), Number.isInteger(x) && Number.isInteger(y) ? ', ' : '; ', ...bag(y), ')'];
+}
 
 /* Pilihan ganda: jawaban benar + pengecoh dari kesalahan umum (sama dengan Level 1). */
 function buatOpsi(S) {
@@ -94,9 +109,10 @@ function buatOpsi(S) {
 }
 function alasanSalah(o, S) {
   const [[x0, y0], , [x1, y1]] = S.titik, f = x => o.a * (x - o.h) ** 2 + o.k;
-  const sub = `Substitusi titik pijak x = ${fmt(x0)}: pilihanmu memberi y = ${fmt(f(x0))}, padahal titik pijak y = ${fmt(y0)}.`;
+  const sub = `Substitusi titik pijak x = ${angka(x0)}: pilihanmu memberi y = ${angka(f(x0))}, padahal titik pijak y = ${angka(y0)}.`;
   if (o.alasan === 'tanda-a') return `a positif membuat lengkung terbuka ke atas (lembah), jadi kaki pendekar tidak bisa lepas dari tanah. Untuk lompatan, a harus negatif.`;
-  if (o.alasan === 'tanda-h') return `Tanda h terbalik: ${o.h < 0 ? `(x + ${fmt(-o.h)})²` : `(x − ${fmt(o.h)})²`} berpuncak di x = ${fmt(o.h)}, bukan di x = ${fmt(S.h)}.`;
+  if (o.alasan === 'tanda-h') return `Tanda h terbalik: ${o.h < 0 ? `(x + ${angka(-o.h)})²` : `(x − ${angka(o.h)})²`} berpuncak di x = ${angka(o.h)}, bukan di x = ${angka(S.h)}.`;
+  if (o.alasan === 'puncak') return `Puncak fungsimu (${angka(o.h)}; ${angka(o.k)}), padahal puncak lompatan (${angka(S.h)}; ${angka(S.k)}). Pada y = a(x − h)² + k, puncaknya (h, k).`;
   const lebar = Math.abs(o.a) < Math.abs(S.a);
   return `${sub} Lengkungnya terlalu ${lebar ? 'lebar (nilai mutlak a terlalu kecil)' : 'sempit (nilai mutlak a terlalu besar)'}.`;
 }
@@ -135,6 +151,7 @@ const buatSoalQte = () => ['+', '−', '×', ':'].sort(() => Math.random() - 0.5
 const HP_P = 100, HP_G = 90, KENA_GELOMBANG = 25, KENA_TEBAS = 10, WAKTU_SOAL = 8.8;
 const G = {
   t: 0, idx: 0, hpP: HP_P, hpG: HP_G, opsi: null, salah: [], pilih: -1, mode: 'rencana',
+  ketik: Q.get('soal') === 'ketik', kotak: { a: '', h: '', k: '' }, aktif: 'a',
   hero: { x: 0, y: 0, anim: 'diam', t0: 0, hadap: 1, putih: 0 },
   gob: { x: 0, y: 0, anim: 'g_siaga', t0: 0, putih: 0, dorong: 0 },
   gerak: null, gelombang: [], jejak: null, efek: [], angka: [], gelap: 0, goyang: 0, tunggu: [],
@@ -150,16 +167,77 @@ const isi = $('isi');
 function perbaruiHp() { $('hpP').style.width = Math.max(0, G.hpP) / HP_P * 100 + '%'; $('hpG').style.width = Math.max(0, G.hpG) / HP_G * 100 + '%'; }
 function tampilRencana(umpan, kelas) {
   const Sx = S();
-  if (!G.opsi) { G.opsi = buatOpsi(Sx); G.salah = []; G.pilih = -1; }
+  if (!G.opsi) { G.opsi = buatOpsi(Sx); G.salah = []; G.pilih = -1; G.kotak = { a: '', h: '', k: '' }; G.aktif = 'a'; }
   G.mode = 'rencana';
-  isi.innerHTML = `<p class="judulS">Serangan ${G.idx % 3 + 1}/3 · ${Sx.judul}</p>
-    <p class="ket">${Sx.ket} Pilih fungsi lintasan lompatanmu.</p>
-    <p class="titik">${Sx.titik.map(t => `${t[2]} <b>${titikTeks(t)}</b>`).join(' · ')}</p>
-    <div class="opsi" role="radiogroup">${G.opsi.map((o, i) => `<button type="button" role="radio" data-i="${i}" aria-checked="${i === G.pilih}" class="${G.salah.includes(i) ? 'salah' : ''}"${G.salah.includes(i) ? ' disabled' : ''}><span class="h">${'ABCD'[i]}</span><span>${rumus(o.a, o.h, o.k)}</span></button>`).join('')}</div>
-    <div class="aksi"><button class="play" id="lompat" type="button" ${G.pilih < 0 ? 'disabled' : ''}>Lompat!</button></div>
+  const kepala = `<p class="judulS">Serangan ${G.idx % 3 + 1}/3 · ${Sx.judul}</p>
+    <p class="ket">${Sx.ket} ${G.ketik ? 'Tulis' : 'Pilih'} fungsi lintasan lompatanmu.</p>
+    <p class="titik">${Sx.titik.map(t => `${t[2]} <b>${titikTeks(t)}</b>`).join(' · ')}</p>`;
+  const ganti = `<button class="ganti" id="ganti" type="button">${G.ketik ? '☰ Pilihan ganda' : '✎ Ketik sendiri'}</button>`;
+  if (G.ketik) {
+    isi.innerHTML = kepala + `<div class="cetak" role="group" aria-label="Isi a, h, k">y = ${kotakHtml('a')}(x − ${kotakHtml('h')})² + ${kotakHtml('k')}</div>
+    <p class="pratinjau" id="pratinjau"></p>
+    <div class="papan" id="papan">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '−', ',', '/', '⌫', '▶'].map(t =>
+      `<button type="button" data-k="${t}" aria-label="${{ '/': 'pecahan', '⌫': 'hapus', '▶': 'kotak berikutnya', '−': 'minus', ',': 'koma' }[t] || t}">${t === '/' ? '<span class="ikon-pc"><i></i><i></i></span>' : t}</button>`).join('')}</div>
+    <div class="aksi"><button class="play" id="lompat" type="button" disabled>Lompat!</button>${ganti}</div>
+    <p class="umpan ${kelas || ''}" id="umpan">${umpan || 'Ketuk kotak a, h, atau k, lalu isi dengan papan tombol. Tombol ▭/▭ membuat pecahan.'}</p>`;
+    isi.querySelector('.cetak').onclick = e => { const b = e.target.closest('[data-kotak]'); if (b) { G.aktif = b.dataset.kotak; segarKetik(); } };
+    $('papan').onclick = e => { const b = e.target.closest('button'); if (b) tekanTombol(b.dataset.k); };
+    segarKetik();
+  } else {
+    isi.innerHTML = kepala + `<div class="opsi" role="radiogroup">${G.opsi.map((o, i) => `<button type="button" role="radio" data-i="${i}" aria-checked="${i === G.pilih}" class="${G.salah.includes(i) ? 'salah' : ''}"${G.salah.includes(i) ? ' disabled' : ''}><span class="h">${'ABCD'[i]}</span>${rumus(o.a, o.h, o.k)}</button>`).join('')}</div>
+    <div class="aksi"><button class="play" id="lompat" type="button" ${G.pilih < 0 ? 'disabled' : ''}>Lompat!</button>${ganti}</div>
     <p class="umpan ${kelas || ''}" id="umpan">${umpan || 'Substitusi titik-titiknya ke tiap pilihan.'}</p>`;
-  isi.querySelector('.opsi').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) pilih(+b.dataset.i); };
-  $('lompat').onclick = () => { if (G.pilih >= 0) lompat(); };
+    isi.querySelector('.opsi').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) pilih(+b.dataset.i); };
+  }
+  $('ganti').onclick = () => { G.ketik = !G.ketik; tampilRencana(); };
+  $('lompat').onclick = () => { if (G.ketik ? opsiKetik() : G.pilih >= 0) lompat(); };
+}
+/* ---------- Mode ketik: kotak a, h, k + papan tombol (angka, minus, koma, pecahan) ---------- */
+const kotakHtml = n => `<button type="button" class="kotak" data-kotak="${n}" aria-label="kotak ${n}"></button>`;
+function isiKotakHtml(t) {   // teks kotak ("−1/4", "2,5") ke HTML; pecahan bertingkat
+  if (!t) return '';
+  const neg = t[0] === '−', badan = neg ? t.slice(1) : t, [atas, bawah] = badan.split('/');
+  if (bawah === undefined) return (neg ? '−' : '') + atas;
+  return (neg ? '−' : '') + `<span class="pc"><span>${atas || '&nbsp;'}</span><span>${bawah || '&nbsp;'}</span></span>`;
+}
+function bacaKotak(t) {   // teks kotak → bilangan, atau null bila belum lengkap/tidak sah
+  if (!t) return null;
+  const neg = t[0] === '−', badan = neg ? t.slice(1) : t, bag = badan.split('/');
+  const num = x => /^\d+(,\d+)?$/.test(x) ? parseFloat(x.replace(',', '.')) : null;
+  const a = num(bag[0]); if (a === null) return null;
+  let v = a; if (bag.length === 2) { const b = num(bag[1]); if (!b) return null; v = a / b; }
+  return neg ? -v : v;
+}
+function tekanTombol(k) {
+  if (G.mode !== 'rencana' || !G.ketik) return;
+  const n = G.aktif; let t = G.kotak[n];
+  const bagAkhir = t.split('/').pop().replace('−', '');
+  if (k === '⌫') t = t.slice(0, -1);
+  else if (k === '▶') { G.aktif = { a: 'h', h: 'k', k: 'a' }[n]; segarKetik(); return; }
+  else if (k === '−') t = t[0] === '−' ? t.slice(1) : '−' + t;
+  else if (k === '/') { if (!t.includes('/') && /\d$/.test(t)) t += '/'; }
+  else if (k === ',') { if (/\d$/.test(t) && !bagAkhir.includes(',')) t += ','; }
+  else if (/\d/.test(k) && bagAkhir.replace(',', '').length < 4) t += k;
+  G.kotak[n] = t; segarKetik();
+}
+function opsiKetik() {
+  const Sx = S(), a = bacaKotak(G.kotak.a), h = bacaKotak(G.kotak.h), k = bacaKotak(G.kotak.k);
+  if (a === null || h === null || k === null || Math.abs(a) < 1e-9) return null;
+  const dekat = (p, q) => Math.abs(p - q) < 1e-6;
+  const o = { a, h, k };
+  if (dekat(a, Sx.a) && dekat(h, Sx.h) && dekat(k, Sx.k)) o.benar = true;
+  else if (dekat(h, Sx.h) && dekat(k, Sx.k)) o.alasan = a > 0 ? 'tanda-a' : 'a';
+  else if (dekat(h, -Sx.h) && dekat(k, Sx.k)) o.alasan = 'tanda-h';
+  else o.alasan = 'puncak';
+  return o;
+}
+function segarKetik() {
+  for (const b of isi.querySelectorAll('.kotak')) {
+    const n = b.dataset.kotak; b.innerHTML = isiKotakHtml(G.kotak[n]) || `<i>${n}</i>`;
+    b.classList.toggle('aktif', n === G.aktif); b.classList.toggle('kosong', !G.kotak[n]);
+  }
+  const o = opsiKetik(); $('lompat').disabled = !o;
+  $('pratinjau').innerHTML = o ? `Lintasanmu: ${rumus(o.a, o.h, o.k)}` : '&nbsp;';
 }
 function pilih(i) {
   if (G.mode !== 'rencana' || G.salah.includes(i)) return;
@@ -169,7 +247,11 @@ function pilih(i) {
   $('umpan').className = 'umpan'; $('umpan').textContent = `Pilihan ${'ABCD'[i]}. Tekan Lompat! saat siap.`;
 }
 document.addEventListener('keydown', e => {
-  if (G.mode === 'rencana') {
+  if (G.mode === 'rencana' && G.ketik) {
+    const peta = { '-': '−', '.': ',', ',': ',', '/': '/', Backspace: '⌫', Tab: '▶' };
+    if (/^\d$/.test(e.key) || peta[e.key]) { e.preventDefault(); tekanTombol(/^\d$/.test(e.key) ? e.key : peta[e.key]); }
+    else if (e.key === 'Enter' && opsiKetik()) lompat();
+  } else if (G.mode === 'rencana') {
     const k = e.key.toUpperCase(), i = '1234'.includes(k) ? +k - 1 : 'ABCD'.indexOf(k);
     if (k.length === 1 && i >= 0 && G.opsi && i < G.opsi.length) pilih(i);
     else if (e.key === 'Enter' && G.pilih >= 0) lompat();
@@ -191,11 +273,13 @@ const PRA = 290;   // ms ancang-ancang (frame 0–2 Terjang Lari)
 async function lompat() {
   if (G.mode !== 'rencana') return;
   G.mode = 'aksi';
-  const Sx = S(), o = G.opsi[G.pilih], f = x => o.a * (x - o.h) ** 2 + o.k;
+  const Sx = S(), o = G.ketik ? opsiKetik() : G.opsi[G.pilih];
+  if (!o) { G.mode = 'rencana'; return; }
+  const f = x => o.a * (x - o.h) ** 2 + o.k;
   const [[x0, y0], , [x1]] = Sx.titik;
-  isi.querySelector('.opsi').querySelectorAll('button').forEach(b => b.disabled = true);
+  isi.querySelectorAll('button').forEach(b => b.disabled = true);
   $('lompat').disabled = true;
-  $('umpan').className = 'umpan'; $('umpan').textContent = `Pendekar melompat mengikuti ${rumus(o.a, o.h, o.k)}…`;
+  $('umpan').className = 'umpan'; $('umpan').innerHTML = `Pendekar melompat mengikuti ${rumus(o.a, o.h, o.k)}…`;
   // Lintasan nyata pilihan siswa: y = maks(tanah, f(x)); berhenti saat menyentuh tanah lagi setelah puncak.
   const D = 0.7 + 0.09 * (x1 - x0), vx = (x1 - x0) / D;   // detik terbang dan laju mendatar (sama untuk semua pilihan)
   const xMaks = Sx.gx - 0.9;
@@ -280,7 +364,7 @@ async function salahLompat(o, kenaGelombang) {
     G.gelombang.forEach(w => { if (w.terbang && w.x - h.x < 0.3) { w.lewat = true; w.pecah = G.t; } });
   }
   kenaPendekar(KENA_GELOMBANG);
-  G.salah.push(G.pilih); G.pilih = -1;
+  if (!G.ketik) G.salah.push(G.pilih); G.pilih = -1;
   await tunggu(900);
   if (G.hpP <= 0) return kalah();
   // kembali ke titik pijak
@@ -408,7 +492,7 @@ function grid() {
   for (let y = Math.ceil(YMIN); y <= YMAKS; y++) { g.moveTo(SX(XMIN), SY(y)); g.lineTo(SX(XMAKS), SY(y)); }
   g.stroke();
   g.strokeStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.moveTo(SX(0), SY(YMIN)); g.lineTo(SX(0), SY(YMAKS)); g.stroke();
-  g.fillStyle = '#fff'; g.font = `500 ${Math.round(Math.max(11 * DPR, sk * 0.3))}px "Pixelify Sans", monospace`; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillStyle = '#fff'; g.font = `500 ${Math.round(Math.max(11 * DPR, sk * 0.3))}px "Atkinson Hyperlegible", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
   g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 3 * DPR; g.lineJoin = 'round';
   const tulis = (t, x, y) => { g.strokeText(t, x, y); g.fillText(t, x, y); };
   for (let x = Math.ceil(XMIN); x <= XMAKS; x++) tulis(x < 0 ? '−' + -x : String(x), SX(x), SY(0) + sk * 0.12);
@@ -426,16 +510,37 @@ function batu(Sx) {
   }
 }
 function titik(Sx) {
-  g.save(); g.font = `700 ${Math.round(Math.max(12 * DPR, sk * 0.3))}px "Pixelify Sans", monospace`; g.textBaseline = 'bottom';
+  g.save(); g.font = `700 ${Math.round(Math.max(12 * DPR, sk * 0.3))}px "Atkinson Hyperlegible", system-ui, sans-serif`; g.textBaseline = 'bottom';
   for (const [x, y, nama] of Sx.titik) {
     const r = sk * 0.11;
     g.fillStyle = '#e8c040'; g.strokeStyle = '#000'; g.lineWidth = Math.max(2, DPR * 1.5);
     g.beginPath(); g.arc(SX(x), SY(y), r, 0, 7); g.fill(); g.stroke();
-    const t = titikTeks([x, y]); g.textAlign = 'center';
     const ty = y > 3 ? SY(y) - r * 1.6 : SY(y) - sk * 1.45;
-    g.lineWidth = 4 * DPR; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(t, SX(x), ty); g.fillStyle = '#fff4c8'; g.fillText(t, SX(x), ty);
+    tulisPotong(potongTitik([x, y]), SX(x), ty);
   }
   g.restore();
+}
+/* Tulis potongan teks (string atau pecahan {n, d} bertingkat) rata tengah, dasar di y. Font g sudah diatur. */
+function tulisPotong(pot, cx, y) {
+  const fs = parseFloat(g.font.match(/(\d+(\.\d+)?)px/)[1]), kecil = g.font.replace(/\d+(\.\d+)?px/, Math.round(fs * 0.72) + 'px'), besar = g.font;
+  const lebar = p => typeof p === 'string' ? (g.font = besar, g.measureText(p).width) : (g.font = kecil, Math.max(g.measureText(p.n).width, g.measureText(p.d).width) + fs * 0.12);
+  const ws = pot.map(lebar); let x = cx - ws.reduce((a, b) => a + b, 0) / 2;
+  const adaPc = pot.some(p => typeof p !== 'string'), dasar = adaPc ? y - fs * 0.32 : y;
+  g.lineWidth = 4 * DPR; g.strokeStyle = 'rgba(0,0,0,.75)'; g.fillStyle = '#fff4c8'; g.textAlign = 'left'; g.textBaseline = 'bottom';
+  pot.forEach((p, i) => {
+    if (typeof p === 'string') { g.font = besar; g.strokeText(p, x, dasar); g.fillText(p, x, dasar); }
+    else {
+      g.font = kecil; const m = x + ws[i] / 2, garis = dasar - fs * 0.36;
+      g.textAlign = 'center';
+      g.strokeText(p.n, m, garis - fs * 0.04); g.fillText(p.n, m, garis - fs * 0.04);
+      g.textBaseline = 'top'; g.strokeText(p.d, m, garis + fs * 0.06); g.fillText(p.d, m, garis + fs * 0.06); g.textBaseline = 'bottom';
+      g.textAlign = 'left';
+      const lw = Math.max(1.5, fs * 0.08); g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(x + fs * 0.02, garis - lw, ws[i] - fs * 0.04, lw * 2 + 2 * DPR);
+      g.fillStyle = '#fff4c8'; g.fillRect(x + fs * 0.06, garis - lw / 2, ws[i] - fs * 0.12, lw);
+    }
+    x += ws[i];
+  });
+  g.font = besar;
 }
 function gambarJejak(j, warna) {
   if (j && j.bayang) {   // lengkung lembah pilihan siswa (tidak dilalui pendekar)
@@ -516,7 +621,7 @@ function gambar() {
   }
   for (const a of G.angka) {
     const s = (G.t - a.t) / 900; if (s > 1) continue;
-    g.save(); g.globalAlpha = 1 - Math.max(0, s - 0.6) / 0.4; g.font = `700 ${Math.round(sk * 0.42)}px "Pixelify Sans", monospace`; g.textAlign = 'center';
+    g.save(); g.globalAlpha = 1 - Math.max(0, s - 0.6) / 0.4; g.font = `700 ${Math.round(sk * 0.42)}px "Atkinson Hyperlegible", system-ui, sans-serif`; g.textAlign = 'center';
     const y = SY(a.y + s * 0.6); g.lineWidth = 4 * DPR; g.strokeStyle = '#000'; g.strokeText(a.teks, SX(a.x), y); g.fillStyle = a.warna; g.fillText(a.teks, SX(a.x), y); g.restore();
   }
   g.restore();
