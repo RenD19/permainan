@@ -32,7 +32,8 @@
 .lewati { position: absolute; left: 10px; bottom: 10px; font: 500 13px var(--f-display); color: var(--muted); background: rgba(10,18,22,.7); padding: 2px 8px; border: 2px solid var(--line); pointer-events: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-.levels { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.levels { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.lvl.wip { border-style: dashed; border-color: var(--gold); } .lvl.wip .badge { background: var(--gold); }
 .lvl { height: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--panel-2); border: 3px solid var(--line); color: inherit; text-decoration: none; min-width: 0; }
 a.lvl:hover, a.lvl:focus-visible, a.lvl.next { border-color: var(--gold); }
 .lvl.locked { border-style: dashed; opacity: .6; }
@@ -53,7 +54,6 @@ a.lvl:hover, a.lvl:focus-visible, a.lvl.next { border-color: var(--gold); }
 @media (max-width: 560px) {
   .app { gap: 8px; padding-left: 10px; padding-right: 10px; }
   .levels { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
-  .levels li:last-child { grid-column: 1 / -1; }
   .lvl { padding: 4px 6px; } .icon { width: 30px; height: 30px; } .lvl h3 { font-size: 13.5px; } .badge { font-size: 10px; padding: 0 4px; }
   .bottom .petunjuk { display: none; }
   .ransel-box { flex-direction: column !important; text-align: left !important; gap: 8px !important; padding: 10px !important; } .ransel-box .pajang { width: 100%; min-width: 0; min-height: 0; height: 92px; } .ransel-box .pajang canvas { width: 84px; }
@@ -97,6 +97,8 @@ const lerp = (a, b, s) => a + (b - a) * s;
 const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /* ---------- Kartu level + pilihan api (prototipe) ---------- */
+/* Versi uji coba (WIP) di baris level. Tidak memberi rune dan tidak menyimpan kemajuan. */
+const WIP = [{ label: "WIP", judul: "Duel Pertama", ket: "Level 1 versi kecil", tautan: "duel-pertama/index.html", ikon: "goblin" }];
 function renderLevel() {
   const list = document.getElementById("levels"); list.innerHTML = "";
   const next = Lobby.LEVELS.findIndex(l => l.tautan && Lobby.selesai(l.id) == null);
@@ -108,6 +110,13 @@ function renderLevel() {
     tx.append(el("span", "badge", lv.label), el("h3", null, lv.judul), el("div", "st" + (done != null ? " done" : ""), !lv.tautan ? "Segera" : done != null ? "✓ rune didapat" : i === next ? "▶ Mulai di sini" : "Belum"));
     card.append(ic, tx); li.append(card); list.append(li);
   });
+  // Versi uji coba (WIP): tidak ikut rune dan kemajuan
+  for (const w of WIP) {
+    const li = el("li"), card = el("a", "lvl wip"); card.href = w.tautan;
+    const ic = el("img", "icon"); ic.alt = ""; ic.src = Lobby.ikonLevel(w.ikon);
+    const tx = el("div", "tx"); tx.append(el("span", "badge", w.label), el("h3", null, w.judul), el("div", "st", w.ket));
+    card.append(ic, tx); li.append(card); list.append(li);
+  }
   document.getElementById("jml").textContent = ID.filter(Lobby.punyaRune).length + " / 5 rune terkumpul";
   document.getElementById("srRune").textContent = "Rune: " + ID.filter(Lobby.punyaRune).map(id => RuneArt.RUNES[RuneArt.IDX[id]].nama).join(", ");
 }

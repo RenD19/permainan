@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Duel Pertama (WIP) · Pendekar vs Goblin Petarung</title>
+<script src="../bersama/papan-pintar.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lobby/lobby-bersama.css">
+<style>
+/* DUEL PERTAMA (WIP): versi kecil Level 1 (pertarungan pertama) dengan aset pendekar pedang + goblin petarung.
+   Alur satu serangan: pilih fungsi lompatan (pilihan ganda) → goblin melepas gelombang tebasan di tanah →
+   pendekar melompat mengikuti pilihan → benar: mendarat di depan goblin, QTE tebas 4 soal; salah: kena, pilihan dicoret.
+   Uji: ?cepat=1 (animasi 3× lebih cepat). */
+.app { height: 100vh; height: 100dvh; max-width: 1400px; margin: 0 auto; display: grid; gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); grid-template-rows: auto minmax(0, 1fr);
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+header .back { font: 700 15px var(--f-display); color: var(--sand); text-decoration: none; border: 2px solid var(--line); padding: 4px 10px; background: var(--panel-2); white-space: nowrap; }
+header h1 { margin: 0; font: 700 clamp(16px, 2.2vw, 22px)/1.1 var(--f-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold); }
+.arena { position: relative; border: 3px solid #000; outline: 3px solid var(--line); overflow: hidden; min-height: 0; background: #16281f; }
+.arena canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panel { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; padding: 10px 12px; }
+.hp { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; font: 500 13px var(--f-display); }
+.bar { height: 12px; border: 2px solid #000; background: #2a1a1a; position: relative; }
+.bar i { position: absolute; inset: 0; right: auto; background: var(--ok); transition: width .3s; }
+.bar.musuh i { background: var(--scarf); }
+.judulS { font: 700 17px/1.2 var(--f-display); color: var(--gold); margin: 0; }
+.ket { margin: 0; font-size: 14.5px; color: var(--muted); }
+.titik { margin: 0; font: 500 14.5px/1.5 var(--f-display); }
+.titik b { color: var(--gold); font-weight: 500; }
+.opsi { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.opsi button, .jawab button { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 4px 10px; background: var(--panel-2); border: 3px solid var(--line); cursor: pointer; text-align: left; font: 500 16px var(--f-display); -webkit-tap-highlight-color: transparent; }
+.opsi button[aria-checked="true"] { border-color: var(--gold); background: #33402a; }
+.opsi button.salah { text-decoration: line-through; opacity: .45; cursor: default; }
+.opsi .h { font-weight: 700; color: var(--ink); background: var(--gold); border: 2px solid #000; min-width: 24px; text-align: center; }
+.aksi { display: flex; gap: 8px; align-items: center; }
+.aksi .play { flex: 1; }
+.play:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.umpan { margin: 0; min-height: 2.8em; font-size: 14.5px; }
+.umpan.salah { color: #ffb09e; } .umpan.benar { color: var(--ok); }
+.soal { font: 700 clamp(26px, 4vw, 36px)/1.1 var(--f-display); text-align: center; margin: 4px 0; }
+.waktu { height: 8px; border: 2px solid #000; background: #111; } .waktu i { display: block; height: 100%; background: var(--gold); width: 100%; }
+.jawab { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.jawab button { justify-content: center; font-size: 22px; min-height: 52px; }
+.jawab button.ok { border-color: var(--ok); } .jawab button.no { border-color: var(--scarf); }
+.pips { display: flex; gap: 6px; justify-content: center; } .pips span { width: 14px; height: 14px; border: 2px solid #000; background: var(--panel-2); } .pips .ok { background: var(--ok); } .pips .no { background: var(--scarf); }
+.selesai { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.selesai h2 { margin: 0; font: 700 24px var(--f-display); justify-content: center; }
+.wip { font-size: 12.5px; color: var(--muted); margin: auto 0 0; }
+/* Tegak (ponsel potret) atau sempit: arena di atas, panel di bawah. */
+@media (orientation: portrait) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 8px; }
+  .arena { aspect-ratio: 1.45; max-height: 52dvh; }
+  .opsi button { padding: 4px 8px; min-height: 40px; }
+  .wip { display: none; }
+}
+@media (orientation: portrait) and (max-width: 560px) {
+  .app { padding-left: 8px; padding-right: 8px; }
+  header .back { font-size: 13px; padding: 3px 7px; }
+  .panel { padding: 8px; gap: 6px; }
+  .ket { font-size: 13px; } .titik { font-size: 13px; } .umpan { font-size: 13px; min-height: 2.6em; }
+  .opsi button { font-size: 13px; }
+  .jawab button { min-height: 46px; font-size: 20px; }
+}
+/* Ponsel mendatar (pendek): panel lebih sempit, huruf lebih kecil. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app { grid-template-columns: minmax(0, 1fr) 300px; gap: 6px; }
+  .panel { padding: 6px 8px; gap: 5px; }
+  .ket, .wip { display: none; }
+  .opsi { grid-template-columns: 1fr 1fr; } .opsi button { font-size: 13px; min-height: 34px; padding: 2px 5px; gap: 4px; }
+  .jawab button { min-height: 40px; font-size: 18px; }
+  .soal { font-size: 24px; }
+  .umpan { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header><a class="back" href="../index.html">◀ Level</a><h1>Duel Pertama <span class="badge">WIP</span></h1></header>
+  <section class="arena" aria-label="Arena duel"><canvas id="cv" aria-hidden="true"></canvas></section>
+  <section class="panel window" id="panel" aria-live="polite">
+    <div class="hp"><span>Pendekar</span><div class="bar"><i id="hpP"></i></div><span>Goblin</span><div class="bar musuh"><i id="hpG"></i></div></div>
+    <div id="isi"></div>
+    <p class="wip">Versi uji coba: aset pendekar pedang dan goblin petarung. Kemajuan tidak disimpan ke lobby.</p>
+  </section>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
