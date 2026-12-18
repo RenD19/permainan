@@ -13,7 +13,7 @@
         pilihan dicoret, ulangi serangan yang sama.
    Sprite: sprite/*.png (strip horizontal), versi rinci 2× native (k: 0.5 = piksel setengah ukuran).
    Pendekar 192×120, telapak (80, 114), menghadap kanan (digambar ulang ChatGPT, dibedah).
-   Goblin 112×88, telapak (67, 87), menghadap kiri (dari lembar asli j).
+   Goblin 112×88, telapak (67, 87), menghadap kiri (desain baru, digambar ulang ChatGPT).
    ===================================================================== */
 'use strict';
 const Q = new URLSearchParams(location.search);
