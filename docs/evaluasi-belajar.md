@@ -597,6 +597,7 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 **Risiko yang perlu dipantau:** berapa siswa yang pernah mencapai kombo 8 (jika hampir tidak ada, longgarkan jadi "salah −2"); siswa memilih Tebas biasa karena takut soal charge; impact frame berkedip di papan pintar besar.
 **Cara mengukur berikutnya:** saat uji kelas catat kombo tertinggi tiap siswa dan pilihan Tebas/ULTIMATE; tanya 2–3 siswa apa arti label parabola saat meteor.
 **Revisi 2026-12-18 (j):** setelah charge pendekar langsung menerjang dari pose charge (aura padam saat terjangan dimulai), tanpa kembali ke pose diam. Efek ke belajar: tidak ada; hanya kesinambungan gerak. Diuji pola 111, 011, 001 tanpa error.
+**Revisi 2 (j):** jeda charge → dash dipersingkat lagi: soal charge terakhir benar 350 ms (sebelumnya 900 + 250), frame dash 0–1 (kuda-kuda) dilewati karena pose charge sudah menjadi ancang-ancang. Diuji pola 111, 100, 011 tanpa error.
 **Pelajaran untuk kerangka:** aturan hadiah beruntun ("salah → 0") perlu dihitung dari sisi peluang siswa lemah mencapainya, dan HP musuh harus disetel ulang setiap kali sumber kerusakan baru ditambahkan.
 
 ## Pelajaran yang sudah terkumpul

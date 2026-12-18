@@ -95,18 +95,18 @@ async function ultimate() {
     $('umpan').className = 'umpan ' + (benar ? 'benar' : 'salah');
     $('umpan').innerHTML = benar ? `Aura tingkat ${G.ult.aura + 1}! ${ULT_AKSI[i]} siap.` : (j < 0 ? 'Waktu habis. ' : '') + soal[i].why + ` ${ULT_AKSI[i]} dilewati.`;
     if (benar) { G.ult.aura++; G.efek.push({ x: h.x, y: h.y + 0.7, t: G.t, warna: '#ffe9a0' }); G.goyang = G.t + 90; }
-    await tunggu(benar ? 900 : 1500);
+    await tunggu(i < 2 ? (benar ? 900 : 1500) : (benar ? 350 : 1000));   // soal terakhir: jeda pendek, langsung beraksi
   }
   G.kombo = 0; perbaruiKombo();
   const n = hasil.filter(Boolean).length;
   isi.innerHTML = `<p class="judulS">ULTIMATE: ${n} aksi</p><p class="umpan">${n ? hasil.map((b, i) => (b ? '✔ ' : '✘ ') + ULT_AKSI[i]).join('<br>') : 'Aura padam. Tidak ada aksi.'}</p>`;
   // tetap di pose charge (aura menyala) sampai aksi pertama dimulai: langsung menerjang, tanpa kembali ke pose diam
   if (!n) { G.ult.aura = 0; main(h, 'diam'); await tunggu(900); return lanjutSerangan(); }
-  await tunggu(250);
+  await tunggu(60);
   const gx = go.x, gy = go.y, Sx = S();
   const bt = Sx.batu.find(([a, b]) => gx >= a && gx <= b);
   const xKanan = Math.min(gx + 1.0, XMAKS - 0.35, bt ? bt[1] - 0.15 : 99), xKiri = Math.max(gx - 1.7, bt ? bt[0] + 0.25 : -99);
-  if (hasil[0]) await terjang(xKanan, 1, 0);
+  if (hasil[0]) await terjang(xKanan, 1, 0, true);
   if (hasil[1]) { if (h.x < gx) await kilat(xKanan, -1); else { h.hadap = -1; main(h, 'diam'); await tunggu(160); } await terjang(xKiri, -1, 1); }
   if (hasil[2]) { if (h.x > xKiri + 0.05 || h.hadap < 0) { if (h.x > gx) await kilat(xKiri, 1); else { h.hadap = 1; main(h, 'diam'); await tunggu(180); } } await meteor(); }
   h.paksa = null; h.hadap = 1; main(h, 'diam');
@@ -134,12 +134,13 @@ function kenaUlt(i, nilai) {
   G.angka.push({ x: go.x, y: go.y + 1.5, t: G.t, teks: '−' + nilai, warna: '#ffe45c' });
   G.ult.dmg.push(nilai); G.ult.dmgT = G.t;
 }
-async function terjang(xb, arah, i) {
+async function terjang(xb, arah, i, dariCharge = false) {
   const h = G.hero, go = G.gob, xa = h.x, jarak = xb - xa, tot = DDX.reduce((a, b) => a + b, 0);
   G.ult.aura = 0;
   h.hadap = arah;
-  let c = 0; const jadwal = DDUR.map((d, f) => { const x0 = xa + jarak * c / tot; c += DDX[f]; return { f, d, x0, x1: xa + jarak * c / tot }; });
-  const ih = jadwal.findIndex(s => (s.x0 - go.x) * (s.x1 - go.x) <= 0); if (ih >= 0) jadwal[ih].d += 80;
+  let c = 0; let jadwal = DDUR.map((d, f) => { const x0 = xa + jarak * c / tot; c += DDX[f]; return { f, d, x0, x1: xa + jarak * c / tot }; });
+  if (dariCharge) { jadwal = jadwal.slice(2); const d0 = jadwal[0].x0 - xa; jadwal.forEach(s => { s.x0 -= d0; s.x1 -= d0; }); }   // pose charge sudah menjadi ancang-ancang: lewati frame dash 0–1 (kuda-kuda)
+  const ih = jadwal.findIndex(s => (s.x0 - go.x) * (s.x1 - go.x) <= 0); if (ih >= 0) jadwal[ih].d += 80; const fHit = ih >= 0 ? jadwal[ih].f : -1;
   const m = G.t; let kena = false;
   for (const s of jadwal) {
     const ms = G.t;
@@ -147,7 +148,7 @@ async function terjang(xb, arah, i) {
       const u = Math.min(1, (G.t - ms) / Math.min(s.d, DDUR[s.f]));
       h.x = s.x0 + (s.x1 - s.x0) * u; h.paksa = { kunci: 'u_dash', f: s.f };
       const p = ULT.dashPucuk[s.f]; if (p) G.ult.jejak.push({ p: dunia(h, p), t: G.t });
-      if (!kena && s.f === ih && G.t - ms >= 20) {
+      if (!kena && s.f === fHit && G.t - ms >= 20) {
         kena = true; kenaUlt(i, ULT_DMG[i]); G.ult.tinta.push({ i, t: G.t });
         G.impact = { sampai: G.t + 80, mulai: G.t, jenis: i === 0 ? 'putih' : 'merah' }; G.goyang = G.t + 80;
       }
