@@ -100,9 +100,9 @@ async function ultimate() {
   G.kombo = 0; perbaruiKombo();
   const n = hasil.filter(Boolean).length;
   isi.innerHTML = `<p class="judulS">ULTIMATE: ${n} aksi</p><p class="umpan">${n ? hasil.map((b, i) => (b ? '✔ ' : '✘ ') + ULT_AKSI[i]).join('<br>') : 'Aura padam. Tidak ada aksi.'}</p>`;
-  G.ult.aura = 0; main(h, 'diam');
-  if (!n) { await tunggu(900); return lanjutSerangan(); }
-  await tunggu(400);
+  // tetap di pose charge (aura menyala) sampai aksi pertama dimulai: langsung menerjang, tanpa kembali ke pose diam
+  if (!n) { G.ult.aura = 0; main(h, 'diam'); await tunggu(900); return lanjutSerangan(); }
+  await tunggu(250);
   const gx = go.x, gy = go.y, Sx = S();
   const bt = Sx.batu.find(([a, b]) => gx >= a && gx <= b);
   const xKanan = Math.min(gx + 1.0, XMAKS - 0.35, bt ? bt[1] - 0.15 : 99), xKiri = Math.max(gx - 1.7, bt ? bt[0] + 0.25 : -99);
@@ -120,6 +120,7 @@ async function ultimate() {
 // pindah ke sisi lain goblin dengan langkah kilat (hilang-muncul), dipakai bila aksi sebelumnya dilewati
 async function kilat(x, hadap) {
   const h = G.hero, m = G.t;
+  G.ult.aura = 0;
   while (G.t - m < 120) { h.alpha = 1 - (G.t - m) / 120; await tunggu(16); }
   h.x = x; h.hadap = hadap; main(h, 'diam');
   const m2 = G.t; while (G.t - m2 < 120) { h.alpha = (G.t - m2) / 120; await tunggu(16); }
@@ -135,6 +136,7 @@ function kenaUlt(i, nilai) {
 }
 async function terjang(xb, arah, i) {
   const h = G.hero, go = G.gob, xa = h.x, jarak = xb - xa, tot = DDX.reduce((a, b) => a + b, 0);
+  G.ult.aura = 0;
   h.hadap = arah;
   let c = 0; const jadwal = DDUR.map((d, f) => { const x0 = xa + jarak * c / tot; c += DDX[f]; return { f, d, x0, x1: xa + jarak * c / tot }; });
   const ih = jadwal.findIndex(s => (s.x0 - go.x) * (s.x1 - go.x) <= 0); if (ih >= 0) jadwal[ih].d += 80;
@@ -159,6 +161,7 @@ async function terjang(xb, arah, i) {
 async function meteor() {
   const h = G.hero, go = G.gob, u = U(), y0 = h.y, xs = h.x;
   const X0 = xs + 12 * u, X1 = go.x - 17 * u, TOP = 1.5;
+  G.ult.aura = 0;
   // lari 1 langkah + injak tolakan (frame Terjang Lari rinci 1 dan 2)
   h.hadap = 1;
   let m = G.t; while (G.t - m < 70) { h.x = xs + 6 * u * (G.t - m) / 70; h.paksa = { kunci: 'lompat', f: 1 }; await tunggu(16); }
