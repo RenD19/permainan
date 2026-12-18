@@ -95,7 +95,7 @@ function buatOpsi(S) {
 function alasanSalah(o, S) {
   const [[x0, y0], , [x1, y1]] = S.titik, f = x => o.a * (x - o.h) ** 2 + o.k;
   const sub = `Substitusi titik pijak x = ${fmt(x0)}: pilihanmu memberi y = ${fmt(f(x0))}, padahal titik pijak y = ${fmt(y0)}.`;
-  if (o.alasan === 'tanda-a') return `a positif membuat lengkung terbuka ke atas (lembah), jadi pendekar tidak melompat ke depan. Untuk lompatan, a harus negatif.`;
+  if (o.alasan === 'tanda-a') return `a positif membuat lengkung terbuka ke atas (lembah), jadi kaki pendekar tidak bisa lepas dari tanah. Untuk lompatan, a harus negatif.`;
   if (o.alasan === 'tanda-h') return `Tanda h terbalik: ${o.h < 0 ? `(x + ${fmt(-o.h)})²` : `(x − ${fmt(o.h)})²`} berpuncak di x = ${fmt(o.h)}, bukan di x = ${fmt(S.h)}.`;
   const lebar = Math.abs(o.a) < Math.abs(S.a);
   return `${sub} Lengkungnya terlalu ${lebar ? 'lebar (nilai mutlak a terlalu kecil)' : 'sempit (nilai mutlak a terlalu besar)'}.`;
@@ -199,8 +199,11 @@ async function lompat() {
   // Lintasan nyata pilihan siswa: y = maks(tanah, f(x)); berhenti saat menyentuh tanah lagi setelah puncak.
   const D = 0.7 + 0.09 * (x1 - x0), vx = (x1 - x0) / D;   // detik terbang dan laju mendatar (sama untuk semua pilihan)
   const xMaks = Sx.gx - 0.9;
+  // a > 0 = lembah (terbuka ke atas): bukan lompatan. Pendekar tidak terbang menyusuri lembah;
+  // kakinya tetap di tanah dan lengkung pilihannya hanya digambar sebagai bayangan.
+  const lembah = o.a > 0;
   let xAkhir = xMaks, naik = false;
-  for (let x = x0; x <= xMaks; x += 0.01) {
+  for (let x = x0; !lembah && x <= xMaks; x += 0.01) {
     if (f(x) > tanah(x) + 0.05) naik = true;
     else if (naik && x > Math.max(x0, o.h)) { xAkhir = x; break; }
   }
@@ -211,13 +214,13 @@ async function lompat() {
   const tPuncak = PRA + (Sx.h - x0) / vx * 1000;
   let tHero = tLintas - tPuncak, tGob = 0;
   if (tHero < 0) { tGob = -tHero; tHero = 0; }
-  G.jejak = { f, x0, y0, xAkhir, benar: !!o.benar, pts: [] };
+  G.jejak = { f, x0, y0, xAkhir, benar: !!o.benar, pts: [], bayang: lembah ? [x0, xMaks] : null };
   const mulai = G.t;
   G.lepasPada = mulai + tGob + TELEGRAF_LEPAS; G.vGel = VG; G.xLepas = xLepas;
   setTimeout0(() => main(G.gob, 'g_telegraf'), tGob);
   await tunggu(tHero);
   main(G.hero, 'lompat');
-  G.gerak = { mulai: G.t, f, x0, y0, xAkhir, vx, benar: !!o.benar, kena: false };
+  G.gerak = { mulai: G.t, f, x0, y0, xAkhir, vx, benar: !!o.benar, kena: false, lembah };
   // tunggu sampai gerak selesai (atau terkena gelombang)
   while (G.gerak && !G.gerak.selesai) await tunggu(16);
   const g = G.gerak; G.gerak = null;
@@ -245,7 +248,7 @@ function perbaruiGerak() {
   if (el < PRA) return;   // ancang-ancang
   const x = Math.min(g.xAkhir, g.x0 + g.vx * (el - PRA) / 1000);
   const ad = Math.min(1, (x - g.x0) / 0.35);   // awal halus dari kaki ke lintasan
-  let y = Math.max(tanah(x), g.f(x));
+  let y = g.lembah ? tanah(x) : Math.max(tanah(x), g.f(x));
   y = Math.min(y, 6.4);
   if (ad < 1) y = g.y0 + (y - g.y0) * ad;
   h.x = x; h.y = y;
@@ -435,6 +438,12 @@ function titik(Sx) {
   g.restore();
 }
 function gambarJejak(j, warna) {
+  if (j && j.bayang) {   // lengkung lembah pilihan siswa (tidak dilalui pendekar)
+    g.save(); g.strokeStyle = warna; g.globalAlpha = 0.75; g.lineWidth = Math.max(2, sk * 0.05); g.setLineDash([sk * 0.12, sk * 0.1]);
+    g.beginPath();
+    for (let x = j.bayang[0], i = 0; x <= j.bayang[1] + 1e-9; x += 0.05, i++) (i ? g.lineTo : g.moveTo).call(g, SX(x), SY(Math.min(j.f(x), 7.5)));
+    g.stroke(); g.restore();
+  }
   if (!j || j.pts.length < 2) return;
   g.save(); g.strokeStyle = warna; g.lineWidth = Math.max(2, sk * 0.06); g.setLineDash([sk * 0.18, sk * 0.12]);
   g.beginPath(); j.pts.forEach(([x, y], i) => (i ? g.lineTo : g.moveTo).call(g, SX(x), SY(y))); g.stroke(); g.restore();
