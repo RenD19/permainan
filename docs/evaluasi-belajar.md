@@ -104,6 +104,21 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-19 · Duel Pertama: lompatan berakhir di kaki goblin + tebasan jatuh
+
+**Perubahan:** goblin kini berdiri tepat di titik mendarat (sebelumnya 1,3 satuan di belakangnya). Lompatan memakai sprite baru lompat-tebas (ancang di puncak, tebasan saat jatuh). Lintasan benar = tebasan jatuh −10 dan kombo +1, goblin terdorong 1 satuan, lalu QTE tebas 4 soal seperti biasa. Pilihan salah bisa jatuh di depan goblin (gelombang kedua), menabrak badan goblin (tinggi < 1,15 di x goblin: terpental, −25), atau lewat di atas lalu goblin berbalik menebas (−25). Label titik "titik mendarat" menjadi "kaki goblin". Rancangan GIF dan briefing di thread "Rancang lompatan yang mendarat di musuh".
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan: titik mendarat = akar kedua terlihat sebagai posisi musuh. | Label "kaki goblin (7, 0)" dan lintasan berakhir di sprite goblin; meleset terlihat sebagai jatuh di depan, menabrak, atau lewat di atas. | ✅ mekanik / ⏳ siswa |
+| Beban kognitif | Sama untuk musuh di tanah (titiknya sama, hanya diberi makna). | Tidak ada titik atau aturan baru di panel; hanya label dan satu kalimat umpan balik berubah. Musuh terbang belum dipasang (Duel Pertama tidak punya musuh terbang). | ✅ |
+| QTE | Tetap 4 soal; tebasan jatuh kecil (−10) agar QTE tetap penting. | 4 soal tetap; satu lompatan benar memberi 10 dari 120 nyawa, QTE penuh 40. | ✅ |
+| Motivasi | Naik: lompatan langsung memberi hasil. Risiko: menebak dari posisi goblin. | Ada umpan balik "Tepat! Mendarat di kaki goblin: tebasan jatuh −10" + kombo naik. Risiko menebak belum bisa diukur. | ⏳ siswa |
+| Lemah vs kuat | Siswa lemah terbantu karena sasaran konkret. | Tidak berubah per kesulitan. | ⏳ |
+| Perangkat | Tidak berubah. | Rekaman 1280×720 lolos; tata letak panel tidak diubah. | ✅ |
+
+**Cara mengukur dengan siswa:** persen lompatan pertama yang kena, dan apakah siswa lemah lebih sering jatuh di depan atau lewat di atas goblin. **Asumsi:** tebasan jatuh menambah kombo +1 (seperti rancangan "KOMBO 1"); bisa dihapus bila membuat ULTIMATE terlalu cepat.
+
 ### 2026-12-17 · Duel Pertama (WIP): Level 1 versi kecil dengan aset pendekar pedang + goblin petarung
 
 **Perubahan:** folder baru `duel-pertama/` dan kartu "WIP" di lobby (tidak memberi rune, tidak menyimpan kemajuan). Satu pertarungan: 3 serangan dengan titik Goblin Pemanah (a = −0,25, −2, −0,5), soal pilihan ganda bentuk puncak (pengecoh tanda a, a dibagi jarak, tanda h, a terbalik), gelombang tebasan goblin meluncur di tanah, pendekar melompat (Terjang Lari) mengikuti fungsi **pilihan siswa**; benar = mendarat di depan goblin lalu QTE tebas 4 soal (L1, × sampai 5), salah = kena 25 dan pilihan dicoret. Latar hutan 4 lapis dan gelombang tebasan dari ChatGPT.
