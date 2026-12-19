@@ -162,11 +162,11 @@ async function cekFaseBos() {
   if (G.musuh !== 'shaman') return false;
   if (G.fase === FASE_MELEE && G.hpG <= CEK_SIHIR) {
     isi.innerHTML = `<p class="judulS">Goblin Shaman menghilang!</p><p class="umpan">Ia lenyap dalam asap ungu dan muncul jauh di belakang. Fase sihir dimulai (titik simpan: kalau tumbang, kamu mulai lagi dari sini).</p>`;
-    await teleport(true);
-    G.gelap = 1; await tunggu(300);
-    Object.assign(G, { daftar: SERANGAN_MAGIC, fase: FASE_SIHIR, idx: 0, opsi: null, labelMagic: false, jejakLama: null, tebakanLama: null });
-    tempatkan(); G.gob.alpha = 0; G.gelap = 0;
-    await teleport(false);
+    await geser(SERANGAN_MAGIC[0], {
+      gerak: () => teleport(true),
+      ganti: () => Object.assign(G, { daftar: SERANGAN_MAGIC, fase: FASE_SIHIR, idx: 0, jejakLama: null, tebakanLama: null }),
+      sesudah: () => { G.gob.alpha = 0; return teleport(false); },
+    });
     tampilRencana(PESAN.magic);
     return true;
   }
@@ -175,16 +175,17 @@ async function cekFaseBos() {
     main(G.hero, 'diam');
     main(G.gob, 's_murka');
     await tunggu(MURKA_RAUNG);
-    G.aura = G.t; await raung();
+    G.aura = G.t; await raung(keTitik(SERANGAN_MURKA[0]));
     await tunggu(STRIP.s_murka.total - MURKA_RAUNG - 900);
     main(G.gob, 'g_siaga');
-    Object.assign(G, { daftar: SERANGAN_MURKA, fase: FASE_MURKA, idx: 0, opsi: null, labelMagic: false, jejakLama: null, tebakanLama: null });
-    G.gelap = 1; await tunggu(300); tempatkan(); G.gelap = 0;
+    await geser(SERANGAN_MURKA[0], { ganti: () => Object.assign(G, { daftar: SERANGAN_MURKA, fase: FASE_MURKA, idx: 0, jejakLama: null, tebakanLama: null }) });
     tampilRencana(PESAN.murka);
     return true;
   }
   return false;
 }
+// x tempat pendekar harus berdiri agar jaraknya ke shaman sama dengan jarak di serangan nx (kamera tidak perlu bergeser)
+const keTitik = nx => G.gob.x - nx.gx + nx.titik[0][0];
 // Raungan: riak dari mulut; pendekar yang terkena riak terdorong ke titik jatuh serangan berikutnya.
 async function raung(keX) {
   const [mx, my] = titikShaman(98, 58, 108);
@@ -203,19 +204,15 @@ const _serangBerikutnya = serangBerikutnya;
 serangBerikutnya = async function () {
   if (G.musuh !== 'shaman') return _serangBerikutnya();
   if (await cekFaseBos()) return;
-  if (G.fase === FASE_SIHIR) {
-    await teleport(true);
-    G.gelap = 1; await tunggu(300);
-    G.idx++; G.opsi = null; G.jejakLama = null; G.labelMagic = false; tempatkan(); G.gob.alpha = 0; G.gelap = 0;
-    await teleport(false);
+  const nx = daftar()[(G.idx + 1) % daftar().length];
+  if (G.fase === FASE_SIHIR) {   // teleport: menghilang, kamera bergeser, muncul di tempat baru
+    await geser(nx, { gerak: () => teleport(true), sesudah: () => { G.gob.alpha = 0; return teleport(false); } });
     return tampilRencana();
   }
-  if (G.fase === FASE_MURKA) {
-    const nx = daftar()[(G.idx + 1) % daftar().length];
+  if (G.fase === FASE_MURKA) {   // shaman diam menjaga golok; raungan mendorong pendekar ke titik barunya
     main(G.gob, 's_raung'); await tunggu(120);
-    await raung(nx.jatuh);
-    G.idx++; G.opsi = null; G.jejakLama = null; G.labelMagic = false;
-    tempatkan();
+    await raung(keTitik(nx));
+    await geser(nx);
     return tampilRencana();
   }
   return _serangBerikutnya();   // fase melee: shaman sudah melompat mundur (g_hindar → s_mundur)
@@ -285,10 +282,9 @@ async function tangkis() {
   if (G.hpG <= 0) { await tunggu(900); return menang(); }
   main(G.hero, 'diam');
   main(G.gob, 'g_siaga');
-  await majuKe(Sx.gx - Sx.jarak, tanah(Sx.gx));
   G.bola = null;
-  if (G.kombo >= KOMBO_MAKS) return pilihSerangan();
-  qte();
+  if (G.kombo >= KOMBO_MAKS) { await majuKe(Sx.gx - Sx.jarak, tanah(Sx.gx)); return pilihSerangan(); }
+  qte();   // soal pertama = dash tebas menutup jarak ke shaman
 }
 function kenaBos(n) {
   const go = G.gob;
@@ -330,7 +326,7 @@ function magicBelakang() {
   const Sx = S();
   const aa = alfaAura(); if (aa > 0) { const [x, y] = pusatAura(); efek('auraB', Math.floor(G.t / 100) % 4, x, y, false, aa); }
   if (G.rapal) { const [cx, cy] = titikShaman(49, 13); efek('cincinB', Math.floor((G.t - G.rapal) / 70) % 16, cx, cy, false); efek('percik', Math.floor((G.t - G.rapal) / 140) % 4, cx, cy - px * 3, false); }
-  if (!Sx.magic) return;
+  if (!Sx.magic || G.mode === 'pindah') return;   // saat berpindah: lintasan baru belum tampil
   const f = fBola(Sx);
   lintasanPutus(f, Sx.lepas, Sx.jatuh, 'rgba(214,150,255,0.95)', Math.max(2, sk * 0.06), [sk * 0.16, sk * 0.1]);
   if (G.tebakanLama) lintasanPutus(G.tebakanLama.f, Sx.lepas, Sx.jatuh, 'rgba(255,110,90,0.8)', Math.max(2, sk * 0.045), [sk * 0.08, sk * 0.1]);
@@ -350,7 +346,7 @@ function magicDepan() {
     efek('tele', fk, Math.round(SX(G.gob.x)) - px * 0.5 * 4, Math.round(SY(G.gob.y)), false);
   }
   if (G.riak) riak();
-  const B = G.bola; if (!B || !S().magic) return;
+  const B = G.bola; if (!B || !S().magic || G.mode === 'pindah') return;
   const [bx, by] = [SX(B.x), SY(B.y)];
   if (B.pecah != null) { const fk = 4 + Math.floor((G.t - B.pecah) / 90); if (fk < 8) efek('bola', fk, bx, by, !B.balik); return; }
   if (B.diam) {   // portal rune
