@@ -104,21 +104,20 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
-### 2026-12-18 · Duel Pertama: boss Goblin Shaman (fase melee + fase sihir)
+### 2026-12-19 · Duel Pertama: lompatan berakhir di kaki goblin + tebasan jatuh
 
-Permintaan j: goblin shaman (desain baru: mahkota tulang, golok tulang, tongkat kristal) menjadi boss Level 1 dengan fase serangan melee dan magic. Mekanik fase sihir dipilih j di kartu: **A. Tangkis bola arwah**. Boss muncul setelah Goblin Petarung tumbang (nyawa pendekar dipulihkan, kombo dibawa). HP 160; fase melee 160 → 80 (golok menghantam tanah, gelombang ungu, soal lompatan a = −1, −⅓, −¾ dari batu), fase sihir ≤ 80 dengan titik simpan: bola arwah melayang di ujung lintasan bukit yang tergambar (a = −¼, −4, −¾); hanya puncak yang berlabel, titik jatuh di kaki pendekar dibaca dari grid (label muncul setelah salah). Benar = tangkis tepat waktu, bola berbalik −20, lalu maju + QTE tebas. Salah = menebas terlalu cepat, kena −25, pilihan dicoret, lintasan pilihan tertinggal merah. Sprite: baru siaga; tebas/rapal/kena/tumbang/bola menunggu lembar ChatGPT (sementara efek kode).
+**Perubahan:** goblin kini berdiri tepat di titik mendarat (sebelumnya 1,3 satuan di belakangnya). Lompatan memakai sprite baru lompat-tebas (ancang di puncak, tebasan saat jatuh). Lintasan benar = tebasan jatuh −10 dan kombo +1, goblin terdorong 1 satuan, lalu QTE tebas 4 soal seperti biasa. Pilihan salah bisa jatuh di depan goblin (gelombang kedua), menabrak badan goblin (tinggi < 1,15 di x goblin: terpental, −25), atau lewat di atas lalu goblin berbalik menebas (−25). Label titik "titik mendarat" menjadi "kaki goblin". Rancangan GIF dan briefing di thread "Rancang lompatan yang mendarat di musuh".
 
 | Dimensi | Prediksi | Hasil | Status |
 |---|---|---|---|
-| Ide kunci (a) | Menguat: 6 nilai a baru (termasuk −4 dan pecahan), fase sihir memberi representasi baru (grafik → rumus) tanpa mengganti ide kunci. | Main penuh: pengecoh tanda a, tanda h, lupa kuadrat muncul di kedua fase; lintasan pilihan salah digambar merah di samping lintasan bola. Apakah siswa membaca titik dari grid: belum diamati. | ✅ mekanik / ⏳ siswa |
-| Beban kognitif | Fase melee sama dengan yang dikenal. Fase sihir menambah satu aturan (baca titik dari grid, tombol Tangkis!). | Pesan pembuka fase sihir menjelaskan aturannya dalam satu kalimat; panel tetap tanpa gulir. | ⚠️ |
-| QTE | Tidak berubah: 4 soal tebas setelah lompatan/tangkis benar. | Sesuai. | ✅ |
-| Motivasi/alur | Naik: ada boss dan perubahan fase (murka). Risiko: duel lebih panjang. | Boss sempurna = 4 giliran (2 melee + 2 sihir). | ⏳ waktu kelas |
-| Lemah vs kuat | Titik simpan di 50% mencegah ulang dari awal; label titik jatuh muncul setelah salah. Siswa kuat mendapat a = −4 dan pecahan. | Tumbang di fase sihir → "Ulangi dari fase sihir" (HP shaman 80, nyawa penuh). | ✅ mekanik |
-| Perangkat | Sprite boss 176×128 rinci (±2 satuan tinggi) bisa menutupi label. | Tanpa gulir di 360×800, 800×360, 1180×740. Di ponsel portal bola serangan sihir 1 menempel di shaman. | ⚠️ |
+| Ide kunci | Menguatkan: titik mendarat = akar kedua terlihat sebagai posisi musuh. | Label "kaki goblin (7, 0)" dan lintasan berakhir di sprite goblin; meleset terlihat sebagai jatuh di depan, menabrak, atau lewat di atas. | ✅ mekanik / ⏳ siswa |
+| Beban kognitif | Sama untuk musuh di tanah (titiknya sama, hanya diberi makna). | Tidak ada titik atau aturan baru di panel; hanya label dan satu kalimat umpan balik berubah. Musuh terbang belum dipasang (Duel Pertama tidak punya musuh terbang). | ✅ |
+| QTE | Tetap 4 soal; tebasan jatuh kecil (−10) agar QTE tetap penting. | 4 soal tetap; satu lompatan benar memberi 10 dari 120 nyawa, QTE penuh 40. | ✅ |
+| Motivasi | Naik: lompatan langsung memberi hasil. Risiko: menebak dari posisi goblin. | Ada umpan balik "Tepat! Mendarat di kaki goblin: tebasan jatuh −10" + kombo naik. Risiko menebak belum bisa diukur. | ⏳ siswa |
+| Lemah vs kuat | Siswa lemah terbantu karena sasaran konkret. | Tidak berubah per kesulitan. | ⏳ |
+| Perangkat | Tidak berubah. | Rekaman 1280×720 lolos; tata letak panel tidak diubah. | ✅ |
 
-**Risiko yang perlu dipantau:** siswa menebak dari bentuk lintasan tanpa membaca titik jatuh; duel dua lawan melebihi satu pertemuan.
-**Cara mengukur berikutnya:** catat jenis pilihan salah di fase sihir vs fase melee (apakah tanda a/lebar lebih sering salah saat membaca grafik), waktu duel penuh.
+**Cara mengukur dengan siswa:** persen lompatan pertama yang kena, dan apakah siswa lemah lebih sering jatuh di depan atau lewat di atas goblin. **Asumsi:** tebasan jatuh menambah kombo +1 (seperti rancangan "KOMBO 1"); bisa dihapus bila membuat ULTIMATE terlalu cepat.
 
 ### 2026-12-17 · Duel Pertama (WIP): Level 1 versi kecil dengan aset pendekar pedang + goblin petarung
 

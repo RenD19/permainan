@@ -8,7 +8,7 @@
      1. Siswa memilih fungsi lompatan dari 4 pilihan (bentuk puncak).
      2. Goblin melepas gelombang tebasan yang meluncur di tanah.
      3. Pendekar melompat mengikuti fungsi PILIHAN siswa (yang salah juga
-        dijalankan). Benar: mendarat di depan goblin → QTE tebas 4 soal
+        dijalankan). Benar: mendarat di kaki goblin, tebasan jatuh −10 → QTE tebas 4 soal
         (bilangan negatif, + − × :, perkalian sampai 5). Salah: kena,
         pilihan dicoret, ulangi serangan yang sama.
    Sprite: sprite/*.png (strip horizontal), versi rinci 2× native (k: 0.5 = piksel setengah ukuran).
@@ -26,6 +26,9 @@ const STRIP = {
   kena:  { src: 'kena',  w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [60, 60, 60, 90, 110, 110, 160] },
   // Terjang Lari (lompatan natural yang disetujui): 0–2 ancang-ancang, 3–8 di udara, 9–13 mendarat
   lompat: { src: 'lompat', w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [140, 70, 80, 70, 150, 120, 50, 60, 50, 110, 240, 130, 120, 220] },
+  // Lompat + tebasan jatuh (ChatGPT, 2026-12-19): 0 diam, 1 jongkok, 2 tolak, 3 naik, 4 ancang di puncak, 5 tebasan, 6 mendarat tebas, 7 pulih.
+  // Angkatan badan di dalam frame dibuang (dasar sosok di baris 114): tinggi di udara diatur lintasan fungsi siswa.
+  lompat_tebas: { src: 'lompat-tebas', w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [100, 190, 80, 120, 200, 160, 360, 200] },
   tebas_naik:      { src: 'tebas_naik',      w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [160, 90, 150, 40, 60, 80, 110, 110, 200] },
   sapu_dari_kiri:  { src: 'sapu_dari_kiri',  w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [160, 90, 150, 40, 60, 80, 110, 110, 200] },
   sapu_dari_kanan: { src: 'sapu_dari_kanan', w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [160, 90, 150, 40, 60, 80, 110, 110, 200] },
@@ -52,12 +55,12 @@ function frameDari(s, ms) {
 
 /* ---------- Serangan (titik sama dengan Goblin Pemanah, Level 1) ---------- */
 const SERANGAN = [
-  { judul: 'Gelombang rendah, lompatan landai', ket: 'Ada batu di tengah jalan. Lompat jauh dan landai.',
-    titik: [[1, 0, 'titik pijak'], [4, 2.25, 'puncak'], [7, 0, 'titik mendarat']], batu: [[3.2, 3.8, 1.5]], gx: 8.3 },   // a = −0,25
-  { judul: 'Tebasan rapat, lompatan curam', ket: 'Goblin sudah dekat. Lompat tinggi dan sempit.',
-    titik: [[0, 0, 'titik pijak'], [1.5, 4.5, 'puncak'], [3, 0, 'titik mendarat']], batu: [], gx: 4.3 },                    // a = −2
-  { judul: 'Lompat ke batu tinggi!', ket: 'Berdiri di atas batu. Mendaratlah di batu seberang.',
-    titik: [[1, 2, 'titik pijak di atas batu'], [3, 4, 'puncak'], [5, 2, 'batu pendaratan']], batu: [[0.2, 1.7, 2], [4.4, 7.7, 2]], gx: 6.9 },   // a = −0,5
+  { judul: 'Gelombang rendah, lompatan landai', ket: 'Ada batu di tengah jalan. Lompat jauh dan landai, mendarat di kaki goblin.',
+    titik: [[1, 0, 'titik pijak'], [4, 2.25, 'puncak'], [7, 0, 'kaki goblin']], batu: [[3.2, 3.8, 1.5]], gx: 7 },   // a = −0,25
+  { judul: 'Tebasan rapat, lompatan curam', ket: 'Goblin sudah dekat. Lompat tinggi dan sempit, tebas saat jatuh.',
+    titik: [[0, 0, 'titik pijak'], [1.5, 4.5, 'puncak'], [3, 0, 'kaki goblin']], batu: [], gx: 3 },                    // a = −2
+  { judul: 'Lompat ke batu tinggi!', ket: 'Berdiri di atas batu. Goblin di batu seberang: mendaratlah di kakinya.',
+    titik: [[1, 2, 'titik pijak di atas batu'], [3, 4, 'puncak'], [5, 2, 'kaki goblin di batu']], batu: [[0.2, 1.7, 2], [4.4, 7.7, 2]], gx: 5 },   // a = −0,5
 ];
 for (const S of SERANGAN) {
   const [[x0, y0], [h, k]] = S.titik;
@@ -152,7 +155,7 @@ function soalQte(op) {
 const buatSoalQte = () => ['+', '−', '×', ':'].sort(() => Math.random() - 0.5).map(soalQte);
 
 /* ---------- Keadaan ---------- */
-const HP_P = 100, HP_G = 120, KENA_GELOMBANG = 25, KENA_TEBAS = 10, WAKTU_SOAL = 8.8;
+const HP_P = 100, HP_G = 120, KENA_GELOMBANG = 25, KENA_TEBAS = 10, KENA_JATUH = 10, WAKTU_SOAL = 8.8;
 const G = {
   t: 0, idx: 0, hpP: HP_P, hpG: HP_G, opsi: null, salah: [], pilih: -1, mode: 'rencana',
   ketik: Q.get('soal') === 'ketik', kotak: { a: '', h: '', k: '' }, aktif: 'a',
@@ -273,7 +276,7 @@ document.addEventListener('keydown', e => {
 function tempatkan() {
   const Sx = S(), [x0, y0] = Sx.titik[0];
   Object.assign(G.hero, { x: x0, y: y0, hadap: 1, putih: 0 }); main(G.hero, 'diam');
-  Object.assign(G.gob, { x: Sx.gx, y: tanah(Sx.gx), putih: 0, dorong: 0 }); main(G.gob, 'g_siaga');
+  Object.assign(G.gob, { x: Sx.gx, y: tanah(Sx.gx), putih: 0, dorong: 0, hadap: 1 }); main(G.gob, 'g_siaga');
   G.gelombang = []; G.jejak = null;
 }
 
@@ -292,7 +295,7 @@ async function lompat() {
   $('umpan').className = 'umpan'; $('umpan').innerHTML = `Pendekar melompat mengikuti ${rumus(o.a, o.h, o.k)}…`;
   // Lintasan nyata pilihan siswa: y = maks(tanah, f(x)); berhenti saat menyentuh tanah lagi setelah puncak.
   const D = 0.7 + 0.09 * (x1 - x0), vx = (x1 - x0) / D;   // detik terbang dan laju mendatar (sama untuk semua pilihan)
-  const xMaks = Sx.gx - (Sx.jarak ? Sx.jarak - 0.25 : 0.9);
+  const xMaks = XMAKS - 0.4;   // lintasan boleh melewati goblin (lewat di atas); benar = mendarat di kaki goblin
   // a > 0 = lembah (terbuka ke atas): bukan lompatan. Pendekar tidak terbang menyusuri lembah;
   // kakinya tetap di tanah dan lengkung pilihannya hanya digambar sebagai bayangan.
   const lembah = o.a > 0;
@@ -313,17 +316,18 @@ async function lompat() {
   G.lepasPada = mulai + tGob + TELEGRAF_LEPAS; G.vGel = VG; G.xLepas = xLepas;
   setTimeout0(() => main(G.gob, 'g_telegraf'), tGob);
   await tunggu(tHero);
-  main(G.hero, 'lompat');
-  G.gerak = { mulai: G.t, f, x0, y0, xAkhir, vx, benar: !!o.benar, kena: false, lembah };
+  main(G.hero, 'lompat_tebas');
+  G.gerak = { mulai: G.t, f, x0, y0, xAkhir, vx, benar: !!o.benar, kena: false, lembah, gx: Sx.gx, tebas: false, tabrak: false };
   // tunggu sampai gerak selesai (atau terkena gelombang)
   while (G.gerak && !G.gerak.selesai) await tunggu(16);
   const g = G.gerak; G.gerak = null;
   if (g.kena) return salahLompat(o, true);
-  if (!o.benar) return salahLompat(o, false);
-  // Benar: mendarat, lalu maju ke depan goblin
-  $('umpan').className = 'umpan benar'; $('umpan').textContent = 'Tepat! Lompatan melewati gelombang dan mendarat di titik mendarat.';
-  await tunggu(560);
-  await majuKe(Sx.gx - (Sx.jarak || 1.15), tanah(Sx.gx));
+  if (!o.benar) return salahLompat(o, false, g.tabrak);
+  // Benar: tebasan jatuh sudah mengenai goblin (perbaruiGerak), pendekar mendarat di kaki goblin
+  $('umpan').className = 'umpan benar'; $('umpan').textContent = `Tepat! Mendarat di kaki ${G.musuh === 'shaman' ? 'shaman' : 'goblin'}: tebasan jatuh −${KENA_JATUH}. Lanjutkan dengan QTE tebas.`;
+  await tunggu(620);
+  if (G.hpG <= 0) { await tunggu(900); return menang(); }
+  await majuKe(G.gob.x - (Sx.jarak || 1.15), tanah(G.gob.x));
   if (G.kombo >= KOMBO_MAKS) return pilihSerangan();   // kombo penuh: pilih Tebas biasa atau ULTIMATE
   qte();
 }
@@ -339,8 +343,8 @@ async function majuKe(x, y) {
 function perbaruiGerak() {
   const g = G.gerak; if (!g || g.selesai) return;
   const h = G.hero, el = G.t - g.mulai;
-  const lompatS = STRIP.lompat;
-  if (el < PRA) return;   // ancang-ancang
+  const LT = STRIP.lompat_tebas;
+  if (el < PRA) return;   // ancang-ancang (frame 0–1)
   const x = Math.min(g.xAkhir, g.x0 + g.vx * (el - PRA) / 1000);
   const ad = Math.min(1, (x - g.x0) / 0.35);   // awal halus dari kaki ke lintasan
   let y = g.lembah ? tanah(x) : Math.max(tanah(x), g.f(x));
@@ -348,24 +352,57 @@ function perbaruiGerak() {
   if (ad < 1) y = g.y0 + (y - g.y0) * ad;
   h.x = x; h.y = y;
   G.jejak.pts.push([x, y]);
-  // animasi: di udara memakai frame 3–8 sesuai kemajuan, di tanah memakai jalan
+  // animasi: tolak (2) → naik (3) → ancang di puncak (4, 300 ms sebelum tebas) → tebasan (5) sampai mendarat; di tanah memakai jalan
   const diUdara = y - tanah(x) > 0.12;
-  h.frame = diUdara ? 3 + Math.min(5, Math.floor((x - g.x0) / Math.max(0.01, g.xAkhir - g.x0) * 6)) : null;
+  const p = (x - g.x0) / Math.max(0.01, g.xAkhir - g.x0);
+  const xTebas = g.benar ? g.gx - 0.5 : g.xAkhir - 0.3;            // tebasan dimulai sedikit sebelum mengenai / mendarat
+  const sisa = (xTebas - x) / g.vx * 1000;                          // ms sampai tebasan
+  h.frame = diUdara ? (sisa <= 120 ? 5 : sisa <= 420 ? 4 : p < 0.12 ? 2 : 3) : null;
   h.lariTanah = !diUdara;
+  // tebasan jatuh mengenai goblin (hanya lintasan benar: titik mendarat = kaki goblin)
+  if (g.benar && !g.tebas && x >= g.gx - 0.5) { g.tebas = true; tebasanJatuh(); }
+  // pilihan salah yang menabrak badan goblin: tertahan dan jatuh di depannya
+  if (!g.benar && !g.lembah && Math.abs(x - g.gx) < 0.45 && y - tanah(g.gx) < 1.15) g.tabrak = true;
   // tabrakan dengan gelombang
   for (const w of G.gelombang) if (!w.lewat && w.pecah == null && Math.abs(w.x - x) < 0.3 && y - w.y < 1.05) { g.kena = true; w.lewat = true; w.pecah = G.t; break; }
-  if (g.kena || x >= g.xAkhir - 1e-6) {
-    // jatuh bila masih di udara (pilihan salah yang berhenti tinggi)
+  if (g.kena || g.tabrak || x >= g.xAkhir - 1e-6) {
     g.selesai = true; h.frame = null; h.lariTanah = false;
-    if (!g.kena) { h.y = tanah(x); main(h, 'lompat'); h.t0 = G.t - (lompatS.d.slice(0, 9).reduce((a, b) => a + b, 0)); }
+    if (g.benar && !g.kena) { h.y = tanah(x); main(h, 'lompat_tebas'); h.t0 = G.t - LT.d.slice(0, 6).reduce((a, b) => a + b, 0); }   // mendarat sambil menebas (6 → 7)
+    else if (!g.kena && !g.tabrak) { h.y = tanah(x); main(h, 'diam'); }
   }
 }
-async function salahLompat(o, kenaGelombang) {
-  const Sx = S(), h = G.hero;
+/* Tebasan jatuh: −KENA_JATUH, kombo +1, goblin terdorong 1 satuan (tidak keluar dari batu tempatnya berdiri). */
+async function tebasanJatuh() {
+  const go = G.gob, Sx = S();
+  G.hpG -= KENA_JATUH; perbaruiHp(); tambahKombo(true);
+  main(go, G.hpG <= 0 ? 'g_tumbang' : 'g_kena'); go.putih = G.t + 120; G.goyang = G.t + 160;
+  G.efek.push({ x: go.x - 0.1, y: go.y + 0.7, t: G.t, warna: '#ffe9a0' });
+  G.angka.push({ x: go.x, y: go.y + 1.5, t: G.t, teks: '−' + KENA_JATUH, warna: '#ffe45c' });
+  const bt = Sx.batu.find(([a, b]) => go.x >= a && go.x <= b);
+  const xa = go.x, xb = Math.min(xa + 1, XMAKS - 0.5, bt ? bt[1] - 0.2 : 99), m = G.t;
+  while (G.t - m < 260) { const u = (G.t - m) / 260; go.x = xa + (xb - xa) * (1 - (1 - u) ** 2); await tunggu(16); }
+  go.x = xb;
+  await tunggu(500);
+  if (go.anim === 'g_kena') main(go, 'g_siaga');
+}
+async function salahLompat(o, kenaGelombang, tabrak = false) {
+  const Sx = S(), h = G.hero, go = G.gob;
+  if (tabrak) {   // menabrak badan goblin: terpental ke depannya
+    const xa = h.x, ya = h.y, xb = go.x - 1.1, m = G.t;
+    main(h, 'kena');
+    while (G.t - m < 280) { const u = (G.t - m) / 280; h.x = xa + (xb - xa) * u; h.y = ya + (tanah(xb) - ya) * u * u + Math.sin(u * Math.PI) * 0.4; await tunggu(16); }
+    h.x = xb; h.y = tanah(xb);
+  }
   // jatuh ke tanah bila perlu
   const yt = tanah(h.x);
   if (h.y > yt + 0.05) { const ya = h.y, m = G.t; while (G.t - m < 260) { h.y = ya + (yt - ya) * ((G.t - m) / 260) ** 2; await tunggu(16); } h.y = yt; }
-  if (!kenaGelombang) {
+  if (!kenaGelombang && h.x > go.x) {
+    // lewat di atas goblin: goblin berbalik dan menebas dari dekat
+    main(h, 'diam'); h.hadap = -1;
+    await tunggu(250);
+    go.hadap = -1; main(go, 'g_telegraf');
+    await tunggu(TELEGRAF_LEPAS);
+  } else if (!kenaGelombang) {
     // mendarat di tempat yang salah: goblin melepas gelombang kedua
     main(h, 'diam');
     await tunggu(200);
@@ -635,15 +672,15 @@ function gambar() {
   const go = G.gob, kg = typeof kunciMusuh === 'function' ? kunciMusuh(go.anim) : go.anim, sg = STRIP[kg], fg = frameDari(sg, G.t - go.t0);
   if (typeof magicBelakang === 'function') magicBelakang();
   const gx = go.x; go.x = gx + go.dorong * Math.max(0, 1 - (G.t - go.t0) / 300);
-  if (go.alpha != null && go.alpha < 1) { g.save(); g.globalAlpha = Math.max(0, go.alpha); sprite(go, kg, fg, 1); g.restore(); } else sprite(go, kg, fg, 1);
+  if (go.alpha != null && go.alpha < 1) { g.save(); g.globalAlpha = Math.max(0, go.alpha); sprite(go, kg, fg, go.hadap || 1); g.restore(); } else sprite(go, kg, fg, go.hadap || 1);
   go.x = gx;
   // pendekar
   if (typeof ultBelakang === 'function') ultBelakang();
   const he = G.hero;
   let kunci = he.anim, fh;
-  if (G.gerak && he.anim === 'lompat') { if (he.lariTanah) { kunci = 'jalan'; fh = frameDari(STRIP.jalan, G.t); } else fh = he.frame != null ? he.frame : frameDari(STRIP.lompat, G.t - he.t0); }
+  if (G.gerak && (he.anim === 'lompat' || he.anim === 'lompat_tebas')) { if (he.lariTanah) { kunci = 'jalan'; fh = frameDari(STRIP.jalan, G.t); } else fh = he.frame != null ? he.frame : frameDari(STRIP[kunci], G.t - he.t0); }
   else fh = frameDari(STRIP[kunci], G.t - he.t0);
-  if (kunci === 'lompat' && !G.gerak && G.t - he.t0 >= STRIP.lompat.total) { kunci = 'diam'; fh = frameDari(STRIP.diam, G.t); }
+  if ((kunci === 'lompat' || kunci === 'lompat_tebas') && !G.gerak && G.t - he.t0 >= STRIP[kunci].total) { kunci = 'diam'; fh = frameDari(STRIP.diam, G.t); }
   if (he.paksa) { kunci = he.paksa.kunci; fh = he.paksa.f; }   // frame ultimate diatur langsung
   if (he.alpha != null && he.alpha < 1) { g.save(); g.globalAlpha = Math.max(0, he.alpha); sprite(he, kunci, fh, he.hadap); g.restore(); }
   else sprite(he, kunci, fh, he.hadap);
@@ -664,7 +701,7 @@ function gambar() {
   }
   if (G.impact && G.t < G.impact.sampai && typeof ultImpact === 'function') ultImpact(w => {   // impact frame: siluet dua warna
     const s1 = (e, k, f, hd) => { const s = STRIP[k], p = px * (s.k || 1); g.save(); g.translate(Math.round(SX(e.x)), Math.round(SY(e.y))); if (hd < 0) g.scale(-1, 1); g.drawImage(kedip(s, f, w), -s.ax * p, -s.ay * p, s.w * p, s.h * p); g.restore(); };
-    s1(go, kg, fg, 1); s1(he, kunci, fh, he.hadap);
+    s1(go, kg, fg, go.hadap || 1); s1(he, kunci, fh, he.hadap);
   });
   g.restore();
   if (G.gelap) { g.fillStyle = 'rgba(15,29,33,0.85)'; g.fillRect(0, 0, W, H); }
