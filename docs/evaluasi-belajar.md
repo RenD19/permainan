@@ -104,6 +104,40 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-19 · Duel Pertama: ULTIMATE dari panel pilih persamaan (tanpa lompat)
+
+Permintaan j: ultimate tidak perlu melompat; opsi ULTIMATE muncul saat memilih persamaan, pendekar menerjang dari posisi awal; di fase bola arwah bolanya gagal diluncurkan/pecah. Keputusan j (kartu): ULTIMATE dengan persamaan salah → kombo turun jadi 4. Tombol ULTIMATE setelah lompatan benar dihapus. Fase melee: meteor mengikuti persamaan pilihan siswa (lengkung emas + rumus di atas puncak). Fase bola arwah: bola pecah di portal, meteor memakai lengkung bawaan karena titik mendarat lintasan bola bukan kaki shaman (asumsi Claude).
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (a) | Terjaga: memilih persamaan tetap syarat; meteor yang mengikuti rumus siswa menambah satu momen melihat parabola utuh. | Meteor melee digambar dari titik pijak ke kaki musuh dengan rumus pilihan (pecahan bertingkat), diuji di serangan dari batu ke batu. | ✅ |
+| Beban kognitif | Naik sedikit: dua tombol sekaligus. | Tombol ULTIMATE baru muncul saat kombo 8, aktif setelah persamaan dipilih; tombol ganti mode jadi ikon saat itu. | ✅ |
+| QTE / hitung cepat | Satu giliran tanpa QTE tebas 4 soal (charge tetap 3 soal). | Sesuai rancangan. | ✅ |
+| Motivasi | Naik: ultimate jadi jalan pintas yang didapat. | GIF dari game. Belum diamati di kelas. | ⏳ |
+| Siswa lemah vs kuat | Risiko menekan ULTIMATE tanpa yakin; hukuman −25 + kombo 4. | Uji salah di fase sihir: kombo 8 → 4, tangkisan salah −25, lalu kombo terkumpul lagi dan ULTIMATE berikutnya berhasil. | ✅ |
+| Perangkat | Terjang 4–8 satuan harus tetap terbaca; tiga tombol harus muat. | Panel tanpa gulir di 360×800, 800×360, 1180×740. Belum di perangkat asli. | ⏳ |
+
+**Risiko yang perlu dipantau:** siswa memakai ULTIMATE sebagai tebakan; frame dash/meteor native lebih kasar.
+**Cara mengukur berikutnya:** catat persentase ULTIMATE yang ditekan dengan persamaan salah dibanding lompatan biasa.
+**Pelajaran untuk kerangka:** hadiah yang memotong alur (ultimate) tetap harus melewati gerbang konsep (pilih persamaan), dan animasinya sebaiknya memakai jawaban siswa sendiri hanya bila geometrinya cocok (meteor melee ya, bola arwah tidak).
+
+### 2026-12-19 · Duel Pertama: terpental 2 satuan, dash tebas pembuka QTE, latar bergeser antar serangan
+
+Permintaan j: pendekar tidak boleh berbalik setelah mendarat (musuh terpental 2 grid), QTE dibuka dengan dash attack untuk menutup jarak, dan latar bergeser supaya perpindahan antar serangan/fase bersambung sesuai saran (melee dash mundur, sihir teleport, murka raungan mendorong pendekar, posisi baru ditandai lingkaran rune). Layar hitam antar serangan dihapus (kecuali ulang serangan yang sama setelah salah). Sprite dash = frame dash ultimate yang sudah ada (native), asumsi Claude.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (a) | Sedikit menguat: jarak ke musuh terlihat berubah, jadi lintasan berubah. Risiko: angka grid berganti setelah bergeser. | Grid memudar selama geser lalu muncul dengan titik pijak di angka soal. Pengaruh ke siswa belum diamati. | ⏳ |
+| Beban kognitif | Turun (tanpa potongan), +±1 d animasi per giliran. | Geser 0,5–1,2 d; transisi fase sihir = teleport keluar → geser → teleport masuk; lintasan/bola baru baru tampil setelah musuh tiba. | ✅ |
+| QTE / hitung cepat | Tetap 4 soal; dash hanya mengganti animasi soal 1. | Uji main penuh (goblin, shaman 3 fase, ULTIMATE) tanpa error; pendekar tidak pernah menghadap ke belakang saat QTE tebas biasa (hanya saat terjang ULTIMATE, memang begitu). | ✅ |
+| Motivasi | Naik: duel terasa bersambung. | GIF dari game. Rasa "seru" belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Tidak berubah (soal sama). | Kalah di fase melee masih melanjutkan dari titik simpan. | ✅ |
+| Perangkat | Latar digambar ulang tiap frame saat geser: risiko patah di vivo Y21/Smartboard. | Latar dipecah jadi lapisan yang sudah diskalakan; saat geser hanya 4 tempelan. Headless (tanpa GPU) CPU 6×: gambar() saat geser ≤1 ms, saat diam 5–7 ms. Belum di perangkat asli. | ⏳ |
+
+**Risiko yang perlu dipantau:** siswa bingung karena angka grid "pindah"; frame dash native tampak lebih kasar dari pendekar rinci.
+**Cara mengukur berikutnya:** tanya siswa di mana titik 0 setelah layar bergeser; amati kelancaran geser di vivo Y21 dan Smartboard.
+**Pelajaran untuk kerangka:** kamera bergeser mengubah arti angka sumbu; jangkar ulang koordinat harus jelas (grid memudar, titik pijak selalu di angka soal).
+
 ### 2026-12-19 · Duel Pertama: boss Goblin Shaman 3 fase + pilihan lawan di awal
 
 Permintaan j: pasang semua sprite combat Goblin Shaman ke game, dan untuk sementara beri pilihan musuh di awal level agar pratinjau mudah. Boss HP 300. Fase melee (300 → 200): lompat ke kaki shaman (tebasan jatuh) lalu QTE, shaman mundur. Fase sihir (≤ 200, titik simpan): tangkis bola arwah, shaman berteleport antar giliran. Fase murka (≤ 80, titik simpan): tancap golok, raung dengan riak (kode), aura, lalu soal tangkis dengan a ekstrem (−1/8, −2, −4/5) dan bola lebih cepat. Opsi A dari saran combat dipakai dalam bentuk sederhana (dua bola sekaligus belum dibuat, asumsi Claude). Layar awal: Goblin Petarung / Shaman · melee / sihir / murka.
@@ -648,6 +682,7 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 - Penilaian titik saja (f(x₁) = y₁, f(x₂) = y₂) tidak cukup: tambahkan syarat bentuk/fisik dan tampilkan nilai tepat (pecahan), lalu bedakan hukuman salah pembulatan dari salah konsep. *(validasi tembakan jauh)*
 - Pengecoh pilihan ganda dinilai dengan penilaian mesin yang sama dengan jawaban siswa, dan diuji untuk semua serangan, kesulitan, dan kelas; kesalahan umum bisa kebetulan menghasilkan jawaban benar. *(pilihan ganda L1)*
 - Aturan kena yang dilonggarkan (hitbox) perlu indeks tebakan: lebar jendela kena ÷ jendela inti, dan peluang penebak dalam batas percobaan, dihitung pada jawaban yang sudah memenuhi titik wajib. *(hitbox kelas jauh)*
+- Kamera yang bergeser mengubah arti angka sumbu: jangkar ulang koordinat harus terlihat (grid memudar lalu titik pijak kembali di angka soal). *(latar bergeser Duel Pertama)*
 - Boss bertingkat: uji kalah di setiap fase, karena titik simpan per fase adalah jalan keluar siswa lemah. *(Goblin Shaman Duel Pertama)*
 - Hadiah beruntun (kombo) dihitung dari peluang siswa lemah mencapainya, dan HP musuh disetel ulang tiap kali ada sumber kerusakan baru. *(ultimate Duel Pertama)*
 - Untuk fitur yang mengganti cara menjawab (slider, pilihan): uji bahwa jawaban benar bisa dicapai lewat kontrol baru di semua bentuk soal (pecahan, cermin kiri, kelas jauh), bukan hanya bahwa UI-nya tampil. *(PR #32)*

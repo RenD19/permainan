@@ -92,6 +92,15 @@ function potongTitik([x, y]) {
   return ['(', ...bag(x), Number.isInteger(x) && Number.isInteger(y) ? ', ' : '; ', ...bag(y), ')'];
 }
 
+/* Potongan teks rumus untuk kanvas (label meteor ULTIMATE). */
+function potongRumus(a, h, k) {
+  const bag = v => { const p = pec(v); if (!p || p.d === 1) return [fmt(v)]; return [...(p.neg ? ['−'] : []), { n: String(p.n), d: String(p.d) }]; };
+  const sa = Math.abs(a - 1) < 1e-9 ? [] : Math.abs(a + 1) < 1e-9 ? ['−'] : bag(a);
+  const kurung = Math.abs(h) < 1e-9 ? ['x²'] : [`(x ${h > 0 ? '−' : '+'} `, ...bag(Math.abs(h)), ')²'];
+  const ek = Math.abs(k) < 1e-9 ? [] : [` ${k > 0 ? '+' : '−'} `, ...bag(Math.abs(k))];
+  return ['y = ', ...sa, ...kurung, ...ek];
+}
+
 /* Pilihan ganda: jawaban benar + pengecoh dari kesalahan umum (sama dengan Level 1). */
 function buatOpsi(S) {
   const [[x0, y0]] = S.titik, d = x0 - S.h, t = y0 - S.k;
@@ -163,6 +172,7 @@ const G = {
   gob: { x: 0, y: 0, anim: 'g_siaga', t0: 0, putih: 0, dorong: 0 },
   gerak: null, gelombang: [], jejak: null, efek: [], angka: [], gelap: 0, goyang: 0, tunggu: [],
   kombo: 0, ult: null, impact: null,   // kombo + ultimate: ultimate.js
+  kam: 0, latarX: 0, pan: null, gridA: 1, rune: null,   // kamera geser antar serangan (geser())
 };
 const daftar = () => G.daftar || SERANGAN;   // daftar serangan lawan sekarang (bos.js menggantinya untuk Goblin Shaman)
 const S = () => daftar()[G.idx % daftar().length];
@@ -184,26 +194,30 @@ function tampilRencana(umpan, kelas) {
     <p class="ket">${Sx.ket} ${G.ketik ? 'Tulis' : 'Pilih'} fungsi lintasan ${sasaran}.</p>
     <p class="titik">${titikDitulis.map(t => `${t[2]} <b>${titikTeks(t)}</b>`).join(' · ')}${Sx.magic && !G.labelMagic ? ' · titik lain baca dari grid' : ''}</p>`;
   const tombol = Sx.magic ? 'Tangkis!' : 'Lompat!';
-  const ganti = `<button class="ganti" id="ganti" type="button">${G.ketik ? '☰ Pilihan ganda' : '✎ Ketik sendiri'}</button>`;
+  const pendek = !!tombolUlt(false);   // tombol ULTIMATE ikut tampil: tombol ganti cukup ikonnya
+  const ganti = `<button class="ganti" id="ganti" type="button" aria-label="${G.ketik ? 'Pilihan ganda' : 'Ketik sendiri'}">${G.ketik ? (pendek ? '☰' : '☰ Pilihan ganda') : (pendek ? '✎' : '✎ Ketik sendiri')}</button>`;
   if (G.ketik) {
     isi.innerHTML = kepala + `<div class="cetak" role="group" aria-label="Isi a, h, k">y = ${kotakHtml('a')}(x − ${kotakHtml('h')})² + ${kotakHtml('k')}</div>
     <p class="pratinjau" id="pratinjau"></p>
     <div class="papan" id="papan">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '−', ',', '/', '⌫', '▶'].map(t =>
       `<button type="button" data-k="${t}" aria-label="${{ '/': 'pecahan', '⌫': 'hapus', '▶': 'kotak berikutnya', '−': 'minus', ',': 'koma' }[t] || t}">${t === '/' ? '<span class="ikon-pc"><i></i><i></i></span>' : t}</button>`).join('')}</div>
-    <div class="aksi"><button class="play" id="lompat" type="button" disabled>${tombol}</button>${ganti}</div>
+    <div class="aksi"><button class="play" id="lompat" type="button" disabled>${tombol}</button>${tombolUlt(true)}${ganti}</div>
     <p class="umpan ${kelas || ''}" id="umpan">${umpan || 'Ketuk kotak a, h, atau k, lalu isi dengan papan tombol. Tombol ▭/▭ membuat pecahan.'}</p>`;
     isi.querySelector('.cetak').onclick = e => { const b = e.target.closest('[data-kotak]'); if (b) { G.aktif = b.dataset.kotak; segarKetik(); } };
     $('papan').onclick = e => { const b = e.target.closest('button'); if (b) tekanTombol(b.dataset.k); };
     segarKetik();
   } else {
     isi.innerHTML = kepala + `<div class="opsi" role="radiogroup">${G.opsi.map((o, i) => `<button type="button" role="radio" data-i="${i}" aria-checked="${i === G.pilih}" class="${G.salah.includes(i) ? 'salah' : ''}"${G.salah.includes(i) ? ' disabled' : ''}><span class="h">${'ABCD'[i]}</span>${rumus(o.a, o.h, o.k)}</button>`).join('')}</div>
-    <div class="aksi"><button class="play" id="lompat" type="button" ${G.pilih < 0 ? 'disabled' : ''}>${tombol}</button>${ganti}</div>
+    <div class="aksi"><button class="play" id="lompat" type="button" ${G.pilih < 0 ? 'disabled' : ''}>${tombol}</button>${tombolUlt(G.pilih < 0)}${ganti}</div>
     <p class="umpan ${kelas || ''}" id="umpan">${umpan || 'Substitusi titik-titiknya ke tiap pilihan.'}</p>`;
     isi.querySelector('.opsi').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) pilih(+b.dataset.i); };
   }
   $('ganti').onclick = () => { G.ketik = !G.ketik; tampilRencana(); };
   $('lompat').onclick = () => { if (G.ketik ? opsiKetik() : G.pilih >= 0) lompat(); };
+  if ($('bUlt')) $('bUlt').onclick = () => { if (G.ketik ? opsiKetik() : G.pilih >= 0) ultimateRencana(); };   // ultimate.js
 }
+// Kombo penuh: tombol ULTIMATE di samping Lompat/Tangkis, aktif setelah persamaan dipilih (ultimate.js)
+const tombolUlt = mati => typeof KOMBO_MAKS !== 'undefined' && G.kombo >= KOMBO_MAKS ? `<button class="ult" id="bUlt" type="button" ${mati ? 'disabled' : ''}>ULTIMATE</button>` : '';
 /* ---------- Mode ketik: kotak a, h, k + papan tombol (angka, minus, koma, pecahan) ---------- */
 const kotakHtml = n => `<button type="button" class="kotak" data-kotak="${n}" aria-label="kotak ${n}"></button>`;
 function isiKotakHtml(t) {   // teks kotak ("−1/4", "2,5") ke HTML; pecahan bertingkat
@@ -248,15 +262,15 @@ function segarKetik() {
     const n = b.dataset.kotak; b.innerHTML = isiKotakHtml(G.kotak[n]) || `<i>${n}</i>`;
     b.classList.toggle('aktif', n === G.aktif); b.classList.toggle('kosong', !G.kotak[n]);
   }
-  const o = opsiKetik(); $('lompat').disabled = !o;
+  const o = opsiKetik(); $('lompat').disabled = !o; if ($('bUlt')) $('bUlt').disabled = !o;
   $('pratinjau').innerHTML = o ? `Lintasanmu: ${rumus(o.a, o.h, o.k)}` : '&nbsp;';
 }
 function pilih(i) {
   if (G.mode !== 'rencana' || G.salah.includes(i)) return;
   G.pilih = i;
   for (const b of isi.querySelectorAll('.opsi button')) b.setAttribute('aria-checked', String(+b.dataset.i === i));
-  $('lompat').disabled = false;
-  $('umpan').className = 'umpan'; $('umpan').textContent = `Pilihan ${'ABCD'[i]}. Tekan ${S().magic ? 'Tangkis!' : 'Lompat!'} saat siap.`;
+  $('lompat').disabled = false; if ($('bUlt')) $('bUlt').disabled = false;
+  $('umpan').className = 'umpan'; $('umpan').textContent = `Pilihan ${'ABCD'[i]}. Tekan ${S().magic ? 'Tangkis!' : 'Lompat!'}${$('bUlt') ? ' atau ULTIMATE' : ''} saat siap.`;
 }
 document.addEventListener('keydown', e => {
   if (G.mode === 'rencana' && G.ketik) {
@@ -327,9 +341,7 @@ async function lompat() {
   $('umpan').className = 'umpan benar'; $('umpan').textContent = `Tepat! Mendarat di kaki ${G.musuh === 'shaman' ? 'shaman' : 'goblin'}: tebasan jatuh −${KENA_JATUH}. Lanjutkan dengan QTE tebas.`;
   await tunggu(620);
   if (G.hpG <= 0) { await tunggu(900); return menang(); }
-  await majuKe(G.gob.x - (Sx.jarak || 1.15), tanah(G.gob.x));
-  if (G.kombo >= KOMBO_MAKS) return pilihSerangan();   // kombo penuh: pilih Tebas biasa atau ULTIMATE
-  qte();
+  qte();   // soal pertama = dash tebas yang menutup jarak
 }
 function setTimeout0(fn, ms) { tunggu(ms).then(fn); }
 async function majuKe(x, y) {
@@ -371,7 +383,9 @@ function perbaruiGerak() {
     else if (!g.kena && !g.tabrak) { h.y = tanah(x); main(h, 'diam'); }
   }
 }
-/* Tebasan jatuh: −KENA_JATUH, kombo +1, goblin terdorong 1 satuan (tidak keluar dari batu tempatnya berdiri). */
+/* Tebasan jatuh: −KENA_JATUH, kombo +1, musuh terpental 2 satuan (tidak keluar dari batu tempatnya berdiri),
+   jadi pendekar yang mendarat di titik lama tetap menghadap ke depan dan menutup jarak dengan dash di soal QTE pertama. */
+const TERPENTAL = 2;
 async function tebasanJatuh() {
   const go = G.gob, Sx = S();
   G.hpG -= KENA_JATUH; perbaruiHp(); tambahKombo(true);
@@ -379,10 +393,10 @@ async function tebasanJatuh() {
   G.efek.push({ x: go.x - 0.1, y: go.y + 0.7, t: G.t, warna: '#ffe9a0' });
   G.angka.push({ x: go.x, y: go.y + 1.5, t: G.t, teks: '−' + KENA_JATUH, warna: '#ffe45c' });
   const bt = Sx.batu.find(([a, b]) => go.x >= a && go.x <= b);
-  const xa = go.x, xb = Math.min(xa + 1, XMAKS - 0.5, bt ? bt[1] - 0.2 : 99), m = G.t;
-  while (G.t - m < 260) { const u = (G.t - m) / 260; go.x = xa + (xb - xa) * (1 - (1 - u) ** 2); await tunggu(16); }
-  go.x = xb;
-  await tunggu(500);
+  const xa = go.x, xb = Math.min(xa + TERPENTAL, XMAKS - 0.5, bt ? bt[1] - 0.2 : 99), m = G.t;
+  while (G.t - m < 380) { const u = (G.t - m) / 380; go.y = tanah(go.x) + Math.sin(u * Math.PI) * 0.35; go.x = xa + (xb - xa) * (1 - (1 - u) ** 2); await tunggu(16); }
+  go.x = xb; go.y = tanah(xb);
+  await tunggu(400);
   if (go.anim === 'g_kena') main(go, 'g_siaga');
 }
 async function salahLompat(o, kenaGelombang, tabrak = false) {
@@ -427,6 +441,21 @@ function kenaPendekar(n) {
   G.jejakSalah = G.jejak;
 }
 
+/* ---------- Dash tebas: pembuka QTE yang menutup jarak (frame dash ultimate, native 96×60) ---------- */
+const DASH_F = [2, 3, 4, 5, 6, 7, 8, 9, 10], DASH_W = [8, 26, 30, 28, 24, 14, 9, 6, 3];
+async function dashTebas(xb) {
+  const h = G.hero, xa = h.x, d = xb - xa, tot = DASH_W.reduce((a, b) => a + b, 0), ms = 260 + d * 55, m = G.t;
+  h.hadap = 1;
+  for (;;) {
+    const u = Math.min(1, (G.t - m) / ms); let c = 0, k = 0;
+    while (k < DASH_F.length - 1 && (c + DASH_W[k]) / tot < u) c += DASH_W[k++];
+    h.paksa = { kunci: 'u_dash', f: DASH_F[k] }; h.x = xa + d * (1 - (1 - u) ** 2);
+    if (u >= 1) break;
+    await tunggu(16);
+  }
+  h.x = xb; h.paksa = null; main(h, 'tebas_diagonal'); h.t0 = G.t - 120;
+}
+
 /* ---------- QTE tebas ---------- */
 async function qte() {
   G.mode = 'qte';
@@ -452,9 +481,9 @@ async function qte() {
     isi.querySelectorAll('.jawab button').forEach((b, k) => { b.disabled = true; if (q.opts[k] === q.ans) b.classList.add('ok'); else if (k === j) b.classList.add('no'); });
     $('umpan').className = 'umpan ' + (benar ? 'benar' : 'salah');
     $('umpan').textContent = benar ? (G.kombo >= KOMBO_MAKS ? `Kena! Kombo penuh ×${KOMBO_MAKS}: ULTIMATE siap setelah lompatan benar berikutnya.` : `Kena! Kombo ${G.kombo}.`) : (j < 0 ? 'Waktu habis. ' : 'Goblin menghindar. ') + q.why + ' Kombo kembali ke 0.';
-    const nama = SERANGAN_PENDEKAR[i % 4];
-    main(G.hero, nama);
-    await tunggu(benar ? TEBAS_KENA : 250);
+    const xDekat = G.gob.x - (S().jarak || 1.15);
+    if (xDekat - G.hero.x > 0.3) await dashTebas(xDekat);   // jarak masih jauh: dash tebas menutup celah (kena = akhir dash)
+    else { main(G.hero, SERANGAN_PENDEKAR[i % 4]); await tunggu(benar ? TEBAS_KENA : 250); }
     if (benar) {
       G.hpG -= KENA_TEBAS; perbaruiHp();
       main(G.gob, G.hpG <= 0 ? 'g_tumbang' : 'g_kena'); G.gob.putih = G.t + 90; G.gob.dorong = 0.25;
@@ -475,9 +504,42 @@ async function qte() {
 }
 async function serangBerikutnya() {
   if (typeof cekFaseBos === 'function' && await cekFaseBos()) return;   // Goblin Shaman: pindah ke fase magic di 50%
-  G.gelap = 1; await tunggu(300);
-  G.idx++; G.opsi = null; G.jejakLama = null; G.labelMagic = false; tempatkan(); G.gelap = 0;
+  await geser(daftar()[(G.idx + 1) % daftar().length], { gerak: lompatMundur });
   tampilRencana();
+}
+/* Perpindahan bersambung antar serangan (tanpa layar hitam): musuh berpindah dengan caranya sendiri (o.gerak),
+   sementara kamera (latar, grid, batu) bergeser sampai pendekar berdiri di titik pijak serangan berikutnya nx.
+   Setelah itu koordinat dijangkar ulang (titik pijak kembali ke angka di soal) dan posisi baru musuh ditandai lingkaran rune. */
+async function geser(nx, o = {}) {
+  G.mode = 'pindah'; G.jejak = null; G.jejakLama = null; G.gelombang = [];
+  const h = G.hero, [x0, y0] = nx.titik[0];
+  main(h, 'diam'); h.hadap = 1;
+  const dx = h.x - x0, ms = Math.abs(dx) < 0.05 ? 0 : 450 + Math.abs(dx) * 90;
+  G.pan = { dx, nx };
+  const tugas = o.gerak ? o.gerak(dx + nx.gx, Math.max(ms, 500), nx) : null;
+  const m = G.t;
+  while (G.t - m < ms) {
+    const u = (G.t - m) / ms, e = u < 0.5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2;
+    G.kam = dx * e; G.gridA = Math.abs(1 - 2 * u) ** 0.7;
+    await tunggu(16);
+  }
+  if (tugas) await tugas;
+  // jangkar ulang ke koordinat serangan berikutnya
+  G.latarX += dx; G.kam = 0; G.pan = null; G.gridA = 1; latar = null;
+  const hy = h.y;
+  if (o.ganti) o.ganti(); else G.idx++;
+  G.opsi = null; G.labelMagic = false;
+  tempatkan();
+  if (o.sesudah) await o.sesudah();
+  G.rune = { t: G.t, x: G.gob.x, y: G.gob.y };
+  if (Math.abs(hy - y0) > 0.05) { h.y = hy; await majuKe(x0, y0); }   // naik/turun batu di titik pijak baru
+}
+/* Cara pindah bawaan: musuh melompat mundur (g_hindar) ke posisi barunya. */
+async function lompatMundur(xb, ms, nx) {
+  const go = G.gob, xa = go.x, ya = go.y, yb = (() => { let y = 0; for (const [a, b, t] of nx.batu) if (nx.gx >= a && nx.gx <= b) y = Math.max(y, t); return y; })(), m = G.t;
+  main(go, 'g_hindar');
+  while (G.t - m < ms) { const u = (G.t - m) / ms, e = 1 - (1 - u) ** 2; go.x = xa + (xb - xa) * e; go.y = ya + (yb - ya) * e + Math.sin(u * Math.PI) * 0.4; await tunggu(16); }
+  go.x = xb; go.y = yb;
 }
 const namaMusuh = () => G.musuh === 'shaman' ? 'Goblin Shaman' : 'Goblin';
 
@@ -491,7 +553,7 @@ function layarAkhir(judul, teks) {
 function menang() { main(G.hero, 'diam'); if (typeof menangBos === 'function' && menangBos()) return; layarAkhir('Goblin Petarung tumbang!', 'Kamu memakai tanda dan besar <b>a</b> untuk mengatur lompatan. Ini versi uji coba, kemajuan belum disimpan.'); }
 function kalah() { if (typeof kalahBos === 'function' && kalahBos()) return; layarAkhir('Pendekar tumbang', 'Ingat: a negatif = bukit (lompat). Makin besar nilai mutlak a, makin sempit lengkungnya. Coba lagi!'); }
 function mulaiBaru() {
-  Object.assign(G, { musuh: 'goblin', daftar: null, fase: '', hpMaks: HP_G, labelMagic: false, idx: 0, hpP: HP_P, hpG: HP_G, opsi: null, salah: [], pilih: -1, efek: [], angka: [], jejakLama: null, jejakSalah: null, kombo: 0, ult: null, impact: null });
+  Object.assign(G, { musuh: 'goblin', daftar: null, fase: '', hpMaks: HP_G, labelMagic: false, idx: 0, hpP: HP_P, hpG: HP_G, opsi: null, salah: [], pilih: -1, efek: [], angka: [], jejakLama: null, jejakSalah: null, kombo: 0, ult: null, impact: null, kam: 0, pan: null, gridA: 1, rune: null });
   G.hero.paksa = null; G.hero.alpha = 1;
   if (typeof perbaruiKombo === 'function') perbaruiKombo();
   if (typeof namaHp === 'function') namaHp();
@@ -499,6 +561,17 @@ function mulaiBaru() {
 }
 
 /* ---------- Gambar ---------- */
+function rune() {   // lingkaran rune di kaki musuh setelah berpindah (1,6 d)
+  const r = G.rune; if (!r) return;
+  const s = (G.t - r.t) / 1600; if (s > 1) { G.rune = null; return; }
+  const x = SX(r.x), y = SY(r.y), rx = sk * (0.55 + 0.15 * Math.min(1, s * 4)), ry = rx * 0.28;
+  g.save(); g.globalAlpha = s < 0.15 ? s / 0.15 : 1 - Math.max(0, s - 0.6) / 0.4;
+  g.strokeStyle = G.musuh === 'shaman' ? '#c98cff' : '#ffe14a'; g.lineWidth = Math.max(2, sk * 0.05);
+  g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.stroke();
+  g.lineWidth = Math.max(1, sk * 0.025); g.beginPath(); g.ellipse(x, y, rx * 0.72, ry * 0.72, 0, 0, 7); g.stroke();
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + G.t / 900; g.beginPath(); g.moveTo(x + Math.cos(a) * rx * 0.76, y + Math.sin(a) * ry * 0.76); g.lineTo(x + Math.cos(a) * rx * 0.96, y + Math.sin(a) * ry * 0.96); g.stroke(); }
+  g.restore();
+}
 const cv = $('cv'), g = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1, latar = null;
 const XMIN = -1.3, XMAKS = 9.5, YMIN = -0.9, YMAKS = 6.1;
@@ -512,48 +585,69 @@ function ukur() {
   const pr = sk * 1.3 / 68; px = pr >= 1 ? 2 * Math.round(pr) : 2 * pr;
   latar = null;
 }
-const SX = x => ox + x * sk, SY = y => oy - y * sk;
+const SX = x => ox + (x - G.kam) * sk, SY = y => oy - y * sk;
 addEventListener('resize', ukur);
 /* Latar hutan perbatasan (ChatGPT, dibedah jadi 4 lapisan, skala 1/2 dari gambar asli: 1 piksel seni ≈ 2,25 px).
    Permukaan tanah lapisan "tanah" ada di baris 17 → disejajarkan dengan y = 0. */
 const LATAR = {};
 for (const n of ['langit', 'pohon-jauh', 'pohon-dekat', 'tanah']) { LATAR[n] = new Image(); LATAR[n].src = 'sprite/latar-' + n + '.png'; LATAR[n].onload = () => { latar = null; }; }
 const PERMUKAAN = 17;
-function buatLatar() {
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const b = c.getContext('2d');
-  b.imageSmoothingEnabled = false;
-  const y0 = Math.round(SY(0)), bs = Math.max(1, px) / 2.25;
-  b.fillStyle = '#4a7cc0'; b.fillRect(0, 0, W, H);
-  const ubin = (im, atas, skala) => {   // ulang mendatar; 2 kolom tepi dibuang (sisa halo kotak-kotak)
-    if (!im.complete || !im.naturalWidth) return;
-    const sw = im.naturalWidth - 4, dw = Math.round(sw * skala), dh = Math.round(im.naturalHeight * skala);
-    for (let x = 0; x < W; x += dw) b.drawImage(im, 2, 0, sw, im.naturalHeight, x, Math.round(atas), dw, dh);
-  };
-  const L = LATAR;
+/* Latar dipecah jadi lapisan yang sudah diskalakan (sekali per ukuran layar): dasar (langit + tanah gelap) dan
+   tiga lapisan ubin selebar W + 1 ubin. Saat kamera bergeser, lapisan cukup ditempel dengan geser paralaks
+   (pohon jauh 0,3, pohon dekat 0,6, tanah 1 = sama dengan grid). Peredupan 18 % dipanggang ke tiap lapisan (hasilnya sama). */
+let lapis = null, latarC = null;
+function buatLapis() {
+  const y0 = Math.round(SY(0)), bs = Math.max(1, px) / 2.25, L = LATAR, gelap = 'rgba(16, 32, 36, 0.18)';
+  const kanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const b = c.getContext('2d'); b.imageSmoothingEnabled = false; return [c, b]; };
+  const [d, db] = kanvas(W, H);
+  db.fillStyle = '#4a7cc0'; db.fillRect(0, 0, W, H);
   if (L.langit.naturalWidth) {   // langit menutup sampai garis tanah
     const s = Math.max(W / L.langit.naturalWidth, (y0 + 4) / L.langit.naturalHeight);
-    b.drawImage(L.langit, 0, 0, L.langit.naturalWidth, L.langit.naturalHeight, 0, 0, Math.ceil(L.langit.naturalWidth * s), Math.ceil(L.langit.naturalHeight * s));
+    db.drawImage(L.langit, 0, 0, L.langit.naturalWidth, L.langit.naturalHeight, 0, 0, Math.ceil(L.langit.naturalWidth * s), Math.ceil(L.langit.naturalHeight * s));
   }
-  if (L['pohon-jauh'].naturalWidth) ubin(L['pohon-jauh'], y0 - L['pohon-dekat'].naturalHeight * bs * 0.72 - L['pohon-jauh'].naturalHeight * bs * 0.55, bs);
-  if (L['pohon-dekat'].naturalWidth) ubin(L['pohon-dekat'], y0 - (L['pohon-dekat'].naturalHeight - 4) * bs, bs);
-  b.fillStyle = '#4a3a33'; b.fillRect(0, y0, W, H - y0);
-  if (L.tanah.naturalWidth) ubin(L.tanah, y0 - PERMUKAAN * bs, bs);
-  b.fillStyle = 'rgba(16, 32, 36, 0.18)'; b.fillRect(0, 0, W, H);   // redupkan sedikit agar sprite dan titik terbaca
-  return c;
+  db.fillStyle = '#4a3a33'; db.fillRect(0, y0, W, H - y0);
+  db.fillStyle = gelap; db.fillRect(0, 0, W, H);
+  const ubin = (im, atas, paralaks) => {   // ulang mendatar; 2 kolom tepi dibuang (sisa halo kotak-kotak)
+    if (!im.complete || !im.naturalWidth) return null;
+    const sw = im.naturalWidth - 4, dw = Math.round(sw * bs), dh = Math.round(im.naturalHeight * bs);
+    const [c, b] = kanvas(W + dw, dh);
+    for (let x = 0; x < W + dw; x += dw) b.drawImage(im, 2, 0, sw, im.naturalHeight, x, 0, dw, dh);
+    b.globalCompositeOperation = 'source-atop'; b.fillStyle = gelap; b.fillRect(0, 0, c.width, dh);
+    return { c, dw, y: Math.round(atas), paralaks };
+  };
+  const lp = [
+    ubin(L['pohon-jauh'], y0 - L['pohon-dekat'].naturalHeight * bs * 0.72 - L['pohon-jauh'].naturalHeight * bs * 0.55, 0.3),
+    ubin(L['pohon-dekat'], y0 - (L['pohon-dekat'].naturalHeight - 4) * bs, 0.6),
+    ubin(L.tanah, y0 - PERMUKAAN * bs, 1),
+  ].filter(Boolean);
+  return { W, H, d, lp };
+}
+function tempelLatar(b) {
+  const geserPx = (G.latarX + G.kam) * sk;
+  b.drawImage(lapis.d, 0, 0);
+  for (const l of lapis.lp) b.drawImage(l.c, -Math.round(((geserPx * l.paralaks) % l.dw + l.dw) % l.dw), l.y);
+}
+function buatLatar() {   // komposit tetap (dipakai saat kamera diam)
+  lapis = buatLapis();
+  if (!latarC || latarC.width !== W || latarC.height !== H) { latarC = document.createElement('canvas'); latarC.width = W; latarC.height = H; }
+  tempelLatar(latarC.getContext('2d'));
+  return latarC;
 }
 function grid() {
-  g.save();
+  if (G.gridA <= 0.02) return;
+  g.save(); g.globalAlpha = G.gridA;
+  const K = Math.floor(G.kam);
   g.strokeStyle = 'rgba(255,255,255,0.13)'; g.lineWidth = Math.max(1, DPR);
   g.beginPath();
-  for (let x = Math.ceil(XMIN); x <= XMAKS; x++) { g.moveTo(SX(x), SY(YMIN)); g.lineTo(SX(x), SY(YMAKS)); }
-  for (let y = Math.ceil(YMIN); y <= YMAKS; y++) { g.moveTo(SX(XMIN), SY(y)); g.lineTo(SX(XMAKS), SY(y)); }
+  for (let x = Math.ceil(XMIN) + K; x <= XMAKS + K + 1; x++) { g.moveTo(SX(x), SY(YMIN)); g.lineTo(SX(x), SY(YMAKS)); }
+  for (let y = Math.ceil(YMIN); y <= YMAKS; y++) { g.moveTo(SX(XMIN + G.kam), SY(y)); g.lineTo(SX(XMAKS + G.kam), SY(y)); }
   g.stroke();
   g.strokeStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.moveTo(SX(0), SY(YMIN)); g.lineTo(SX(0), SY(YMAKS)); g.stroke();
   // angka sumbu kecil dan redup, supaya label koordinat titik yang menonjol
   g.fillStyle = 'rgba(255,255,255,.82)'; g.font = `500 ${Math.round(Math.max(9 * DPR, sk * 0.21))}px "Atkinson Hyperlegible", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
   g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 2.5 * DPR; g.lineJoin = 'round';
   const tulis = (t, x, y) => { g.strokeText(t, x, y); g.fillText(t, x, y); };
-  for (let x = Math.ceil(XMIN); x <= XMAKS; x++) tulis(x < 0 ? '−' + -x : String(x), SX(x), SY(0) + sk * 0.08);
+  for (let x = Math.ceil(XMIN) + K; x <= XMAKS + K + 1; x++) tulis(x < 0 ? '−' + -x : String(x), SX(x), SY(0) + sk * 0.08);
   g.textAlign = 'right'; g.textBaseline = 'middle';
   for (let y = 1; y <= YMAKS; y++) tulis(String(y), SX(0) - sk * 0.08, SY(y));
   g.restore();
@@ -662,9 +756,12 @@ function gambar() {
   g.imageSmoothingEnabled = false;
   g.save();
   if (G.goyang > G.t) g.translate((Math.random() - 0.5) * sk * 0.08, (Math.random() - 0.5) * sk * 0.08);
-  g.drawImage(latar, 0, 0);
+  if (G.kam) tempelLatar(g); else g.drawImage(latar, 0, 0);   // kamera bergeser: tempel lapisan langsung
   const Sx = S();
-  batu(Sx); grid();
+  batu(Sx);
+  if (G.pan) { const k = G.kam; G.kam = k - G.pan.dx; batu(G.pan.nx); G.kam = k; }   // batu serangan berikutnya masuk dari kanan
+  grid();
+  rune();
   if (G.mode === 'rencana' || G.mode === 'aksi') titik(Sx);
   if (G.jejakLama) gambarJejak(G.jejakLama, 'rgba(255,110,90,0.8)');
   if (G.jejak) gambarJejak(G.jejak, G.jejak.benar ? 'rgba(255,228,92,0.9)' : 'rgba(255,110,90,0.9)');
