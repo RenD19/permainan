@@ -164,7 +164,7 @@ function soalQte(op) {
 const buatSoalQte = () => ['+', '−', '×', ':'].sort(() => Math.random() - 0.5).map(soalQte);
 
 /* ---------- Keadaan ---------- */
-const HP_P = 100, HP_G = 120, KENA_GELOMBANG = 25, KENA_TEBAS = 10, KENA_JATUH = 10, WAKTU_SOAL = 8.8;
+const HP_P = 100, HP_G = 150, KENA_GELOMBANG = 25, KENA_TEBAS = 10, KENA_JATUH = 10, WAKTU_SOAL = 8.8;
 const G = {
   t: 0, idx: 0, hpP: HP_P, hpG: HP_G, opsi: null, salah: [], pilih: -1, mode: 'rencana',
   ketik: Q.get('soal') === 'ketik', kotak: { a: '', h: '', k: '' }, aktif: 'a',

@@ -104,6 +104,17 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-19 · Duel Pertama: HP Goblin Petarung 120 → 150
+
+Permintaan j: tambah 30 HP maksimal goblin petarung.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci / QTE | Tidak berubah; duel ±1 giliran lebih panjang bagi siswa yang tidak sempurna. | Main sempurna tetap 3 giliran (50 + 50 + ULTIMATE 60). | ✅ |
+| Siswa lemah | Risiko lelah dan peluang kalah sedikit naik (HP pendekar tetap 100). | Selalu salah 3× per serangan: pendekar kalah di giliran 5, sama seperti sebelumnya. | ⏳ |
+
+**Cara mengukur berikutnya:** jumlah giliran per duel di kelas.
+
 ### 2026-12-19 · Duel Pertama: ULTIMATE dari panel pilih persamaan (tanpa lompat)
 
 Permintaan j: ultimate tidak perlu melompat; opsi ULTIMATE muncul saat memilih persamaan, pendekar menerjang dari posisi awal; di fase bola arwah bolanya gagal diluncurkan/pecah. Keputusan j (kartu): ULTIMATE dengan persamaan salah → kombo turun jadi 4. Tombol ULTIMATE setelah lompatan benar dihapus. Fase melee: meteor mengikuti persamaan pilihan siswa (lengkung emas + rumus di atas puncak). Fase bola arwah: bola pecah di portal, meteor memakai lengkung bawaan karena titik mendarat lintasan bola bukan kaki shaman (asumsi Claude).
