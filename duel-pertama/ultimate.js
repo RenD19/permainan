@@ -210,12 +210,10 @@ async function meteor() {
   h.paksa = null; main(h, 'diam');
 }
 async function lanjutSerangan() {
-  isi.innerHTML = `<p class="judulS">Goblin bertahan!</p><p class="umpan">Goblin melompat mundur dan bersiap lagi…</p>`;
+  isi.innerHTML = `<p class="judulS">${namaMusuh()} bertahan!</p><p class="umpan">${namaMusuh()} melompat mundur dan bersiap lagi…</p>`;
   main(G.gob, 'g_hindar');
   await tunggu(900);
-  G.gelap = 1; await tunggu(300);
-  G.idx++; G.opsi = null; G.jejakLama = null; tempatkan(); G.gelap = 0;
-  tampilRencana();
+  serangBerikutnya();
 }
 
 /* ---------- Gambar ---------- */

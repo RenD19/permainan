@@ -104,6 +104,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-19 · Duel Pertama: boss Goblin Shaman 3 fase + pilihan lawan di awal
+
+Permintaan j: pasang semua sprite combat Goblin Shaman ke game, dan untuk sementara beri pilihan musuh di awal level agar pratinjau mudah. Boss HP 300. Fase melee (300 → 200): lompat ke kaki shaman (tebasan jatuh) lalu QTE, shaman mundur. Fase sihir (≤ 200, titik simpan): tangkis bola arwah, shaman berteleport antar giliran. Fase murka (≤ 80, titik simpan): tancap golok, raung dengan riak (kode), aura, lalu soal tangkis dengan a ekstrem (−1/8, −2, −4/5) dan bola lebih cepat. Opsi A dari saran combat dipakai dalam bentuk sederhana (dua bola sekaligus belum dibuat, asumsi Claude). Layar awal: Goblin Petarung / Shaman · melee / sihir / murka.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (a) | Menguat: fase sihir dan murka meminta siswa membaca lintasan dari grafik ke rumus; murka memakai a ekstrem. | Ketiga fase berjalan di uji main penuh; soal murka menampilkan pecahan 1/8 dan 4/5 dengan benar. Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Melee sama seperti goblin petarung; murka tidak menambah aturan, hanya lebih cepat/sulit. | Sesuai: aturan tangkis sama di sihir dan murka. Adegan murka ±2,7 d, teleport ±1 d per giliran. | ✅ |
+| QTE / hitung cepat | Tetap 4 soal setelah jawaban benar, kombo/ULTIMATE ikut bekerja. | ULTIMATE terpakai di fase sihir dan murka tanpa error. | ✅ |
+| Motivasi | Naik (boss 3 fase, adegan murka). Risiko: duel lebih panjang. | Main sempurna 62 d (5 giliran); selalu salah 3× per serangan → pendekar kalah di giliran 5 (±25 d), lalu bisa lanjut dari titik simpan. | ⏳ |
+| Siswa lemah vs kuat | Lemah terbantu titik simpan 200 dan 80; kuat mendapat a ekstrem. | Tombol "Lawan Goblin Shaman lagi" melanjutkan dari fase terakhir; diuji kalah di ketiga fase. | ✅ |
+| Perangkat | Sprite shaman lebih besar; harus muat di ponsel. | Layar pilih lawan dan fase murka tanpa gulir di 360×800, 800×360, 1180×740 (headless). Belum di vivo Y21 / Smartboard asli. | ⏳ |
+
+**Risiko yang perlu dipantau:** layar pilih lawan tampil untuk siswa (hanya untuk pratinjau, perlu dihapus sebelum dipakai di kelas); aura murka dekat titik lepas bola; durasi duel bagi siswa yang sering salah.
+**Cara mengukur berikutnya:** catat jenis pilihan salah per fase (tanda a, nilai |a|, posisi puncak) dan lama satu duel per siswa.
+**Pelajaran untuk kerangka:** saat boss punya beberapa fase, uji kalah di setiap fase, bukan hanya menang, karena titik simpan per fase adalah jalan keluar siswa lemah.
+
 ### 2026-12-19 · Duel Pertama: lompatan berakhir di kaki goblin + tebasan jatuh
 
 **Perubahan:** goblin kini berdiri tepat di titik mendarat (sebelumnya 1,3 satuan di belakangnya). Lompatan memakai sprite baru lompat-tebas (ancang di puncak, tebasan saat jatuh). Lintasan benar = tebasan jatuh −10 dan kombo +1, goblin terdorong 1 satuan, lalu QTE tebas 4 soal seperti biasa. Pilihan salah bisa jatuh di depan goblin (gelombang kedua), menabrak badan goblin (tinggi < 1,15 di x goblin: terpental, −25), atau lewat di atas lalu goblin berbalik menebas (−25). Label titik "titik mendarat" menjadi "kaki goblin". Rancangan GIF dan briefing di thread "Rancang lompatan yang mendarat di musuh".
@@ -631,5 +648,6 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 - Penilaian titik saja (f(x₁) = y₁, f(x₂) = y₂) tidak cukup: tambahkan syarat bentuk/fisik dan tampilkan nilai tepat (pecahan), lalu bedakan hukuman salah pembulatan dari salah konsep. *(validasi tembakan jauh)*
 - Pengecoh pilihan ganda dinilai dengan penilaian mesin yang sama dengan jawaban siswa, dan diuji untuk semua serangan, kesulitan, dan kelas; kesalahan umum bisa kebetulan menghasilkan jawaban benar. *(pilihan ganda L1)*
 - Aturan kena yang dilonggarkan (hitbox) perlu indeks tebakan: lebar jendela kena ÷ jendela inti, dan peluang penebak dalam batas percobaan, dihitung pada jawaban yang sudah memenuhi titik wajib. *(hitbox kelas jauh)*
+- Boss bertingkat: uji kalah di setiap fase, karena titik simpan per fase adalah jalan keluar siswa lemah. *(Goblin Shaman Duel Pertama)*
 - Hadiah beruntun (kombo) dihitung dari peluang siswa lemah mencapainya, dan HP musuh disetel ulang tiap kali ada sumber kerusakan baru. *(ultimate Duel Pertama)*
 - Untuk fitur yang mengganti cara menjawab (slider, pilihan): uji bahwa jawaban benar bisa dicapai lewat kontrol baru di semua bentuk soal (pecahan, cermin kiri, kelas jauh), bukan hanya bahwa UI-nya tampil. *(PR #32)*
