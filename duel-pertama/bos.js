@@ -283,7 +283,6 @@ async function tangkis() {
   main(G.hero, 'diam');
   main(G.gob, 'g_siaga');
   G.bola = null;
-  if (G.kombo >= KOMBO_MAKS) { await majuKe(Sx.gx - Sx.jarak, tanah(Sx.gx)); return pilihSerangan(); }
   qte();   // soal pertama = dash tebas menutup jarak ke shaman
 }
 function kenaBos(n) {

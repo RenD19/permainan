@@ -38,6 +38,8 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
 .opsi .h { font-weight: 700; color: var(--ink); background: var(--gold); border: 2px solid #000; min-width: 24px; text-align: center; }
 .aksi { display: flex; gap: 8px; align-items: center; }
 .aksi .play { flex: 1; }
+.aksi .ult { flex: 1; font: 700 18px var(--f-display); letter-spacing: 1px; min-height: 42px; background: linear-gradient(#ffe46a, #e8a020); color: #2a1406; border: 3px solid #000; cursor: pointer; }
+.aksi .ult:disabled { opacity: .45; cursor: default; }
 .play:disabled { opacity: .45; cursor: default; box-shadow: none; }
 .umpan { margin: 0; min-height: 2.8em; font-size: 14.5px; }
 .umpan.salah { color: #ffb09e; } .umpan.benar { color: var(--ok); }
@@ -116,7 +118,7 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
   .pratinjau { display: none; }
   .opsi .rm { font-size: 11.5px; letter-spacing: -.2px; } .opsi .h { min-width: 18px; }
   .kotak { min-width: 38px; min-height: 36px; font-size: 17px; } .cetak { font-size: 17px; } .pratinjau { font-size: 13px; min-height: 0; }
-  .ganti { min-height: 34px; }
+  .ganti { min-height: 34px; } .aksi .ult { min-height: 34px; font-size: 14px; }
 }
 </style>
 </head>

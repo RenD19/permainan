@@ -104,6 +104,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-19 · Duel Pertama: ULTIMATE dari panel pilih persamaan (tanpa lompat)
+
+Permintaan j: ultimate tidak perlu melompat; opsi ULTIMATE muncul saat memilih persamaan, pendekar menerjang dari posisi awal; di fase bola arwah bolanya gagal diluncurkan/pecah. Keputusan j (kartu): ULTIMATE dengan persamaan salah → kombo turun jadi 4. Tombol ULTIMATE setelah lompatan benar dihapus. Fase melee: meteor mengikuti persamaan pilihan siswa (lengkung emas + rumus di atas puncak). Fase bola arwah: bola pecah di portal, meteor memakai lengkung bawaan karena titik mendarat lintasan bola bukan kaki shaman (asumsi Claude).
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (a) | Terjaga: memilih persamaan tetap syarat; meteor yang mengikuti rumus siswa menambah satu momen melihat parabola utuh. | Meteor melee digambar dari titik pijak ke kaki musuh dengan rumus pilihan (pecahan bertingkat), diuji di serangan dari batu ke batu. | ✅ |
+| Beban kognitif | Naik sedikit: dua tombol sekaligus. | Tombol ULTIMATE baru muncul saat kombo 8, aktif setelah persamaan dipilih; tombol ganti mode jadi ikon saat itu. | ✅ |
+| QTE / hitung cepat | Satu giliran tanpa QTE tebas 4 soal (charge tetap 3 soal). | Sesuai rancangan. | ✅ |
+| Motivasi | Naik: ultimate jadi jalan pintas yang didapat. | GIF dari game. Belum diamati di kelas. | ⏳ |
+| Siswa lemah vs kuat | Risiko menekan ULTIMATE tanpa yakin; hukuman −25 + kombo 4. | Uji salah di fase sihir: kombo 8 → 4, tangkisan salah −25, lalu kombo terkumpul lagi dan ULTIMATE berikutnya berhasil. | ✅ |
+| Perangkat | Terjang 4–8 satuan harus tetap terbaca; tiga tombol harus muat. | Panel tanpa gulir di 360×800, 800×360, 1180×740. Belum di perangkat asli. | ⏳ |
+
+**Risiko yang perlu dipantau:** siswa memakai ULTIMATE sebagai tebakan; frame dash/meteor native lebih kasar.
+**Cara mengukur berikutnya:** catat persentase ULTIMATE yang ditekan dengan persamaan salah dibanding lompatan biasa.
+**Pelajaran untuk kerangka:** hadiah yang memotong alur (ultimate) tetap harus melewati gerbang konsep (pilih persamaan), dan animasinya sebaiknya memakai jawaban siswa sendiri hanya bila geometrinya cocok (meteor melee ya, bola arwah tidak).
+
 ### 2026-12-19 · Duel Pertama: terpental 2 satuan, dash tebas pembuka QTE, latar bergeser antar serangan
 
 Permintaan j: pendekar tidak boleh berbalik setelah mendarat (musuh terpental 2 grid), QTE dibuka dengan dash attack untuk menutup jarak, dan latar bergeser supaya perpindahan antar serangan/fase bersambung sesuai saran (melee dash mundur, sihir teleport, murka raungan mendorong pendekar, posisi baru ditandai lingkaran rune). Layar hitam antar serangan dihapus (kecuali ulang serangan yang sama setelah salah). Sprite dash = frame dash ultimate yang sudah ada (native), asumsi Claude.

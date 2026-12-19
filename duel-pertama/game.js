@@ -92,6 +92,15 @@ function potongTitik([x, y]) {
   return ['(', ...bag(x), Number.isInteger(x) && Number.isInteger(y) ? ', ' : '; ', ...bag(y), ')'];
 }
 
+/* Potongan teks rumus untuk kanvas (label meteor ULTIMATE). */
+function potongRumus(a, h, k) {
+  const bag = v => { const p = pec(v); if (!p || p.d === 1) return [fmt(v)]; return [...(p.neg ? ['−'] : []), { n: String(p.n), d: String(p.d) }]; };
+  const sa = Math.abs(a - 1) < 1e-9 ? [] : Math.abs(a + 1) < 1e-9 ? ['−'] : bag(a);
+  const kurung = Math.abs(h) < 1e-9 ? ['x²'] : [`(x ${h > 0 ? '−' : '+'} `, ...bag(Math.abs(h)), ')²'];
+  const ek = Math.abs(k) < 1e-9 ? [] : [` ${k > 0 ? '+' : '−'} `, ...bag(Math.abs(k))];
+  return ['y = ', ...sa, ...kurung, ...ek];
+}
+
 /* Pilihan ganda: jawaban benar + pengecoh dari kesalahan umum (sama dengan Level 1). */
 function buatOpsi(S) {
   const [[x0, y0]] = S.titik, d = x0 - S.h, t = y0 - S.k;
@@ -185,26 +194,30 @@ function tampilRencana(umpan, kelas) {
     <p class="ket">${Sx.ket} ${G.ketik ? 'Tulis' : 'Pilih'} fungsi lintasan ${sasaran}.</p>
     <p class="titik">${titikDitulis.map(t => `${t[2]} <b>${titikTeks(t)}</b>`).join(' · ')}${Sx.magic && !G.labelMagic ? ' · titik lain baca dari grid' : ''}</p>`;
   const tombol = Sx.magic ? 'Tangkis!' : 'Lompat!';
-  const ganti = `<button class="ganti" id="ganti" type="button">${G.ketik ? '☰ Pilihan ganda' : '✎ Ketik sendiri'}</button>`;
+  const pendek = !!tombolUlt(false);   // tombol ULTIMATE ikut tampil: tombol ganti cukup ikonnya
+  const ganti = `<button class="ganti" id="ganti" type="button" aria-label="${G.ketik ? 'Pilihan ganda' : 'Ketik sendiri'}">${G.ketik ? (pendek ? '☰' : '☰ Pilihan ganda') : (pendek ? '✎' : '✎ Ketik sendiri')}</button>`;
   if (G.ketik) {
     isi.innerHTML = kepala + `<div class="cetak" role="group" aria-label="Isi a, h, k">y = ${kotakHtml('a')}(x − ${kotakHtml('h')})² + ${kotakHtml('k')}</div>
     <p class="pratinjau" id="pratinjau"></p>
     <div class="papan" id="papan">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '−', ',', '/', '⌫', '▶'].map(t =>
       `<button type="button" data-k="${t}" aria-label="${{ '/': 'pecahan', '⌫': 'hapus', '▶': 'kotak berikutnya', '−': 'minus', ',': 'koma' }[t] || t}">${t === '/' ? '<span class="ikon-pc"><i></i><i></i></span>' : t}</button>`).join('')}</div>
-    <div class="aksi"><button class="play" id="lompat" type="button" disabled>${tombol}</button>${ganti}</div>
+    <div class="aksi"><button class="play" id="lompat" type="button" disabled>${tombol}</button>${tombolUlt(true)}${ganti}</div>
     <p class="umpan ${kelas || ''}" id="umpan">${umpan || 'Ketuk kotak a, h, atau k, lalu isi dengan papan tombol. Tombol ▭/▭ membuat pecahan.'}</p>`;
     isi.querySelector('.cetak').onclick = e => { const b = e.target.closest('[data-kotak]'); if (b) { G.aktif = b.dataset.kotak; segarKetik(); } };
     $('papan').onclick = e => { const b = e.target.closest('button'); if (b) tekanTombol(b.dataset.k); };
     segarKetik();
   } else {
     isi.innerHTML = kepala + `<div class="opsi" role="radiogroup">${G.opsi.map((o, i) => `<button type="button" role="radio" data-i="${i}" aria-checked="${i === G.pilih}" class="${G.salah.includes(i) ? 'salah' : ''}"${G.salah.includes(i) ? ' disabled' : ''}><span class="h">${'ABCD'[i]}</span>${rumus(o.a, o.h, o.k)}</button>`).join('')}</div>
-    <div class="aksi"><button class="play" id="lompat" type="button" ${G.pilih < 0 ? 'disabled' : ''}>${tombol}</button>${ganti}</div>
+    <div class="aksi"><button class="play" id="lompat" type="button" ${G.pilih < 0 ? 'disabled' : ''}>${tombol}</button>${tombolUlt(G.pilih < 0)}${ganti}</div>
     <p class="umpan ${kelas || ''}" id="umpan">${umpan || 'Substitusi titik-titiknya ke tiap pilihan.'}</p>`;
     isi.querySelector('.opsi').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) pilih(+b.dataset.i); };
   }
   $('ganti').onclick = () => { G.ketik = !G.ketik; tampilRencana(); };
   $('lompat').onclick = () => { if (G.ketik ? opsiKetik() : G.pilih >= 0) lompat(); };
+  if ($('bUlt')) $('bUlt').onclick = () => { if (G.ketik ? opsiKetik() : G.pilih >= 0) ultimateRencana(); };   // ultimate.js
 }
+// Kombo penuh: tombol ULTIMATE di samping Lompat/Tangkis, aktif setelah persamaan dipilih (ultimate.js)
+const tombolUlt = mati => typeof KOMBO_MAKS !== 'undefined' && G.kombo >= KOMBO_MAKS ? `<button class="ult" id="bUlt" type="button" ${mati ? 'disabled' : ''}>ULTIMATE</button>` : '';
 /* ---------- Mode ketik: kotak a, h, k + papan tombol (angka, minus, koma, pecahan) ---------- */
 const kotakHtml = n => `<button type="button" class="kotak" data-kotak="${n}" aria-label="kotak ${n}"></button>`;
 function isiKotakHtml(t) {   // teks kotak ("−1/4", "2,5") ke HTML; pecahan bertingkat
@@ -249,15 +262,15 @@ function segarKetik() {
     const n = b.dataset.kotak; b.innerHTML = isiKotakHtml(G.kotak[n]) || `<i>${n}</i>`;
     b.classList.toggle('aktif', n === G.aktif); b.classList.toggle('kosong', !G.kotak[n]);
   }
-  const o = opsiKetik(); $('lompat').disabled = !o;
+  const o = opsiKetik(); $('lompat').disabled = !o; if ($('bUlt')) $('bUlt').disabled = !o;
   $('pratinjau').innerHTML = o ? `Lintasanmu: ${rumus(o.a, o.h, o.k)}` : '&nbsp;';
 }
 function pilih(i) {
   if (G.mode !== 'rencana' || G.salah.includes(i)) return;
   G.pilih = i;
   for (const b of isi.querySelectorAll('.opsi button')) b.setAttribute('aria-checked', String(+b.dataset.i === i));
-  $('lompat').disabled = false;
-  $('umpan').className = 'umpan'; $('umpan').textContent = `Pilihan ${'ABCD'[i]}. Tekan ${S().magic ? 'Tangkis!' : 'Lompat!'} saat siap.`;
+  $('lompat').disabled = false; if ($('bUlt')) $('bUlt').disabled = false;
+  $('umpan').className = 'umpan'; $('umpan').textContent = `Pilihan ${'ABCD'[i]}. Tekan ${S().magic ? 'Tangkis!' : 'Lompat!'}${$('bUlt') ? ' atau ULTIMATE' : ''} saat siap.`;
 }
 document.addEventListener('keydown', e => {
   if (G.mode === 'rencana' && G.ketik) {
@@ -328,7 +341,6 @@ async function lompat() {
   $('umpan').className = 'umpan benar'; $('umpan').textContent = `Tepat! Mendarat di kaki ${G.musuh === 'shaman' ? 'shaman' : 'goblin'}: tebasan jatuh −${KENA_JATUH}. Lanjutkan dengan QTE tebas.`;
   await tunggu(620);
   if (G.hpG <= 0) { await tunggu(900); return menang(); }
-  if (G.kombo >= KOMBO_MAKS) { await majuKe(G.gob.x - (Sx.jarak || 1.15), tanah(G.gob.x)); return pilihSerangan(); }   // kombo penuh: pilih Tebas biasa atau ULTIMATE
   qte();   // soal pertama = dash tebas yang menutup jarak
 }
 function setTimeout0(fn, ms) { tunggu(ms).then(fn); }

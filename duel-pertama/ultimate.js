@@ -2,7 +2,10 @@
    DUEL PERTAMA · KOMBO + ULTIMATE
    ---------------------------------------------------------------------
    Kombo: +1 tiap tebasan QTE benar (maks 8). Tebasan QTE salah atau waktu habis → kombo kembali ke 0.
-   Kombo penuh: setelah lompatan benar, siswa memilih "Tebas biasa" (4 soal) atau "ULTIMATE".
+   Kombo penuh: tombol ULTIMATE muncul di panel pilih persamaan (di samping Lompat/Tangkis), tanpa perlu melompat.
+     Persamaan benar → charge, terjang dari titik pijak menembus musuh, terjang balik ke titik pijak, meteor
+     (fase melee: mengikuti persamaan pilihan siswa; fase bola arwah: bola pecah di portal, meteor lengkung bawaan).
+     Persamaan salah → lompatan/tangkisan biasa dengan lintasan salah (−25) dan kombo turun jadi KOMBO_GAGAL (keputusan j).
    ULTIMATE: charge 3 soal QTE. Tiap soal benar menaikkan aura satu tingkat dan membuka satu aksi:
      soal 1 → terjang kiri → kanan (15), soal 2 → terjang kanan → kiri (15), soal 3 → meteor parabola (30).
    Soal yang salah = aksinya dilewati. Setelah ultimate, kombo kembali ke 0.
@@ -14,7 +17,7 @@
      sayatan di pinggang goblin yang menyusut, tanpa Pilar Cahaya.
    ===================================================================== */
 'use strict';
-const KOMBO_MAKS = 8, ULT_DMG = [15, 15, 30];
+const KOMBO_MAKS = 8, KOMBO_GAGAL = 4, ULT_DMG = [15, 15, 30];
 const ULT_AKSI = ['Terjang kiri → kanan', 'Terjang kanan → kiri', 'Meteor parabola'];
 Object.assign(STRIP, {
   charge: { src: 'charge', w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [150, 150, 150, 150], ulang: true },
@@ -47,21 +50,35 @@ function perbaruiKombo() {
 }
 function tambahKombo(benar) { G.kombo = benar ? Math.min(KOMBO_MAKS, G.kombo + 1) : 0; perbaruiKombo(); }
 
-/* ---------- Pilihan setelah lompatan benar saat kombo penuh ---------- */
-function pilihSerangan() {
-  G.mode = 'pilihUlt';
-  isi.innerHTML = `<p class="judulS">Kombo penuh! ×${KOMBO_MAKS}</p>
-    <div class="pilihUlt"><button type="button" class="play ult" id="bUlt">ULTIMATE</button><button type="button" class="biasa" id="bTebas">Tebas biasa</button></div>
-    <p class="umpan">ULTIMATE: jawab 3 soal untuk mengisi aura. Tiap soal benar = 1 aksi: terjang kiri → kanan (15), terjang kanan → kiri (15), meteor parabola (30). Kombo kembali ke 0 setelahnya.</p>`;
-  G.pilihUlt = k => { if (G.mode !== 'pilihUlt') return; G.pilihUlt = null; k ? ultimate() : qte(); };
-  $('bUlt').onclick = () => G.pilihUlt && G.pilihUlt(true);
-  $('bTebas').onclick = () => G.pilihUlt && G.pilihUlt(false);
-}
+/* Tombol U = ULTIMATE saat panel pilih persamaan (kombo penuh) */
 document.addEventListener('keydown', e => {
-  if (G.mode !== 'pilihUlt' || !G.pilihUlt) return;
-  const k = e.key.toUpperCase();
-  if (k === 'U' || k === '1' || k === 'ENTER') G.pilihUlt(true); else if (k === 'T' || k === '2') G.pilihUlt(false);
+  if (G.mode === 'rencana' && e.key.toUpperCase() === 'U' && $('bUlt') && !$('bUlt').disabled) ultimateRencana();
 });
+
+/* ---------- ULTIMATE dari panel pilih persamaan ---------- */
+async function ultimateRencana() {
+  if (G.mode !== 'rencana' || G.kombo < KOMBO_MAKS) return;
+  const Sx = S(), o = G.ketik ? opsiKetik() : G.opsi[G.pilih];
+  if (!o) return;
+  if (!o.benar) {   // gagal: kombo turun, lalu lompatan/tangkisan biasa dengan lintasan yang salah
+    G.kombo = KOMBO_GAGAL; perbaruiKombo();
+    G.angka.push({ x: G.hero.x + 0.6, y: G.hero.y + 2.0, t: G.t, teks: `ULTIMATE gagal · kombo ${KOMBO_GAGAL}`, warna: '#ff8a7a' });
+    return lompat();   // lompat() memanggil tangkis() di fase bola arwah
+  }
+  G.mode = 'aksi';
+  isi.querySelectorAll('button').forEach(b => b.disabled = true);
+  const h = G.hero, [x0, y0] = Sx.titik[0];
+  G.ultRencana = { x0, y0, f: Sx.magic ? null : (x => o.a * (x - o.h) ** 2 + o.k), o, x1: Sx.magic ? null : Sx.titik[2][0] };
+  if (Sx.magic && G.bola) {   // bola arwah pecah di portal sebelum diluncurkan
+    G.bola.diam = false; G.bola.pecah = G.t; G.goyang = G.t + 160;
+    G.efek.push({ x: G.bola.x, y: G.bola.y, t: G.t, warna: '#e9c8ff' });
+    main(G.gob, 'g_kena'); G.gob.putih = G.t + 100;
+    await tunggu(500);
+    G.bola = null; main(G.gob, 'g_siaga');
+  }
+  h.x = x0; h.y = y0;
+  ultimate();
+}
 
 /* ---------- Satu soal QTE (dipakai charge) ---------- */
 async function tanyaSoal(q, atas, ket) {
@@ -101,20 +118,21 @@ async function ultimate() {
   const n = hasil.filter(Boolean).length;
   isi.innerHTML = `<p class="judulS">ULTIMATE: ${n} aksi</p><p class="umpan">${n ? hasil.map((b, i) => (b ? '✔ ' : '✘ ') + ULT_AKSI[i]).join('<br>') : 'Aura padam. Tidak ada aksi.'}</p>`;
   // tetap di pose charge (aura menyala) sampai aksi pertama dimulai: langsung menerjang, tanpa kembali ke pose diam
-  if (!n) { G.ult.aura = 0; main(h, 'diam'); await tunggu(900); return lanjutSerangan(); }
+  if (!n) { G.ult.aura = 0; G.ultRencana = null; main(h, 'diam'); await tunggu(900); return lanjutSerangan(); }
   await tunggu(60);
   const gx = go.x, gy = go.y, Sx = S();
   const bt = Sx.batu.find(([a, b]) => gx >= a && gx <= b);
-  const xKanan = Math.min(gx + 1.0, XMAKS - 0.35, bt ? bt[1] - 0.15 : 99), xKiri = Math.max(gx - 1.7, bt ? bt[0] + 0.25 : -99);
+  const R = G.ultRencana;   // dari panel pilih persamaan: terjang balik sampai titik pijak
+  const xKanan = Math.min(gx + 1.0, XMAKS - 0.35, bt ? bt[1] - 0.15 : 99), xKiri = R ? R.x0 : Math.max(gx - 1.7, bt ? bt[0] + 0.25 : -99);
   if (hasil[0]) await terjang(xKanan, 1, 0, true);
   if (hasil[1]) { if (h.x < gx) await kilat(xKanan, -1); else { h.hadap = -1; main(h, 'diam'); await tunggu(160); } await terjang(xKiri, -1, 1); }
   if (hasil[2]) { if (h.x > xKiri + 0.05 || h.hadap < 0) { if (h.x > gx) await kilat(xKiri, 1); else { h.hadap = 1; main(h, 'diam'); await tunggu(180); } } await meteor(); }
   h.paksa = null; h.hadap = 1; main(h, 'diam');
   await tunggu(900);
   G.ult.tinta = [];
-  if (G.hpG <= 0) { await tunggu(900); G.ult = null; return menang(); }
+  if (G.hpG <= 0) { await tunggu(900); G.ult = null; G.ultRencana = null; return menang(); }
   await tunggu(300);
-  G.ult = null; go.x = gx;
+  G.ult = null; G.ultRencana = null; go.x = gx;
   lanjutSerangan();
 }
 // pindah ke sisi lain goblin dengan langkah kilat (hilang-muncul), dipakai bila aksi sebelumnya dilewati
@@ -161,7 +179,7 @@ async function terjang(xb, arah, i, dariCharge = false) {
 }
 async function meteor() {
   const h = G.hero, go = G.gob, u = U(), y0 = h.y, xs = h.x;
-  const X0 = xs + 12 * u, X1 = go.x - 17 * u, TOP = 1.5;
+  const X0 = xs + 12 * u, X1 = go.x - 17 * u, TOP = 1.5, R = G.ultRencana, fR = R && R.f;   // fR: lintasan = persamaan pilihan siswa
   G.ult.aura = 0;
   // lari 1 langkah + injak tolakan (frame Terjang Lari rinci 1 dan 2)
   h.hadap = 1;
@@ -169,14 +187,14 @@ async function meteor() {
   m = G.t; while (G.t - m < 80) { h.x = xs + 6 * u + 6 * u * (G.t - m) / 80; h.paksa = { kunci: 'lompat', f: 2 }; await tunggu(16); }
   G.ult.tinta = [];   // bekas silang terjang hilang saat meteor lepas landas
   const T0 = G.t, TP = T0 + UD[0], T1 = T0 + UD.reduce((a, b) => a + b, 0) + HS, T_HIT = T0 + UD.slice(0, 6).reduce((a, b) => a + b, 0) + 30;
-  G.ult.para = { X0, X1, y0, TOP, sampai: T_HIT + 300 };
+  G.ult.para = { X0, X1, y0, TOP, sampai: T_HIT + 300, R: fR ? R : null };
   const ujung = [0]; for (let i = 0; i < UD.length; i++) ujung.push(ujung[i] + UD[i] + (i === 6 ? HS : 0));
   let sudahKena = false, sudahPuncak = false;
   while (G.t < T1) {
     const el = G.t - T0, tc = G.t - Math.min(HS, Math.max(0, G.t - T_HIT));
     const uu = tc < TP ? 0.5 * (tc - T0) / (TP - T0) : 0.5 + 0.5 * (tc - TP) / (T1 - HS - TP);
     const v = Math.min(1, uu);
-    h.x = X0 + (X1 - X0) * v; h.y = y0 + 4 * TOP * v * (1 - v);
+    h.x = X0 + (X1 - X0) * v; h.y = fR ? Math.max(tanah(h.x), fR(h.x)) : y0 + 4 * TOP * v * (1 - v);
     let f = 0; while (f < 7 && el >= ujung[f + 1]) f++;
     h.paksa = { kunci: 'u_meteor', f };
     G.ult.KJ = 1 + 1.2 * Math.min(1, (G.t - T0) / (TP - T0));
@@ -201,7 +219,7 @@ async function meteor() {
   }
   // terdorong 10 piksel setelah hit-stop
   const gx0 = go.x; m = G.t;
-  h.y = y0; h.x = X1;
+  h.y = fR ? tanah(X1) : y0; h.x = X1;
   const darat = [[{ kunci: 'u_meteor', f: 8 }, 290], [{ kunci: 'u_dash', f: 11 }, 130], [{ kunci: 'u_dash', f: 12 }, 120]];
   for (const [pk, d] of darat) {
     const ms = G.t;
@@ -223,10 +241,19 @@ function ultBelakang() {   // di belakang pendekar: aura, bekas tinta, sayatan, 
   const go = G.gob, gX = SX(go.x + go.dorong * Math.max(0, 1 - (G.t - go.t0) / 300)), gY = SY(go.y);
   if (U_.para && G.t < U_.para.sampai) {   // lintasan parabola meteor, putus-putus
     const P = U_.para; g.save(); g.fillStyle = 'rgba(255,228,170,0.55)';
+    if (P.R) {   // meteor mengikuti persamaan pilihan siswa: lengkung emas dari titik pijak ke kaki musuh + rumusnya
+      const { f, x0, x1, o } = P.R;
+      g.strokeStyle = 'rgba(255,214,110,0.95)'; g.lineWidth = Math.max(2, sk * 0.06); g.setLineDash([sk * 0.16, sk * 0.1]);
+      g.beginPath(); for (let i = 0; i <= 60; i++) { const x = x0 + (x1 - x0) * i / 60, y = Math.max(tanah(x), f(x)); i ? g.lineTo(SX(x), SY(y)) : g.moveTo(SX(x), SY(y)); } g.stroke(); g.setLineDash([]);
+      g.font = `700 ${Math.round(Math.max(12 * DPR, sk * 0.3))}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+      tulisPotong(potongRumus(o.a, o.h, o.k), SX(o.h), SY(Math.min(o.k + 1.75, YMAKS - 0.3)), true);   // di atas puncak, tidak tertutup pendekar
+      g.restore();
+    } else {
     for (let i = 0; i <= 40; i++) { const v = i / 40, [x, y] = pxd(P.X0 + (P.X1 - P.X0) * v, P.y0 + 4 * P.TOP * v * (1 - v)); g.fillRect(x - px * 0.5, y - 16 * px, px, px); }
     g.font = `700 ${Math.round(sk * 0.26)}px "Atkinson Hyperlegible", system-ui, sans-serif`; g.textAlign = 'center';
     const [lx, ly] = pxd(P.X0, P.y0 + P.TOP * 0.75); g.textAlign = 'right'; g.lineWidth = 3 * DPR; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText('y = a(x − h)² + k', lx, ly); g.fillStyle = '#ffe9b8'; g.fillText('y = a(x − h)² + k', lx, ly);
     g.restore();
+    }
   }
   for (const tn of U_.tinta) tinta(tn.i, G.t - tn.t, gX, gY);
   if (U_.say) sayatan(G.t - U_.say.t, gX, gY);
@@ -343,4 +370,4 @@ function ultImpact(gambarSiluet) {
 }
 
 perbaruiKombo();
-Object.assign(window.__duel, { ultimate, pilihSerangan });
+Object.assign(window.__duel, { ultimate, ultimateRencana });
