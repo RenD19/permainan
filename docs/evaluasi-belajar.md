@@ -122,6 +122,22 @@ Permintaan j: lobby modular dengan rumah Nenek Parabela dan empat level yang ter
 **Cara mengukur berikutnya:** amati apakah siswa menemukan level pertama tanpa diarahkan, dan mode apa yang dibuka pertama kali.
 **Pelajaran untuk kerangka:** uji juga dengan membuka berkas langsung (file://). Membaca piksel gambar ditolak browser di sana, dan peta sempat tidak bisa diketuk sebelum diberi cadangan.
 
+### 2026-12-24 · Modul gear Busur parabola + Weapon Swap (belum dipasang di level)
+
+Permintaan j: gear legendaris yang melayang, menyimpan crystal dan senjata, serta ganti senjata katana ↔ crossbow. Modul bersama ini baru dipakai di halaman coba, jadi pengalaman siswa di level belum berubah.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (akar, puncak) | Menguatkan sedikit: crystal di dua ujung dan di puncak busur mengingatkan pada dua akar dan titik puncak. | Letak crystal selalu sama, juga saat pendekar menghadap kiri. Efek ke siswa belum diamati. | ⏳ |
+| Beban kognitif | Risiko: gear yang bergerak mengalihkan perhatian atau menutupi angka. | Pada uji tempel di Duel Pertama 360 px, gear menutupi angka 1 di sumbu y saat pendekar di x = 1. Aturan pemasangan: gear digambar sebelum grid. | ⚠️ |
+| QTE | Tidak berubah bila gear diam dan senjata tidak ditukar saat soal berwaktu. | Disediakan `tenang: true`; pemasangan tiap level harus memakainya. | ⏳ |
+| Motivasi | Naik: gear kusam menyala dan terisi satu per satu. | Belum diamati pada siswa. | ⏳ |
+| Siswa lemah vs kuat | Risiko: siswa lemah tidak sadar jenis soal ikut berganti bersama senjata. | Belum bisa diukur sebelum dipasang. | ⏳ |
+| Perangkat | Tidak memberatkan ponsel. | ±0,02 ms per gambar di browser uji; 4 berkas sprite, total ±39 KB. Diuji di 360×640, 800×360, 1366×768, belum di perangkat asli. | ⚠️ |
+
+**Cara mengukur berikutnya:** bandingkan kesalahan pada soal pertama setelah ganti senjata dengan soal berikutnya.
+**Pelajaran untuk kerangka:** hiasan yang mengikuti pemain perlu dicek di dekat sumbu y, bukan hanya di tengah arena.
+
 ### 2026-12-23 · Preview Werewolf King: soal mengikuti pendekar, perpindahan karena akibat
 
 Permintaan j setelah mencoba: pendekar sering berjalan tanpa alasan ke titik awal soal. Sekarang pendekar hanya berpindah karena terhempas shockwave (tanpa damage), menghindar, atau menyerang, dan soal dipasang di tempat ia berdiri.
