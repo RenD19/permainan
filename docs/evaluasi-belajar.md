@@ -27,6 +27,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Hukuman:** ritual pemulihan bos (pedang) **bertingkat**: tiap jawaban benar mengurangi pemulihan (Kepala Goblin 0/1/2 benar = +12/+8/+4, 3 benar patah). **Checkpoint bos** tiap level di 50% (Raja Kobold dan Griffin: awal amukan/mengudara; Kepala Goblin: 50% nyawa); tumbang sebelum checkpoint tetap reset penuh, musuh biasa reset penuh.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
 - **Penilaian tembakan kelas jauh** (2026-12-10): kena hanya bila lintasan melewati tangan dan sasaran (toleransi 0,05) **dan** a < 0, tidak menembus tanah, puncak ≤ 8. Gagal lepas karena pembulatan a = 1 soal hindar; koefisien ditampilkan sebagai pecahan.
+- **Preview Werewolf King** (2026-12-23, kartu WIP, `duel-werewolf/`): calon pengganti Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Level 2 yang sekarang belum berubah.
 
 ## Dimensi yang dinilai
 
@@ -103,6 +104,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-23 · Preview pertarungan Werewolf King (WIP, calon boss Level 2)
+
+Permintaan j: preview pertarungan penuh dengan semua aset dan rancangan yang disetujui, transisi antarfase mulus. Fase crossbow → fase cakar → Crimson Frenzy → pemurnian. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (akar) | Menguatkan: akar dibaca dari lantai, titik ketiga membuat nilai a ikut dihitung. | Main sempurna = 8 persamaan: 3 lintasan bola dan 1 lompatan raja (akar), 1 lompatan dan 1 soal akhir (a dari titik), 2 pemurnian. Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Naik di fase crossbow (penanda, kristal, persamaan). Diimbangi pilihan tanpa batas waktu. | Persamaan dan penjelasan tanpa batas waktu; hitung cepat tidak pernah bersamaan dengan persamaan. | ⚠️ |
+| QTE | Banyak: 4 soal per serangan crossbow. | 19 soal untuk main sempurna (12 di fase crossbow), 87 untuk siswa yang ±75% persamaannya salah. Risiko menenggelamkan soal akar terbukti pada siswa lemah. | ⚠️ |
+| Motivasi | Naik: bola tertangkis kembali ke raja, pendekar selalu melompat sesuai pilihannya. | Akibat rendah/tinggi/pendek terlihat berbeda di layar. Rasa "seru" belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Lemah bisa lelah, jadi ada titik simpan tiap fase. Kuat mendapat variasi akar negatif. | Tumbang di tiap fase diuji, mulai lagi dari fase itu. Setelah 2× salah jenis yang sama satu pengecoh hilang. Fase crossbow hanya selesai lewat persamaan benar, jadi siswa yang terus salah tertahan di sana; di fase cakar ia tetap maju lewat QTE serang. | ⚠️ |
+| Perangkat | Raja besar, keterbacaan di ponsel perlu dicek. | Diuji otomatis di 360×670, 390×844, 800×360, 820×1080, 1024×680, 1180×740, 1366×768, 1920×1080: panel tidak menggulir, tanpa error. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Risiko yang perlu dipantau:** jumlah hitung cepat di fase crossbow bagi siswa lemah; siswa memilih dari tanda a saja; pertarungan penuh terlalu panjang untuk satu sesi.
+**Cara mengukur berikutnya:** di kelas, catat angka di layar akhir (persamaan tepat/keliru, hitung cepat benar), jumlah tumbang per fase, dan lama bermain.
+**Pelajaran untuk kerangka:** saat jawaban salah tidak diulang, cek tiap fase masih punya jalan maju bagi siswa yang selalu salah.
 
 ### 2026-12-19 · Duel Pertama: HP Goblin Petarung 120 → 150
 
@@ -679,6 +697,7 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 
 ## Pelajaran yang sudah terkumpul
 
+- Bila jawaban salah tidak diulang tetapi langsung lanjut, hitung jumlah soal untuk siswa yang sering salah: fase yang hanya bisa dimajukan lewat persamaan benar menumpuk hitung cepat. *(Werewolf King)*
 - Untuk kinerja, ukur dulu di mana waktunya habis: di game ini JavaScript hanya 5–6% waktu frame, sisanya menggambar piksel, jadi yang menolong adalah jumlah piksel dan frekuensi gambar, bukan memecah kode. Ukur dengan CPU diperlambat (vivo 6×, papan 4×) dan catat bahwa headless tidak memakai GPU. *(refaktor ringan)*
 - Fitur yang bergantung pada posisi (sisi kiri/kanan) harus dicek terhadap alur nyata: dengan jumlah terjangan genap Raja selalu kembali ke kanan, jadi versi cermin tidak muncul tanpa mengubah jumlah terjangan. *(sapuan cermin)*
 - Perubahan kecepatan waktu (gerak lambat) mengubah jendela QTE dalam detik nyata walaupun angka di data sama; selalu hitung ulang dalam detik nyata. *(gerak lambat)*
