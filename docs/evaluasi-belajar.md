@@ -27,7 +27,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Hukuman:** ritual pemulihan bos (pedang) **bertingkat**: tiap jawaban benar mengurangi pemulihan (Kepala Goblin 0/1/2 benar = +12/+8/+4, 3 benar patah). **Checkpoint bos** tiap level di 50% (Raja Kobold dan Griffin: awal amukan/mengudara; Kepala Goblin: 50% nyawa); tumbang sebelum checkpoint tetap reset penuh, musuh biasa reset penuh.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
 - **Penilaian tembakan kelas jauh** (2026-12-10): kena hanya bila lintasan melewati tangan dan sasaran (toleransi 0,05) **dan** a < 0, tidak menembus tanah, puncak ≤ 8. Gagal lepas karena pembulatan a = 1 soal hindar; koefisien ditampilkan sebagai pecahan.
-- **Preview Werewolf King** (2026-12-23, kartu WIP, `duel-werewolf/`): calon pengganti Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Level 2 yang sekarang belum berubah.
+- **Preview Werewolf King** (2026-12-23, kartu WIP, `duel-werewolf/`): calon pengganti Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Kombo 0–8 (persamaan ±2, hitung cepat ±1); kombo 8 membuka ULTIMATE di Crescent Claw dengan 3 soal dari persamaan yang dipilih (jarak akar, jumlah akar, sumbu simetri). Level 2 yang sekarang belum berubah.
 
 ## Dimensi yang dinilai
 
@@ -104,6 +104,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-24 · Preview Werewolf King: kombo dan ULTIMATE
+
+Rancangan disetujui j: persamaan benar +2, salah −2, hitung cepat benar +1, salah −1, maks 8. ULTIMATE hanya di Crescent Claw, damage 50 sampai 100. Nyawa raja 300 → 350 (fase cakar 150 → 200).
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (akar, sumbu simetri) | Menguatkan: charge memakai akar dari persamaan yang dipilih sendiri, dan sumbu simetri akhirnya ditanyakan. | Tiap ULTIMATE berisi 3 soal dari kedua akar. Lintasan digambar setelah charge dan pola yang membocorkan sumbu tidak dipakai. Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Naik sedikit: satu meteran baru dan satu tombol baru. | Satu baris di panel. Tombol hanya muncul saat kombo penuh. | ⚠️ |
+| QTE | Tetap seimbang; charge menggantikan sebagian hitung cepat acak. | Main sempurna 22 hitung cepat, 3 di antaranya charge, untuk 8 persamaan (sebelumnya 19). | ⚠️ |
+| Motivasi | Naik: jawaban benar beruntun terasa menuju sesuatu. | ULTIMATE sempat muncul di 71 dari 76 permainan otomatis; 5 permainan dengan banyak jawaban salah selesai tanpa ULTIMATE. Rasa "seru" belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Kuat selesai lebih cepat; lemah tetap bisa mencapai ULTIMATE dan tidak kehilangan semuanya saat gagal. | ULTIMATE dengan persamaan salah menyisakan kombo 4, charge salah hanya mengurangi damage, tumbang mulai lagi dengan kombo 4. Dalam simulasi, siswa lemah bisa butuh sekitar 28 serangan di fase crossbow. | ⚠️ |
+| Perangkat | Risiko panel terlalu tinggi di ponsel. | Terjadi: panel bergulir 8 piksel di 360×670. Nyawa dan kombo dirapatkan, lalu tidak ada gulir di 8 ukuran layar. Belum di vivo Y21 dan Smartboard asli. | ✅ |
+
+**Risiko yang perlu dipantau:** siswa lemah tertahan lama di fase crossbow, dan siswa menekan ULTIMATE sebelum memeriksa persamaannya.
+**Cara mengukur berikutnya:** catat berapa ULTIMATE yang gagal karena persamaan salah, dan soal charge mana yang paling sering salah.
+**Pelajaran untuk kerangka:** soal turunan dari gambar perlu diperiksa apakah jawabannya sudah terlihat di layar. Di sini sumbu simetri bisa terbaca dari titik emas atau lintasan yang sudah tergambar.
 
 ### 2026-12-24 · Modul gear Busur parabola + Weapon Swap (belum dipasang di level)
 
