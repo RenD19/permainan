@@ -1,20 +1,15 @@
 /* ===== Menu Mini Games: Replay + Jejak Parabola (mandiri), Co-op + Time Attack (bersama) =====
-   Isi menu ada di lobby/daftar-level.js. Panel digambar dengan CSS sampai gambar ChatGPT-nya datang. */
+   Isi menu ada di lobby/daftar-level.js. Bingkai, tombol, dan lambang: lobby/gambar/mg-*.png. */
 (function () {
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  const LAMBANG = {   // lambang mode, 28 x 28
-    replay: '<path d="M22 8A10.5 10.5 0 1 0 24 17" fill="none" stroke="#d8a840" stroke-width="3"/><path d="M17 9l9 2-1-9z" fill="#d8a840"/><path d="M9 19l9-10" stroke="#e8f0f8" stroke-width="3"/><path d="M8 15l5 5" stroke="#a87048" stroke-width="2"/>',
-    jejak: '<path d="M2 25C6-3 22-3 26 25" fill="none" stroke="#d8a840" stroke-width="3"/><g fill="#e8f0f8"><circle cx="5" cy="25" r="2"/><circle cx="11" cy="22" r="2"/><circle cx="17" cy="25" r="2"/><circle cx="23" cy="22" r="2"/></g>',
-    coop: '<path d="M2 18A12 13 0 0 1 26 18" fill="none" stroke="#d8a840" stroke-width="3"/><g fill="#e8f0f8"><circle cx="9" cy="12" r="3.5"/><circle cx="19" cy="12" r="3.5"/></g><path d="M4 17h9v9H4z" fill="#c83838"/><path d="M15 17h9v9h-9z" fill="#58d0c0"/>',
-    time: '<circle cx="14" cy="16" r="10" fill="#e8f0f8" stroke="#d8a840" stroke-width="3"/><path d="M11 0h6v5h-6z" fill="#d8a840"/><path d="M14 16V10" stroke="#2a2438" stroke-width="2"/><path d="M14 16l5 2" stroke="#c83838" stroke-width="2"/>'
-  };
-  const lambang = id => { const s = el("span", "mg-lambang"); s.innerHTML = `<svg viewBox="0 0 28 28" shape-rendering="crispEdges" aria-hidden="true">${LAMBANG[id]}</svg>`; return s; };
+  const gambar = (n, c) => { const i = el("img", c); i.src = `lobby/gambar/mg-${n}.png`; i.alt = ""; return i; };
+  const kunci = () => { const i = gambar("", "mg-kunci"); i.src = "lobby/gambar/gembok.png"; return i; };
   let kotak, isi, judul, kembali, halaman = "", asal = null, lv = 1, musuh = null, giliran = 0;
   const pilih = {};   // pilihan terakhir per musuh, selama halaman terbuka
 
   function bangun() {
     kotak = el("div", "mg"); kotak.hidden = true; kotak.setAttribute("role", "dialog"); kotak.setAttribute("aria-modal", "true"); kotak.setAttribute("aria-labelledby", "mgJudul");
-    const p = el("div", "mg-panel"), kp = el("header", "mg-kepala"); kembali = el("button", "mg-kembali", "◀"); kembali.type = "button";
+    const p = el("div", "mg-panel"), kp = el("header", "mg-kepala"); kembali = el("button", "mg-kembali"); kembali.type = "button"; kembali.append(gambar("kembali"));
     judul = el("h2"); judul.id = "mgJudul"; isi = el("div", "mg-isi"); kp.append(kembali, judul); p.append(kp, isi); kotak.append(p); document.body.append(kotak);
     kembali.addEventListener("click", mundur);
     kotak.addEventListener("click", e => { if (e.target === kotak) tutup(); });
@@ -38,7 +33,7 @@
       const k = el("section", "mg-grup"); k.append(el("h3", null, gr.grup));
       for (const m of gr.isi) {
         const ada = siap[i++], b = el(m.tautan && ada ? "a" : "button", "mg-mode"); if (b.tagName === "A") b.href = m.tautan; else b.type = "button";
-        const tx = el("span", "mg-tx"); tx.append(el("b", null, m.nama), el("small", null, ada ? m.ket : "Segera")); b.append(lambang(m.id), tx);
+        const tx = el("span", "mg-tx"); tx.append(el("b", null, m.nama), el("small", null, ada ? m.ket : "Segera")); b.append(gambar(m.id, "mg-lambang"), tx); if (!ada) b.append(kunci());
         if (!ada) b.disabled = true; else if (m.id === "replay") b.addEventListener("click", () => replay());
         k.append(b);
       }
@@ -68,7 +63,11 @@
       const b = el("button", "mg-musuh" + (m.boss ? " boss" : "")); b.type = "button"; b.disabled = !siap[i];
       const im = el("img"); im.src = `lobby/gambar/musuh-${m.id}.png`; im.alt = ""; b.append(im, el("b", null, m.nama));
       const bt = +localStorageAman("permainan.bintang." + m.id) || 0;
-      b.append(el("small", null, !siap[i] ? "Segera" : m.bintang ? "★".repeat(bt) + "☆".repeat(3 - bt) : m.tamat() ? "✓ Selesai" : "\u00a0"));
+      const ket = el("small"); b.append(ket);
+      if (!siap[i]) { ket.textContent = "Segera"; b.append(kunci()); }
+      else if (m.bintang) for (let k = 1; k < 4; k++) ket.append(gambar(k <= bt ? "bintang" : "bintang-abu"));
+      else ket.textContent = m.tamat() ? "✓ Selesai" : "\u00a0";
+      if (m.boss) b.append(gambar("mahkota", "mg-mahkota"));
       if (m.bintang) b.setAttribute("aria-label", `${m.nama}, ${bt} dari 3 bintang`);
       b.addEventListener("click", () => { musuh = m; pilihan(); }); kartu.append(b);
     });

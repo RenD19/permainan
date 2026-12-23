@@ -52,6 +52,6 @@ Menu Replay membaca `permainan.duel.<musuh>` = `1` (sudah dikalahkan di cerita; 
 
 ## Lobby
 
-Peta di `lobby/peta.js`: rumah Nenek Parabela di depan, empat level bersambung di belakangnya. Tiap level adalah satu gambar tersendiri, `lobby/gambar/level-N-mendatar.png` (384 px) dan `level-N-tegak.png` (180 px, ponsel), jadi satu level bisa diganti tanpa menyentuh yang lain. Jalan digambar di lapisan sendiri (`jalan-*.png`) di atas semua level supaya selalu menyambung. Letak lambang, papan nama, dan tokoh ada di `TATA`. Potret musuh Replay: `lobby/gambar/musuh-<id>.png` (68 × 58).
+Peta di `lobby/peta.js`: rumah Nenek Parabela di depan, empat level bersambung di belakangnya. Tiap level adalah satu gambar tersendiri, `lobby/gambar/level-N-mendatar.png` (384 px) dan `level-N-tegak.png` (180 px, ponsel), jadi satu level bisa diganti tanpa menyentuh yang lain. Jalan digambar di lapisan sendiri (`jalan-*.png`) di atas semua level supaya selalu menyambung. Letak lambang, papan nama, dan tokoh ada di `TATA`. Bingkai dan ikon menu: `lobby/gambar/mg-*.png`. Potret musuh Replay: `lobby/gambar/musuh-<id>.png` (68 × 58).
 
 Ketuk level sekali untuk menyorot dan melihat ide kuncinya, ketuk lagi (atau **Masuk**) untuk mulai. Pendekar = pilih senjata, Nenek = ide kunci berikutnya, mimbar = Mini Games. Uji tampilan: `?rune=0..5`, `?menu=mini`, `?menu=replay`.

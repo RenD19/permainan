@@ -5,11 +5,11 @@
    atas = langit, bawah = rumput. */
 (function () {
   const TATA = {
-    mendatar: { w: 384, h: 256, halaman: 206, rumah: [118, 113], asap: [229, 119], mimbar: [262, 202], rak: [330, 186], gerbang: [45, 0],
+    mendatar: { w: 384, h: 256, halaman: 206, rumah: [118, 113], asap: [229, 119], mimbar: [258, 202], rak: [330, 186], gerbang: [45, 0],
       hero: 52, boneka: 92, nenek: 324, dasar: 252, asapGunung: [[192, 20], [355, 17]],
       level: { 1: { atas: 113, lambang: [55, 155], papan: [68, 144] }, 2: { atas: 48, lambang: [236, 104], papan: [252, 112] },
         3: { atas: 4, lambang: [136, 77], papan: [58, 79] }, 4: { atas: 3, lambang: [246, 44], papan: [212, 56] } } },
-    tegak: { w: 180, h: 400, halaman: 330, rumah: [16, 232], asap: [126, 238], mimbar: [152, 306], rak: null, gerbang: [17, 1],
+    tegak: { w: 180, h: 400, halaman: 330, rumah: [16, 232], asap: [126, 238], mimbar: [143, 306], rak: null, gerbang: [17, 1],
       hero: 26, boneka: 62, nenek: 150, dasar: 396, asapGunung: [[30, 30], [164, 31]],
       level: { 1: { atas: 190, lambang: [46, 233], papan: [2, 242] }, 2: { atas: 146, lambang: [140, 190], papan: [62, 196] },
         3: { atas: 95, lambang: [50, 132], papan: [4, 142] }, 4: { atas: 8, lambang: [110, 88], papan: [22, 78] } } }
@@ -88,13 +88,13 @@
     };
     /* Kotak papan nama, mimbar, dan kepala Nenek dalam px layar (untuk tombol HTML di atas kanvas). */
     peta.kotakPapan = n => { const [x, y] = T.level[n].papan; return { x: (ox + x) * s, y: (oy + y) * s, w: LEBAR_PAPAN * s, h: 20 * s }; };
-    peta.kotakMimbar = () => { const [x, y] = T.mimbar; return { x: (ox + x) * s, y: (oy + y) * s, w: 28 * s, h: 40 * s }; };
+    peta.kotakMimbar = () => { const [x, y] = T.mimbar; return { x: (ox + x) * s, y: (oy + y) * s, w: 36 * s, h: 40 * s }; };
     peta.kepalaNenek = () => ({ x: (ox + T.nenek) * s, y: (oy + T.dasar - 72) * s });
 
     /* Apa yang ada di titik layar (px terhadap kanvas): 'mimbar' | 'hero' | 'nenek' | nomor level | null */
     peta.di = function (px, py) {
       if (!T) return null; const x = px / s, y = py / s, u = x - ox, v = y - oy, dalam = (a, b, w, h) => u >= a && u < a + w && v >= b && v < b + h;
-      if (dalam(T.mimbar[0] - 6, T.mimbar[1] - 4, 40, 46)) return "mimbar";
+      if (dalam(T.mimbar[0] - 2, T.mimbar[1] - 4, 40, 46)) return "mimbar";
       if (dalam(T.nenek - 30, T.dasar - 70, 60, 72)) return "nenek";
       if (dalam(T.hero - 30, T.dasar - 66, 56, 68)) return "hero";
       for (const n of [1, 2, 3, 4]) { const [a, b] = T.level[n].lambang; if (Math.hypot(u - a, v - b) < 17) return n; }
