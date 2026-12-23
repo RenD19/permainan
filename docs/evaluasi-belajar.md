@@ -105,6 +105,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-23 · Preview Werewolf King: soal mengikuti pendekar, perpindahan karena akibat
+
+Permintaan j setelah mencoba: pendekar sering berjalan tanpa alasan ke titik awal soal. Sekarang pendekar hanya berpindah karena terhempas shockwave (tanpa damage), menghindar, atau menyerang, dan soal dipasang di tempat ia berdiri.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (akar) | Menguatkan: akar dibaca dari posisi saat itu, persamaan lebih bervariasi. | Pola lintasan tetap, akar berubah tiap permainan dan selalu bulat; persamaan yang sudah muncul dihindari. | ⚠️ |
+| Beban kognitif | Turun sedikit: tidak ada perpindahan tanpa arti. | Jalan di dalam pertarungan 11 → 0 dalam satu permainan sempurna otomatis. Efek ke siswa belum diamati. | ⏳ |
+| QTE | Tidak berubah. | Tetap 19 soal untuk permainan sempurna. | ✅ |
+| Motivasi | Naik: serangan raja terasa lebih berat. | Belum diamati pada siswa. | ⏳ |
+| Siswa lemah vs kuat | Lemah tidak dirugikan; kuat tidak bisa menghafal soal. | Shockwave tidak mengurangi nyawa. Persamaan berbeda di tiap permainan. | ✅ |
+| Perangkat | Risiko soal yang digeser keluar layar. | Terjadi di ponsel tegak: badan raja terpotong. Pola jarak 8 di Crescent Claw diganti jarak 7, dan kamera Savage Lunge digeser. Diuji di 8 ukuran layar, belum di perangkat asli. | ✅ |
+
+**Risiko yang perlu dipantau:** siswa kehilangan jejak posisi karena arena lebih sering bergeser.
+**Cara mengukur berikutnya:** tanyakan ke siswa "di x berapa kamu berdiri?" sebelum memilih persamaan.
+**Pelajaran untuk kerangka:** soal yang dibuat dari posisi pemain perlu diuji untuk semua posisi yang mungkin. Satu dari belasan permainan otomatis berhenti karena tepi arena tidak punya soal, lalu diperiksa untuk semua posisi.
+
 ### 2026-12-23 · Preview pertarungan Werewolf King (WIP, calon boss Level 2)
 
 Permintaan j: preview pertarungan penuh dengan semua aset dan rancangan yang disetujui, transisi antarfase mulus. Fase crossbow → fase cakar → Crimson Frenzy → pemurnian. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya.

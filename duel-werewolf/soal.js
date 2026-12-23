@@ -1,51 +1,71 @@
 /* Titik dan persamaan pertarungan Werewolf King. Semua fungsi ditulis dalam bentuk akar y = a(x − p)(x − q).
+   Soal MENGIKUTI PENDEKAR: di sini hanya ada pola (jarak, a, titik). Fungsi susun… memasang pola itu di tempat pendekar berdiri
+   (bilangan bulat) dengan s = arah ke raja (1 kanan, −1 kiri), jadi akarnya selalu bulat dan bentuk lintasannya tetap.
    opsi: [a, p, q, alasan]; pilihan pertama selalu yang benar (urutan di layar diacak).
    alasan → kalimat umpan balik ALASAN di pertarungan.js. */
 'use strict';
-/* Fase crossbow. p = penanda (tempat menangkis), r = kristal di kaki raja. kam/y0 = tepi kiri dan bawah kamera.
-   Aturan pengecoh: harus memuat akar p (bola terpental dari sana) dan tidak boleh memakai kedua akar yang benar dengan |a| lain. */
+/* Fase crossbow. D = jarak penanda (kaki pendekar) ke kristal di kaki raja. */
 const VOLLEY = [
-  { nama: 'melewati titik asal', p: -2, r: 4, kam: -4.3, y0: -0.9, jeda: [300, 500, 500],
-    opsi: [[-1/2, -2, 4], [1/2, -2, 4, 'tanda-a'], [-1/2, -2, -4, 'tanda-akar'], [-1/2, -2, 2, 'akar']] },
-  { nama: 'dari belakang', p: 0, r: -6, kam: -8.4, y0: -0.9, jeda: [300, 150, 900],
-    opsi: [[-1/3, 0, -6], [1/3, 0, -6, 'tanda-a'], [-1/3, 0, 6, 'tanda-akar'], [-1/3, 0, -4, 'akar']] },
-  { nama: 'menyelam', p: -1, r: 3, kam: -4.0, y0: -2.65, jeda: [300, 700, 250], selam: true,
-    opsi: [[1/2, -1, 3], [-1/2, -1, 3, 'tanda-a'], [1/2, -1, -3, 'tanda-akar'], [1/2, -1, 1, 'akar']] },
-  { nama: 'dua akar negatif', p: -1, r: -7, kam: -9.3, y0: -0.9, jeda: [300, 900, 150],
-    opsi: [[-1/4, -1, -7], [1/4, -1, -7, 'tanda-a'], [-1/4, -1, 7, 'tanda-akar'], [-1/4, -1, -5, 'akar']] },
-  { nama: 'curam', p: 1, r: 5, kam: -2.0, y0: -0.9, jeda: [300, 300, 300],
-    opsi: [[-1, 1, 5], [1, 1, 5, 'tanda-a'], [-1, 1, -3, 'akar'], [-1, 1, 3, 'akar']] },
-  { nama: 'rendah', p: 2, r: 6, kam: -0.9, y0: -0.9, jeda: [300, 150, 150],
-    opsi: [[-1/2, 2, 6], [1/2, 2, 6, 'tanda-a'], [-1/2, 2, -2, 'tanda-akar'], [-1/2, 2, 4, 'akar']] },
+  { nama: 'melambung', D: 6, a: -1/2, jeda: [300, 500, 500] },
+  { nama: 'sedang', D: 6, a: -1/3, jeda: [300, 150, 900] },
+  { nama: 'menyelam', D: 4, a: 1/2, jeda: [300, 700, 250], selam: true },
+  { nama: 'landai', D: 6, a: -1/4, jeda: [300, 900, 150] },
+  { nama: 'curam', D: 4, a: -1, jeda: [300, 300, 300] },
+  { nama: 'rendah', D: 4, a: -1/2, jeda: [300, 150, 150] },
 ];
-/* Fase cakar, Savage Lunge. r = raja, h = pendekar, j = tempat raja mendarat (1 atau 2 satuan di belakang pendekar). */
+/* Fase cakar, Savage Lunge. D = jarak raja ke pendekar, jatuh = raja mendarat sekian satuan di belakang pendekar. */
 const TERJANG = [
-  { r: 4, h: 0, j: -1, kam: -4.8, opsi: [[-1/2, -1, 4], [-1/2, -2, 4, 'jarak'], [-1/2, 1, -4, 'tanda-akar'], [-1/2, 0, 4, 'pemain']] },
-  { r: -6, h: 0, j: 2, kam: -7.7, opsi: [[-1/4, 2, -6], [-1/4, 1, -6, 'jarak'], [-1/4, -2, 6, 'tanda-akar'], [-1/4, 0, -6, 'pemain']] },
-  { r: 5, h: 1, j: -1, kam: -3.8, opsi: [[-1/3, -1, 5], [-1/3, 0, 5, 'jarak'], [-1/3, 1, -5, 'tanda-akar'], [-1/3, 1, 5, 'pemain']] },
-  { r: -5, h: 0, j: 1, kam: -6.7, opsi: [[-1/2, 1, -5], [-1/2, 2, -5, 'jarak'], [-1/2, -1, 5, 'tanda-akar'], [-1/2, 0, -5, 'pemain']] },
-  { r: -1, h: -5, j: -7, kam: -9.2, opsi: [[-1/3, -7, -1], [-1/3, -6, -1, 'jarak'], [-1/3, 7, 1, 'tanda-akar'], [-1/3, -5, -1, 'pemain']] },
+  { D: 4, jatuh: 1, a: -1/2 }, { D: 6, jatuh: 2, a: -1/4 }, { D: 4, jatuh: 2, a: -1/3 }, { D: 5, jatuh: 1, a: -1/2 },
 ];
-/* Fase cakar, Crescent Claw. p = pijakan, r = tempat mendarat, titik = yang harus dilewati lompatan. Raja berdiri JARAK_TEBAS di belakang r.
-   Semua opsi memuat akar p karena pendekar selalu melompat sesuai pilihannya. Akibatnya dihitung dari lintasan:
-   di bawah titik = kena cakar, di atas titik = jatuh dari ketinggian, mendarat sebelum r = tebasan tidak sampai. */
-const JARAK_TEBAS = 1.5;
+/* Lompatan pendekar: D = jarak mendarat, titik = [maju, tinggi] dari pijakan, rendah/tinggi = nilai a pengecoh,
+   pendek = [a, jarak mendarat] pengecoh yang salah akar. Akibatnya dihitung dari lintasan:
+   di bawah titik = kena cakar, di atas titik = jatuh dari ketinggian, mendarat sebelum D = tebasan tidak sampai. */
+const JARAK_TEBAS = 1.5;   // raja berdiri sejauh ini di belakang titik mendarat
 const GELOMBANG = [
-  { p: -1, r: 5, titik: [1, 4], kam: -2.2, opsi: [[-1/2, -1, 5], [-1/4, -1, 5], [-3/4, -1, 5], [-1, -1, 3]] },
-  { p: -1, r: -5, titik: [-2, 3], kam: -8.4, opsi: [[-1, -1, -5], [-1/2, -1, -5], [-3/2, -1, -5], [-3/2, -1, -4]] },
-  { p: -3, r: 5, titik: [-1, 3], kam: -3.8, opsi: [[-1/4, -3, 5], [-1/6, -3, 5], [-1/3, -3, 5], [-1/2, -3, 2]] },
-  { p: 2, r: -4, titik: [0, 4], kam: -7.5, opsi: [[-1/2, 2, -4], [-1/4, 2, -4], [-3/4, 2, -4], [-1, 2, -2]] },
+  { D: 6, titik: [2, 4], a: -1/2, rendah: -1/4, tinggi: -3/4, pendek: [-1, 4] },
+  { D: 4, titik: [1, 3], a: -1, rendah: -1/2, tinggi: -3/2, pendek: [-3/2, 3] },
+  { D: 7, titik: [3, 4], a: -1/3, rendah: -1/4, tinggi: -1/2, pendek: [-2/3, 5] },   // jarak 8 terlalu lebar: badan raja terpotong di ponsel tegak
+  { D: 5, titik: [2, 3], a: -1/2, rendah: -1/4, tinggi: -3/4, pendek: [-3/2, 3] },
+  { D: 6, titik: [3, 3], a: -1/3, rendah: -1/6, tinggi: -1/2, pendek: [-1/2, 5] },
 ];
-/* Crimson Frenzy, soal akhir. p = pijakan, r = tempat mendarat, titik = kristal di tangan raja yang sedang melompat. */
+/* Crimson Frenzy, soal akhir: titik = kristal di tangan raja yang sedang melompat. */
 const AKHIR = [
-  { p: -3, r: 5, titik: [3, 4], kam: -4.0, opsi: [[-1/3, -3, 5], [-1/4, -3, 5], [-1/2, -3, 5], [-1/3, -3, 3]] },
-  { p: -6, r: 0, titik: [-2, 4], kam: -7.6, opsi: [[-1/2, -6, 0], [-1/4, -6, 0], [-3/4, -6, 0], [-1/2, -6, -2]] },
-  { p: -2, r: 6, titik: [4, 3], kam: -3.2, opsi: [[-1/4, -2, 6], [-1/6, -2, 6], [-1/3, -2, 6], [-1/4, -2, 4]] },
-  { p: -6, r: -2, titik: [-3, 3], kam: -8.4, opsi: [[-1, -6, -2], [-1/2, -6, -2], [-3/2, -6, -2], [-1, -6, -3]] },
-  { p: -1, r: 4, titik: [2, 4], kam: -3.4, sulit: true, opsi: [[-2/3, -1, 4], [-1/3, -1, 4], [-1, -1, 4], [-2/3, -1, 2]] },
+  { D: 8, titik: [6, 4], a: -1/3, rendah: -1/4, tinggi: -1/2, pendek: [-1/3, 6] },
+  { D: 6, titik: [4, 4], a: -1/2, rendah: -1/4, tinggi: -3/4, pendek: [-1/2, 4] },
+  { D: 8, titik: [6, 3], a: -1/4, rendah: -1/6, tinggi: -1/3, pendek: [-1/4, 6] },
+  { D: 4, titik: [3, 3], a: -1, rendah: -1/2, tinggi: -3/2, pendek: [-1, 3] },
+  { D: 5, titik: [3, 4], a: -2/3, rendah: -1/3, tinggi: -1, pendek: [-2/3, 3], sulit: true },
 ];
-/* Crimson Frenzy: letak tiga terjangan. */
-const FRENZY = { hero: 0.6, kanan: 4.4, kiri: -2.9, pilar: -6.0, xPilar: -7.5, kam: -4.3 };
+/* ---------- Memasang pola di posisi pendekar ---------- */
+const lawan = v => v === 0 ? 0 : -v;
+/* Tanda pengenal persamaan, supaya soal yang sama tidak muncul dua kali. */
+const kunciSoal = ([a, p, q]) => `${a.toFixed(3)}|${Math.min(p, q)}|${Math.max(p, q)}`;
+/* Tiga pengecoh pertama yang sah: tidak kembar, dan titik kelilingnya (sah) terpenuhi. */
+function tigaPengecoh(benar, calon, sah = () => true) {
+  const ada = new Set([kunciSoal(benar)]), L = [benar];
+  for (const o of calon) { const k = kunciSoal(o); if (L.length < 4 && o[1] !== o[2] && !ada.has(k) && sah(o)) { ada.add(k); L.push(o); } }
+  return L;
+}
+function susunVolley(P, p, s) {   // pengecoh selalu memuat akar p (bola terpental dari sana) dan tidak pernah memakai kedua akar benar dengan |a| lain
+  const { a, D } = P, r = p + s * D;
+  return { ...P, p, r, kam: (p + r) / 2 - 5.4, y0: P.selam ? -2.65 : -0.9,
+    opsi: tigaPengecoh([a, p, r], [[-a, p, r, 'tanda-a'], [a, p, lawan(r), 'tanda-akar'], [a, p, r - s * 2, 'akar'], [a, p, r - s, 'akar'], [a, p, p - s * 2, 'akar']],
+      o => o[0] === -a || (Math.abs(o[2] - p) > 1 && Math.abs(o[2] - p) <= 8 && Math.abs(a) * ((o[2] - p) / 2) ** 2 <= 5.5)) };
+}
+function susunTerjang(P, h, s) {
+  const { a, D, jatuh } = P, r = h + s * D, j = h - s * jatuh, dekat = o => Math.abs(o[1] - h) <= 9 && Math.abs(o[2] - h) <= 9;
+  return { ...P, h, r, j, kam: (r + j) / 2 + s * 0.4 - 5.4,
+    opsi: tigaPengecoh([a, j, r], [[a, h - s * (3 - jatuh), r, 'jarak'], [a, lawan(j), lawan(r), 'tanda-akar'], [a, h, r, 'pemain'], [a, lawan(j), r, 'tanda-akar'], [a, h - s * 3, r, 'jarak']], dekat) };
+}
+function susunLompat(P, p, s) {
+  const r = p + s * P.D;
+  return { ...P, p, r, s, titik: [p + s * P.titik[0], P.titik[1]], kam: (p + r + s * 1.5) / 2 - 5.4,
+    opsi: [[P.a, p, r], [P.rendah, p, r], [P.tinggi, p, r], [P.pendek[0], p, p + s * P.pendek[1]]] };
+}
+/* Batas arena: tempat pendekar dan raja boleh berdiri. */
+const ARENA = { hero: [-7, 6], raja: [-10, 8.5] };
+/* Crimson Frenzy: pendekar berdiri di antara kiri..kanan, tiga terjangan mengapitnya, yang terakhir menabrak pilar. */
+const FRENZY = { hero: [-2, 3], jarakKanan: 3.8, jarakKiri: 3.5, pilar: -6.0, xPilar: -7.5 };
 /* Pemurnian: dua kristal, satu soal akar untuk masing-masing. */
 const MURNI = [
   { akar: [-3, 2], opsi: [[-3, 2], [3, -2], [3, 2], [-3, -2]] },
