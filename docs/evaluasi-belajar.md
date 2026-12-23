@@ -28,6 +28,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
 - **Penilaian tembakan kelas jauh** (2026-12-10): kena hanya bila lintasan melewati tangan dan sasaran (toleransi 0,05) **dan** a < 0, tidak menembus tanah, puncak ≤ 8. Gagal lepas karena pembulatan a = 1 soal hindar; koefisien ditampilkan sebagai pecahan.
 - **Preview Werewolf King** (2026-12-23, kartu WIP, `duel-werewolf/`): calon pengganti Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Kombo 0–8 (persamaan ±2, hitung cepat ±1); kombo 8 membuka ULTIMATE di Crescent Claw dengan 3 soal dari persamaan yang dipilih (jarak akar, jumlah akar, sumbu simetri). Level 2 yang sekarang belum berubah.
+- **Werewolf King bersama** (2026-12-24, `multiplayer-werewolf/`): Co-op 2 sampai 4 pemain dan Time Attack 1 sampai 4 pemain di satu perangkat, untuk review. Di Time Attack siswa menyusun persamaan dari faktor, dan jam berhenti selama ia berpikir (60 detik per persamaan di Normal).
 
 ## Dimensi yang dinilai
 
@@ -104,6 +105,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-24 · Werewolf King bersama: Co-op dan Time Attack
+
+Dua halaman baru untuk review di `multiplayer-werewolf/`. Co-op untuk 2 sampai 4 pemain, Time Attack untuk 1 sampai 4 pemain, satu perangkat. Aturan lomba yang disetujui j: jam berhenti saat memilih persamaan (60 detik), salah menambah 30 detik, ada babak perbaikan di akhir.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (akar) | Menguat: siswa menyusun faktor dari akar (Time Attack) dan mencari titik tengah dua akar (Co-op). | Time Attack: 2 faktor dari 6, jadi tebakan acak benar 1 dari 15. Co-op: angka sumbu di dekat raja ditutup sejak ia melompat. Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Time Attack hampir sama dengan solo. Co-op naik sedikit karena beberapa lintasan tampil sekaligus. | Tiap lintasan berwarna sama dengan panel pemainnya. Dengan 4 pemain, titik mendarat saling menutupi, jadi di arena hanya titik awal yang ditandai. | ⚠️ |
+| QTE | Porsinya besar di Time Attack (11 dari 16 soal). | Sesuai: 11 hitung cepat dan 5 persamaan di semua permainan uji. | ✅ |
+| Siswa lemah vs kuat | Lemah terbantu babak perbaikan dan teman. Kuat hampir selalu menang lomba. | Tim uji dengan 65% jawaban salah menyelesaikan semua fase. Tim yang selalu salah tidak pernah menyelesaikan fase crossbow. Layar akhir lomba menampilkan peningkatan terbesar, bukan hanya yang tercepat. | ⚠️ |
+| Motivasi | Naik karena bermain bersama. | Belum diamati. | ⏳ |
+| Perangkat | Papan pintar nyaman, ponsel sempit dan harus direbahkan. | Panel sempat meluber di 1366×768 dan ponsel, sudah diperbaiki. Dua sentuhan bersamaan di layar 800×360 diterima. 4 arena sekaligus sekitar 55 fps di komputer uji. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Risiko yang perlu dipantau:** siswa kuat mengerjakan bagian temannya, tim yang semuanya lemah bermain terlalu lama di fase crossbow, dan siswa lemah tetap menebak saat lomba.
+**Cara mengukur berikutnya:** bandingkan jumlah persamaan tepat di layar akhir antar permainan, dan catat berapa pergantian di langkah Cocokkan yang menjadi benar.
+**Pelajaran untuk kerangka:** bila beberapa siswa mengerjakan soal di satu layar, periksa apakah gambar milik satu pemain membocorkan jawaban pemain lain.
 
 ### 2026-12-24 · Preview Werewolf King: kombo dan ULTIMATE
 
@@ -747,6 +765,7 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 
 ## Pelajaran yang sudah terkumpul
 
+- Bila beberapa siswa mengerjakan soal di satu layar, periksa apakah gambar milik satu pemain membocorkan jawaban pemain lain, dan apakah dua sentuhan bersamaan diterima. *(Co-op Werewolf King)*
 - Bila jawaban salah tidak diulang tetapi langsung lanjut, hitung jumlah soal untuk siswa yang sering salah: fase yang hanya bisa dimajukan lewat persamaan benar menumpuk hitung cepat. *(Werewolf King)*
 - Untuk kinerja, ukur dulu di mana waktunya habis: di game ini JavaScript hanya 5–6% waktu frame, sisanya menggambar piksel, jadi yang menolong adalah jumlah piksel dan frekuensi gambar, bukan memecah kode. Ukur dengan CPU diperlambat (vivo 6×, papan 4×) dan catat bahwa headless tidak memakai GPU. *(refaktor ringan)*
 - Fitur yang bergantung pada posisi (sisi kiri/kanan) harus dicek terhadap alur nyata: dengan jumlah terjangan genap Raja selalu kembali ke kanan, jadi versi cermin tidak muncul tanpa mengubah jumlah terjangan. *(sapuan cermin)*

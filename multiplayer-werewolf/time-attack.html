@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Time Attack · Werewolf King</title>
+<script src="../bersama/papan-pintar.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lobby/lobby-bersama.css">
+<link rel="stylesheet" href="bersama.css">
+<style>
+#arena { position: absolute; inset: 0; display: grid; gap: 5px; padding: 5px; background: #0b1215; z-index: 3; }
+#arena iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--ink); }
+#arena[data-n="2"] { grid-template-columns: 1fr 1fr; } #arena[data-n="3"], #arena[data-n="4"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+#hitung { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; font: 700 110px var(--f-display); color: var(--gold); text-shadow: 0 5px 0 #000; pointer-events: none; }
+#keluar { position: absolute; z-index: 4; left: 50%; bottom: 8px; transform: translateX(-50%); }
+@media (orientation: portrait) and (max-width: 700px) { body[data-main="ramai"] #putar { display: grid; } }
+</style>
+</head>
+<body>
+<header><a class="back" data-kembali href="../index.html">◀ Mini Games</a><h1>Time Attack <span class="badge">Werewolf King</span></h1></header>
+<div class="menu" id="menu">
+  <section class="kotak window" id="awal">
+    <p>Selesaikan 16 soal secepat dan seteliti mungkin. <b>Jam berhenti saat kamu menyusun persamaan</b>, jadi berpikirlah dulu. Tiap jawaban salah menambah <span id="tSalah"></span> detik.</p>
+    <h3>Pemain</h3><div class="pil" id="jumlah" role="radiogroup" aria-label="Jumlah pemain"></div>
+    <h3>Nama dan tingkat</h3><div id="daftar" class="kotak"></div>
+    <div class="tombol"><button class="play" id="mulai" type="button">Mulai lomba</button><span class="ket" id="info"></span></div>
+  </section>
+  <section class="kotak window" id="akhir" hidden></section>
+</div>
+<div id="arena" hidden></div><div id="hitung" hidden></div>
+<button class="play" id="keluar" type="button" hidden>Lihat hasil</button>
+<div id="putar">Putar ponselmu ke samping untuk bermain berdua.</div>
+<script src="../duel-werewolf/angka-combat.js"></script>
+<script src="angka-multiplayer.js"></script>
+<script src="sentuh.js"></script>
+<script src="menu.js"></script>
+<script src="time-attack.js"></script>
+</body>
+</html>
