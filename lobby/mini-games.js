@@ -68,7 +68,7 @@
       const b = el("button", "mg-musuh" + (m.boss ? " boss" : "")); b.type = "button"; b.disabled = !siap[i];
       const im = el("img"); im.src = `lobby/gambar/musuh-${m.id}.png`; im.alt = ""; b.append(im, el("b", null, m.nama));
       const bt = +localStorageAman("permainan.bintang." + m.id) || 0;
-      b.append(el("small", null, !siap[i] ? "Segera" : m.bintang ? "★".repeat(bt) + "☆".repeat(3 - bt) : m.tamat() ? "✓ Selesai" : "Belum dicoba"));
+      b.append(el("small", null, !siap[i] ? "Segera" : m.bintang ? "★".repeat(bt) + "☆".repeat(3 - bt) : m.tamat() ? "✓ Selesai" : "\u00a0"));
       if (m.bintang) b.setAttribute("aria-label", `${m.nama}, ${bt} dari 3 bintang`);
       b.addEventListener("click", () => { musuh = m; pilihan(); }); kartu.append(b);
     });

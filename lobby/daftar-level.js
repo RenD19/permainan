@@ -2,11 +2,11 @@
    Semua alamat ada di berkas ini. Menambah level, musuh, atau mode cukup di sini.
    - tautan: null → tampil sebagai "Segera".
    - cek: true → halamannya mungkin belum ada; lobby memeriksanya dan menulis "Segera" sampai ada.
-   - tamat(): benar bila musuh sudah pernah dikalahkan di perangkat ini. */
+   - tamat(): benar bila musuh sudah dikalahkan di cerita. Replay tidak mengubah kemajuan. */
 (function () {
   const baca = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const duel = id => () => baca("permainan.duel." + id) != null;
-  const TINGKAT = { kunci: "kesulitan", nama: "Tingkat", awal: "normal", isi: [["mudah", "Mudah"], ["normal", "Normal"], ["sulit", "Sulit"]] };
+  const tingkat = kunci => ({ kunci, nama: "Tingkat", awal: "normal", isi: [["mudah", "Mudah"], ["normal", "Normal"], ["sulit", "Sulit"]] });
 
   window.DAFTAR = {
     // Tutorial tidak ada di peta (dibuka dari Mini Games), tetapi tetap memberi rune.
@@ -32,21 +32,21 @@
        Pilihan dengan nilai "" tidak menambah apa pun. bintang: baca 'permainan.bintang.<id>' (1–3). */
     MUSUH: {
       1: [
-        { id: "latihan", nama: "Latihan Nenek", tautan: "duel-pertama/index.html?lawan=latihan", tamat: duel("latihan") },
-        { id: "archer", nama: "Goblin Archer", tautan: "duel-pertama/index.html?lawan=archer", tamat: duel("archer") },
-        { id: "petarung", nama: "Goblin Petarung", tautan: "duel-pertama/index.html?lawan=petarung", tamat: duel("petarung") },
-        { id: "shaman", nama: "Goblin Shaman", boss: true, tautan: "duel-pertama/index.html?lawan=shaman", tamat: duel("shaman") },
-        { id: "kombo", nama: "Latihan Kombo", tautan: "duel-pertama/index.html?lawan=kombo", tamat: duel("kombo") }
+        { id: "latihan", nama: "Latihan Nenek", tautan: "duel-pertama/index.html?lawan=latihan", tamat: duel("latihan"), pilihan: [tingkat("tingkat")] },
+        { id: "archer", nama: "Goblin Archer", tautan: "duel-pertama/index.html?lawan=archer", tamat: duel("archer"), pilihan: [tingkat("tingkat")] },
+        { id: "petarung", nama: "Goblin Petarung", tautan: "duel-pertama/index.html?lawan=petarung", tamat: duel("petarung"), pilihan: [tingkat("tingkat")] },
+        { id: "shaman", nama: "Goblin Shaman", boss: true, tautan: "duel-pertama/index.html?lawan=shaman", tamat: duel("shaman"), pilihan: [tingkat("tingkat")] },
+        { id: "kombo", nama: "Latihan Kombo", tautan: "duel-pertama/index.html?lawan=kombo", tamat: duel("kombo"), pilihan: [tingkat("tingkat")] }
       ],
       2: [
         { id: "werewolf", nama: "Werewolf King", boss: true, bintang: true, tautan: "duel-werewolf/index.html", tamat: () => baca("permainan.bintang.werewolf") != null,
-          pilihan: [TINGKAT, { kunci: "fase", nama: "Mulai dari", awal: "crossbow", isi: [["crossbow", "Awal"], ["cakar", "Cakar"], ["frenzy", "Frenzy"], ["pemurnian", "Pemurnian"]] }] }
+          pilihan: [tingkat("kesulitan"), { kunci: "fase", nama: "Mulai dari", awal: "crossbow", isi: [["crossbow", "Awal"], ["cakar", "Cakar"], ["frenzy", "Frenzy"], ["pemurnian", "Pemurnian"]] }] }
       ],
       3: [
-        { id: "hawk", nama: "Mountain Hawk", tautan: "duel-gunung/index.html?lawan=hawk", cek: true, tamat: duel("hawk"), pilihan: [TINGKAT] },
-        { id: "griffin", nama: "Griffin", tautan: "duel-gunung/index.html?lawan=griffin", cek: true, tamat: duel("griffin"), pilihan: [TINGKAT] },
+        { id: "hawk", nama: "Mountain Hawk", tautan: "duel-gunung/index.html?lawan=hawk", cek: true, tamat: duel("hawk"), pilihan: [tingkat("kesulitan")] },
+        { id: "griffin", nama: "Griffin", tautan: "duel-gunung/index.html?lawan=griffin", cek: true, tamat: duel("griffin"), pilihan: [tingkat("kesulitan")] },
         { id: "wyvern", nama: "Mountain Wyvern", boss: true, tautan: "duel-gunung/index.html?lawan=wyvern", cek: true, tamat: duel("wyvern"),
-          pilihan: [TINGKAT, { kunci: "fase", nama: "Mulai dari", awal: "", isi: [["", "Awal"], ["2", "Fase 2"]] }] }
+          pilihan: [tingkat("kesulitan"), { kunci: "fase", nama: "Mulai dari", awal: "", isi: [["", "Awal"], ["2", "Fase 2"]] }] }
       ],
       4: []
     },

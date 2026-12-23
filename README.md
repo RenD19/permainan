@@ -37,7 +37,7 @@ Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-c
 
 Saat level selesai, game menyimpan `localStorage['permainan.selesai.<id>']` (misalnya `tutorial`, `level1`). Lobby menandai level itu dengan kristal dan ✓ Selesai. Kemajuan tersimpan per perangkat dan bisa dihapus lewat **Lainnya → Hapus kemajuan** (menghapus `permainan.selesai.*`, `permainan.duel*`, dan `permainan.bintang.*`).
 
-Menu Replay membaca `permainan.duel.<musuh>` = `1` (sudah dikalahkan) dan `permainan.bintang.<musuh>` = `1`–`3` (menang di Mudah, Normal, atau Sulit). Halaman pertarungan yang menulisnya, lobby hanya membaca.
+Menu Replay membaca `permainan.duel.<musuh>` = `1` (sudah dikalahkan di cerita; replay tidak menulisnya) dan `permainan.bintang.<musuh>` = `1`–`3` (menang di Mudah, Normal, atau Sulit). Halaman pertarungan yang menulisnya, lobby hanya membaca.
 
 ## Menambah level baru
 
