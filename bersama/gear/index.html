@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gear Busur parabola · halaman coba</title>
+<script src="../papan-pintar.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="../../lobby/lobby-bersama.css">
+<style>
+.app { height: 100vh; height: 100dvh; max-width: 1100px; margin: 0 auto; padding: 8px 12px; display: grid; gap: 10px; grid-template-rows: auto minmax(0, 1fr) auto; }
+header { display: flex; align-items: center; gap: 10px; }
+header .back { font: 700 15px var(--f-display); color: var(--sand); text-decoration: none; border: 2px solid var(--line); padding: 4px 10px; background: var(--panel-2); white-space: nowrap; }
+header h1 { margin: 0; font: 700 clamp(16px, 4vw, 22px)/1.1 var(--f-display); }
+.arena { position: relative; border: 3px solid #000; outline: 3px solid var(--line); overflow: hidden; min-height: 0; }
+.arena canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panel { display: flex; flex-wrap: wrap; gap: 8px; }
+.panel button { flex: 1 1 145px; min-height: 44px; padding: 4px 8px; background: var(--panel-2); border: 3px solid var(--line); font: 700 14px var(--f-display); cursor: pointer; }
+.panel button:disabled { opacity: .45; cursor: default; }
+.panel button[aria-pressed="true"] { border-color: var(--gold); background: #33402a; }
+#ket { flex: 1 1 100%; margin: 0; min-height: 2.8em; font-size: 14.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="app">
+  <header><a class="back" href="../../index.html">◀ Level</a><h1>Gear Busur parabola</h1></header>
+  <section class="arena" aria-label="Pendekar dan gear yang melayang"><canvas id="cv" aria-hidden="true"></canvas></section>
+  <section class="panel window">
+    <p id="ket" aria-live="polite"></p>
+    <button id="bCrystal"></button><button id="bSwap">Weapon Swap</button><button id="bJalan">Pindah tempat</button>
+    <button id="bTenang" aria-pressed="false">Gear diam</button><button id="bUlang">Ulang dari awal</button>
+  </section>
+</main>
+<script src="gear.js"></script>
+<script>
+'use strict';
+const Q = new URLSearchParams(location.search), $ = id => document.getElementById(id), cv = $('cv'), g = cv.getContext('2d'), U = 52;
+const DP = '../../duel-pertama/sprite/', gbr = s => { const i = new Image(); i.src = s; return i; };
+const IMG = { diam: gbr(DP + 'diam.png'), crossbow: gbr('../../duel-werewolf/sprite/pendekar-crossbow.png'), langit: gbr(DP + 'latar-langit.png') };
+const G = { t: 0, hero: { x: 0, y: 0, arah: 1 }, pindah: null, tenang: false };
+const URUT = [['ungu', 'Level 1'], ['biru', 'Level 2'], ['putih', 'Level 3']];
+let gear, WR = 360, HR = 200, m = 1;
+const SX = x => WR / 2 + x * U, SY = y => HR - 34 - y * U;
+function mulai() { gear = GearParabola.buat(); G.hero = { x: 0, y: 0, arah: 1 }; G.pindah = null; tombol('Gear tanpa crystal berwarna kusam dan belum punya energi.'); }
+function tombol(ket) {
+  if (ket) $('ket').textContent = ket;
+  const b = URUT.find(([n]) => !gear.crystal.includes(n));
+  $('bCrystal').textContent = b ? 'Pasang crystal ' + b[1] : 'Gear lengkap'; $('bCrystal').disabled = !b;
+  $('bSwap').disabled = !gear.bisa(gear.senjata === 'katana' ? 'crossbow' : 'katana');
+  $('bTenang').setAttribute('aria-pressed', G.tenang);
+}
+$('bCrystal').onclick = () => { const [n, l] = URUT.find(([n]) => !gear.crystal.includes(n)); gear.isi(n, G.t, { x: G.hero.x + 2.4 * G.hero.arah, y: 1.4 }); tombol('Crystal ' + l + ' masuk ke gear.' + (n === 'biru' ? ' Crossbow sekarang bisa dipakai.' : '')); };
+$('bSwap').onclick = () => { const k = gear.senjata === 'katana' ? 'crossbow' : 'katana'; if (gear.tukar(k, G.t)) tombol('Weapon Swap: ' + k + '.' + (k === 'crossbow' ? ' Crystal biru pindah ke crossbow.' : '')); };
+$('bJalan').onclick = () => { if (gear.menukar(G.t)) return; const h = G.hero, ke = h.x > 0 ? -1.2 : 1.2; h.arah = ke > h.x ? 1 : -1; G.pindah = { t0: G.t, dari: h.x, ke }; tombol('Gear menyusul sedikit di belakang pendekar.'); };
+$('bTenang').onclick = () => { G.tenang = !G.tenang; tombol(G.tenang ? 'Gear diam, seperti saat hitung cepat.' : 'Gear melayang naik turun.'); };
+$('bUlang').onclick = mulai;
+function ukur() { const r = cv.getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); m = Math.max(1, Math.floor(Math.min(r.width / 250, r.height / 130) * d)); cv.width = r.width * d; cv.height = r.height * d; WR = cv.width / m; HR = cv.height / m; }
+addEventListener('resize', ukur); if (window.ResizeObserver) new ResizeObserver(() => { ukur(); gambar(); }).observe(cv);
+function gambar() {
+  g.setTransform(m, 0, 0, m, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#33506e'; g.fillRect(0, 0, WR, HR);
+  if (IMG.langit.naturalWidth) g.drawImage(IMG.langit, 0, 4, IMG.langit.naturalWidth, IMG.langit.naturalHeight - 4, 0, 0, WR, SY(0) + 2); g.fillStyle = '#6b4a35'; g.fillRect(0, SY(0), WR, HR); g.fillStyle = '#c08a54'; g.fillRect(0, SY(0), WR, 6);
+  const h = G.hero, o = { t: G.t, SX, SY, skala: 1, tenang: G.tenang };
+  gear.gambar(g, h, o);
+  if (!gear.gambarPendekar(g, h, o)) {
+    const c = gear.senjata === 'crossbow', s = c ? [IMG.crossbow, 128, 96, 64, 90, 0] : [IMG.diam, 192, 120, 80, 114, Math.floor(G.t / 230) % 4];
+    if (s[0].naturalWidth) { g.save(); g.translate(Math.round(SX(h.x)), Math.round(SY(h.y))); g.scale(h.arah, 1); g.drawImage(s[0], s[5] * s[1], 0, s[1], s[2], -s[3], -s[4], s[1], s[2]); g.restore(); }
+  }
+}
+function langkah(dt) { G.t += dt; const p = G.pindah; if (p) { const u = Math.min(1, (G.t - p.t0) / 320); G.hero.x = p.dari + (p.ke - p.dari) * u * (2 - u); if (u === 1) G.pindah = null; } }
+let lalu = null; function putar(n) { if (lalu != null) langkah(Math.min(50, n - lalu)); lalu = n; gambar(); requestAnimationFrame(putar); }
+window.__gear = { G, langkah, gambar, ukur, get gear() { return gear; } };
+mulai(); ukur(); if (!Q.get('uji')) requestAnimationFrame(putar);
+</script>
+</body>
+</html>
