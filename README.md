@@ -11,7 +11,7 @@ Game trigonometri Fase E **Ekspedisi Pengukur** ada di folder terpisah: buka `tr
 | Level 2 | Sarang Kobold | Fungsi kuadrat + bilangan negatif (QTE) | `serangan-goblin/index.html?level=2` |
 | Level 3 | Puncak Griffin (musuh terbang) | Fungsi kuadrat + bilangan negatif (QTE) | `serangan-goblin/index.html?level=3` |
 
-Versi uji coba (kartu WIP di lobby): `duel-pertama/index.html` (Level 1 versi kecil) dan `duel-werewolf/index.html` (preview boss Werewolf King untuk Level 2).
+Level 1 baru: `duel-pertama/index.html?cerita=1` (latihan Nenek Parabela, Goblin Archer, Goblin Petarung, Goblin Shaman, tutorial kombo; lihat `duel-pertama/README.md`). Versi uji coba (kartu WIP di lobby): `duel-werewolf/index.html` (preview boss Werewolf King untuk Level 2).
 
 ## Evaluasi belajar
 
