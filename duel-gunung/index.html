@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Level 3 · Mountain Hawk, Griffin, Mountain Wyvern</title>
+<script src="../bersama/papan-pintar.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lobby/lobby-bersama.css">
+<style>
+/* Tata letak sama dengan duel-pertama: arena di kiri/atas, panel di kanan/bawah. */
+.app { height: 100vh; height: 100dvh; max-width: 1400px; margin: 0 auto; display: grid; gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); grid-template-rows: auto minmax(0, 1fr);
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+header .back { font: 700 15px var(--f-display); color: var(--sand); text-decoration: none; border: 2px solid var(--line); padding: 4px 10px; background: var(--panel-2); white-space: nowrap; }
+header h1 { margin: 0; font: 700 clamp(16px, 2.2vw, 22px)/1.1 var(--f-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold); }
+.arena { position: relative; border: 3px solid #000; outline: 3px solid var(--line); overflow: hidden; min-height: 0; background: #16281f; }
+.arena canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panel { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; padding: 10px 12px; }
+.hp { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; font: 500 13px var(--f-display); }
+.bar { height: 12px; border: 2px solid #000; background: #2a1a1a; position: relative; }
+.bar i { position: absolute; inset: 0; right: auto; background: var(--ok); transition: width .3s; }
+.bar.musuh i { background: var(--scarf); }
+.judulS { font: 700 17px/1.2 var(--f-display); color: var(--gold); margin: 0; }
+.ket { margin: 0; font-size: 14.5px; color: var(--muted); }
+.titik { margin: 0; font: 500 14.5px/1.5 var(--f-display); }
+.titik b { color: var(--gold); font-weight: 500; }
+.opsi { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.opsi button, .jawab button { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 4px 10px; background: var(--panel-2); border: 3px solid var(--line); cursor: pointer; text-align: left; font: 500 16px var(--f-display); -webkit-tap-highlight-color: transparent; }
+.opsi button[aria-checked="true"] { border-color: var(--gold); background: #33402a; }
+.opsi button.salah { text-decoration: line-through; opacity: .45; cursor: default; }
+.opsi .h { font-weight: 700; color: var(--ink); background: var(--gold); border: 2px solid #000; min-width: 24px; text-align: center; }
+.play:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.umpan { margin: 0; min-height: 2.8em; font-size: 14.5px; }
+.umpan.salah { color: #ffb09e; } .umpan.benar { color: var(--ok); }
+.soal { font: 700 clamp(26px, 4vw, 36px)/1.1 var(--f-display); text-align: center; margin: 4px 0; }
+.waktu { height: 8px; border: 2px solid #000; background: #111; } .waktu i { display: block; height: 100%; background: var(--gold); width: 100%; }
+.jawab { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.jawab button { justify-content: center; font-size: 22px; min-height: 52px; }
+.jawab button.ok { border-color: var(--ok); } .jawab button.no { border-color: var(--scarf); }
+.pips { display: flex; gap: 6px; justify-content: center; } .pips span { width: 14px; height: 14px; border: 2px solid #000; background: var(--panel-2); } .pips .ok { background: var(--ok); } .pips .no { background: var(--scarf); }
+.play[hidden], .bar[hidden] { display: none; }
+#hpT { font-family: var(--f-angka); min-width: 3ch; }
+#isi { display: flex; flex-direction: column; gap: 8px; min-height: 0; } #isi > .play { align-self: stretch; }
+.cerita { margin: 0; font-size: 16px; line-height: 1.45; }
+.tingkat, .fase { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tingkat button, .fase button { min-height: 42px; padding: 4px; background: var(--panel-2); border: 3px solid var(--line); font: 700 14px var(--f-display); cursor: pointer; }
+.tingkat button[aria-checked="true"] { border-color: var(--gold); background: #33402a; }
+.selesai { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.selesai h2 { margin: 0; font: 700 24px var(--f-display); justify-content: center; }
+/* Angka & rumus: Atkinson Hyperlegible (5/S, 1/l, 0/O, 6/8 tidak tertukar). Pixelify Sans hanya untuk judul dan label. */
+:root { --f-angka: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; }
+.titik, .rm, .soal, .jawab button, .cetak, .pratinjau, .umpan { font-family: var(--f-angka); font-variant-numeric: tabular-nums; }
+.titik { font-weight: 400; } .titik b { font-weight: 700; }
+.rm { font-weight: 700; font-size: 1.05em; white-space: nowrap; }
+.titik b { white-space: nowrap; }
+.soal, .jawab button { font-weight: 700; }
+/* Pecahan bertingkat: pembilang di atas garis, penyebut di bawah. */
+.pc { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .78em; line-height: 1.02; margin: 0 .12em; }
+.pc > span { padding: 0 .1em; } .pc > span + span { border-top: .11em solid currentColor; }
+/* Isian nilai a dan pilihan senjata. */
+.bentuk { margin: 0; display: flex; gap: 16px; align-items: center; min-height: 38px; font: 700 17px var(--f-angka); } .bentuk b { color: var(--gold); }
+.isian { display: grid; grid-template-columns: 1fr 2fr; gap: 6px 12px; } .isian .lebar { grid-column: 1 / -1; }
+.isian .cap { font-size: 12.5px; color: var(--muted); }
+.chip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; } .lebar .chip { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); }
+.chip button, .senjata button { min-height: 42px; padding: 2px; background: var(--panel-2); border: 3px solid var(--line); font: 700 18px var(--f-angka); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.chip button[aria-checked="true"] { border-color: var(--gold); background: #33402a; }
+.senjata { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .senjata button { min-height: 60px; font: 700 17px/1.2 var(--f-display); } .senjata small { display: block; font: 400 12.5px/1.25 var(--f-angka); color: var(--muted); } .senjata button:disabled { opacity: .5; cursor: default; }
+.musuh3 { display: grid; gap: 8px; } .musuh3 button { min-height: 52px; padding: 6px 10px; text-align: left; background: var(--panel-2); border: 3px solid var(--line); font: 700 16px/1.25 var(--f-display); cursor: pointer; } .musuh3 small { display: block; font: 400 13px var(--f-angka); color: var(--muted); }
+/* Tegak (ponsel potret) atau sempit: arena di atas, panel di bawah. */
+@media (orientation: portrait) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 8px; }
+  .arena { aspect-ratio: 1.45; max-height: 52dvh; }
+  .opsi button { padding: 4px 8px; min-height: 40px; }
+}
+@media (orientation: portrait) and (max-width: 560px) {
+  .app { padding-left: 8px; padding-right: 8px; }
+  header .back { font-size: 13px; padding: 3px 7px; }
+  .panel { padding: 8px; gap: 6px; }
+  .ket { font-size: 13px; } .titik { font-size: 13px; } .umpan { font-size: 13px; min-height: 2.6em; }
+  .opsi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .opsi button { font-size: 12px; padding: 4px 3px; gap: 4px; min-height: 44px; } .opsi .rm { font-size: 12px; letter-spacing: -.3px; } .opsi .h { min-width: 18px; }
+  .jawab button { min-height: 46px; font-size: 20px; }
+  .bentuk { min-height: 32px; font-size: 16px; } .chip button { min-height: 40px; } .isian { gap: 2px 8px; }
+}
+/* Ponsel mendatar (pendek): panel lebih sempit, huruf lebih kecil. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app { grid-template-columns: minmax(0, 1fr) 300px; gap: 6px; }
+  .panel { padding: 6px 8px; gap: 5px; }
+  .opsi { grid-template-columns: 1fr 1fr; } .opsi button { font-size: 13px; min-height: 34px; padding: 2px 5px; gap: 4px; }
+  .jawab button { min-height: 40px; font-size: 18px; }
+  .soal { font-size: 24px; }
+  .umpan { font-size: 13px; }
+  .opsi ~ .play, .ket { font-size: 12.5px; } .panel:has(.opsi) .ket { display: none; } .opsi button { padding: 2px 3px; } .cerita { font-size: 14px; }
+  .titik { font-size: 12.5px; }
+  .judulS { font-size: 14px; } .hp { font-size: 12px; gap: 2px 8px; } .panel { gap: 4px; } .titik { font-size: 12px; line-height: 1.35; } .umpan { min-height: 0; line-height: 1.3; }
+  .opsi .rm { font-size: 11px; letter-spacing: -.4px; } .opsi .h { min-width: 18px; }
+  .isian { gap: 2px 8px; } .isian .cap { display: none; } .bentuk { min-height: 28px; font-size: 14px; } .chip button { min-height: 40px; font-size: 16px; border-width: 2px; } .panel:has(.isian) .ket { display: none; } .senjata button { min-height: 48px; font-size: 15px; } .musuh3 { gap: 5px; } .musuh3 button { min-height: 42px; padding: 2px 8px; font-size: 14px; } .musuh3 small { display: none; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header><a class="back" href="../index.html">◀ Level</a><h1 id="namaMusuh">Puncak Gunung</h1></header>
+  <section class="arena" aria-label="Arena puncak gunung"><canvas id="cv" aria-hidden="true"></canvas></section>
+  <section class="panel window" id="panel" aria-live="polite">
+    <div class="hp"><span>Pendekar</span><div class="bar"><i id="hpP"></i></div><span id="labelMusuh">Musuh <b id="hpT"></b></span><div class="bar musuh" id="barG"><i id="hpG"></i></div></div>
+    <div id="isi"></div>
+  </section>
+</main>
+<script src="../bersama/gear/gear.js"></script>
+<script src="angka-combat.js"></script>
+<script src="soal.js"></script>
+<script src="pose.js"></script>
+<script src="mesin.js"></script>
+<script src="pertarungan.js"></script>
+</body>
+</html>
