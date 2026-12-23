@@ -13,6 +13,8 @@ Game trigonometri Fase E **Ekspedisi Pengukur** ada di folder terpisah: buka `tr
 
 Versi uji coba (kartu WIP di lobby): `duel-pertama/index.html` (Level 1 versi kecil) dan `duel-werewolf/index.html` (preview boss Werewolf King untuk Level 2).
 
+Level 3 baru: `duel-gunung/index.html` (Mountain Hawk, Griffin, Mountain Wyvern; bentuk puncak). Level 3 lama tetap ada.
+
 ## Evaluasi belajar
 
 Sebelum dan sesudah setiap perubahan game, ikuti `docs/evaluasi-belajar.md`: briefing prediksi efek terhadap siswa sebelum mulai, lalu catat apakah prediksinya terbukti.

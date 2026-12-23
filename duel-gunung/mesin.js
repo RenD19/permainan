@@ -87,7 +87,7 @@ function medan() {   // baris teratas gambar = garis pijak; bukit dan tebing ter
   const gy = Math.round(SY(0));
   for (const b of G.medan.benda) { const a = GUNUNG[b.n], x = SX(b.x + (b.getar ? Math.sin(G.t / 16) * 0.03 : 0)); if (a.naturalWidth) { g.globalAlpha = b.alpha ?? 1; g.drawImage(a, Math.round(x - UKURAN_MEDAN[b.n].px), Math.round(SY(b.y))); g.globalAlpha = 1; } }
 }
-function tanah() { const gy = Math.round(SY(0)); ubin('lantai', gy - 6, 1); if (HR > gy + 180) { g.fillStyle = '#0f0e1c'; g.fillRect(0, gy + 180, WR, HR - gy - 180); } }
+function tanah() { const gy = Math.round(SY(0)), h = GUNUNG.lantai.naturalHeight - 7; g.fillStyle = '#28324f'; if (HR > gy + h) g.fillRect(0, gy + h, WR, HR - gy - h); ubin('lantai', gy - 6, 1); }
 const huruf = css => `700 ${Math.max(css * KC, 9).toFixed(1)}px "Atkinson Hyperlegible", system-ui, sans-serif`;
 const T = (v => (v < 0 ? '−' : '') + Math.abs(v));
 function grid() {

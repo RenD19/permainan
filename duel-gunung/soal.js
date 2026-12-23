@@ -16,7 +16,7 @@ const didalam = (k, x, y, s = 0) => x > k.kiri - s && x < k.kanan + s && y < k.a
 const MEDAN = {
   hawk: [
     { c: 1, mulai: [-3, 1], benda: [['platform-S-b', -3, 1], ['platform-M-a', 3, 4]] },
-    { c: 1, mulai: [-2, 1], benda: [['platform-S-b', -2, 1], ['platform-M-b', 2, 4], ['platform-S-a', 5, 2]] },
+    { c: 1, mulai: [-2, 1], benda: [['platform-S-b', -2, 1], ['platform-M-b', 1, 4], ['platform-S-a', 4, 1]] },
   ],
   griffin: [{ c: -2, mulai: [-6, 2], benda: [['platform-S-b', -6, 2], ['tebing-L', 2, 2], ['tebing-L', 10, 2]] }],
   wyvern: [{ c: 2, mulai: [-1, 1], benda: [['bukit-S', -1, 1], ['bukit-L', 2, 4], ['bukit-S', 5, 1]] }],

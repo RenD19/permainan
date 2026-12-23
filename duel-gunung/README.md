@@ -1,0 +1,37 @@
+# Level 3 baru: Mountain Hawk, Griffin, Mountain Wyvern
+
+Tiga pertarungan di puncak gunung untuk bentuk puncak y = a(x − p)² + q. Level 3 yang lama (`serangan-goblin/index.html?level=3`) tidak berubah.
+
+| Lawan | Yang dilatih | Serangan |
+| --- | --- | --- |
+| Mountain Hawk | Membaca titik puncak dan tanda a (pilihan ganda) | Feather Volley, Dive Strike, Rock Shelter |
+| Griffin | Menghitung a (mengisi tanda, pembilang, penyebut) | Sky Pounce, Talon Rush, Wing Gust, Cliff Retreat |
+| Mountain Wyvern | Menghitung ulang a saat medan berubah | Boulder Toss, Rising Peak, Stone Barrier, Summit Dive, Crumble + Staff of Vertex |
+
+## Aturan
+
+- **Satu puncak untuk dua senjata.** Sasaran (p, q) sama. Katana memakai pijakan sebagai titik awal, crossbow memakai kristal di sumbu x, dan penandanya adalah cerminan kristal. Senjata yang tidak bisa dipakai ditampilkan mati beserta alasannya.
+- **Pendekar hanya berpindah karena ada penyebab:** melompat untuk menyerang, terdorong, dibawa medan, atau melesat meraih tongkat. Soal berikutnya dimulai dari tempat ia berdiri.
+- **Persamaan serangan yang salah:** lengkungnya digambar, musuh membalas (8 damage), lalu soal yang sama diulang dengan pilihan itu dicoret. Bila lengkung yang salah tetap sah dari pijakan, pendekar melompat dan mendarat di medan pertama yang kena, lalu mendapat soal baru.
+- **Bantuan isian:** setelah 2 kali salah, isian a diganti langkah hitung dan pilihan jawaban.
+- Titik simpan di awal tiap babak. Penutup Wyvern tidak memberi damage.
+
+## Sementara, mudah diganti
+
+- Bentuk Staff of Vertex belum dipilih: gambarnya hanya di `gambarStaff` (`mesin.js`).
+- Tempat mendarat setelah lompatan salah, dan Boulder Toss yang menanyakan titik jatuh, masih usulan.
+
+## Berkas
+
+- `angka-combat.js`: semua angka combat, satu baris per serangan, dengan pengali Mudah/Normal/Sulit.
+- `soal.js`: medan, pijakan, dan pembuat soal. Tidak menyentuh kanvas.
+- `uji-soal.js`: `node uji-soal.js` menelusuri semua tempat yang bisa dicapai pendekar dan memeriksa tiap soalnya. Jalankan setiap kali medan diubah.
+- `pose.js`: letak jangkar tiap pose musuh (dibuat skrip).
+- `mesin.js`: sprite, kamera, latar, panel. `pertarungan.js`: alur.
+- Memakai `../bersama/gear/` dan sprite pendekar dari `../duel-pertama/sprite/` dan `../duel-werewolf/sprite/`.
+
+## Alamat
+
+`?musuh=hawk|griffin|wyvern` (atau `?lawan=`), `?fase=2` (Wyvern juga 3), `?cerita=1` (lanjut ke lawan yang belum dikalahkan), `?kesulitan=mudah|normal|sulit`. Tanpa parameter: menu tiga lawan. Untuk uji: `?variasi=0..7`, `?cepat=1`, `?uji=1`.
+
+Kemajuan di localStorage: `permainan.duelGunung` (JSON), `permainan.duel.<lawan>` = '1', dan `permainan.selesai.level3` = '1' setelah Wyvern.

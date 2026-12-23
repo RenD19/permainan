@@ -17,7 +17,7 @@ function telusuri(M, musuh, mulai, opsi, nama) {
       if (V.katana) { periksaPilihan(V.katana.soal, T, n + ' katana'); periksa(S.pijakanDi(M, ...V.katana.ke) === V.katana.ke[1], n + ' mendarat di udara'); antre.push(V.katana.ke); }
       for (const c of V.crossbow || []) { periksaPilihan(c.soal, [c.r1, 0], n + ' crossbow'); periksa(c.r2 - V.p === V.p - c.r1 && c.r1 !== c.r2, n + ' penanda'); }
     }
-    for (const s of [-1, 1]) antre.push(S.terdorong(M, musuh, T, s, opsi));
+    if (!opsi) for (const s of [-1, 1]) antre.push(S.terdorong(M, musuh, T, s, opsi));
     for (const V of S.soalTukik(M, T)) periksaPilihan(V.soal, V.dari, n + ' tukikan');
     if (musuh === 'wyvern' && opsi) { const B = S.soalBatu(M, M.benda[1].x, T); periksa(B.length, n + ' tanpa batu'); for (const V of B) periksa(dekat(S.puncakF(V.soal)(V.jatuh), V.t), n + ' batu'); }
   }

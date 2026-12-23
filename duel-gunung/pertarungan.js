@@ -10,11 +10,11 @@ const F = () => [Math.round(H.x), Math.round(H.y)], M = () => G.medan;
 /* ---------- Nyawa ---------- */
 function perbaruiHp() { $('hpP').style.width = Math.max(0, H.hp) / COMBAT.pendekar.nyawa * 100 + '%'; $('hpG').style.width = Math.max(0, R.hp) / COMBAT.musuh[G.lawan].nyawa * 100 + '%'; $('hpT').textContent = R.hp; }
 function kenaMusuh(n) { n = Math.min(n, R.hp - G.batas); R.putih = G.t + 90; goyang(160, 4); if (n > 0) { R.hp -= n; angkaTerbang(R.x, R.y + (R.melayang ? 0.9 : 2.2), '−' + n, '#ffe45c'); perbaruiHp(); } }
-/* s = arah dorongan (0 = tetap di tempat). */
+/* s = arah dorongan (0 = tetap di tempat). Di puncak bukit yang sempit (babak pertama Wyvern) pendekar selalu bertahan di tempat. */
 async function kenaHero(dasar, s = 0) {
   const n = Math.max(1, Math.round(dasar * G.tingkat.damageMusuh)); H.hp -= n; perbaruiHp(); H.putih = G.t + 120; goyang(240, 4); angkaTerbang(H.x, H.y + 1.7, '−' + n, '#ff8a7a');
   if (H.hp <= 0) { pose(H, 'pkena', [0, 1, 2, 3, 4, 5, 6], 75); await tunggu(1000); throw new Tumbang(); }
-  if (s) await hempas(terdorong(M(), G.lawan, F(), s, G.opsiSerang)); else { pose(H, 'pkena', [0, 1, 2, 3, 4, 5, 6], 75); await tunggu(520); siagaHero(); }
+  if (s && !G.opsiSerang) await hempas(terdorong(M(), G.lawan, F(), s, G.opsiSerang)); else { pose(H, 'pkena', [0, 1, 2, 3, 4, 5, 6], 75); await tunggu(520); siagaHero(); }
 }
 
 /* ---------- Gerak pendekar ---------- */

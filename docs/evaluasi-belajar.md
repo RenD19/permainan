@@ -29,6 +29,8 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Penilaian tembakan kelas jauh** (2026-12-10): kena hanya bila lintasan melewati tangan dan sasaran (toleransi 0,05) **dan** a < 0, tidak menembus tanah, puncak ≤ 8. Gagal lepas karena pembulatan a = 1 soal hindar; koefisien ditampilkan sebagai pecahan.
 - **Preview Werewolf King** (2026-12-23, kartu WIP, `duel-werewolf/`): calon pengganti Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Level 2 yang sekarang belum berubah.
 
+- **Level 3 baru** (2026-12-24, `duel-gunung/`): Mountain Hawk (memilih persamaan), Griffin (mengisi a), Mountain Wyvern (a berubah bersama medan). Sasaran satu titik puncak untuk katana dan crossbow. Persamaan tanpa batas waktu; hitung cepat hanya di Feather Volley dan Talon Rush. Level 3 lama belum berubah.
+
 ## Dimensi yang dinilai
 
 Setiap briefing menyentuh dimensi yang relevan saja. Dimensi yang tidak tersentuh boleh ditulis "tidak berubah".
@@ -104,6 +106,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-24 · Level 3 baru: Mountain Hawk, Griffin, Mountain Wyvern
+
+Permintaan j: PR untuk semua perubahan yang disetujui. Halaman baru `duel-gunung/`; Level 3 lama tidak diubah.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (bentuk puncak) | Menguat: Hawk membaca puncak, Griffin menghitung a, Wyvern menghitung ulang a. | Semua giliran serang memakai titik puncak musuh. `uji-soal.js`: 960 tempat dan 9.804 soal, semuanya melewati titik awal dan punya minimal satu senjata yang bisa dipakai. Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Naik: pijakan bertingkat dan pilihan senjata. | Senjata yang tidak bisa dipakai diberi alasan. Crossbow tetap dua langkah (penanda, lalu persamaan). | ⏳ |
+| QTE | Lebih sedikit daripada Werewolf King. | Hawk ±2 soal per pertarungan, Griffin 0–2, Wyvern 0. Bilangan negatif kini dilatih lewat (x₁ − p)² dan y₁ − q. | ✅ |
+| Siswa lemah | Bisa tertahan saat mengisi a; bantuan setelah 2 kali salah. | Pemain otomatis yang 70% salah selalu tamat, tumbang 0–7 kali. Yang selalu salah tumbang berulang kali; setelah 3 kali tumbang, uji dilanjutkan dengan jawaban benar. | ⚠️ |
+| Siswa kuat | Memilih senjata sesuai medan. | Dari semua giliran yang mungkin, hanya ±13% membebaskan pilihan; sisanya ditentukan medan. Pilihan bebas lebih jarang daripada yang diharapkan. | ⚠️ |
+| Perangkat | Muat tanpa menggulir. | Isian a semula kelebihan 84 px di 360×670 dan 61 px di 800×360; dirapatkan sampai muat. Diuji juga di 360×800, 820×1080, 1024×680, 1180×740, 1366×768, 1920×1080 di browser, belum di perangkat asli. | ⚠️ |
+
+**Cara mengukur berikutnya:** catat jawaban tepat pertama per jenis soal (memilih, mengisi a, titik jatuh batu) dan senjata yang dipilih saat keduanya bisa dipakai (layar akhir menampilkan jumlahnya).
+**Pelajaran untuk kerangka:** (1) buat soal dari medan lewat kode lalu telusuri semua tempat yang bisa dicapai, supaya tidak ada tempat tanpa soal. (2) Pengecoh yang tidak melewati titik awal tidak bisa dijalankan sebagai lompatan; jelaskan lewat nilai y di titik awal.
 
 ### 2026-12-24 · Modul gear Busur parabola + Weapon Swap (belum dipasang di level)
 
