@@ -17,6 +17,10 @@ const ST = {
   diam: pdk('diam'), jalan: pdk('jalan'), pkena: pdk('kena'), tebasLompat: pdk('lompat-tebas'), tangkis: pdk('tangkis'),
   tebas0: pdk('tebas_naik'), tebas1: pdk('sapu_dari_kiri'), tebas2: pdk('tebas_diagonal'),
   lolos: { src: SP + 'lompat-tanpa-serang', w: 192, h: 120, ax: 80, ay: 114, ayf: { 2: 108, 3: 85, 4: 67, 5: 89 } }, mundurP: { src: SP + 'dash-mundur', w: 192, h: 120, ax: 80, ay: 113 },
+  // terhempas: 0 terangkat, 1 terlempar, 2 mendarat, 3 terseret, 4 berlutut, 5 bangkit; dashMaju: tolakan, meluncur, kuda-kuda; dashTebas: meluncur, tebas, akhir
+  terhempas: lepas('terhempas', 192, 120, 80, 114), dashMaju: lepas('dash-maju', 192, 120, 80, 114), dashTebas: lepas('dash-tebas', 192, 120, 80, 114),
+  // 0–1 lahir dua arah, 4–7 gelombang ke kanan, 8–9 memudar, 10–11 percikan pedang
+  gkejut: lepas('shockwave', 96, 85, 48, 70),
   bola: lepas('bola-crimson', 96, 128, 62, 65), efx: lepas('efek-crossbow', 96, 85, 48, 40), efc: lepas('efek-cakar', 96, 85, 48, 45), effz: lepas('frenzy-efek', 96, 85, 48, 41), efm: lepas('efek-pemurnian', 40, 36, 20, 18),
   besar: lepas('permata-besar', 29, 25, 14, 13), kecil: lepas('permata-kecil', 19, 18, 9, 9), padam: lepas('permata-kecil-padam', 19, 18, 9, 9),
   xkosong: lepas('crossbow-kosong', 92, 60, 40, 29), rebah: lepas('crossbow-tergeletak', 100, 80, 46, 77), murni: lepas('crossbow-murni', 92, 60, 40, 29), xbiru: lepas('crossbow-biru-ringkas', 56, 36, 26, 17),

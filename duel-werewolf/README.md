@@ -14,7 +14,7 @@ Jawaban salah tidak diulang: pendekar tetap menjalankan pilihannya, lintasan yan
 
 ## Perpindahan pendekar
 
-Soal mengikuti pendekar: `soal.js` hanya menyimpan pola, lalu dipasang di bilangan bulat tempat pendekar berdiri. Di dalam pertarungan pendekar tidak pernah berjalan. Ia terhempas (`hempas`, `kejut`), menghindar (`dashMundur`, `lolosHero`), atau menyerang (`dashHero`). Shockwave tidak memberi damage. Saat aset baru tersedia, ganti pose di `POSE_PINDAH` dan gambar di `shockwave()` (`pertarungan.js`).
+Soal mengikuti pendekar: `soal.js` hanya menyimpan pola, lalu dipasang di bilangan bulat tempat pendekar berdiri. Di dalam pertarungan pendekar tidak pernah berjalan. Ia terhempas (`hempas`, `kejut`), menghindar (`dashMundur`, `lolosHero`), atau menyerang (`dashHero`). Shockwave tidak memberi damage. Posenya ada di `sprite/terhempas.png`, `dash-maju.png`, `dash-tebas.png`, `dash-mundur.png`, dan gelombangnya di `sprite/shockwave.png`.
 
 ## Berkas
 

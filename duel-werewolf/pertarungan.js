@@ -23,42 +23,40 @@ async function jalanHero(x, arahAkhir) {
   const a = H.x, d = Math.abs(x - a); if (d > 0.05) { H.arah = arahKe(a, x); pose(H, 'jalan', [0, 1, 2, 3, 4, 5, 6, 7], 70, true); await gerak(160 + d * 190, u => { H.x = lerp(a, x, u); }); }
   if (arahAkhir) H.arah = arahAkhir; siagaHero();
 }
-/* Pendekar hanya berpindah karena terhempas, menghindar, atau menyerang. Pose di sini diganti bila aset barunya sudah ada. */
-const POSE_PINDAH = { melayang: ['mundurP', 2], seret: ['mundurP', 3], dash: ['tebasLompat', 1], ancangMundur: ['mundurP', 1] };
-const poseHero = n => pose(H, POSE_PINDAH[n][0], POSE_PINDAH[n][1]);
+/* Pendekar hanya berpindah karena terhempas, menghindar, atau menyerang. */
 /* Bilangan bulat terdekat ke arah itu, paling sedikit min satuan jauhnya dan tetap di dalam arena. */
 function pijakan(arah, min = 0.6, dari = H.x) { const t = arah > 0 ? Math.ceil(dari + min - 1e-6) : Math.floor(dari - min + 1e-6), [a, b] = ARENA.hero, c = Math.min(b, Math.max(a, t)); return (c - dari) * arah > 0 ? c : Math.round(dari); }
-/* Terhempas ke x: melayang, lalu terseret. Tanpa damage. Bila x = tempatnya berdiri, pendekar hanya menahan. */
+/* Terhempas ke x: terangkat, terlempar, terseret, berlutut, bangkit. Tanpa damage. Bila x = tempatnya berdiri, pendekar hanya menahan. */
 async function hempas(x) {
-  const a = H.x, d = Math.abs(x - a); if (d < 0.05) { poseHero('seret'); debu(a); await tunggu(320); siagaHero(); return; }
-  H.arah = -arahKe(a, x); poseHero('melayang'); let seret = false, td = 0;
+  const a = H.x, d = Math.abs(x - a), pendek = d < 1.5; if (d < 0.05) { pose(H, 'terhempas', [3, 5], 170); debu(a); await tunggu(340); siagaHero(); return; }
+  H.arah = -arahKe(a, x); pose(H, 'terhempas', pendek ? 0 : [0, 1], 90); let seret = false, td = 0;
   await gerak(420 + d * 95, u => {
     H.x = lerp(a, x, u); H.y = u < 0.6 ? (0.45 + d * 0.12) * Math.sin(Math.PI * u / 0.6) : 0;
-    if (u >= 0.6) { if (!seret) { seret = true; poseHero('seret'); } if (G.t - td > 70) { td = G.t; debu(H.x - arahKe(a, x) * 0.3, { skala: 0.6 }); } }
+    if (u >= 0.6) {
+      if (!seret) { seret = true; pose(H, 'terhempas', pendek ? 3 : [2, 3], 70); }
+      if (G.t - td > 70) { td = G.t; debu(H.x - arahKe(a, x) * 0.3, { skala: 0.6 }); if (frame(H) === 3) fx('gkejut', [10, 11], 45, H.x + H.arah * 46 / U, 0, { arah: H.arah }); }   // ujung pedang menggores lantai
+    }
   }, keluar);
-  H.x = x; H.y = 0; await tunggu(160); siagaHero();
+  H.x = x; H.y = 0; if (!pendek) { pose(H, 'terhempas', 4); await tunggu(150); } pose(H, 'terhempas', 5); await tunggu(130); siagaHero();
 }
-/* Gelombang kejut merambat di lantai ke kiri dan kanan (gambar kode, menunggu aset). */
+/* Gelombang kejut merambat di lantai ke kiri dan kanan. Digambar di belakang tokoh supaya pendekar tidak tertutup. */
 function shockwave(x, kuat = 1) {
-  goyang(300, 4 + 2 * kuat); debu(x, { skala: 1.2 + 0.3 * kuat });
-  // dinding debu berundak 3 piksel: puncaknya condong ke arah rambat, ekornya memanjang ke belakang
-  const TINGGI = [2, 3, 3, 4, 5, 6, 8, 11, 14, 16, 13, 6], WARNA = ['#fff2d2', '#e2b27c', '#9a6244'];
-  G.fx.push({ t0: G.t, d: 700, gambar: u => {
-    const v = 1 - (1 - u) ** 1.7, z = kuat * (1 - u * 0.75); g.save(); g.globalAlpha = Math.min(1, (1 - u) * 2.2); const Y = Math.round(SY(0));
-    for (const s of [-1, 1]) { const X = Math.round(SX(x + s * (0.7 + 5 * v)));
-      TINGGI.forEach((t, i) => { const h = Math.round(t * z) * 3, kx = X + s * (i - 9) * 4 - 2, goyah = (i * 7 + Math.floor(G.t / 60)) % 3; if (h < 3) return; g.fillStyle = WARNA[2]; g.fillRect(kx, Y - h, 4, h); g.fillStyle = WARNA[1]; g.fillRect(kx, Y - h, 4, Math.max(3, h - 9 - goyah * 3)); g.fillStyle = WARNA[0]; g.fillRect(kx, Y - h, 4, 3); });
-      for (let i = 0; i < 4; i++) { g.fillStyle = WARNA[i % 3]; const q = (u * 1.6 + i * 0.23) % 1; g.fillRect(X - s * (8 + i * 9), Y - Math.round((10 + i * 5) * z * Math.sin(Math.PI * q)) - 12, 3, 3); } }
-    g.restore(); } });
+  goyang(300, 4 + 2 * kuat); debu(x, { skala: 1.2 + 0.3 * kuat }); fx('gkejut', [0, 1], 60, x, 0, { skala: kuat });
+  G.fx.push({ t0: G.t + 100, d: 700, belakang: true, gambar: u => {
+    if (u < 0) return; const v = 1 - (1 - u) ** 1.7, f = u > 0.86 ? 9 : u > 0.72 ? 8 : 4 + Math.floor((G.t / 70) % 4);
+    for (const s of [-1, 1]) tempel('gkejut', f, x + s * (0.7 + 5 * v), 0, { arah: s, skala: kuat * (1 - 0.35 * u), alpha: Math.min(1, (1 - u) * 5) });
+  } });
 }
 /* Shockwave dari titik x, pendekar terhempas saat gelombangnya sampai. */
 async function kejut(x, ke, kuat = 1) { shockwave(x, kuat); await tunggu(Math.min(260, Math.abs(H.x - x) * 45)); await hempas(ke); }
-async function dashHero(x, arah) {   // melesat rendah ke depan
-  const a = H.x, d = Math.abs(x - a); if (d < 0.05) return; H.arah = arah || arahKe(a, x); poseHero('dash'); debu(a, { skala: 0.8 }); H.jejak = true; await gerak(110 + d * 45, u => { H.x = lerp(a, x, u); }, keluar); H.jejak = false;
+async function dashHero(x, arah, jenis = 'dashMaju') {   // melesat rendah ke depan
+  const a = H.x, d = Math.abs(x - a); if (d < 0.05) return; H.arah = arah || arahKe(a, x); if (jenis === 'dashMaju') { pose(H, jenis, 0); await tunggu(70); }
+  pose(H, jenis, jenis === 'dashMaju' ? 1 : 0); debu(a, { skala: 0.8 }); H.jejak = true; await gerak(110 + d * 45, u => { H.x = lerp(a, x, u); }, keluar); H.jejak = false;
 }
 async function dashMundur(x) {   // menghindar ke belakang, tetap menghadap lawan
-  const a = H.x, d = Math.abs(x - a); if (d < 0.05) { poseHero('seret'); await tunggu(260); siagaHero(); return; }
-  poseHero('ancangMundur'); await tunggu(50); poseHero('melayang'); debu(a, { skala: 0.8 }); H.jejak = true;
-  await gerak(230 + d * 55, u => { H.x = lerp(a, x, u); H.y = 0.3 * Math.sin(Math.PI * u); }, keluar); H.y = 0; H.jejak = false; poseHero('seret'); debu(x, { skala: 0.7 }); await tunggu(170); siagaHero();
+  const a = H.x, d = Math.abs(x - a); if (d < 0.05) { pose(H, 'mundurP', 3); await tunggu(260); siagaHero(); return; }
+  pose(H, 'mundurP', 1); await tunggu(50); pose(H, 'mundurP', 2); debu(a, { skala: 0.8 }); H.jejak = true;
+  await gerak(230 + d * 55, u => { H.x = lerp(a, x, u); H.y = 0.3 * Math.sin(Math.PI * u); }, keluar); H.y = 0; H.jejak = false; pose(H, 'mundurP', 3); debu(x, { skala: 0.7 }); await tunggu(170); siagaHero();
 }
 async function lolosHero(dx, tinggi = 0.9, ms = 520) {   // melompat menghindar
   const x = H.x; pose(H, 'lolos', [1, 2, 3, 4, 5, 6], ms / 6); await gerak(ms, u => { H.x = x + dx * u; H.y = tinggi * Math.sin(Math.PI * Math.min(1, u * 1.15)) * (u < 0.87 ? 1 : 0); }); H.y = 0; pose(H, 'lolos', [6, 7], 90); await tunggu(150); siagaHero();
@@ -165,7 +163,7 @@ async function seranganCrossbow(V, pertama) {
   if (!pertama) { if (sisi !== s) banner('Raja pindah ke belakang'); await lompatRaja(V.r, V.p, { tolak: async () => { G.kamT = V.kam; }, darat: () => kejut(V.r, V.p) }); }
   H.arah = s; siagaHero();
   G.y0T = V.y0; await tunggu(250); await huntersMark(V);
-  await dashHero(V.p - s * 0.8, s); pose(H, 'tangkis', 0);   // melesat kembali ke penanda sambil bersiap menangkis
+  await dashHero(V.p - s * 0.8, s); pose(H, 'dashMaju', 2);   // melesat kembali ke penanda sambil bersiap menangkis
   teksPanel(SR.crimsonVolley.nama, 'Kristal turun ke kaki raja…'); banner(SR.crimsonVolley.nama); G.kristal.ikut = () => [V.r, 0.04]; await tunggu(650); fx('effz', [8], 180, V.r, 0.2);
   G.titik = [{ x: V.p, warna: '#e8c040' }, { x: V.r, warna: '#ff5a50' }];
   const i = await tanya('volley', V, { judul: `Lintasan ${V.nama}`, ket: V.selam ? '3 bola menyelam ke bawah tanah, lalu muncul di penanda. Pilih persamaannya.' : '3 bola melambung dari kristal ke penanda. Pilih persamaannya.', titik: titikTeks(V), tombol: 'Siap menangkis!', umpan: 'Kedua titik itu adalah akar fungsinya.' }), o = V.opsi[i];
@@ -266,8 +264,8 @@ async function cakarHantam() {
   const C = SR.risingSlash; banner(C.nama); teksPanel(C.nama, 'Cakar raja tersangkut di lantai. Serang!'); siagaHero(); await tunggu(300);
   for (let i = 0; i < C.damage.length && R.hp > 0; i++) {
     const { benar } = await qte({ judul: `Serang ${i + 1}/${C.damage.length}: ${C.nama}`, op: C.operasi[i], waktu: C.waktu, ket: 'Jawaban benar = tebasan masuk.' });
-    await dashHero(R.x - d * 1.9, d);   // dash menutup jarak, sekaligus awal tebasan
-    pose(H, `tebas${i ? 2 : 0}`, [2, 3, 4, 5, 6, 7], 62); const x = H.x; await gerak(130, u => { H.x = x + d * 0.35 * u; });
+    await dashHero(R.x - d * (i ? 1.9 : 2.4), d, 'dashTebas');   // dash menutup jarak, sekaligus awal tebasan
+    i ? pose(H, 'tebas2', [2, 3, 4, 5, 6, 7], 62) : pose(H, 'dashTebas', [1, 2], 150); const x = H.x; await gerak(130, u => { H.x = x + d * 0.35 * u; });
     if (benar) { fx('efx', [8, 9, 10, 11], 55, R.x - d * 0.8, 1.3, { skala: 1.2 }); pose(R, 'kena', [0, 1], 90); kenaRaja(C.damage[i]); const rx = R.x; await gerak(240, u => { R.x = rx + d * 0.3 * u; H.x = x + d * (0.35 + 0.3 * u); }, keluar); await tunggu(200); pose(R, 'kena', 2); }
     else { fx('efx', [4, 5, 4], 60, R.x - d * 1, 1.1, { skala: 1.2 }); pose(R, 'siaga', 0); goyang(90, 2); H.x = x + d * 0.35; await hempas(H.x - d * 1.2); await tunggu(900); }   // ditepis raja
     siagaHero(); await tunggu(260);
