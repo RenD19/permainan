@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../duel-werewolf/"><!-- mesin solo membaca sprite/ dari foldernya sendiri -->
+<title>Arena Time Attack</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lobby/lobby-bersama.css">
+<link rel="stylesheet" href="../multiplayer-werewolf/panel.css">
+<style>
+/* Satu arena pemain, dipasang di dalam time-attack.html. Lebar: arena di kiri. Tinggi atau sempit: arena di atas. */
+body { user-select: none; -webkit-user-select: none; }
+.app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 45% minmax(0, 1fr); border: 3px solid var(--w); background: var(--panel); }
+.arena { position: relative; overflow: hidden; min-height: 0; background: #16281f; }
+.arena canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panel { padding: 4px 8px 6px; }
+@media (min-aspect-ratio: 7/5) { .app { grid-template-columns: minmax(0, 1fr) clamp(236px, 37%, 380px); grid-template-rows: minmax(0, 1fr); } .panel { padding: 6px 8px 8px; } }
+@media (max-aspect-ratio: 7/5) and (max-height: 400px) { .app { grid-template-rows: 39% minmax(0, 1fr); } .panel, #isi { gap: 4px; } .panel { padding: 2px 6px 4px; } }
+@media (max-aspect-ratio: 7/5) and (max-height: 310px) { .app { grid-template-rows: 28% minmax(0, 1fr); } .susun .play { --k: 30px; } }
+.kepala { display: flex; justify-content: space-between; align-items: center; gap: 6px; font: 700 1.05em var(--f-angka); color: var(--w); white-space: nowrap; }
+.kepala #siapa { overflow: hidden; text-overflow: ellipsis; min-width: 3.2em; } .kepala > :not(#siapa) { flex: none; }
+.longgar { display: none; } @media (min-height: 370px) and (min-aspect-ratio: 7/5), (min-height: 600px) { .longgar { display: block; } }
+.kepala b { color: #ffe296; font-variant-numeric: tabular-nums; } .kepala .jeda { color: var(--ok); font-weight: 400; font-size: .92em; } .kepala .jalan { color: #ffb09e; }
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <section class="arena"><canvas id="cv" aria-hidden="true"></canvas></section>
+  <section class="panel" id="panel" aria-live="polite">
+    <div class="kepala"><span id="siapa"></span><span id="ke"></span><span id="status"></span><b id="jamL">0:00</b></div>
+    <div hidden><i id="hpP"></i><i id="hpG"></i><b id="hpT"></b><i id="barG"></i><i id="kombo"></i><i id="komboT"></i></div>
+    <div id="isi"></div>
+  </section>
+</main>
+<script src="angka-combat.js"></script>
+<script src="../multiplayer-werewolf/angka-multiplayer.js"></script>
+<script src="soal.js"></script>
+<script src="mesin.js"></script>
+<script src="kombo.js"></script>
+<script src="pertarungan.js"></script>
+<script src="../multiplayer-werewolf/sentuh.js"></script>
+<script src="../multiplayer-werewolf/lomba.js"></script>
+</body>
+</html>
