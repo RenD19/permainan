@@ -130,11 +130,11 @@ function gambarTitik() {
   if (G.rune) { const [x, y] = G.rune.titik, r = 11 + Math.sin(G.t / 200) * 1.5, X = SX(x), Y = SY(y);
     if (!G.rune.polos) { g.save(); g.translate(X, Y); g.rotate(G.t / 1500); for (const [w, c] of [[5, 'rgba(20,10,30,.8)'], [2, '#ffe14a']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.strokeRect(-r * 0.62, -r * 0.62, r * 1.24, r * 1.24); } g.restore(); }
     else for (const [w, c] of [[5, 'rgba(20,10,30,.8)'], [2, '#ffe14a']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.arc(X, Y, 28 + Math.sin(G.t / 160) * 2, 0, 7); g.stroke(); }
-    label(`(${T(x)}, ${T(y)})`, X + (G.rune.polos ? 62 : 0), Y - (G.rune.polos ? 20 : 26)); }
+    label(`(${T(x)}, ${T(y)})`, X + (G.rune.polos ? 62 * (G.rune.sisi || 1) : 0), Y - (G.rune.polos ? 20 : 26)); }
 }
 function gambarRaja() {
   const r = G.raja; if (!r.s) return; const f = frame(r);
-  for (const b of G.bekas) tempel(b.s, b.f, b.x, b.y, { arah: b.arah, warna: '#ce1e34', alpha: 0.5 * (1 - (G.t - b.t0) / 190) });
+  for (const b of G.bekas) tempel(b.s, b.f, b.x, b.y, { arah: b.arah, warna: b.warna, alpha: 0.5 * (1 - (G.t - b.t0) / 190) });
   for (let k = 0; k < r.api; k++) tempel('effz', (Math.floor(G.t / 110) + k) % 4, r.x + [-1.35, 1.3, -0.6, 0.65, 0][k], r.y + [0, 0, 0.5, 0.5, 0.9][k] + 0.69, {});
   const o = { arah: r.arah, napas: r.napas && Math.floor(G.t / 420) % 2 === 1 }; const x = r.x + (r.getar ? Math.sin(G.t / 14) * 0.025 : 0);
   tempel(r.s, f, x, r.y, o); if (r.putih > G.t) tempel(r.s, f, x, r.y, { ...o, warna: '#fff4e8' }); else if (r.merah) tempel(r.s, f, x, r.y, { ...o, warna: '#e21e2c', alpha: r.merah });
@@ -182,7 +182,7 @@ function langkah(dt) {
   G.tw = G.tw.filter(w => !w.habis);
   if (G.jam) G.jam();
   const r = G.raja, k = G.kristal;
-  if (r.jejak && (!G.bekas.length || G.t - G.bekas[G.bekas.length - 1].t0 > 45)) G.bekas.push({ s: r.s, f: frame(r), x: r.x, y: r.y, arah: r.arah, t0: G.t });
+  for (const [o, warna] of [[r, '#ce1e34'], [G.hero, '#dfe8ff']]) if (o.jejak && G.t - (o.jejakT || 0) > 45) { o.jejakT = G.t; G.bekas.push({ s: o.s, f: frame(o), x: o.x, y: o.y, arah: o.arah, t0: G.t, warna }); }
   G.bekas = G.bekas.filter(b => G.t - b.t0 < 190);
   if (k && k.ikut) { const [x, y] = k.ikut(); k.x = dekati(k.x, x, dt, k.tau || 130); k.y = dekati(k.y, y, dt, k.tau || 130); }
   G.kecil.forEach((p, i) => { if (!p.ikut) return; const [x, y] = letakKecil(i); p.x = dekati(p.x, x, dt, 84); p.y = dekati(p.y, y, dt, 84); });
