@@ -98,7 +98,8 @@ const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x 
 
 /* ---------- Kartu level + pilihan api (prototipe) ---------- */
 /* Versi uji coba (WIP) di baris level. Tidak memberi rune dan tidak menyimpan kemajuan. */
-const WIP = [{ label: "WIP", judul: "Duel Pertama", ket: "Level 1 versi kecil", tautan: "duel-pertama/index.html", ikon: "goblin" }];
+const WIP = [{ label: "WIP", judul: "Duel Pertama", ket: "Level 1 versi kecil", tautan: "duel-pertama/index.html", ikon: "goblin" },
+  { label: "WIP", judul: "Werewolf King", ket: "Boss Level 2", tautan: "duel-werewolf/index.html", ikon: "kobold" }];
 function renderLevel() {
   const list = document.getElementById("levels"); list.innerHTML = "";
   const next = Lobby.LEVELS.findIndex(l => l.tautan && Lobby.selesai(l.id) == null);
