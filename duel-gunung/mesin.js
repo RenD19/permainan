@@ -16,7 +16,8 @@ const ST = {
   efc: lepas(DW + 'efek-cakar', 96, 85, 48, 45), debu: lepas(DW + 'efek-cakar', 96, 85, 48, 65), efx: lepas(DW + 'efek-crossbow', 96, 85, 48, 40),
   bola: lepas(SP + 'bola-biru', 58, 77, 37, 39), panah: lepas(SP + 'panah-biru', 58, 51, 29, 24), kristal: lepas(SP + 'kristal', 32, 48, 16, 46),
   bulu: lepas(SP + 'efek-bulu', 96, 80, 48, 40), angin: lepas(SP + 'efek-angin', 96, 80, 48, 40), batu: lepas(SP + 'efek-batu', 96, 80, 48, 40),
-  tongkat: lepas(SP + 'tongkat', 48, 72, 24, 70),
+  // Staff of Vertex tanpa crystal, karena crystal putih masih di dalam wyvern. pstaff: 0 siaga, 1 mencabut, 2 mengangkat, 3 merapal, 4 pukulan, 5 tongkat di gear
+  tongkat: lepas(SP + 'tongkat', 48, 72, 24, 70), pstaff: lepas(SP + 'pendekar-staff', 128, 96, 64, 90),
   naik: lepas(SP + 'naik', 96, 72, 48, 71), runtuh: lepas(SP + 'runtuh', 96, 84, 48, 83),
 };
 for (const m in POSE) ST[m] = { src: SP + m, w: POSE[m].w, h: POSE[m].h, ax: 0, ay: 0, axf: {}, ayf: {} };
@@ -131,8 +132,8 @@ function gambar() {
   latar(); medan(); const h = G.hero, og = { t: G.t, SX, SY, skala: 1, tenang: G.tenang, batas: [0, WR] }; gear.gambar(g, h, og); tanah(); grid();
   for (const e of G.fx) if (e.belakang) gambarFx(e);
   gambarMusuh();
-  if (G.staff) gambarStaff(G.staff);
-  if (h.s && !gear.gambarPendekar(g, h, og)) { const f = frame(h); tempel(h.s, f, h.x, h.y, { arah: h.arah, putar: h.putar }); if (h.putih > G.t) tempel(h.s, f, h.x, h.y, { arah: h.arah, warna: '#fff' }); }
+  if (G.staff) tempel('tongkat', 0, G.staff.x, G.staff.y, { putar: G.staff.putar });   // tertancap, sebelum diraih
+  if (h.s && !gear.gambarPendekar(g, h, og)) { const f = frame(h); tempel(h.s, f, h.x + (h.getar ? Math.sin(G.t / 14) * 0.03 : 0), h.y, { arah: h.arah, putar: h.putar }); if (h.putih > G.t) tempel(h.s, f, h.x, h.y, { arah: h.arah, warna: '#fff' }); }
   kurva();
   for (const k of G.kristal) { const z = Math.max(1, Math.min(1.5, KC * 0.75)); tempel('kristal', k.f || 0, k.x, (k.y || 0) + 0.06 + Math.sin(G.t / 260) * 0.03, { skala: z }); }
   if (G.panah) tempel('panah', Math.floor(G.t / 90) % 4, G.panah.x, G.panah.y, { putar: G.panah.putar });
@@ -163,14 +164,6 @@ function langkah(dt) {
   siap.forEach(w => w.r());
 }
 
-/* ---------- Staff of Vertex ----------
-   Sel tongkat.png: 0 redup, 1 emas, 2 emas dengan crystal putih. Di Level 3 crystal putih masih di dalam wyvern, jadi mangkuknya hanya bercahaya.
-   Pendekar belum punya pose memegang tongkat, jadi tongkat digambar di sampingnya. G.staff = { x, y, putar, nyala } */
-function gambarStaff(s) {
-  tempel('tongkat', s.nyala ? 1 : 0, s.x, s.y, { putar: s.putar || 0 }); if (!s.nyala) return;
-  g.save(); g.translate(Math.round(SX(s.x)), Math.round(SY(s.y))); g.rotate(s.putar || 0); const r = 4 + Math.sin(G.t / 150);
-  for (const [k, a] of [[2.2, 0.25], [1.4, 0.4], [0.7, 0.9]]) { g.globalAlpha = a; g.fillStyle = '#fff6d8'; g.beginPath(); g.arc(0, -55, r * k, 0, 7); g.fill(); } g.restore();
-}
 /* ---------- Panel ---------- */
 const isi = $('isi');
 const fmt = v => (v < 0 ? '−' : '') + String(Math.abs(Math.round(v * 100) / 100)).replace('.', ',');

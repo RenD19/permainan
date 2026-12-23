@@ -18,7 +18,7 @@ Tiga pertarungan di puncak gunung untuk bentuk puncak y = a(x − p)² + q. Leve
 
 ## Sementara, mudah diganti
 
-- Staff of Vertex memakai bentuk Puncak yang dipilih (`sprite/tongkat.png`). Pose pendekar memegang tongkat belum ada, jadi tongkat digambar di samping pose lama oleh `gambarStaff` (`mesin.js`).
+- Staff of Vertex memakai bentuk Puncak yang dipilih (`sprite/tongkat.png`, `sprite/pendekar-staff.png`). Urutan geraknya di `penutup` (`pertarungan.js`) masih usulan, dan belum ada pose lari dengan tongkat.
 - Tempat mendarat setelah lompatan salah, dan Boulder Toss yang menanyakan titik jatuh, masih usulan.
 
 ## Berkas
