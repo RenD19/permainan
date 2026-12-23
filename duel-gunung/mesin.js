@@ -16,6 +16,7 @@ const ST = {
   efc: lepas(DW + 'efek-cakar', 96, 85, 48, 45), debu: lepas(DW + 'efek-cakar', 96, 85, 48, 65), efx: lepas(DW + 'efek-crossbow', 96, 85, 48, 40),
   bola: lepas(SP + 'bola-biru', 58, 77, 37, 39), panah: lepas(SP + 'panah-biru', 58, 51, 29, 24), kristal: lepas(SP + 'kristal', 32, 48, 16, 46),
   bulu: lepas(SP + 'efek-bulu', 96, 80, 48, 40), angin: lepas(SP + 'efek-angin', 96, 80, 48, 40), batu: lepas(SP + 'efek-batu', 96, 80, 48, 40),
+  tongkat: lepas(SP + 'tongkat', 48, 72, 24, 70),
   naik: lepas(SP + 'naik', 96, 72, 48, 71), runtuh: lepas(SP + 'runtuh', 96, 84, 48, 83),
 };
 for (const m in POSE) ST[m] = { src: SP + m, w: POSE[m].w, h: POSE[m].h, ax: 0, ay: 0, axf: {}, ayf: {} };
@@ -162,15 +163,13 @@ function langkah(dt) {
   siap.forEach(w => w.r());
 }
 
-/* ---------- Staff of Vertex SEMENTARA ----------
-   Bentuk akhirnya belum dipilih. Semua gambarnya hanya di sini: ganti isi fungsi ini dengan sprite yang jadi. G.staff = { x, y, putar, nyala } */
+/* ---------- Staff of Vertex ----------
+   Sel tongkat.png: 0 redup, 1 emas, 2 emas dengan crystal putih. Di Level 3 crystal putih masih di dalam wyvern, jadi mangkuknya hanya bercahaya.
+   Pendekar belum punya pose memegang tongkat, jadi tongkat digambar di sampingnya. G.staff = { x, y, putar, nyala } */
 function gambarStaff(s) {
-  g.save(); g.translate(Math.round(SX(s.x)), Math.round(SY(s.y))); g.rotate(s.putar || 0);
-  const kotak = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-  kotak(-3, -58, 6, 60, '#2a1a10'); kotak(-2, -57, 4, 58, '#8a5a30'); kotak(-1, -57, 1, 58, '#c08a50');
-  for (const [w, c] of [[6, '#2a1a10'], [3, '#d8a840']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let i = -10; i <= 10; i++) (i > -10 ? g.lineTo : g.moveTo).call(g, i, -70 + i * i * 0.13); g.stroke(); }
-  if (s.nyala) { g.globalAlpha = 0.35 + 0.15 * Math.sin(G.t / 150); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, -78, 11, 0, 7); g.fill(); g.globalAlpha = 1; g.drawImage(ST.kristal.img, 32, 0, 32, 48, -8, -92, 16, 24); }
-  g.restore();
+  tempel('tongkat', s.nyala ? 1 : 0, s.x, s.y, { putar: s.putar || 0 }); if (!s.nyala) return;
+  g.save(); g.translate(Math.round(SX(s.x)), Math.round(SY(s.y))); g.rotate(s.putar || 0); const r = 4 + Math.sin(G.t / 150);
+  for (const [k, a] of [[2.2, 0.25], [1.4, 0.4], [0.7, 0.9]]) { g.globalAlpha = a; g.fillStyle = '#fff6d8'; g.beginPath(); g.arc(0, -55, r * k, 0, 7); g.fill(); } g.restore();
 }
 /* ---------- Panel ---------- */
 const isi = $('isi');
