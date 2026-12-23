@@ -33,6 +33,10 @@ Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-c
 
 **Layar penuh:** skrip yang sama menambahkan tombol **⛶ Layar penuh** di sebelah "◀ Level" pada tiap game (elemen `header .back`) dan di pojok kanan bawah gambar judul layar pilihan level (`#layarPenuh`). Tombol ini memakai Fullscreen API (dengan awalan `webkit`) dan disembunyikan bila browser tidak mendukung (iPhone). Browser selalu keluar dari layar penuh saat pindah halaman, jadi pilihan disimpan di `localStorage` `permainan.layarPenuh` dan layar penuh dipasang lagi pada sentuhan pertama di halaman berikutnya; keluar sendiri (tombol, gestur kembali, Esc) menghapus pilihan itu. Di mode papan pintar tombolnya lebih besar (56 px), di layar ≤640 px hanya ikon.
 
+## Gear dan Weapon Swap
+
+`bersama/gear/` berisi gear legendaris yang melayang di dekat pendekar (penyimpan crystal dan senjata) dan animasi ganti senjata katana ↔ crossbow, dipakai bersama semua level. Cara memasangnya ada di `bersama/gear/README.md`, dan `bersama/gear/index.html` adalah halaman cobanya.
+
 ## Kemajuan
 
 Saat level selesai, game menyimpan `localStorage['permainan.selesai.<id>']` (misalnya `tutorial`, `level1`). Layar pilihan level menandai level itu ✓ Selesai. Kemajuan tersimpan per perangkat dan bisa dihapus lewat tautan "Hapus kemajuan" di bawah layar level.
