@@ -22,7 +22,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **QTE hitung cepat:** bilangan negatif, satu soal per operasi + − × :, angka naik per level (L1 × sampai 5, L2 sampai 9, L3 sampai 12). Sengaja bukan soal kuadrat.
 - **Kesulitan** (PR #32): Mudah = slider per bentuk soal (L1 hanya a) dengan bantuan memudar ke mengetik; Normal = lintasan tergambar saat mengetik; Sulit = lintasan hanya tampil setelah melompat/menembak + jejak percobaan terakhir, petunjuk 1. Kunci guru `?kesulitan=`.
 - **Bentuk soal Level 1** (2026-12-14): pilihan ganda. Siswa memilih fungsi lintasan dari 4 pilihan (Mudah 3, lintasan tergambar; Sulit diacak ulang setelah salah). Pengecoh dari kesalahan umum (tanda a selalu ada). Pilihan salah tetap dijalankan dan dicoret. `?soal=ketik` kembali mengetik. Level 2 dan 3 tetap mengetik.
-- **Lobby** (2026-12-16, `index.html`): perkemahan tampak atas 2.5D. Petualang berjalan 8 arah, duduk di kayu dekat api unggun Lingkar Batu, ransel = pilih senjata. Rune Kristal tiap level yang selesai melayang di atas api; rune baru diumumkan dengan upacara menyatu (rumus ide kunci level tampil di keterangan), rune ke-5 menjadi Quadratic Codex. Ketuk rune = ide kuncinya.
+- **Lobby** (2026-12-24, `index.html`): peta dengan rumah Nenek Parabela di depan dan empat level bersambung satu jalan. Ketuk level = ide kunci + tombol masuk. Pendekar berlatih, Nenek mengoreksi. Semua fitur selain cerita ada di Mini Games: Replay, Jejak Parabola, Co-op, Time Attack. Level tidak dikunci berurutan.
 - **Dukungan:** 3 petunjuk bertahap per serangan (petunjuk 1 memuat kalimat ide kunci), kartu "Ide kunci level ini", umpan balik meleset (nilai fungsi di x sasaran, arah musuh menghindar), mode santai, pratinjau guru `?pratinjau=1`.
 - **Hukuman:** ritual pemulihan bos (pedang) **bertingkat**: tiap jawaban benar mengurangi pemulihan (Kepala Goblin 0/1/2 benar = +12/+8/+4, 3 benar patah). **Checkpoint bos** tiap level di 50% (Raja Kobold dan Griffin: awal amukan/mengudara; Kepala Goblin: 50% nyawa); tumbang sebelum checkpoint tetap reset penuh, musuh biasa reset penuh.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
@@ -104,6 +104,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-24 · Lobby peta level + menu Mini Games
+
+Permintaan j: lobby modular dengan rumah Nenek Parabela dan empat level yang tersambung jalan, serta satu menu Mini Games untuk semua fitur selain cerita.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Efek langsung kecil: ide kunci tampil di kartu level sebelum masuk, dan bila Nenek diketuk. | Tampil di kartu keempat level. Apakah siswa membacanya belum diamati. | ⏳ |
+| Beban kognitif | Turun: empat tempat dan satu jalan, bukan tujuh kartu. Perlu satu ketukan tambahan. | Ponsel: 2 ketukan sampai masuk level (dulu 1). Layar lebar: level berikutnya sudah terbuka di kartu samping, jadi tetap 1. | ⚠️ |
+| QTE | Tidak berubah. | Kode pertarungan tidak disentuh. | ✅ |
+| Motivasi | Naik: jalan menunjukkan tujuan berikutnya. | Cincin emas menandai level berikutnya, kristal menandai yang selesai. Belum diamati pada siswa. | ⏳ |
+| Siswa lemah vs kuat | Lemah bisa mengulang satu musuh, kuat bisa langsung ke boss. | Replay: 4 ketukan dari lobby ke pertarungan. Musuh Level 1 dan 3 mengikuti PR masing-masing. | ⚠️ |
+| Perangkat | Risiko: nama level kecil di ponsel, animasi berat. | 9 ukuran layar tanpa gulir. Papan nama terkecil 97×26 px, bidang sentuhnya 44 px. Gambar ulang ≤1,3 ms (p95, CPU 6× lambat, tanpa GPU). Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Risiko yang perlu dipantau:** siswa terus bermain Mini Games dan tidak maju di cerita; siswa tidak tahu bahwa level bisa diketuk.
+**Cara mengukur berikutnya:** amati apakah siswa menemukan level pertama tanpa diarahkan, dan mode apa yang dibuka pertama kali.
+**Pelajaran untuk kerangka:** uji juga dengan membuka berkas langsung (file://). Membaca piksel gambar ditolak browser di sana, dan peta sempat tidak bisa diketuk sebelum diberi cadangan.
 
 ### 2026-12-23 · Preview Werewolf King: soal mengikuti pendekar, perpindahan karena akibat
 
