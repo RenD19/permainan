@@ -130,7 +130,7 @@ Sebelumnya memasukkan titik pijak ke empat pilihan menjawab 98% soal tanpa memba
 | Siswa lemah vs kuat | Lemah bisa lebih sering tumbang. | Simulasi memakai peluang benar andaian, jadi tidak bisa menunjukkan perubahan ini. | ⏳ |
 | Perangkat | Persamaan panjang dan langkah harus muat di 360 px. | Main penuh di 360×670, 740×340, dan 1366×768 tanpa luberan dan tanpa galat. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
 
-**Revisi 2026-12-25 (j):** x dan tanda kali sulit dibedakan di petunjuk Nenek. Variabel x dan y sekarang miring dan berkait di seluruh teks soal, dan langkah mencari a memakai kata "dikali". Prediksi: beban membaca turun, hal lain tetap (⏳, tanya siswa).
+**Revisi 2026-12-25 (j):** x dan tanda kali sulit dibedakan di petunjuk Nenek. Variabel x dan y sekarang miring dan berkait di seluruh teks soal, dan tanda × tidak dipakai lagi: huruf dengan bilangan ditulis berkurung, 8 = a(−4), bilangan dengan bilangan memakai titik tengah, 7 · (−3). Prediksi: beban membaca turun, hal lain tetap (⏳, tanya siswa).
 
 **Jalan pintas yang tersisa:** siswa yang memasukkan titik pijak, memeriksa arah lawan, lalu menghitung puncak tiap pilihan masih benar 74–98% di soal akar dan selam. Cara itu lebih panjang daripada membaca akarnya. Di Axis Lift, Origin Drift, dan soal ULTIMATE, titik pijak masih menyisakan dua pilihan.
 **Cara mengukur berikutnya:** minta 2–3 siswa menjelaskan dari mana mereka tahu tempat mendaratnya, dan catat tumbang per bagian.
