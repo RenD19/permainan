@@ -18,7 +18,7 @@ const ST = {
   tebas0: pdk('tebas_naik'), tebas1: pdk('sapu_dari_kiri'), tebas2: pdk('tebas_diagonal'),
   lolos: { src: SP + 'lompat-tanpa-serang', w: 192, h: 120, ax: 80, ay: 114, ayf: { 2: 108, 3: 85, 4: 67, 5: 89 } }, mundurP: { src: SP + 'dash-mundur', w: 192, h: 120, ax: 80, ay: 113 },
   // terhempas: 0 terangkat, 1 terlempar, 2 mendarat, 3 terseret, 4 berlutut, 5 bangkit; dashMaju: tolakan, meluncur, kuda-kuda; dashTebas: meluncur, tebas, akhir
-  terhempas: lepas('terhempas', 192, 120, 80, 114), dashMaju: lepas('dash-maju', 192, 120, 80, 114), dashTebas: lepas('dash-tebas', 192, 120, 80, 114),
+  terhempas: lepas('terhempas', 192, 120, 80, 114), dashMaju: lepas('dash-maju', 192, 120, 80, 114), dashTebas: lepas('dash-tebas', 192, 120, 80, 114), bangunkan: pdk('bangunkan-batu'),
   // 0–1 lahir dua arah, 4–7 gelombang ke kanan, 8–9 memudar, 10–11 percikan pedang
   gkejut: lepas('shockwave', 96, 85, 48, 70),
   bola: lepas('bola-crimson', 96, 128, 62, 65), efx: lepas('efek-crossbow', 96, 85, 48, 40), efc: lepas('efek-cakar', 96, 85, 48, 45), effz: lepas('frenzy-efek', 96, 85, 48, 41), efm: lepas('efek-pemurnian', 40, 36, 20, 18),
@@ -106,17 +106,20 @@ function latar() {
 }
 const huruf = css => `700 ${Math.max(css * KC, 9).toFixed(1)}px "Atkinson Hyperlegible", system-ui, sans-serif`;
 const T = (v => (v < 0 ? '−' : '') + Math.abs(v));
+/* Origin Stone: batu titik (0, 0), digambar sebelum grid supaya angka lantai tidak tertutup (bersama/origin-stone). */
+const batuAsal = OriginStone.buat(); let oBatu = () => ({ t: G.t, SX, SY, skala: 1, K: KC, m, huruf, alpha: 1 });
 function grid() {
-  if (G.gridA < 0.02) return; g.save(); g.globalAlpha = G.gridA;
+  if (G.gridA < 0.02) return; g.save(); g.globalAlpha = G.gridA; batuAsal.batasGrid(g, oBatu());
   const xa = Math.ceil(G.kam - padL / U), xb = Math.floor(G.kam + 10.8 + padL / U), ya = Math.ceil(G.y0 - padB / U), yb = Math.floor(G.y0 - padB / U + VH);
   g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.12)'; g.beginPath();
-  for (let x = xa; x <= xb; x++) if (x) { const X = Math.round(SX(x)) + 0.5; g.moveTo(X, 0); g.lineTo(X, HR); }
-  for (let y = ya; y <= yb; y++) if (y) { const Y = Math.round(SY(y)) + 0.5; g.moveTo(0, Y); g.lineTo(WR, Y); } g.stroke();
+  for (let x = xa; x <= xb; x++) if (x) { const X = Math.round(SX(x)) + 0.5; batuAsal.garis(g, X, 0, X, HR, G.t); }
+  for (let y = ya; y <= yb; y++) if (y) { const Y = Math.round(SY(y)) + 0.5; batuAsal.garis(g, 0, Y, WR, Y, G.t); } g.stroke();
   g.strokeStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.moveTo(SX(0), 0); g.lineTo(SX(0), HR); g.moveTo(0, SY(0)); g.lineTo(WR, SY(0)); g.stroke();
   g.font = huruf(11); g.fillStyle = '#dde3f2'; g.strokeStyle = 'rgba(10,14,30,.8)'; g.lineWidth = 2.5; g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'top';
   const tulis = (t, x, y) => { g.strokeText(t, x, y); g.fillText(t, x, y); };
-  for (let x = xa; x <= xb; x++) tulis(T(x), SX(x) + (x ? 0 : 7), SY(0) + 4);
-  g.textAlign = 'right'; g.textBaseline = 'middle'; for (let y = ya; y <= yb; y++) if (y) tulis(T(y), SX(0) - 5, SY(y)); g.restore();
+  for (let x = xa; x <= xb; x++) if (x) tulis(T(x), SX(x), SY(0) + 4);
+  g.textBaseline = 'middle'; tulis('0', SX(0), SY(0) + batuAsal.ANGKA.nol);   // di dalam Origin Stone
+  g.textAlign = 'right'; for (let y = ya; y <= yb; y++) if (y) tulis(T(y), SX(0) - 5, SY(y)); g.restore();
 }
 function label(teks, x, y, garis = '#e8c040', css = 14) {   // kotak gelap, x/y = tengah, dijaga tetap di dalam layar
   g.font = huruf(css); const w = g.measureText(teks).width + 10, h = css * KC + 7; x = Math.min(WR - w / 2 - 3, Math.max(w / 2 + 3, x)); y = Math.min(HR - h / 2 - 2, Math.max(h / 2 + 2, y));
@@ -151,10 +154,13 @@ function gambarLorong() {   // galian bola yang menyelam
   if (!G.lorong.length) return; g.save(); g.beginPath(); g.rect(0, SY(0) + 1, WR, HR); g.clip(); g.fillStyle = '#161020';
   for (const [x, y] of G.lorong) { g.beginPath(); g.ellipse(SX(x), SY(y), 17, 15, 0, 0, 7); g.fill(); } g.restore();
 }
+/* Busur Parabola: selalu melayang di belakang pendekar, diam selama hitung cepat (bersama/gear). */
+const gear = GearParabola.buat({ crystal: ['ungu'] });
+function gambarGear() { gear.gambar(g, G.hero, { t: G.t, SX, SY, tenang: !!G.jam, batas: [0, WR] }); }
 function gambar() {
   g.setTransform(m, 0, 0, m, 0, 0); g.imageSmoothingEnabled = false; g.save();
   if (G.goyang > G.t) g.translate(Math.round((Math.random() - 0.5) * 2 * G.kuat), Math.round((Math.random() - 0.5) * G.kuat));
-  latar(); gambarLorong(); grid(); kurva();
+  latar(); gambarLorong(); gambarGear(); batuAsal.gambar(g, oBatu()); grid(); kurva();
   const x = G.xbow; if (x) { if (x.putar != null) tempel(x.s, x.f, x.x, x.y, { putar: x.putar, skala: x.skala }); else tempel(x.s, x.f, x.x, x.y); }
   for (const e of G.fx) if (e.belakang) gambarFx(e);
   gambarRaja();
@@ -166,7 +172,7 @@ function gambar() {
   for (const p of G.kecil) tempel(p.padam ? 'padam' : 'kecil', 0, p.x, p.y);
   for (const b of G.bola) gambarBola(b);
   for (const e of G.fx) if (!e.belakang) gambarFx(e);
-  gambarTitik();
+  batuAsal.gambarDepan(g, oBatu()); gambarTitik(); batuAsal.panah(g, { ...oBatu(), alpha: G.gridA }, WR);
   for (const a of G.angka) { const s = (G.t - a.t0) / 1000; g.save(); g.globalAlpha = 1 - Math.max(0, s - 0.6) / 0.4; g.font = huruf(22); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = 4; g.strokeStyle = '#000'; g.lineJoin = 'round'; const X = Math.min(WR - 24, Math.max(24, SX(a.x))), Y = Math.max(30, SY(a.y + s * 0.6)); g.strokeText(a.teks, X, Y); g.fillStyle = a.warna; g.fillText(a.teks, X, Y); g.restore(); }
   if (G.retak != null) { const z = Math.max(1, KC * 0.7); g.save(); g.translate(WR - 40 * z - 6, 40 * z + 6); g.scale(z, z); g.fillStyle = 'rgba(14,22,26,.92)'; g.strokeStyle = '#96283a'; g.lineWidth = 2; g.fillRect(-38, -38, 76, 78); g.strokeRect(-38, -38, 76, 78); g.drawImage(ST.effz.img, (4 + G.retak) * 96, 0, 96, 85, -48, -56, 96, 85); g.font = '700 15px "Atkinson Hyperlegible", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffe14a'; g.fillText(`${G.retak}/${COMBAT.retakanKristal}`, 0, 29); g.restore(); }
   if (G.judul) { const u = Math.min(1, (G.t - G.judul.t0) / 160, (G.judul.sampai - G.t) / 200); g.save(); g.globalAlpha = Math.max(0, u); label(G.judul.teks, WR / 2, 18 * Math.max(1, KC), '#96283a', 19); g.restore(); }
@@ -185,6 +191,7 @@ function langkah(dt) {
   for (const w of G.tw) { const u = Math.min(1, w.ms ? (G.t - w.t0) / w.ms : 1); if (w.fn) w.fn(w.e(u)); if (u >= 1) { w.habis = true; siap.push(w); } }
   G.tw = G.tw.filter(w => !w.habis);
   if (G.jam) G.jam();
+  batuAsal.lewati(G.hero.x, G.t);
   const r = G.raja, k = G.kristal;
   for (const [o, warna] of [[r, '#ce1e34'], [G.hero, '#dfe8ff']]) if (o.jejak && G.t - (o.jejakT || 0) > 45) { o.jejakT = G.t; G.bekas.push({ s: o.s, f: frame(o), x: o.x, y: o.y, arah: o.arah, t0: G.t, warna }); }
   G.bekas = G.bekas.filter(b => G.t - b.t0 < 190);

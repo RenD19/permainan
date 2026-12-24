@@ -64,25 +64,32 @@ async function adeganCrystal({ nenek = true } = {}) {
   await meteor(null, [COMBAT.shaman.sisaTerakhir]);
   G.aura = null; await tunggu(1100); G.ult = null; C.gelap = 0; await dashMundur(Math.max(2, go.x - 3.4));
   Object.assign(C, { x: h.x + 8 * U1 + 0.35, y: 78 * U1, kuat: 0.25, melayang: true }); pose('p_crystal', 3); ucap('Goblin Shaman tumbang, tetapi crystalnya masih bergejolak.'); await tunggu(1300); pose('p_crystal', 4);
-  if (!nenek) { C.kuat = 0; C.tenang = true; pose('p_crystal', 5); await tunggu(900); G.crystal = null; pasangCrystal(); siagaHero(); return; }
+  if (!nenek) { C.kuat = 0; C.tenang = true; pose('p_crystal', 5); await tunggu(600); isiGear(C); C.x = null; await tunggu(900); G.crystal = null; pasangCrystal(); siagaHero(); return; }
   const N = C.nenek = { s: 'n_lari', f: 0, x: XMIN - 1 }, nx = h.x - 62 * U1, x0 = N.x; let langkah = 0;
   await gerak(Math.max(700, (nx - x0) * 260), u => { N.x = lerp(x0, nx, u); N.f = [0, 1, 2, 1][Math.floor(langkah++ / 5) % 4]; });
   N.f = 4; await dialog('Nenek Parabela', 'Kamu tidak apa-apa? Tahan sebentar, biar kutenangkan crystal ini.', { potret: 'khawatir', tombol: 'Tenangkan crystal' });
   panel('Nenek menstabilkan crystal', '<p class="umpan" id="umpan">Cahaya tongkat Nenek mengurung gejolak ungunya.</p>'); Object.assign(N, { s: 'n_murni', f: 1 });
   await gerak(1500, u => { C.murni = Math.floor(u * 11.9) % 4; C.kuat = 0.25 * (1 - u); C.gelap = 0.2 * (1 - u); });
   C.tenang = true; C.kuat = 0; C.gelap = 0; pose('p_crystal', 5); for (let i = 8; i < 12; i++) { C.murni = i; await tunggu(120); } C.murni = null; Object.assign(N, { s: 'n_lari', f: 5 });
-  if (gear) { mulaiGear(); isiGear(C); C.x = null; await tunggu(900); }
-  await dialog('Crystal tenang', gear ? 'Busur Parabola ini dulu milikku. Crystal ungu itu kini menyimpan energi kombomu.' : 'Sekarang crystal ini bisa menyimpan energi kombomu.', { potret: 'bangga', tombol: 'Pulang ke halaman' });
+  isiGear(C); C.x = null; await tunggu(900);
+  await dialog('Crystal tenang', 'Busur Parabola menyala lagi! Crystal ungu itu kini menyimpan energi kombomu.', { potret: 'bangga', tombol: 'Pulang ke halaman' });
   G.crystal = null; pasangCrystal(); siagaHero();
 }
 
-/* ---------- Gear melayang (bersama/gear), dipakai bila modulnya ada ---------- */
-let gear = null, gearTampil = false;
-if (typeof GearParabola !== 'undefined') gear = GearParabola.buat();
-function mulaiGear() { gearTampil = !!gear; }
-function isiGear(dari) { if (gear) gear.isi('ungu', G.t, { x: dari.x, y: dari.y }); }
+/* ---------- Busur Parabola (bersama/gear): selalu melayang di belakang pendekar ----------
+   Diberikan Nenek setelah latihan, masih kusam. Menyala setelah crystal ungu masuk. */
+let gear = GearParabola.buat(), gearTampil = false;
+function pasangGear(tampil, crystal = []) {   // awal tiap pertarungan; crystal dari permainan sebelumnya dilepas
+  if (gear.crystal.join() !== crystal.join()) gear = GearParabola.buat({ crystal });
+  gearTampil = tampil;
+}
+function isiGear(dari) { gear.isi('ungu', G.t, { x: dari.x, y: dari.y }); }
+async function terimaGear() {   // Busur Parabola terbang dari Nenek ke belakang pendekar
+  pasangGear(true); G.hero.hadap = 1; await tunggu(gear.datang({ x: G.nenekX, y: 1 }, G.t) + 200);
+  await dialog('Busur Parabola', 'Bawalah Busur Parabola milikku. Cahayanya sudah lama padam, tetapi ia akan selalu mengikutimu.', { potret: 'tenang', tombol: 'Terima kasih, Nek' });
+}
 function gambarGear() {   // sebelum grid, supaya angka lantai tidak tertutup; diam selama hitung cepat
-  if (gear && gearTampil) gear.gambar(g, { x: G.hero.x, y: G.hero.y, arah: G.hero.hadap }, { t: G.t, SX, SY, skala: px * 0.5, tenang: G.tenang });
+  if (gearTampil) gear.gambar(g, { x: G.hero.x, y: G.hero.y, arah: G.hero.hadap }, { t: G.t, SX, SY, skala: px * 0.5, tenang: G.tenang, batas: [0, W] });
 }
 
 /* ---------- Tutorial kombo ---------- */
@@ -90,7 +97,7 @@ const KARTU_KOMBO = () => { const K = COMBAT.kombo; return `<ul class="ringkas">
 const setKombo = n => { G.kombo = n; perbaruiKombo(); };
 async function tutorialKombo() {
   const K = COMBAT.kombo, h = G.hero;
-  siapkanHalaman(true); pasangBoneka(6); hud({ tanpaMusuh: true }); Object.assign(G, { komboAktif: true, batu: 3, gridA: 1, tahap: 'kombo', crystal: null }); h.x = 2; mulaiGear(); if (gear) isiGear({ x: h.x, y: 1 }); setKombo(0);
+  siapkanHalaman(true); pasangBoneka(6); hud({ tanpaMusuh: true }); Object.assign(G, { komboAktif: true, batu: 3, gridA: 1, tahap: 'kombo', crystal: null }); h.x = 2; pasangGear(true, ['ungu']); setKombo(0);
   G.tombolLewati = 'kombo'; segarLewati();
   await dialog('Kombo dan ULTIMATE', 'Crystal itu terisi setiap kali kamu benar. Lihat meterannya.', { potret: 'menjelaskan', tombol: 'Tunjukkan' });
   panel('Kombo mengisi crystal', KARTU_KOMBO() + nenekHtml('', 'menjelaskan')); setKombo(3);

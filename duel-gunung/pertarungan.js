@@ -59,14 +59,14 @@ function alasan(o, benar, [x, y], nama) {
 }
 /* Hawk memilih persamaan; Griffin dan Wyvern mengisi a. ingat = { mati: Set, salah: n, urut } bertahan selama soalnya sama. → persamaan yang dipilih */
 async function tanya(soal, titikAwal, ingat, { judul, ket, titik, tombol, isian = G.lawan !== 'hawk' }) {
-  ingat.salah ??= 0; const umpan = ingat.umpan || '', kelas = umpan ? 'salah' : ''; let o;
+  ingat.salah ??= 0; const umpan = ingat.umpan || '', kelas = umpan ? 'salah' : ''; let o; if (ingat.salah >= COMBAT.bantuanLangkah) batuAsal.hitung(soal[1], G.t);
   if (isian && ingat.salah < COMBAT.bantuanIsian) o = [await isiA({ judul, ket, titik, soal, tombol, umpan, kelas, benar: soal[0] }), soal[1], soal[2]];
   else {
     if (!ingat.daftar || ingat.isian !== isian) { ingat.isian = isian; ingat.mati = new Set(); ingat.daftar = acak(isian ? pilihanA(soal, titikAwal).map(a => ({ soal: [a, soal[1], soal[2]] })) : pilihanPuncak(soal, titikAwal)); }
     const D = ingat.daftar, i = await pilihan({ judul, ket: isian ? langkahA(soal, titikAwal) : ket, titik, daftar: D.map((d, k) => ({ html: rumus(d.soal), benar: samaS(d.soal, soal), mati: ingat.mati.has(k) })), tombol, umpan, kelas });
     o = D[i].soal; if (!samaS(o, soal)) ingat.mati.add(i);
   }
-  const tepat = samaS(o, soal); DATA[tepat ? 'pilihBenar' : 'pilihSalah']++; if (!tepat) ingat.salah++; return { o, tepat };
+  batuAsal.hitung(null); const tepat = samaS(o, soal); DATA[tepat ? 'pilihBenar' : 'pilihSalah']++; if (!tepat) ingat.salah++; return { o, tepat };
 }
 async function lukis(o, a, b, warna, ms = 600) { const k = { fn: puncakF(o), dari: a, ke: b, warna, u: 0 }; G.kurva.push(k); await gerak(ms, u => { k.u = u; }, halus); return k; }
 const bersih = () => { G.kurva = []; G.titik = []; G.sasaran = null; };
@@ -270,7 +270,7 @@ function siapkan(lawan, babak, hp) {
   const I = COMBAT.musuh[lawan]; if (gear.senjata !== 'katana') { gear.tukar('katana', G.t - 5000); }
   Object.assign(H, { x: mulai[0], y: mulai[1], hp, putih: 0, jejak: false, getar: false, putar: 0, arah: arahKe(mulai[0], G.medan.c + 0.01) }); Object.assign(R, { hp: babak === 1 ? I.nyawa : babak === 2 ? Math.round(I.nyawa * I.batas) : I.sisaPenutup, jejak: false, getar: false, putih: 0, hilang: false, melayang: true, x: G.medan.c + G.sisi, y: 4.4 });
   if (lawan === 'wyvern' && babak === 1) { R.x = bukitWyvern().x; R.y = bukitWyvern().y; R.melayang = false; G.opsiSerang = { p: [R.x], q: [5] }; pm('berdiri'); } else { if (lawan === 'griffin' && babak === 1) { R.x = G.medan.benda[1].x; } kepak(); }
-  G.batas = 0; hadap(); G.kamT = G.medan.c - 5.4; siagaHero(); perbaruiHp(); $('namaMusuh').textContent = I.nama; $('labelMusuh').firstChild.textContent = I.nama.split(' ').pop() + ' ';
+  G.gridT = 1; batuAsal.menyala(); G.batas = 0; hadap(); G.kamT = G.medan.c - 5.4; siagaHero(); perbaruiHp(); $('namaMusuh').textContent = I.nama; $('labelMusuh').firstChild.textContent = I.nama.split(' ').pop() + ' ';
 }
 async function babak(batas, bertahan) { G.batas = batas; for (let i = 0; R.hp > batas; i++) { await bertahan(i); if (R.hp <= batas) break; await serang({ saring: G.saring, diam: G.lawan === 'wyvern' && !R.melayang }); await tunggu(250); } }
 const BABAK = {
@@ -289,12 +289,18 @@ const BABAK = {
   ],
 };
 async function bertahanGriffin(i) { const s = bisaCakar(); if (i % 3 === 2) return wingGust(); if (s && i % 2) return talonRush(s); if (!await skyPounce()) { if (s) await talonRush(s); else await wingGust(); } }
+/* Pembuka: Origin Stone di dasar gunung bangun dan grid menyebar. Pendekar berdiri di pijakan tinggi, jadi ia tidak berlutut di batunya. */
+async function bangunkanBatu() {
+  batuAsal.tidur(); G.gridA = G.gridT = 0; teksPanel('Origin Stone', 'Batu titik (0, 0) di dasar gunung mengenalimu.'); await tunggu(300);
+  await tunggu(batuAsal.bangunkan(G.t) * 0.6); G.gridA = G.gridT = 1; await tunggu(batuAsal.sebarkan(G.t));
+}
 async function mulai(lawan, mulaiBabak = 1, ulang = false) {
   const giliran = G.sesi = (G.sesi || 0) + 1, penuh = COMBAT.pendekar.nyawa, I = COMBAT.musuh[lawan], batas = Math.round(I.nyawa * I.batas); siapkan(lawan, mulaiBabak, ulang ? Math.max(COMBAT.pendekar.nyawaUlangMin, G.hpSimpan || penuh) : penuh); G.kam = G.kamT; G.gelapT = 0; G.saring = undefined;
   try {
+    if (mulaiBabak === 1 && !ulang) await bangunkanBatu();
     for (let b = mulaiBabak; b <= BABAK[lawan].length; b++) { G.simpan = b; G.hpSimpan = H.hp; bersih(); await BABAK[lawan][b - 1](b === 1 ? batas : lawan === 'wyvern' ? I.sisaPenutup : 0); }
     if (lawan !== 'wyvern') { R.melayang = false; pm(lawan === 'hawk' ? 'kena-udara' : 'kena-udara'); const y = R.y; let dasar = pijakanDi(M(), Math.round(R.x), y) || 0; await gerak(500, u => { R.y = lerp(y, dasar + 0.4, u * u); }); R.y = dasar; pm('kalah'); debuDi(R.x, dasar, { skala: 1.4 }); goyang(200, 4); await tunggu(900); }
-    simpanMenang(lawan); layarMenang(lawan);
+    batuAsal.padamkan(G.t); simpanMenang(lawan); layarMenang(lawan);
   } catch (e) { if (!(e instanceof Tumbang)) throw e; if (giliran === G.sesi) layarKalah(); }
 }
 async function ulangi(lawan, b, dariSimpan) { isi.querySelectorAll('button').forEach(q => { q.disabled = true; }); G.gelapT = 1; await tunggu(420); mulai(lawan, b, dariSimpan); }
