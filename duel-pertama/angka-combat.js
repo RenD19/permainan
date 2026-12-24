@@ -1,0 +1,44 @@
+/* =====================================================================
+   ANGKA COMBAT · Level 1 (latihan, Goblin Archer, Goblin Petarung, Goblin Shaman)
+   ---------------------------------------------------------------------
+   Semua angka pertarungan ada di berkas ini. Ubah di sini, tidak perlu
+   menyentuh kode lain. Titik dan persamaan tiap serangan ada di soal.js.
+     damage : nyawa yang hilang
+     waktu  : detik untuk menjawab satu soal hitung cepat
+   ===================================================================== */
+'use strict';
+const COMBAT = {
+  // Pengali per tingkat: damage serangan musuh dan waktu menjawab (sama dengan Werewolf King). ?tingkat=mudah|normal|sulit
+  tingkat: {
+    mudah:  { nama: 'Mudah',  damageMusuh: 0.6, waktu: 1.5 },
+    normal: { nama: 'Normal', damageMusuh: 1,   waktu: 1 },
+    sulit:  { nama: 'Sulit',  damageMusuh: 1.3, waktu: 0.75 },
+  },
+  pendekar: { nyawa: 100, nyawaMinArcher: 1 },   // latihan: Goblin Archer tidak bisa menumbangkan pendekar
+
+  /* Musuh */
+  archer:   { lompatan: 3, panah: 5 },
+  petarung: { nyawa: 150, gelombang: 25, balasan: 8 },
+  shaman:   { nyawa: 300, faseSihir: 200, faseMurka: 80, sisaTerakhir: 10,   // sisaTerakhir: dihabisi ULTIMATE tak terkendali
+              giliranMurka: 2,   // paling sedikit dua bola di fase murka, walau siswa selalu benar
+              gelombang: 25, bolaArwah: 25, balasan: 10 },
+
+  /* Pendekar */
+  tebasanJatuh: 10,          // mendarat di kaki musuh
+  tebas: [13, 13, 14],       // tiga soal hitung cepat
+  tangkis: 20,               // bola arwah berbalik
+  ultimate: { dasar: 50, charge: [15, 15, 20] },
+
+  /* Kombo (sama di Level 1 dan Level 2) */
+  kombo: {
+    maks: 8, persamaanBenar: 2, persamaanSalah: -2, hitungBenar: 1, hitungSalah: -1,
+    // Sebelum crystal didapat: tambahan damage tiap serangan yang kena. SEMENTARA, belum diputuskan.
+    bonus: [{ mulai: 8, damage: 4 }, { mulai: 4, damage: 2 }],
+  },
+
+  waktu: { tebas: 8.8, hindar: 8.8, archer: 8.8, charge: 12 },
+  hitungCepat: { tambah: [2, 12], kali: [2, 5] },   // rentang bilangan (tanda bisa negatif)
+
+  /* Bantuan Nenek Parabela */
+  nenek: { salahNaik: 2, benarTurun: 2, mahir: 2, contohBaruSetelah: 3 },
+};

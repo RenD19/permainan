@@ -17,8 +17,15 @@ const COMBAT = {
     sulit:  { nama: 'Sulit',  damageRaja: 1.3, waktu: 0.75 },
   },
   pendekar: { nyawa: 100, nyawaUlangMin: 50 },              // nyawaUlangMin: nyawa minimal saat mulai lagi dari titik simpan
-  raja: { nyawa: 300, batasFaseCakar: 0.5 },                // fase cakar mulai saat nyawa raja tinggal bagian ini
+  raja: { nyawa: 350, nyawaFaseCakar: 200 },                // fase cakar mulai saat nyawa raja tinggal segini
   hitungCepat: { tambah: [2, 12], kali: [2, 9] },           // rentang bilangan (tanda bisa negatif)
+
+  // Kombo: jawaban benar/salah menaikkan atau menurunkan meteran (0 sampai maks). Tidak dipakai di Crimson Frenzy.
+  kombo: { maks: 8, persamaanBenar: 2, persamaanSalah: -2, hitungBenar: 1, hitungSalah: -1,
+    ultimateGagal: 4,     // isi kombo setelah ULTIMATE dengan persamaan salah
+    ulang: 4 },           // isi kombo saat mulai lagi dari titik simpan
+  // ULTIMATE saat Crescent Claw: damage = dasar + tambahan tiap soal charge yang benar (terjang, terjang balik, meteor)
+  ultimate: { dasar: 50, charge: [15, 15, 20], waktu: 12 },
 
   serangan: {
     // --- raja, fase crossbow ---
