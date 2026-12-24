@@ -253,6 +253,7 @@ async function faseMurka() {
 }
 
 /* ---------- Pertarungan ---------- */
+const cutIn = CutIn.buat('goblin-shaman', { cv, g, jam: () => G.t, tunggu });   // Soul Dive, sekali saat masuk murka
 const UCAPAN_FASE = {
   melee: ['Goblin Shaman', 'Titiknya kini bisa ada di lereng, bukan di puncak, tetapi cara menghitung a tetap sama.', 'menjelaskan'],
   sihir: ['Fase sihir', 'Sekarang lintasannya sudah terlihat, jadi baca di mana bola menyentuh lantai.', 'petunjuk'],
@@ -281,7 +282,7 @@ async function lawanShaman({ mulai = FASE_MELEE, geser = false } = {}) {
     siagaHero();
   }
   panel('Goblin Shaman murka!', '<p class="umpan" id="umpan">Ia menancapkan goloknya dan meraung. Titik simpan: kalau tumbang, kamu mulai lagi dari sini.</p>');
-  main(go, 's_murka'); await tunggu(1020); G.aura = G.t; G.tahap = FASE_MURKA; G.giliran = 0; await raung(G.soal.p); main(go, 'g_siaga'); await ucapan(FASE_MURKA);
+  main(go, 's_murka'); await tunggu(1020); G.aura = G.t; G.tahap = FASE_MURKA; G.giliran = 0; await raung(G.soal.p); main(go, 'g_siaga'); await cutIn.putar(); await ucapan(FASE_MURKA);
   await faseMurka();
   G.mode = 'cerita'; G.soal = null; await tunggu(600);
 }

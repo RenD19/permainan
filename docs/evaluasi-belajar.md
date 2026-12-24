@@ -114,6 +114,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-24 · Cut-in skill besar boss (Level 1–3)
+
+Permintaan j: skill besar boss tiap level punya cut-in. Soul Dive (Goblin Shaman), Crimson Frenzy (Werewolf King), dan Crumble (Mountain Wyvern) diputar 1,4 detik tepat sebelum aturan pertarungan berganti. Pita di belakang potret mengikuti ide kunci: lembah (a > 0), dua akar, puncak.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral. Bentuk pita hanya petunjuk visual, bukan pengajaran. | Belum diamati apakah siswa menghubungkan bentuk pita dengan persamaannya. | ⏳ |
+| Beban kognitif | Hampir nol, karena tidak ada soal di layar. | Tidak ada soal persamaan atau hitung cepat yang terbuka selama cut-in di ketiga level. | ✅ |
+| Hitung cepat | Waktu menjawab tidak berkurang. | Cut-in berjalan di antara giliran; jumlah soal tidak berubah. | ✅ |
+| Motivasi | Naik: pergantian fase terasa penting. | Belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Lemah: tidak bosan saat mengulang. Kuat: bisa melewati. | Hanya diputar sekali per pemuatan halaman, juga setelah tumbang. Ketukan memotongnya menjadi 0,2 detik. Ketukan dalam 0,25 detik pertama diabaikan. | ✅ |
+| Perangkat | Risiko tersendat di vivo Y21 dan silau di Smartboard. | Tampil utuh di 360×670, 800×360, 1366×768, 1920×1080. Satu kilat lembut, mati di mode kurangi gerakan. Gambar yang gagal termuat tidak menghentikan pertarungan. Belum di perangkat asli. | ⚠️ |
+
+**Ditemukan saat menguji:** letak tongkat dan cakar semula dihitung dari ukuran arena, sehingga terlepas dari badan di arena tinggi dan tepi potongnya terlihat di ponsel mendatar. Sekarang letaknya mengikuti potret.
+
+**Yang perlu dicek bersama siswa:** berapa yang melewati cut-in, dan apakah mereka bisa menyebut apa yang berubah di fase berikutnya.
+
 ### 2026-12-24 · Penggabungan semua revisi playthrough
 
 Hutan goblin dan jebakan, bar nyawa, nama crystal, ULTIMATE tiga pukulan, dan boss Goblin Shaman baru dikerjakan terpisah lalu disatukan. Yang dinilai di sini hanya akibat penyatuannya; tiap revisi punya entri sendiri di bawah.

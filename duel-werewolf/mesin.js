@@ -184,9 +184,12 @@ function gambar() {
   if (G.retak != null) { const z = Math.max(1, KC * 0.7); g.save(); g.translate(WR - 40 * z - 6, 40 * z + 6); g.scale(z, z); g.fillStyle = 'rgba(14,22,26,.92)'; g.strokeStyle = '#96283a'; g.lineWidth = 2; g.fillRect(-38, -38, 76, 78); g.strokeRect(-38, -38, 76, 78); g.drawImage(ST.effz.img, (4 + G.retak) * 96, 0, 96, 85, -48, -56, 96, 85); g.font = '700 15px "Atkinson Hyperlegible", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffe14a'; g.fillText(`${G.retak}/${COMBAT.retakanKristal}`, 0, 29); g.restore(); }
   if (G.judul) { const u = Math.min(1, (G.t - G.judul.t0) / 160, (G.judul.sampai - G.t) / 200); g.save(); g.globalAlpha = Math.max(0, u); label(G.judul.teks, WR / 2, 18 * Math.max(1, KC), '#96283a', 19); g.restore(); }
   gambarKilat(); g.restore();
+  if (cutIn) cutIn.gambar();
   if (G.gelap > 0.01) { g.fillStyle = `rgba(12,8,20,${G.gelap})`; g.fillRect(0, 0, WR, HR); }
 }
 function gambarFx(e) { const i = Math.floor((G.t - e.t0) / e.d); if (e.gambar) return e.gambar((G.t - e.t0) / e.d); if (i < e.f.length) tempel(e.s, e.f[i], e.x + (e.vx || 0) * (G.t - e.t0) / 1000, e.y, e); }
+
+const cutIn = typeof CutIn === 'undefined' ? null : CutIn.buat('werewolf-king', { cv, g, jam: () => G.t, tunggu });   // Crimson Frenzy; Co-op dan Time Attack tidak memuatnya
 
 /* ---------- Jam ---------- */
 const dekati = (a, b, dt, tau) => b + (a - b) * Math.exp(-dt / tau);
