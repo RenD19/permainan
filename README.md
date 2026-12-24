@@ -15,6 +15,8 @@ Level 1, 2, dan 3 versi lama (`serangan-goblin/`) tidak lagi ditampilkan di lobb
 
 Permainan bersama satu perangkat: `multiplayer-werewolf/co-op.html` (kerja sama) dan `multiplayer-werewolf/time-attack.html` (berlomba), keduanya melawan Werewolf King.
 
+Mini game mandiri: `puzzle-parabola/index.html` (Parabola Puzzle, kenai semua sasaran dalam 1–3 lompatan). Dibuka dari menu Mini Games.
+
 ## Evaluasi belajar
 
 Sebelum dan sesudah setiap perubahan game, ikuti `docs/evaluasi-belajar.md`: briefing prediksi efek terhadap siswa sebelum mulai, lalu catat apakah prediksinya terbukti.
@@ -38,6 +40,10 @@ Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-c
 ## Gear dan Weapon Swap
 
 `bersama/gear/` berisi gear legendaris yang melayang di dekat pendekar (penyimpan crystal dan senjata) dan animasi ganti senjata katana ↔ crossbow, dipakai bersama semua level. Cara memasangnya ada di `bersama/gear/README.md`, dan `bersama/gear/index.html` adalah halaman cobanya.
+
+## Origin Stone
+
+`bersama/origin-stone/` berisi batu titik (0, 0) yang dipakai semua pertarungan baru: grid menyebar darinya, batu berdenyut saat pendekar melewati 0, dan langkah dihitung dari sana sebagai bantuan. Cara memasangnya ada di `bersama/origin-stone/README.md`.
 
 ## Kemajuan
 

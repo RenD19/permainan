@@ -67,6 +67,7 @@ function halamanDepan() {   // panah Goblin Archer (dan garis tarikannya)
 function siapkanHalaman(senjata = true) {
   siapkanLawan();
   Object.assign(G, { tempat: 'halaman', nenekX: 8.95, nenekPose: 0, rak: null, sasaran: null, gridA: 0, gridR: 99, batu: 0, tahap: null, komboAktif: false });
+  pasangGear(senjata);   // saat latihan pendekar belum menerima Busur Parabola
   G.tangan = !senjata; G.animDiam = senjata ? 'diam' : 'p_santai'; siagaHero(); if (!senjata) main(G.hero, 'p_santai'); latar = null;
 }
 function pasangBoneka(x) { G.musuh = 'boneka'; Object.assign(G.gob, { x, y: 0, tampil: true, alpha: 1, hadap: 1, paksa: null, dorong: 0 }); main(G.gob, 'g_siaga'); }

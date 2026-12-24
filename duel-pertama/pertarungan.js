@@ -304,5 +304,6 @@ async function lawanPetarung({ geser = false } = {}) {
 function siapkanLawan() {   // awal tiap pertarungan
   Object.assign(G, { kombo: 0, salah: [], pilih: -1, soal: null, jejak: null, jejakLama: null, gelombang: [], panah: [], efek: [], angka: [], ult: null, impact: null, bola: null, tebakan: null, tebakanLama: null, aura: null, riak: null, tele: null, rapal: null, kilat: null, dahanT: null, penutup: false, komboAktif: true, labelAkar: false, angkaBesar: false, bantu: { ekstra: 0, salah: 0, benar: 0 } });
   latar = null; G.animJalan = 'jalan'; G.animDiam = 'diam'; siagaHero(); G.gob.paksa = null; G.gob.alpha = 1; G.gob.dorong = 0;
+  if (typeof pasangGear === 'function') pasangGear(true);
   hud(); perbaruiHp(); perbaruiKombo();
 }

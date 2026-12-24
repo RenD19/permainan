@@ -42,7 +42,6 @@ const STRIP = {
   terhempas: { src: 'terhempas', w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [90, 90, 90, 90, 150, 130] },
   mundur:    { src: 'dash-mundur', w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [80, 60, 200, 170] },
   bangun:    { src: 'bangunkan-batu', w: 192, h: 120, ax: 80, ay: 114, k: 0.5, d: [220, 240, 260, 700, 260, 220] },
-  batu:      { src: 'batu-lantai', w: 64, h: 64, ax: 32, ay: 24, k: 0.5, d: [700, 700], ulang: true },   // 0 redup, 1–2 tenang, 3 denyut, 4–5 bangun, 6–7 goyah
   gkejut:    { src: 'shockwave', w: 96, h: 85, ax: 48, ay: 70, k: 0.5, d: Array(12).fill(70) },          // 0–1 lahir, 4–7 merambat, 8–9 pudar, 10–11 percikan pedang
 };
 const TELEGRAF_LEPAS = 830;   // ms: frame tebasan goblin (indeks 10) → gelombang lepas
@@ -344,10 +343,16 @@ function grid() {
   for (let y = 1; y <= y1; y++) tulis(String(y), SX(0) - sk * 0.08, SY(y));
   g.restore();
 }
-function gambarBatu() {   // Origin Stone tertanam di lantai: 0 belum ada, 1 redup, 2 bangun, 3 menyala
+/* Origin Stone (bersama/origin-stone). G.batu: 0 belum ada, 1 redup, 2 bangun, 3 menyala. */
+const batuAsal = OriginStone.buat(); let batuLalu = 0;
+function gambarBatu() {
+  if (G.batu !== batuLalu) {
+    if (G.batu === 2) { batuAsal.bangunkan(G.t); batuAsal.denyut(G.t); } else if (G.batu === 3) { if (batuLalu !== 2) batuAsal.menyala(); } else batuAsal.tidur();
+    batuLalu = G.batu;
+  }
   if (!G.batu) return;
-  const f = G.batu === 1 ? 0 : G.batu === 2 ? 4 + Math.floor(G.t / 160) % 2 : 1 + Math.floor(G.t / 700) % 2;
-  sprite({ x: G.batuX || 0, y: 0 }, 'batu', f, 1);
+  if (G.batu === 3 && !G.geser) batuAsal.lewati(G.hero.x, G.t);
+  batuAsal.gambar(g, { t: G.t, SX, SY, skala: px * 0.5, x: G.batuX });
 }
 function titik(s) {
   g.save(); g.font = `700 ${Math.round(Math.max(12 * DPR, sk * 0.3))}px "Atkinson Hyperlegible", system-ui, sans-serif`; g.textBaseline = 'bottom';

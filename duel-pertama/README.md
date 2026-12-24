@@ -42,4 +42,4 @@ Satu pola di `TAHAP` = jarak akar `D`, nilai `a`, dan titik `t: [jarak dari p, y
 
 ## Sprite
 
-Strip mendatar di `sprite/`, menghadap kanan untuk pendekar dan kiri untuk musuh serta Nenek; ukuran, jangkar, dan durasi ada di tabel `STRIP` tiap berkas (`k: 0.5` = piksel rinci). Gear melayang dimuat dari `../bersama/gear/`.
+Strip mendatar di `sprite/`, menghadap kanan untuk pendekar dan kiri untuk musuh serta Nenek; ukuran, jangkar, dan durasi ada di tabel `STRIP` tiap berkas (`k: 0.5` = piksel rinci). Busur Parabola dimuat dari `../bersama/gear/`: diberikan Nenek setelah latihan dalam keadaan kusam, selalu di belakang pendekar, dan menyala setelah crystal didapat (`pasangGear`, `terimaGear` di `crystal.js`). Origin Stone dimuat dari `../bersama/origin-stone/`.

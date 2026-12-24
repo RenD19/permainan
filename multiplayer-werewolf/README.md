@@ -40,3 +40,7 @@ Nyawa habis berarti berlutut, dan satu persamaan benar membangkitkan lagi. Bila 
 - `lomba.js` mengganti beberapa fungsi `mesin.js` dan `pertarungan.js`, dan `co-op.js` mengganti fungsi `mesin.js`. Bila fungsi di sana berganti nama, periksa folder ini juga.
 
 `?robot=1` membuka pegangan uji (`__c`, `__l`) dan mematikan jam sendiri. Contoh: `co-op.html?robot=1&jumlah=4&fase=cakar&tingkat=sulit`.
+
+## Origin Stone dan Busur Parabola
+
+Keduanya dari `../bersama/`. Di Co-op tiap pendekar punya gear sendiri yang diam selama pemiliknya menghitung cepat, dan batu ikut disembunyikan di Mirror Volley bila (0, 0) ada di antara kedua sisi. Di Time Attack tidak ada pembuka dan hitungan langkah, supaya waktunya adil.

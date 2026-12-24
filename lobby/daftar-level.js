@@ -50,7 +50,8 @@
     MODE: [
       { grup: "Mandiri", isi: [
         { id: "replay", nama: "Replay", ket: "Ulangi musuh pilihan" },
-        { id: "jejak", nama: "Jejak Parabola", ket: "Latihan lintasan", tautan: "jejak-parabola/index.html" }] },
+        { id: "jejak", nama: "Jejak Parabola", ket: "Latihan lintasan", tautan: "jejak-parabola/index.html" },
+        { id: "puzzle", nama: "Parabola Puzzle", ket: "Kenai semua sasaran", tautan: "puzzle-parabola/index.html" }] },
       { grup: "Bersama", isi: [
         { id: "coop", nama: "Co-op", ket: "2–4 pemain lawan Werewolf King", tautan: "multiplayer-werewolf/co-op.html?kembali=" + encodeURIComponent("../index.html?menu=mini"), cek: true },
         { id: "time", nama: "Time Attack", ket: "Berlomba melawan Werewolf King", tautan: "multiplayer-werewolf/time-attack.html?kembali=" + encodeURIComponent("../index.html?menu=mini"), cek: true }] }
