@@ -10,8 +10,8 @@ for (const [k, s] of Object.entries({
 })) { if (k !== 'charge') s.src = DP + (k === 'meteor' ? 'ult-meteor' : k.replace('aura', 'aura-')); s.kunci = k; s.img = gambarBaru(s.src); ST[k] = s; }
 
 /* ---------- Meteran: digambar di atas kepala pendekar (gambarBar di mesin.js) ---------- */
-const KB = COMBAT.kombo, komboAktif = () => G.fase !== 'frenzy', komboPenuh = () => komboAktif() && G.kombo >= KB.maks;
-function aturKombo(n) { const lama = G.kombo; G.kombo = Math.min(KB.maks, Math.max(0, n)); if (G.kombo === KB.maks && lama < KB.maks) banner('ULTIMATE siap: Crescent Claw', 2000); }
+const KB = COMBAT.kombo, komboAktif = () => G.fase !== 'frenzy', komboPenuh = () => komboAktif() && G.kombo >= KB.maks, melawanKawanan = () => G.fase in COMBAT.kawanan;
+function aturKombo(n) { const lama = G.kombo; G.kombo = Math.min(melawanKawanan() ? KB.kawanan : KB.maks, Math.max(0, n)); if (G.kombo === KB.maks && lama < KB.maks) banner('ULTIMATE siap: Crescent Claw', 2000); }
 function tambahKombo(beda) { if (komboAktif()) aturKombo(G.kombo + beda); }
 
 /* ---------- Soal charge, dari dua akar persamaan pilihan siswa ---------- */
@@ -39,8 +39,8 @@ function sayatan(x, y, miring) {   // bekas tebasan putih-emas yang meruncing la
     for (const [w, c] of [[8, '#462814'], [6, EMAS[1]], [3, '#fffffa']]) { g.fillStyle = c; g.beginPath(); g.moveTo(-L * (1 - s), 0); g.quadraticCurveTo(0, -w, L * (2 * a - 1) * (1 - s), 0); g.quadraticCurveTo(0, w * 0.5, -L * (1 - s), 0); g.fill(); } g.restore();
   } });
 }
-function garisSumbu(x) {   // sumbu simetri yang baru dihitung siswa
-  return lapis(() => { g.save(); g.setLineDash([6, 5]); for (const [w, c] of [[4, 'rgba(20,16,30,.7)'], [2, '#7fd0ff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(SX(x), SY(0)); g.lineTo(SX(x), SY(5.4)); g.stroke(); } g.restore(); label(`x = ${fmt(x)}`, SX(x), SY(5.4), '#7fd0ff', 13); }, true);
+function garisSumbu(x, atas = 5.4) {   // sumbu simetri yang baru dihitung siswa
+  return lapis(() => { g.save(); g.setLineDash([6, 5]); for (const [w, c] of [[4, 'rgba(20,16,30,.7)'], [2, '#7fd0ff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(SX(x), SY(0)); g.lineTo(SX(x), SY(atas)); g.stroke(); } g.restore(); label(`x = ${fmt(x)}`, SX(x), SY(atas), '#7fd0ff', 13); }, true);
 }
 
 /* ---------- Charge ---------- */
