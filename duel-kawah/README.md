@@ -14,7 +14,7 @@ Gambar disusun dalam kotak: Y = AX² + BX + C. Bila 1 kotak = `sx` satuan mendat
 
 ## Level kecil dan kunci
 
-4-1 Gema Shaman, 4-2 Gema Werewolf, 4-3 Gema Wyvern, 4-4 Ren (tiga fase). Bagian terbuka setelah bagian sebelumnya tamat. Yang sudah tamat bisa diulang. Tombol "Buka semua" hanya untuk meninjau dan tidak boleh ikut ke game.
+4-1 Gema Shaman, 4-2 Gema Werewolf, 4-3 Gema Wyvern, 4-4 Ren (tiga fase + Skyfall). Bagian terbuka setelah bagian sebelumnya tamat. Yang sudah tamat bisa diulang. Tombol "Buka semua" hanya untuk meninjau dan tidak boleh ikut ke game.
 
 ## Serangan berjalan terus
 
@@ -29,6 +29,10 @@ Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = 
 ## Fase kebal
 
 Awal fase berserk. Ren tidak kehilangan nyawa dan pendekar hanya berpindah pijakan, tiga kali (`KEBAL` di `data-kawah.js`, paling banyak 3 karena pijakannya empat). Sebelum tiap lompatan Ren menaik-turunkan pijakan yang masih utuh, lalu Dragon Breath menghancurkan pijakan yang ditinggalkan. Lompatan ditentukan tiga titik: pijakan asal, celah api, dan pijakan tujuan. Jawaban salah = jatuh ke lava, kehilangan `lava` nyawa (`angka-combat.js`), lalu muncul di pijakan tujuan. Fase ini dilewati saat mengulang setelah tumbang. Bila semua lompatan tepat, `imbalanKebal` crystal ULTIMATE langsung terisi, jadi soal ULTIMATE berkurang sebanyak itu; isinya tetap ada setelah tumbang.
+
+## Skyfall
+
+Death throes Ren, fase keempat level 4-4, dibuka setelah fase berserk. Ren diselamatkan, bukan dibunuh. Tiga serangan (`selam`, `akar`, `puncak`) masing-masing mengembalikan satu crystal; soal terakhir (`tolong`) meminta siswa mencari tempat Ren jatuh lalu melompat ke sana, tanpa damage dan tanpa waktu, dengan petunjuk dari Ren. Tumbang = mengulang tanpa pembuka, crystal yang sudah direbut tetap ada. Gambar Ren jatuh dan Ren manusia masih pengganti (`gambarAdegan` di `index.html`).
 
 ## Berkas
 

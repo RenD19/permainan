@@ -56,6 +56,9 @@ const SoalKawah = (() => {
     /* Serangan terakhir mengenai titik asal, jadi c = 0 di semua pilihan. */
     akhir(r) { const s = ambil(r, [1, -1]), d = 2, q = antara(r, 2, 5);
       return { t: K.dariPuncak(s * d, q, 0, 0), wajib: [[2 * s * d, 0], [s * d, q], [0, 0]], pijak: [2 * s * d, 0], tinggi: q, nol: true, tengah: true, jangka: [2 * s * d, -s], rt: [2 * s * d, 0] }; },
+    /* Ren jatuh dari puncak p ke l. Siswa mencari akar yang searah dengan jatuhnya, lalu melompat ke sana. l tidak disebut di soal. */
+    tolong(r, n, x) { const s = ambil(r, [1, -1]), x0 = x ?? ambil(r, GANJIL), l = x0 + s * 2 * antara(r, 1, 2), e = ambil(r, [2, 4]), p = l + (l > 0 ? -e : e), h = antara(r, 4, 5), q = antara(r, 2, 4);
+      return { q: K.dariPuncak(p, h, l, 0), t: K.dariPuncak((x0 + l) / 2, q, x0, 0), wajib: [[x0, 0], [l, 0], [(x0 + l) / 2, q]], pijak: [x0, 0], darat: [l, 0], tinggi: q, lawan: [p, h], arah: Math.sign(l - p), jangka: [x0, l, p], rs: [p, l], rt: [x0, l] }; },
   };
   /* Gambar yang sama dari sisi seberang: dipakai bila pendekar sudah mendarat di ujung yang lain. */
   const seberang = g => { if (g.crystal) return g; const m = ([x, y]) => [2 * g.p - x, y]; return { ...g, wajib: g.wajib.map(m), pijak: g.darat, darat: g.pijak, lawan: m(g.lawan), jangka: g.jangka.map(x => 2 * g.p - x), rs: g.rs.map(x => 2 * g.p - x), rt: [...g.rt].reverse() }; };

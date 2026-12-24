@@ -7,7 +7,7 @@ const LEVEL_KECIL = [
   { id: 'shaman', kode: '4-1', nama: 'Gema Shaman', belajar: 'Membaca dua akar', bagian: ['shaman'] },
   { id: 'raja', kode: '4-2', nama: 'Gema Werewolf', belajar: 'Membaca tempat jatuh', bagian: ['raja'] },
   { id: 'wyvern', kode: '4-3', nama: 'Gema Wyvern', belajar: 'Membaca titik puncak', bagian: ['wyvern'] },
-  { id: 'ren', kode: '4-4', nama: 'Ren', belajar: 'Titik asal yang berubah', bagian: ['ksatria', 'naga', 'berserk'] },
+  { id: 'ren', kode: '4-4', nama: 'Ren', belajar: 'Titik asal yang berubah', bagian: ['ksatria', 'naga', 'berserk', 'skyfall'] },
 ];
 /* CHECKPOINT: satu entri per bagian. Serangan berjalan terus sampai nyawa lawan habis; jawaban salah tidak diulang.
    pembuka: serangan yang dimainkan sekali, berurutan. babak: siklus serangan yang berputar selama nyawa lawan di atas `sampai` (bagian dari nyawa penuh).
@@ -18,6 +18,7 @@ const LEVEL_KECIL = [
    naik = tinggi sumbu x di atas pijakan, dalam kotak. susulan = serangan balik lawan yang dihindari dengan hitung cepat. */
 const KUNCI = { sx: [1], sy: [4], maks: [8, 80, 200] };   // skala Ren wujud naga tidak berubah
 const KEBAL = 3;   // jumlah lompatan saat Ren kebal; paling banyak 3 karena pijakannya empat dan tiap lompatan menghancurkan satu
+const LANGIT = { sx: [1], sy: [4], maks: [8, 48, 100] };
 const AWAL = { sx: [1], sy: [1, 2, 3, 4], maks: [5, 40, 100] };
 const CHECKPOINT = [
   /* Boss Level 1: bola arwah dan teleport, lalu terbang dan melempar bola selam (a > 0). */
@@ -38,5 +39,8 @@ const CHECKPOINT = [
     babak: [{ sampai: 0, siklus: [{ jurus: 'Dragon Rush', jenis: 'terjang', naik: 3, ...KUNCI }, { jurus: 'Dragon Rush', jenis: 'tembak', naik: 3, ...KUNCI }, { jurus: 'Dragon Rush', jenis: ['terjang', 'tembak'], naik: 3, ...KUNCI }] }] },
   { id: 'berserk', nama: 'Naga berserk', susulan: 'Hindari semburan api', pembuka: [...Array(KEBAL).fill({ jurus: 'Dragon Breath', jenis: 'lompat', kebal: true, naik: 1, ...KUNCI }), { jurus: 'Origin Drift', jenis: 'geser', naik: 1, ...KUNCI }],
     babak: [{ sampai: 0, siklus: [{ jurus: 'Retakan di sayap', jenis: 'retak', naik: 1, ...KUNCI }, { jurus: 'Origin Drift', jenis: 'geser', naik: 1, ...KUNCI }] }], penutup: { jurus: 'Serangan terakhir', jenis: 'akhir', naik: 1, ...KUNCI } },
+  /* Death throes. Tiap babak merebut satu crystal (sampai = bagian crystal yang belum direbut); penutup = menghitung tempat Ren jatuh. */
+  { id: 'skyfall', nama: 'Skyfall', pembuka: [], babak: [{ sampai: 2 / 3, siklus: [{ jurus: 'Rebut Curve Crystal', jenis: 'selam', ...LANGIT }] }, { sampai: 1 / 3, siklus: [{ jurus: 'Rebut Root Crystal', jenis: 'akar', ...LANGIT }] }, { sampai: 0, siklus: [{ jurus: 'Rebut Vertex Crystal', jenis: 'puncak', ...LANGIT }] }],
+    penutup: { jurus: 'Ren jatuh', jenis: 'tolong', ...LANGIT } },
 ];
 if (typeof module !== 'undefined') module.exports = { SKALA_Y, LEVEL_KECIL, CHECKPOINT }; else window.DATA_KAWAH = { SKALA_Y, LEVEL_KECIL, CHECKPOINT };

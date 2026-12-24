@@ -1052,6 +1052,21 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 **Revisi 2 (j):** jeda charge → dash dipersingkat lagi: soal charge terakhir benar 350 ms (sebelumnya 900 + 250), frame dash 0–1 (kuda-kuda) dilewati karena pose charge sudah menjadi ancang-ancang. Diuji pola 111, 100, 011 tanpa error.
 **Pelajaran untuk kerangka:** aturan hadiah beruntun ("salah → 0") perlu dihitung dari sisi peluang siswa lemah mencapainya, dan HP musuh harus disetel ulang setiap kali sumber kerusakan baru ditambahkan.
 
+### 2026-12-24 · Level 4: Skyfall, death throes Ren
+
+Keputusan j: Ren diselamatkan. Fase keempat level 4-4: rebut tiga crystal, lalu hitung tempat Ren jatuh dan lompat ke sana.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Naik: akar dipakai sebagai tempat jatuh, dan siswa memilih akar yang searah dengan gerak jatuhnya. | Mesin soal menjamin kedua lintasan bertemu di akar yang sama; pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Tinggi di soal terakhir (dua langkah), jadi tanpa waktu, hitung cepat, dan damage. | Soal, petunjuk, dan pilihan terlihat bersamaan di 360 px. | ⏳ |
+| QTE / hitung cepat | Tidak ada di fase ini. | Sesuai rancangan. | ✅ |
+| Motivasi | Naik: persamaan dipakai untuk menolong. | Belum diamati. Gambar Ren jatuh dan Ren manusia masih pengganti. | ⏳ |
+| Siswa lemah vs kuat | Petunjuk Ren tiga tingkat menolong siswa lemah; tiga soal crystal mungkin singkat bagi siswa kuat. | Simulasi tingkat Normal: penebak lolos 62%, jauh di atas fase lain (8–32%), karena hanya perlu tiga balasan tepat. | ⚠️ |
+| Perangkat | Muat di ponsel dan layar lebar. | Diuji headless 360 dan 1180 px, jawaban benar dan salah, tanpa galat. Belum di vivo Y21 dan Smartboard. | ⏳ |
+
+**Cara mengukur:** jumlah pilihan salah di soal terakhir; minta siswa menjelaskan mengapa Ren jatuh di titik itu.
+
 ## Pelajaran yang sudah terkumpul
 
 - Benda patokan (batu titik asal, bayangan, tokoh) juga informasi: bila angka lantai disembunyikan, sembunyikan patokannya. *(Origin Stone di Mirror Volley)*

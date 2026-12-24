@@ -36,6 +36,7 @@ const COMBAT = {
     ksatria: { musuh: 'ren',    mulai: 1,   sampai: 0.7, salah: 14, balas: 5 },
     naga:    { musuh: 'ren',    mulai: 0.7, sampai: 0.3, salah: 14, balas: 5 },
     berserk: { musuh: 'ren',    mulai: 0.3, sampai: 0,   salah: 14, balas: 5, lava: 10 },   // lava: jatuh ke lava saat Ren kebal
+    skyfall: { musuh: 'ren',    mulai: 0,   sampai: 0,   salah: 10, balas: 0, crystal: 3 },   // crystal: jumlah yang direbut; soal terakhir tanpa damage
   },
 
   /* Senjata menurut jenis soal. saat: hitung cepat milik pendekar, sebelum (hindar) atau sesudah persamaannya tepat. Sesudah itu lawan
@@ -52,6 +53,7 @@ const COMBAT = {
     lompat:  { pakai: 'katana' },   // fase kebal: hanya melompat, tanpa hitung cepat dan tanpa damage ke Ren
     geser:   { pakai: 'katana',   saat: 'tebas' },
     retak:   { pakai: 'staff',    saat: 'charge' },
+    tolong:  { pakai: 'katana' },   // soal terakhir Skyfall
     akhir:   { pakai: 'ultimate', saat: 'ultimate', hitung: 3 },   // tiga crystal, satu soal per crystal
   },
   imbalanKebal: 1,   // crystal ULTIMATE yang langsung terisi bila semua lompatan saat Ren kebal tepat; tiap crystal terisi = satu soal ULTIMATE berkurang
