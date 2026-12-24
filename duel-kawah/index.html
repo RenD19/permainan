@@ -23,6 +23,9 @@ canvas { display: block; width: 100%; aspect-ratio: 562 / 432; border: 3px solid
 .soal { display: grid; gap: 8px; }
 .soal p { margin: 0; } .serang { font: 700 21px/1.2 var(--isi); } .serang b { color: #ff9c8c; white-space: nowrap; }
 .pilih { display: grid; gap: 7px; } .pilih button { text-align: left; font-size: 19px; min-height: 48px; }
+/* Kunci untuk peninjau (hanya mode tinjau): jawaban benar diberi garis teal dan tanda centang. */
+#kunci { justify-self: start; min-height: 44px; padding: 4px 12px; font-size: 15px; } #kunci[aria-pressed="true"] { border-color: var(--teal); }
+.kunci .pilih .tepat:not(.bukan) { outline: 3px solid var(--teal); outline-offset: -3px; } .kunci .pilih .tepat { position: relative; } .kunci .pilih .tepat::after { content: "✓"; position: absolute; top: 3px; right: 7px; font-size: 14px; line-height: 1; color: var(--teal); }
 .pilih .ya { border-color: var(--emas); background: #55331c; } .pilih .bukan { opacity: .55; text-decoration: line-through; }
 #umpan { min-height: 3em; color: var(--redup); } .aksi { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .v { font: italic 700 1.06em/0 "STIX Two Text", "Noto Serif", Georgia, "Times New Roman", serif; }
@@ -94,6 +97,7 @@ body:not(.tinjau) .soal { max-height: 100%; overflow-y: auto; }
       <p class="serang" id="serang"></p><p id="tugas"></p>
       <div class="nenek" id="nenek" hidden><img src="sprite/nenek.png" alt="Nenek Parabela"><p id="kata"></p></div>
       <div class="waktu" id="waktu" hidden><i></i></div>
+      <button id="kunci" hidden></button>
       <div class="pilih" id="pilih"></div>
       <p id="umpan" aria-live="polite"></p>
       <div class="aksi"><button id="baru">Ulangi bagian</button><button id="lanjut">Soal berikutnya</button></div>
@@ -232,7 +236,7 @@ body:not(.tinjau) .soal { max-height: 100%; overflow-y: auto; }
     if (G.mode === 'cerita') { const [siapa, teks] = G.dialog || ['', '']; $('serang').textContent = siapa; $('tugas').textContent = teks; $('tugas').hidden = false; $('nenek').hidden = $('waktu').hidden = $('rinci').hidden = true; $('pilih').innerHTML = ''; $('umpan').textContent = ''; $('lanjut').textContent = 'Lanjut'; $('lanjut').disabled = !G.dialog; return gambar(); }
     $('serang').innerHTML = o.serangan ? `${KEPALA[o.jenis] || o.jurus} <b>${mat(Skala.tulis(o.serangan))}</b>` : o.jurus + (o.kebal ? ` ${o.hancur.length + 1} dari ${cp().pembuka.filter(q => q.kebal).length}` : ''); $('tugas').innerHTML = mat((cp().id === 'skyfall' && TUGAS_LANGIT[o.jenis] || TUGAS[o.jenis])(o)); $('tugas').hidden = G.mode === 'hitung' || G.mode === 'pandu';
     const kecil = G.mode === 'pandu' || G.mode === 'hitung' ? G.tanya : null; $('nenek').hidden = G.mode !== 'pandu'; $('kata').innerHTML = G.mode === 'pandu' ? mat(kecil.tanya) : ''; $('waktu').hidden = G.mode !== 'hitung'; if (G.mode === 'hitung') $('serang').textContent = `${G.namaHitung}: ${kecil.tanya}`;
-    $('pilih').innerHTML = kecil ? kecil.pilihan.map((t, i) => `<button data-i="${i}" class="${G.coretKecil.has(i) ? 'bukan' : ''}" ${G.coretKecil.has(i) ? 'disabled' : ''}>${mat(t)}</button>`).join('') : o.pilihan.map((p, i) => `<button data-i="${i}" class="${G.coret.has(i) ? 'bukan' : G.selesai && !p.salah.length ? 'ya' : ''}" ${G.coret.has(i) || G.mode !== 'pilih' ? 'disabled' : ''}>${mat(Skala.tulis(p.k))}</button>`).join('');
+    $('pilih').innerHTML = kecil ? kecil.pilihan.map((t, i) => `<button data-i="${i}" class="${G.coretKecil.has(i) ? 'bukan' : ''}${TINJAU && i === kecil.benar ? ' tepat' : ''}" ${G.coretKecil.has(i) ? 'disabled' : ''}>${mat(t)}</button>`).join('') : o.pilihan.map((p, i) => `<button data-i="${i}" class="${G.coret.has(i) ? 'bukan' : G.selesai && !p.salah.length ? 'ya' : ''}${TINJAU && !p.salah.length ? ' tepat' : ''}" ${G.coret.has(i) || G.mode !== 'pilih' ? 'disabled' : ''}>${mat(Skala.tulis(p.k))}</button>`).join('');
     const n = B.indexOf(G.cp); $('lanjut').textContent = G.mode === 'tumbang' ? 'Coba lagi' : G.mode !== 'menang' ? 'Lanjut' : n + 1 < B.length ? `Fase ${n + 2}` : 'Selesai'; $('lanjut').disabled = !['salah', 'tumbang', 'menang'].includes(G.mode);
     $('rinci').hidden = o.naik > 0 || cp().id === 'skyfall'; if (!o.naik) {
     const sx = [...new Set([1, 2, 3, 5, 10, o.sx])].sort((a, b) => a - b), L = [o.gambar.q, o.gambar.t]; $('tabel').innerHTML = sx.map(x => { const y = Skala.syTerkecil(L, x); return `<tr class="${x === o.sx ? 'kini' : ''}"><td>${x}</td><td>${y}${x === o.sx && y !== o.sy ? ` (dipakai ${o.sy})` : ''}</td><td>${Skala.tulis(x === o.sx ? o.balasan : Skala.terapkan(o.gambar.t, x, y))}</td></tr>`; }).join(''); }
@@ -316,6 +320,10 @@ body:not(.tinjau) .soal { max-height: 100%; overflow-y: auto; }
   function baru(ulang = false) { henti(); if (!ulang) G.isi = 0; G.crystal = G.isi; G.tepatKebal = G.petunjuk = 0; G.adegan = ''; { const T = simpan.baca(); G.belajar = cp().id === 'shaman' && !ulang && !G.sudahBelajar && (TINJAU || !T.belajar && !T.shaman); } G.sapu = 0; G.ren = G.dialog = null; G.sesi++; const b = angkaBagian(); G.nyawa = COMBAT.pendekar.nyawa; G.lawan = Math.round(musuh().nyawa * b.mulai); G.runtun = G.keliru = G.urutHitung = G.urutSusulan = 0; G.gerak = false; G.pandu = tumbangKe() >= COMBAT.nenek.tumbang; G.o = null; G.rangkai = SoalKawah.rangkaian(cp(), Math.random, ulang); gema.mulai(cp().id); if (gema.aktif() && !tenang && !putaran) putaran = requestAnimationFrame(putar); main(async () => { if (cp().id === 'skyfall' && !ulang) await pembukaLangit(); await berikutnya(false); }); }
   /* Satu urutan untuk semua bagian: bagian terbuka bila bagian sebelumnya tamat. */
   const TINJAU = new URLSearchParams(location.search).get('tinjau') === '1' || document.documentElement.dataset.tinjau === '1'; document.body.classList.toggle('tinjau', TINJAU);
+  /* Kunci jawaban untuk peninjau: tombol di atas pilihan atau ?tinjau=1&kunci=1. Pilihannya diingat; di game tidak ada. */
+  const pasangKunci = nyala => { document.body.classList.toggle('kunci', nyala); $('kunci').textContent = `Jawaban benar: ${nyala ? 'tampil' : 'disembunyikan'}`; $('kunci').setAttribute('aria-pressed', nyala); };
+  $('kunci').hidden = !TINJAU;
+  if (TINJAU) { pasangKunci(!!simpan.baca().kunci || new URLSearchParams(location.search).get('kunci') === '1'); $('kunci').onclick = () => { const nyala = !document.body.classList.contains('kunci'); simpan.tulis({ ...simpan.baca(), kunci: nyala ? 1 : 0 }); pasangKunci(nyala); }; }
   const terbuka = c => { const U = D.LEVEL_KECIL.flatMap((_, i) => bagian(i)), n = U.indexOf(c), T = simpan.baca(); return Kemajuan.pratinjau || TINJAU && !!T.semua || n < 1 || !!T[D.CHECKPOINT[U[n - 1]].id] || !!T[D.CHECKPOINT[c].id]; };
   function menu() {
     henti(); G.sesi++; $('tingkat').innerHTML = Object.entries(COMBAT.tingkat).map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === G.tingkat}">${t.nama}</button>`).join('');
