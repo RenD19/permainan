@@ -121,7 +121,7 @@ Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset ·
 
 ### 2026-12-25 · Level 2: fase crossbow lebih adil dan pengecoh raja tidak berpola
 
-Hasil evaluasi Level 2, dipilih j: tahap 1 dan 2 bersama. Angka dari main otomatis kode asli, 7 profil siswa. "Lemah" = 40% persamaan dan 45% hitungan benar.
+Hasil evaluasi Level 2, dipilih j: tahap 1 dan 2 bersama. Angka dari main otomatis kode asli, 6 profil siswa sebelum dan sesudah. "Lemah" = 40% persamaan dan 45% hitungan benar.
 
 | Dimensi | Prediksi | Hasil | Status |
 |---|---|---|---|
