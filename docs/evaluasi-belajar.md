@@ -118,6 +118,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-25 · Percakapan sebelum dan sesudah pertarungan, 4 opsi tata letak (halaman coba)
+
+Permintaan j: lore dirapikan, percakapan tiap musuh, dan beberapa opsi teks yang menimpa arena. Belum dipasang ke level; menunggu pilihan tata letak. Berkas: `bersama/percakapan/`.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Naik sedikit: kalimat terakhir sebelum bertarung menunjuk ide kunci (akar, puncak, tanda a, bentuk umum). | Semua 13 pertarungan punya kalimat itu dari Nenek. Tidak ada yang menyebut angka jawaban; satu contoh penulisan akar, (x + 1), ada di Dire Wolf. Pengaruh ke siswa belum diamati. | ⏳ |
+| Beban kognitif | Tidak bersaing dengan hitungan karena selesai sebelum soal muncul. | Paling banyak 4 giliran dan 14 kata per giliran, sekitar 6–18 detik per percakapan (perkiraan kecepatan baca). | ⚠️ |
+| Hitung cepat | Tidak berubah. | Tidak ada soal atau waktu di dalam percakapan. | ✅ |
+| Siswa lemah vs kuat | Bisa bosan membaca ulang setelah tumbang. | Lewati selalu ada. Aturan "tampil sekali" baru bisa dibuktikan setelah dipasang ke level. | ⏳ |
+| Perangkat | Risiko terbesar di ponsel 360 px: teks menutupi musuh. | Terbukti pada percobaan awal: balon menutup kepala musuh di tebing tinggi, juga di layar lebar. Setelah diperbaiki, teks tidak meluap dan tidak keluar layar di 360×670, 800×360, 1366×768, 1920×1080. Balon masih menyentuh tudung Goblin Archer. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+Luas arena yang tertutup (rata-rata): balon 8–13%, pita film 13–20%, kotak bawah 20–25%, dua potret 37–66% (dihitung dari kotak gambar, jadi terlalu besar).
+
+**Pelajaran:** balon yang mengikuti kepala tokoh gagal saat musuh berdiri tinggi. Uji tata letak teks dengan musuh tertinggi dan terpendek, bukan hanya satu musuh.
+
 ### 2026-12-25 · Level terkunci berurutan + mode pratinjau
 
 Permintaan j: Level 2 terkunci sebelum Level 1 selesai, dan seterusnya; mode pratinjau membuka semua level tanpa menu khusus. Mini Games selain Replay tidak dikunci.
@@ -1188,6 +1204,7 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 
 ## Pelajaran yang sudah terkumpul
 
+- Teks yang menimpa arena diuji dengan musuh tertinggi (Mountain Wyvern di tebing) dan terpendek, di layar tegak dan mendatar. *(percakapan musuh)*
 - Pengecoh yang disusun dengan rumus tetap membuat jawaban benar punya ciri tetap. Uji selalu cara menebak tanpa menghitung (a tengah, terkecil, terbesar, paling mirip pilihan lain, besar a kembar); hasilnya harus mendekati tebakan acak. *(pilihan ganda Level 1)*
 - Bila teks menyuruh membaca sesuatu di gambar, periksa tangkapan layar bahwa hal itu benar-benar tergambar. *(akar di fase sihir)*
 - Benda patokan (batu titik asal, bayangan, tokoh) juga informasi: bila angka lantai disembunyikan, sembunyikan patokannya. *(Origin Stone di Mirror Volley)*
