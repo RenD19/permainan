@@ -20,10 +20,11 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Kelas pedang** (awal): fungsi kuadrat untuk **menghindar** (lompat parabola melewati titik-titik, atau gali terowongan untuk serangan area), lalu **QTE tebas** 4 soal hitung cepat untuk menyerang.
 - **Kelas jauh** (busur terbuka setelah Level 2, tongkat setelah Level 3; sejak 2026-12-16, sebelumnya keduanya setelah Griffin): **QTE hindar** 3 soal → **tulis fungsi** lintasan proyektil dari tangan (x₀, y₀ + 1) ke sasaran (akar di kaki musuh darat, atau titik indikator musuh terbang) → QTE tembak. Sejak 2026-12-12 tembakan dinilai dengan **kotak musuh** (hitbox) dan benda padat (tanah, tugu batu, tebing penghalang di 9 serangan): kena inti (±0,25 dari sasaran) = kritikal ×1,5, kena badan = pinggir; paling banyak 3 tembakan per soal, lalu contoh lintasan dan soal berikutnya; lintasan baru tampil setelah menembak (tanpa slider), tanpa batas tinggi (penanda puncak di tepi atas). Saat bos memakai skill area, kelas jauh menggali seperti pedang lalu serangan kejutan (PR #28). Saat terdesak cakar kobold (desakan), kelas jauh melompati musuh ke titik cerminan seperti pedang, lalu berbalik dan menembak punggungnya lewat 4 soal QTE. Saat amukan Raja Kobold, tembakan meleset dibalas cakar jarak dekat (2 soal mundur), dan serangan kejutan terakhir berupa tembakan ke leher.
 - **Parabola Puzzle** (2026-12-24, Mini Games → Mandiri): kenai semua sasaran diam dalam 1–3 lompatan katana; siswa mengisi titik mendarat dan a; tanpa waktu dan nyawa.
+- **Dive Puzzle** (2026-12-24, Mini Games → Mandiri): bermain sebagai Hawk dan Griffin; siswa mengisi tanda a, a, h, dan k supaya terbang dari tenggeran ke tenggeran lewat sasaran. Puzzle 3 mencampur a > 0 dan a < 0.
 - **QTE hitung cepat:** bilangan negatif, satu soal per operasi + − × :, angka naik per level (L1 × sampai 5, L2 sampai 9, L3 sampai 12). Sengaja bukan soal kuadrat.
 - **Kesulitan** (PR #32): Mudah = slider per bentuk soal (L1 hanya a) dengan bantuan memudar ke mengetik; Normal = lintasan tergambar saat mengetik; Sulit = lintasan hanya tampil setelah melompat/menembak + jejak percobaan terakhir, petunjuk 1. Kunci guru `?kesulitan=`.
 - **Bentuk soal Level 1** (2026-12-14): pilihan ganda. Siswa memilih fungsi lintasan dari 4 pilihan (Mudah 3, lintasan tergambar; Sulit diacak ulang setelah salah). Pengecoh dari kesalahan umum (tanda a selalu ada). Pilihan salah tetap dijalankan dan dicoret. `?soal=ketik` kembali mengetik. Level 2 dan 3 tetap mengetik.
-- **Lobby** (2026-12-24, `index.html`): peta dengan rumah Nenek Parabela di depan dan empat level bersambung satu jalan. Ketuk level = ide kunci + tombol masuk. Pendekar berlatih, Nenek mengoreksi. Semua fitur selain cerita ada di Mini Games: Replay, Jejak Parabola, Parabola Puzzle, Co-op, Time Attack. Level tidak dikunci berurutan. Level 1, 2, dan 3 di peta hanya membuka versi baru (`duel-pertama/`, `duel-werewolf/`, `duel-gunung/`); butir lain di daftar ini menjelaskan versi lama `serangan-goblin/`, yang tidak lagi ditampilkan.
+- **Lobby** (2026-12-24, `index.html`): peta dengan rumah Nenek Parabela di depan dan empat level bersambung satu jalan. Ketuk level = ide kunci + tombol masuk. Pendekar berlatih, Nenek mengoreksi. Semua fitur selain cerita ada di Mini Games: Replay, Jejak Parabola, Parabola Puzzle, Dive Puzzle, Co-op, Time Attack. Level tidak dikunci berurutan. Level 1, 2, dan 3 di peta hanya membuka versi baru (`duel-pertama/`, `duel-werewolf/`, `duel-gunung/`); butir lain di daftar ini menjelaskan versi lama `serangan-goblin/`, yang tidak lagi ditampilkan.
 - **Dukungan:** 3 petunjuk bertahap per serangan (petunjuk 1 memuat kalimat ide kunci), kartu "Ide kunci level ini", umpan balik meleset (nilai fungsi di x sasaran, arah musuh menghindar), mode santai, pratinjau guru `?pratinjau=1`.
 - **Hukuman:** ritual pemulihan bos (pedang) **bertingkat**: tiap jawaban benar mengurangi pemulihan (Kepala Goblin 0/1/2 benar = +12/+8/+4, 3 benar patah). **Checkpoint bos** tiap level di 50% (Raja Kobold dan Griffin: awal amukan/mengudara; Kepala Goblin: 50% nyawa); tumbang sebelum checkpoint tetap reset penuh, musuh biasa reset penuh.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
@@ -110,6 +111,21 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-24 · Mini game Dive Puzzle (bermain sebagai musuh, a > 0)
+
+Permintaan j: belajar a > 0 sangat terbatas, jadi buat puzzle yang dimainkan sebagai musuh yang menyambar dari atas. Hitungan awal: jawaban dengan a > 0 ada 0 dari 31 pola di Level 1, 1 dari 20 di Level 2, dan 0 dari 6 serangan di Parabola Puzzle.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (tanda a, titik minimum, sumbu simetri) | Menguatkan: siswa menulis sendiri tanda a, h, dan k. | Tiap puzzle punya tepat satu jawaban, dan puzzle 3 terbukti tidak bisa selesai dengan a > 0 saja (`uji-soal.js`). Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Naik: empat isian. Di puzzle 1 titik terendahnya salah satu sasaran. | Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Tidak ada. | Sesuai rancangan. | ✅ |
+| Motivasi | Naik karena bermain sebagai musuh. | Belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Lemah bisa buntu mencari a; kuat mencari titik terendah yang tidak ditandai. | Tiga petunjuk per sambaran; umpan balik menyebut akibat persamaan, termasuk salah tanda. Belum diamati pada siswa. | ⏳ |
+| Perangkat | Tanpa gulir di vivo Y21 dan Smartboard; risiko rumus terlalu sempit. | Playwright di 11 ukuran layar: rumus muat walau semua isian dua angka dan a pecahan. Panel sempat terpotong di 5 ukuran, lalu susunannya dirapikan. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Cara mengukur berikutnya:** jumlah percobaan sampai tanda a di sambaran kedua puzzle 3 benar, dan apakah siswa lebih jarang salah tanda di Dive Strike (Level 3) sesudahnya.
 
 ### 2026-12-24 · Level lama tidak lagi ditampilkan, Level 2 = Werewolf King
 

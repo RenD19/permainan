@@ -81,11 +81,11 @@
 .mg-pilihan button { flex: 1; min-height: 44px; padding: 0; } .mg-pilihan [aria-pressed="true"], .mg-lawan { border-image-source: url(gambar/mg-tombol-emas.png); color: var(--tua); }
 .mg-lawan { display: grid; place-items: center; min-height: 52px; font-size: 19px; } .mg-lawan:hover { filter: brightness(1.08); } .mg-kosong { margin: 20px 0; text-align: center; }
 @media (max-width: 560px) {
-  .mg { padding: 4px; } .mg-panel { border-width: 16px; } .mg-beranda { grid-template-columns: 1fr; gap: 16px; }
+  .mg { padding: 4px; } .mg-panel { border-width: 16px; } .mg-beranda { grid-template-columns: 1fr; gap: 10px; margin-top: 4px; } .mg-beranda .mg-grup { gap: 7px; } .mg-mode { min-height: 72px; } .mg-lambang { width: 50px; height: 50px; }
   .mg-replay { grid-template-columns: 1fr; gap: 10px; } .mg-tab { flex-direction: row; } .mg-tab button { flex: 1; min-height: 58px; } .mg-tab img { width: 30px; height: 30px; }
   .mg-kartu { grid-template-columns: repeat(3, 1fr); gap: 8px; } .mg-musuh b { font-size: 13px; } .mg-pilihan span { width: 100%; } .mg-badan { gap: 10px; }
 }
 @media (max-height: 460px) {
-  .mg { padding: 4px; } .mg-panel { border-width: 14px 16px; } .mg-kepala h2 { font-size: 20px; } .mg-kembali { height: 40px; } .mg-beranda, .mg-replay { margin-top: 2px; gap: 12px; } .mg-grup { gap: 8px; } .mg-mode { min-height: 72px; } .mg-lambang { width: 48px; height: 48px; }
+  .mg { padding: 4px; } .mg-panel { border-width: 14px 16px; } .mg-kepala h2 { font-size: 20px; } .mg-kembali { height: 40px; } .mg-beranda, .mg-replay { margin-top: 2px; gap: 12px; } .mg-grup { gap: 5px; } .mg-grup h3 { font-size: 15px; padding-bottom: 1px; } .mg-mode { min-height: 57px; padding-block: 0; } .mg-mode b { font-size: 17px; } .mg-mode small { font-size: 13px; margin-top: 1px; } .mg-lambang { width: 34px; height: 34px; }
   .mg-tab { gap: 3px; } .mg-tab button { min-height: 58px; } .mg-tab img { width: 28px; height: 28px; } .mg-badan { gap: 6px; } .mg-bawah { gap: 5px; } .mg-kartu { grid-template-columns: repeat(5, 1fr); gap: 8px; } .mg-musuh > img:first-child { max-height: 58px; } .mg-lawan { min-height: 44px; } .mg-pilihan button { min-height: 40px; }
 }

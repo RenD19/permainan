@@ -16,6 +16,7 @@ Level 1, 2, dan 3 versi lama (`serangan-goblin/`) tidak lagi ditampilkan di lobb
 Permainan bersama satu perangkat: `multiplayer-werewolf/co-op.html` (kerja sama) dan `multiplayer-werewolf/time-attack.html` (berlomba), keduanya melawan Werewolf King.
 
 Mini game mandiri: `puzzle-parabola/index.html` (Parabola Puzzle, kenai semua sasaran dalam 1–3 lompatan). Dibuka dari menu Mini Games.
+Mini game mandiri: `puzzle-musuh/index.html` (Dive Puzzle, terbang sebagai Mountain Hawk dan Griffin; latihan a > 0 dan tanda a). Dibuka dari menu Mini Games.
 
 ## Evaluasi belajar
 

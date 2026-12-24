@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dive Puzzle · Mini Games</title>
+<script src="../bersama/papan-pintar.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lobby/lobby-bersama.css">
+<link rel="stylesheet" href="../bersama/puzzle.css">
+<style>
+/* Empat isian (tanda, a, h, k) dalam satu baris; persamaan yang selesai lebih panjang daripada di Parabola Puzzle. */
+.kotak { min-width: 36px; } .tanda { min-width: 34px; } .bagi .kotak { min-width: 36px; }
+/* Persamaan yang sedang disusun di bawah, supaya dua lainnya muat sebaris. */
+@media (orientation: portrait) { .arena { aspect-ratio: 1.4; max-height: 38dvh; } .slot .kini { order: 1; } }
+@media (orientation: landscape) and (max-height: 500px) { .slot .kini { order: 1; } }
+@media (max-width: 560px), (max-height: 500px) { .kotak, .tanda, .bagi .kotak { min-width: 33px; padding: 0 3px; } .rm { gap: 1px; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <header><a class="back" href="../index.html?menu=mini">◀ Mini Games</a><h1>Dive Puzzle</h1></header>
+  <section class="arena"><canvas id="cv" role="img" aria-label="Arena: tenggeran dan sasaran pada bidang koordinat"></canvas></section>
+  <section class="panel window">
+    <div class="pilih" id="pilih" role="group" aria-label="Pilih puzzle"></div>
+    <div class="nenek"><div class="potret" id="potret" aria-hidden="true"></div><p id="umpan" aria-live="polite"></p></div>
+    <div class="slot" id="slot"></div>
+    <div class="tuts" id="tuts"></div>
+    <div class="aksi" id="aksi"></div>
+  </section>
+</main>
+<script src="soal.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
