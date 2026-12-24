@@ -32,6 +32,7 @@ const COMBAT = {
     talonRush:     { nama: 'Talon Rush',     damage: 8,  waktu: 9, operasi: ['+', ':'], balas: 14 },
     wingGust:      { nama: 'Wing Gust' },                                        // hanya mendorong
     skyPounce:     { nama: 'Sky Pounce',     damage: 12, balas: 14 },
+    summitTremor:  { nama: 'Summit Tremor', siklus: 2 },                         // kekuatan wyvern dari puncak: medan berubah tiap sekian siklus (1 siklus = serangan Griffin + serangan pendekar)
     // --- Mountain Wyvern ---
     risingPeak:    { nama: 'Rising Peak' },                                      // hanya mengubah medan
     boulderToss:   { nama: 'Boulder Toss',   damage: 12, balas: 12 },

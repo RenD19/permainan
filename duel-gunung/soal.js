@@ -81,10 +81,23 @@ function giliranSerang(M, m, F, { q: Q = [2, 3, 4, 5], p: P = null } = {}) {
   }
   return L;
 }
-/* Tempat pendekar mendarat setelah terdorong ke arah s. Bila tidak ada tempat yang punya soal berikutnya, ia bertahan di tempat. */
+/* Tempat pendekar mendarat setelah terdorong ke arah s. Tidak pernah berbalik arah: bila sisi itu tidak punya soal berikutnya, ia bertahan di tempat. */
 function terdorong(M, m, [x, y], s, opsi) {
-  for (const arah of [s, -s]) for (const d of [1, 2, 3]) { const X = x + arah * d, Y = pijakanDi(M, X, y); if (Y == null || X < kiriArena(M) || X > kananArena(M)) continue; if (giliranSerang(M, m, [X, Y], opsi).length) return [X, Y]; }
+  for (const d of [1, 2, 3]) { const X = x + s * d, Y = pijakanDi(M, X, y); if (Y == null || X < kiriArena(M) || X > kananArena(M)) continue; if (giliranSerang(M, m, [X, Y], opsi).length) return [X, Y]; }
   return [x, y];
+}
+/* Medan Griffin setelah gunung bergetar (Summit Tremor): platform dan tebing yang terlihat berganti ketinggian, atau batu melayang di tengah muncul/runtuh.
+   → daftar susunan benda; urutan benda lama tidak berubah, batu tengah selalu yang terakhir. */
+function susunanGetar(M) {
+  const lihat = b => Math.abs(b.x - M.c) < 5.5, tengah = M.benda.find(b => b.tengah), dasar = M.benda.filter(b => !b.tengah); let L = [[]];
+  for (const b of dasar) { const Y = !lihat(b) ? [b.y] : b.n.startsWith('platform') ? [1, 2, 3, 4] : [1, 2, 3]; L = L.flatMap(k => Y.map(y => [...k, { ...b, y }])); }
+  if (!dasar.some(b => lihat(b) && b.n.startsWith('platform'))) L = L.flatMap(k => [k, ...[1, 2, 3, 4].map(y => [...k, { n: 'platform-S-a', x: M.c, y, tengah: true }])]);
+  const kunci = B => B.map(b => b.y).join() + (B.some(b => b.tengah) ? 't' : ''), kini = kunci([...dasar, ...(tengah ? [tengah] : [])]); return L.filter(B => kunci(B) !== kini);
+}
+/* Tempat pendekar sesudah medannya menjadi B: ikut naik atau turun bersama pijakannya. null bila ia tidak muat di sana. */
+function ikutMedan(M, B, [x, y]) {
+  const i = y ? M.benda.findIndex(b => { const k = kotakMedan(b); return b.y === y && x > k.kiri && x < k.kanan; }) : -1; if (y && (i < 0 || M.benda[i].tengah && !B.some(b => b.tengah))) return null;
+  const Y = i < 0 ? 0 : M.benda[i].tengah ? B.find(b => b.tengah).y : B[i].y; return pijakanDi({ ...M, benda: B }, x, Y) === Y ? [x, Y] : null;
 }
 /* ---------- Soal bertahan ---------- */
 /* Tukikan: lembah dengan titik terendah di badan pendekar (x1, y1 + 1), dimulai dari (x0, y0). */
@@ -130,4 +143,4 @@ function pilihanPuncak([a, p, q], [x1, y1], hitung = false) {
 }
 /* Tiga nilai a untuk bantuan: benar, tanda terbalik, lupa mengkuadratkan. */
 function pilihanA([a, p, q], [x1, y1]) { const L = [a, -a]; for (const v of [(y1 - q) / Math.abs(x1 - p), 1 / a, a * 2, a / 2]) if (rapi(v) && L.length < 3 && !L.some(k => Math.abs(k - v) < 1e-9)) L.push(v); return L; }
-if (typeof module !== 'undefined') module.exports = { MEDAN, pasangMedan, giliranSerang, terdorong, soalTukik, soalTerkam, soalBatu, pilihanPuncak, pilihanA, pijakanDi, pendaratan, puncakF, caraSerang, terlindung, kotakMedan, rapi };
+if (typeof module !== 'undefined') module.exports = { MEDAN, pasangMedan, giliranSerang, terdorong, susunanGetar, ikutMedan, soalTukik, soalTerkam, soalBatu, pilihanPuncak, pilihanA, pijakanDi, pendaratan, puncakF, caraSerang, terlindung, kotakMedan, rapi };
