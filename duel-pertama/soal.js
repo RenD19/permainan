@@ -7,7 +7,7 @@
    lantai tidak pernah berganti di tengah pertarungan.
    jenis 'akar' : a diketahui, siswa mencari kedua akar (Goblin Archer)
    jenis 'a'    : kedua akar sama, siswa mencari a lewat celah di antara
-                  gelombang dan dahan (Goblin Petarung, shaman fase melee)
+                  gelombang dan jebakan (Goblin Petarung, shaman fase melee)
    jenis 'baca' : lintasan bola tergambar, siswa membaca akar dan satu titik
                   sihir: titiknya puncak; bola datang dari kanan atau kiri (sisi)
                   murka (selam): titiknya tangan shaman yang terbang, a > 0,
@@ -132,7 +132,7 @@ function susunOpsi(s) {
     const tinggi = calon.filter(([b]) => b / a > 1.2), rendah = calon.filter(([b]) => b / a < 0.85);
     tambah({ a: -a, p, q, alasan: 'tanda-a' });
     if (s.jenis === 'baca') tambah({ a, p: -p || 0, q: -q, alasan: 'tanda-akar' });
-    // tepat satu pilihan terlalu tinggi (menabrak dahan), sisanya terlalu rendah (tersapu gelombang)
+    // tepat satu pilihan terlalu tinggi (menabrak jebakan), sisanya terlalu rendah (tersapu gelombang)
     const [b, al] = s.jenis === 'baca' ? acak([tinggi[0], rendah[0]].filter(Boolean))[0] : tinggi[0];
     tambah({ a: b, p, q, alasan: al });
     for (const [c, al2] of rendah) tambah({ a: c, p, q, alasan: al2 });
@@ -151,7 +151,7 @@ function akibat(o, s) {
   if (s.jenis === 'a') {
     const [tx, ty] = s.titik, y = tx < r ? nilai(o, tx) : 0;
     if (y < ty - 0.05) return { jenis: 'gelombang', r };
-    if (y > ty + 0.05) return { jenis: 'dahan', r };
+    if (y > ty + 0.05) return { jenis: 'jebakan', r };
   }
   if (s.magic) return { jenis: 'salah', r };
   return { jenis: r < s.q ? 'pendek' : r > s.q ? 'jauh' : 'benar', r };
@@ -168,7 +168,7 @@ function alasanSalah(o, s) {
   if (A.sebab === 'lembah') return 'a positif membuat lembah, jadi kakimu tidak bisa lepas dari tanah.';
   if (A.sebab === 'akar') return `Di x = ${angka(s.p)} pilihanmu bernilai y = ${angka(y0)}, bukan 0, jadi lompatanmu tidak berangkat dari kakimu.`;
   if (A.jenis === 'gelombang') return `Di x = ${angka(tx)} lompatanmu hanya setinggi ${angka(y)}, padahal celahnya di y = ${angka(ty)}. Kamu ${s.api ? 'tersambar api arwah' : 'tersapu gelombang'}.`;
-  if (A.jenis === 'dahan') return `Di x = ${angka(tx)} lompatanmu setinggi ${angka(y)}, padahal celahnya di y = ${angka(ty)}. Kamu menabrak dahan.`;
+  if (A.jenis === 'jebakan') return `Di x = ${angka(tx)} lompatanmu setinggi ${angka(y)}, padahal celahnya di y = ${angka(ty)}. Kamu terlalu tinggi dan terbentur.`;
   return `Lompatanmu mendarat di x = ${angka(A.r)}, padahal musuh berdiri di x = ${angka(s.q)}.`;
 }
 

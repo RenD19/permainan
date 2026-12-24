@@ -22,6 +22,7 @@ Kemajuan di localStorage: `permainan.duel.<bagian>` = `1`, dan `permainan.selesa
 | `angka-combat.js` | **Semua angka**: nyawa, damage, waktu, kombo, bantuan Nenek |
 | `soal.js` | Pola persamaan tiap tahap, pengecoh, akibat jawaban, petunjuk |
 | `game.js` | Mesin: sprite, panel, gambar, latar |
+| `hutan.js` | Latar hutan (`sprite/hutan-*`, 1 satuan = 52 piksel, letak prop di `SUSUNAN`), pohon besar dan tajuk yang tetap, obor, Goblin Trapper di pos jaga (memindahkan jebakan), dan jebakan gantung = batas atas lompatan, termasuk kotak sentuhnya |
 | `pertarungan.js` | Lompatan, tebasan, balasan, terhempas, Goblin Petarung |
 | `bos.js` | Goblin Shaman (melee, sihir, murka) |
 | `latihan.js` | Halaman Nenek, empat latihan boneka, Goblin Archer |
@@ -31,7 +32,7 @@ Kemajuan di localStorage: `permainan.duel.<bagian>` = `1`, dan `permainan.selesa
 ## Aturan
 
 - **Perpindahan beralasan.** Selama bertarung pendekar hanya berpindah karena menyerang, menghindar, atau terhempas. Tempat ia berhenti = titik awal soal berikutnya. Berjalan hanya di luar pertarungan. Origin Stone (0, 0) dan angka lantai tidak berganti selama satu pertarungan. Level 1 tidak memakai pijakan.
-- **Salah = ulangi soal yang sama.** Akibat pilihan terlihat (tersapu gelombang, menabrak dahan, tidak terangkat, mendarat pendek/jauh), lalu pilihan itu dicoret.
+- **Salah = ulangi soal yang sama.** Akibat pilihan terlihat (tersapu gelombang, menabrak jebakan, tidak terangkat, mendarat pendek/jauh), lalu pilihan itu dicoret.
 - **Kombo:** persamaan benar +2, salah −2; hitungan benar +1, salah −1; maks 8. Sebelum crystal didapat, kombo menambah damage. ULTIMATE belum ada saat melawan goblin dan shaman.
 - **Fase sihir:** bola arwah ditangkis, tiga tebasan, lalu tebasan shaman hanya tipuan: ia teleport ke belakang pendekar (x = 1, 2, atau 3 di sisi kiri) dan menebas dalam bullet time, satu hitung cepat. Benar = terdorong tanpa damage, salah = kena; keduanya berhenti di tempat yang sama. Posisi bertukar tiap giliran (`G.sisi`: 1 = shaman di kanan). Bullet time memperlambat jam adegan (`G.lambat`), sedangkan waktu menjawab memakai jam pemain (`G.nyata`).
 - **Fase murka:** shaman terbang dan melempar bola dengan a > 0. Bola masuk tanah di akar q dan muncul di kaki pendekar p. Setelah menerima damage tangkisan `jatuhSetelah` ia jatuh, pendekar melompati api arwah (a < 0), lalu tiga tebasan. Jawaban salah tidak mengurangi hitungan tangkisan. Bila nyawanya masih di atas sisa terakhir, ia terbang lagi.
@@ -41,7 +42,7 @@ Kemajuan di localStorage: `permainan.duel.<bagian>` = `1`, dan `permainan.selesa
 
 ## Mengubah soal
 
-Satu pola di `TAHAP` = jarak akar `D`, nilai `a`, dan titik `t: [jarak dari p, y]`. Permainan memilih sendiri `p`, pengecoh, dan urutan. Tiap pola soal lompatan perlu tepat satu pengecoh yang terlalu tinggi (menabrak dahan). Pola fase murka perlu a > 0 dengan titik di kanan q (tempat tangan shaman, x paling besar 7 setelah p dan y antara 2 dan 4). Persamaan yang sudah muncul dihindari selama masih ada yang baru.
+Satu pola di `TAHAP` = jarak akar `D`, nilai `a`, dan titik `t: [jarak dari p, y]`. Permainan memilih sendiri `p`, pengecoh, dan urutan. Tiap pola soal lompatan perlu tepat satu pengecoh yang terlalu tinggi (menabrak jebakan). Pola fase murka perlu a > 0 dengan titik di kanan q (tempat tangan shaman, x paling besar 7 setelah p dan y antara 2 dan 4). Persamaan yang sudah muncul dihindari selama masih ada yang baru.
 
 ## Sprite
 

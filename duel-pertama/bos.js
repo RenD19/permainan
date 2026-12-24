@@ -220,7 +220,8 @@ async function terbangSampaiJatuh(batas) {
 }
 /* Lompatan a < 0 melewati api arwah yang diam. Salah: api menyambar, soal sama diulang. */
 async function aksiLompatApi(o, benar) {
-  const s = S(), A = akibat(o, s), ty = s.titik[1], w = G.gelombang[0]; let sebab = null;
+  while (!jebakanSiap()) await tunggu(16);   // tunggu jebakan selesai dipasang
+  const s = S(), A = akibat(o, s), w = G.gelombang[0]; let sebab = null;
   if (A.jenis === 'diam') {
     G.jejak = { f: x => nilai(o, x), benar: false, pts: [], bayang: [s.p, XMAKS - 0.4] }; pose('lompat_tebas', 1);
     const j = { x: w.x, tinggi: 2, api: true, v: LAJU_GELOMBANG, t0: G.t }; G.gelombang.push(j); while (j.x - G.hero.x > 0.45) await tunggu(16);
@@ -229,13 +230,13 @@ async function aksiLompatApi(o, benar) {
   G.sisa = COMBAT.tebas.length;
   await terbang(o, Math.min(A.r, XMAKS - 0.4), lajuLompat(s), { benar, henti: (x, y) => {
     if (benar) return false;
-    if (A.jenis === 'dahan' && y > ty + 0.35) return (sebab = 'dahan');
+    if (A.jenis === 'jebakan' && (kenaJebakan(s, x, y) || x >= s.titik[0])) return (sebab = 'jebakan');
     if (A.jenis === 'gelombang' && w.x - x < 0.4) return (sebab = 'gelombang');
     return false;
   } });
   if (benar) { w.pecah = G.t; await tunggu(620); G.sisa = 0; siagaHero(); G.jejak = null; return; }
   G.sisa = 0;
-  if (sebab === 'dahan') { G.dahanT = G.t; G.goyang = G.t + 120; const h = G.hero, ya = h.y; pose('terhempas', 0); await gerak(260, u => { h.y = lerp(ya, 0.2, u * u); }); }
+  if (sebab === 'jebakan') { const h = G.hero, ya = h.y; G.jebakanT = G.t; efekJebakan(h.x + 0.1, h.y + TUBUH.tinggi); G.goyang = G.t + 120; pose('terhempas', 0); await gerak(260, u => { h.y = lerp(ya, 0.2, u * u); }); }
   else if (!sebab) await tunggu(260);
   await jatuhSalah(COMBAT.shaman.apiArwah);
 }
