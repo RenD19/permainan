@@ -11,7 +11,7 @@ Game trigonometri Fase E **Ekspedisi Pengukur** ada di folder terpisah: buka `tr
 | Level 2 | Sarang Kobold | Fungsi kuadrat + bilangan negatif (QTE) | `serangan-goblin/index.html?level=2` |
 | Level 3 | Puncak Griffin (musuh terbang) | Fungsi kuadrat + bilangan negatif (QTE) | `serangan-goblin/index.html?level=3` |
 
-Level 1 baru: `duel-pertama/index.html?cerita=1` (latihan Nenek Parabela, Goblin Archer, Goblin Petarung, Goblin Shaman, tutorial kombo; lihat `duel-pertama/README.md`). Versi uji coba (kartu WIP di lobby): `duel-werewolf/index.html` (preview boss Werewolf King untuk Level 2).
+Level 1 baru: `duel-pertama/index.html?cerita=1` (latihan Nenek Parabela, Goblin Archer, Goblin Petarung, Goblin Shaman, tutorial kombo; lihat `duel-pertama/README.md`). Versi uji coba (dibuka dari kartu Level 2 dan menu Replay): `duel-werewolf/index.html` (preview boss Werewolf King untuk Level 2).
 
 Permainan bersama satu perangkat: `multiplayer-werewolf/co-op.html` (kerja sama) dan `multiplayer-werewolf/time-attack.html` (berlomba), keduanya melawan Werewolf King.
 
@@ -31,9 +31,9 @@ Semua layar dirancang muat satu layar tanpa scroll di iPad (tegak dan mendatar, 
 - Deretan tombol rumus (`#keys`) mendapat angka 0–9, ⌫, dan ⌨. Kolom `#fx`/`#fx0` tidak memunculkan papan ketik Android yang menutupi setengah layar; ⌨ membukanya bila perlu.
 - Menu tekan-tahan (salin/pilih teks) dimatikan di luar kolom isian.
 
-Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-cepat`) bereaksi saat jari menyentuh, bukan saat diangkat. Mode bisa diatur lewat tautan **Papan pintar** di bawah layar pilihan level, atau URL `?papan=1`, `?papan=0`, `?papan=auto`, `?lebar=1280`. iPad dan Mac tidak terpengaruh. Game baru: muat skrip ini di `<head>` dan beri kolom rumus `data-papan-rumus` bila id-nya bukan `fx`.
+Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-cepat`) bereaksi saat jari menyentuh, bukan saat diangkat. Mode bisa diatur lewat **Lainnya → Papan pintar** di lobby, atau URL `?papan=1`, `?papan=0`, `?papan=auto`, `?lebar=1280`. iPad dan Mac tidak terpengaruh. Game baru: muat skrip ini di `<head>` dan beri kolom rumus `data-papan-rumus` bila id-nya bukan `fx`.
 
-**Layar penuh:** skrip yang sama menambahkan tombol **⛶ Layar penuh** di sebelah "◀ Level" pada tiap game (elemen `header .back`) dan di pojok kanan bawah gambar judul layar pilihan level (`#layarPenuh`). Tombol ini memakai Fullscreen API (dengan awalan `webkit`) dan disembunyikan bila browser tidak mendukung (iPhone). Browser selalu keluar dari layar penuh saat pindah halaman, jadi pilihan disimpan di `localStorage` `permainan.layarPenuh` dan layar penuh dipasang lagi pada sentuhan pertama di halaman berikutnya; keluar sendiri (tombol, gestur kembali, Esc) menghapus pilihan itu. Di mode papan pintar tombolnya lebih besar (56 px), di layar ≤640 px hanya ikon.
+**Layar penuh:** skrip yang sama menambahkan tombol **⛶ Layar penuh** di sebelah "◀ Level" pada tiap game (elemen `header .back`) dan di pojok kanan atas peta lobby (`#layarPenuh`). Tombol ini memakai Fullscreen API (dengan awalan `webkit`) dan disembunyikan bila browser tidak mendukung (iPhone). Browser selalu keluar dari layar penuh saat pindah halaman, jadi pilihan disimpan di `localStorage` `permainan.layarPenuh` dan layar penuh dipasang lagi pada sentuhan pertama di halaman berikutnya; keluar sendiri (tombol, gestur kembali, Esc) menghapus pilihan itu. Di mode papan pintar tombolnya lebih besar (56 px), di layar ≤640 px hanya ikon.
 
 ## Gear dan Weapon Swap
 
@@ -41,11 +41,19 @@ Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-c
 
 ## Kemajuan
 
-Saat level selesai, game menyimpan `localStorage['permainan.selesai.<id>']` (misalnya `tutorial`, `level1`). Layar pilihan level menandai level itu ✓ Selesai. Kemajuan tersimpan per perangkat dan bisa dihapus lewat tautan "Hapus kemajuan" di bawah layar level.
+Saat level selesai, game menyimpan `localStorage['permainan.selesai.<id>']` (misalnya `tutorial`, `level1`). Lobby menandai level itu dengan kristal dan ✓ Selesai. Kemajuan tersimpan per perangkat dan bisa dihapus lewat **Lainnya → Hapus kemajuan** (menghapus `permainan.selesai.*`, `permainan.duel*`, dan `permainan.bintang.*`).
+
+Menu Replay membaca `permainan.duel.<musuh>` = `1` (sudah dikalahkan di cerita; replay tidak menulisnya) dan `permainan.bintang.<musuh>` = `1`–`3` (menang di Mudah, Normal, atau Sulit). Halaman pertarungan yang menulisnya, lobby hanya membaca.
 
 ## Menambah level baru
 
 1. Taruh game di foldernya sendiri (misalnya `nama-game/index.html`), atau pakai mesin Serangan Goblin dengan berkas `serangan-goblin/musuh-levelN.js` (lihat README di folder itu).
-2. Di `index.html` (root), isi atau tambahkan satu objek di daftar `LEVELS`: `id`, `label`, `judul`, `tautan`, `deskripsi`, `topik`, `info`, dan `ikon` (`parabola`, `goblin`, `kobold`, `griffin`, atau `bintang`). Selama `tautan` masih `null`, kartunya tampil sebagai "Segera".
+2. Isi `lobby/daftar-level.js`: `LEVEL` (kartu dan papan di peta), `MUSUH` (menu Replay), atau `MODE` (menu Mini Games). Selama `tautan` masih `null`, isinya tampil sebagai "Segera". Beri `cek: true` bila halamannya menyusul: lobby memeriksa sendiri apakah berkasnya sudah ada.
 3. Saat level selesai, panggil `localStorage.setItem('permainan.selesai.<id>', '1')` di dalam `try/catch`.
 4. Beri tombol kembali ke `../index.html` di header game.
+
+## Lobby
+
+Peta di `lobby/peta.js`: rumah Nenek Parabela di depan, empat level bersambung di belakangnya. Tiap level adalah satu gambar tersendiri, `lobby/gambar/level-N-mendatar.png` (384 px) dan `level-N-tegak.png` (180 px, ponsel), jadi satu level bisa diganti tanpa menyentuh yang lain. Jalan digambar di lapisan sendiri (`jalan-*.png`) di atas semua level supaya selalu menyambung. Letak lambang, papan nama, dan tokoh ada di `TATA`. Bingkai dan ikon menu: `lobby/gambar/mg-*.png`. Potret musuh Replay: `lobby/gambar/musuh-<id>.png` (68 × 58).
+
+Ketuk level sekali untuk menyorot dan melihat ide kuncinya, ketuk lagi (atau **Masuk**) untuk mulai. Pendekar = pilih senjata, Nenek = ide kunci berikutnya, mimbar = Mini Games. Uji tampilan: `?rune=0..5`, `?menu=mini`, `?menu=replay`.

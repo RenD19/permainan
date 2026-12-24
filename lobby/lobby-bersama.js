@@ -1,4 +1,4 @@
-/* ===== Bagian bersama tiga opsi lobby =====
+/* ===== Bagian bersama lobby: kemajuan, rune, dan senjata =====
    - Kemajuan: localStorage 'permainan.selesai.<id>' (sama dengan index.html sekarang). Rune = level selesai,
      jadi tidak ada kunci penyimpanan baru.
    - Uji tampilan: ?rune=0..5 mensimulasikan jumlah level selesai berurutan (tidak menulis apa pun).
@@ -10,18 +10,7 @@
   const Q = new URLSearchParams(location.search);
   const SIM = Q.has("rune") ? Math.max(0, Math.min(5, +Q.get("rune") || 0)) : null;
 
-  const LEVELS = [
-    { id: "tutorial", label: "Tutorial", judul: "Jejak Parabola", tempat: "Desa Lembah Lengkung", tautan: "jejak-parabola/index.html",
-      deskripsi: "Bantu petualang melintasi bukit dan lembah dengan menuliskan fungsi kuadrat yang tepat.", topik: "Fungsi kuadrat", ikon: "parabola", bintang: 27 },
-    { id: "level1", label: "Level 1", judul: "Serangan Goblin", tempat: "Hutan Perbatasan", tautan: "serangan-goblin/index.html",
-      deskripsi: "Hindari panah dan sihir goblin dengan lompatan parabola, lalu balas dengan QTE tebasan.", topik: "Koefisien a", ikon: "goblin" },
-    { id: "level2", label: "Level 2", judul: "Sarang Kobold", tempat: "Tambang Kobold", tautan: "serangan-goblin/index.html?level=2",
-      deskripsi: "Kobold bercakar dan berbusur silang menghadang. Atur tinggi lompatan, lalu kalahkan Raja Kobold.", topik: "Akar & sumbu simetri", ikon: "kobold" },
-    { id: "level3", label: "Level 3", judul: "Puncak Griffin", tempat: "Puncak Griffin", tautan: "serangan-goblin/index.html?level=3",
-      deskripsi: "Daki gunung melawan kelelawar dan gargoyle, lalu taklukkan Griffin di puncak.", topik: "Puncak & nilai maksimum", ikon: "griffin" },
-    { id: "final", label: "Final", judul: "Kawah Mahkota", tempat: "Kawah Mahkota", tautan: null,
-      deskripsi: "Wyvern dan Ren menunggu. Tulis Path dalam bentuk umum.", topik: "Bentuk umum", ikon: "bintang" }
-  ];
+  const LEVELS = [DAFTAR.TUTORIAL, ...DAFTAR.LEVEL];   // isi: lobby/daftar-level.js
   const urut = LEVELS.map(l => l.id);
   function selesai(id) {
     if (SIM != null) return urut.indexOf(id) < SIM ? (id === "tutorial" ? "24" : "1") : null;
@@ -33,9 +22,9 @@
   const SENJATA = [
     { id: "pedang", nama: "Pedang", pendek: "Pedang", kelas: "Jarak dekat", info: "Lompat dengan fungsi kuadrat, tebas dengan hitung cepat.", kunci: null },
     { id: "busur", nama: "Busur", pendek: "Busur", kelas: "Jarak jauh", info: "Hindar dengan hitung cepat, bidik dengan fungsi kuadrat.", kunci: "level2",
-      syarat: "Selesaikan Sarang Kobold", cerita: "Busur Rimba tersimpan di gudang senjata kobold." },
+      syarat: "Selesaikan Level 2", cerita: "Busur Rimba tersimpan di gudang senjata kobold." },
     { id: "tongkat", nama: "Tongkat sihir", pendek: "Tongkat", kelas: "Jarak jauh", info: "Isi energi dengan hitung cepat, lepas bola sihir mengikuti fungsi.", kunci: "level3",
-      syarat: "Selesaikan Puncak Griffin", cerita: "Sihir dipelajari setelah menyaksikan peristiwa arcana di puncak." }
+      syarat: "Selesaikan Level 3", cerita: "Sihir dipelajari setelah menyaksikan peristiwa arcana di puncak." }
   ];
   const KAR = { laki: { pedang: "petualang", busur: "rimba", tongkat: "penyihir" }, putri: { pedang: "putri_pedang", busur: "putri_busur", tongkat: "putri_sihir" } };
   const terbuka = s => !s.kunci || punyaRune(s.kunci);
@@ -76,30 +65,6 @@
       [[11, 3], [12, 3], [11, 4], [12, 4]].forEach(([x, y]) => px(x, y, "#dcf8ff"));
     }
     return c;
-  }
-
-  /* Ikon level 16x16 (sama dengan index.html) */
-  function ikonLevel(kind) {
-    const c = document.createElement("canvas"); c.width = c.height = 16; const g = c.getContext("2d");
-    const px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
-    const rows = (bg, r, col, dy) => { g.fillStyle = bg; g.fillRect(0, 0, 16, 16); r.forEach((s, y) => [...s].forEach((ch, x) => { if (col[ch]) px(x, y + dy, col[ch]); })); };
-    if (kind === "parabola") {
-      g.fillStyle = "#8ccbe2"; g.fillRect(0, 0, 16, 16); g.fillStyle = "#5e9e4a";
-      for (let x = 0; x < 16; x++) { const t = (x - 7.5) / 7.5; const y = Math.round(5 + 8 * t * t); g.fillRect(x, y, 1, 16 - y); }
-      for (let x = 0; x < 16; x++) { const t = (x - 7.5) / 7.5; px(x, Math.round(5 + 8 * t * t) - 1, "#e8c040"); }
-      px(7, 3, "#e0533f"); px(8, 3, "#e0533f"); px(7, 2, "#f1e3c6"); px(8, 2, "#f1e3c6");
-    } else if (kind === "goblin") rows("#2a2342", ["................", "................", ".K............K.", ".KnK...KK...KnK.", "..KnKKKLLKKKnK..", "..KLLLLLLLLLLK..", "...KLyKLLKyKLK..", "...KLEKLLKEKLK..", "...KLLLLLLLLLK..", "...KLLKWKKWKLK..", "....KLLKKKKLK...", ".....KKKKKKK...."], { K: "#1a1626", L: "#6ca848", n: "#a0ce68", y: "#ffe45c", E: "#1a1626", W: "#ffffff" }, 2);
-    else if (kind === "kobold") rows("#1e1a2c", ["...KK.....KK....", "..KcK....KCQK...", "..KcCK..KCCQK...", "..KcCCKKKCCCK...", ".KcCCCCCCCCCCK..", ".KcCCCCCCKyKCKKK", ".KcCCCCCCKKKCQQK", ".KccCCCCCCCQQQKK", "..KccCCCCCQQKKK.", "...KKccCCQQWK...", ".....KKKKKKK...."], { K: "#1a1626", C: "#c67a42", c: "#8e522e", Q: "#eec48c", y: "#ffc83c", W: "#ffffff" }, 3);
-    else if (kind === "griffin") {
-      g.fillStyle = "#1c2a4a"; g.fillRect(0, 0, 16, 16);
-      g.fillStyle = "#3a4260"; for (let x = 0; x < 16; x++) { const h = 9 - Math.abs(x - 5) * 1.4; if (h > 0) g.fillRect(x, 16 - h, 1, h); }
-      rows(null, ["......KK........", ".....KrrK.......", "....KryWWKK.....", "...KrWWWWWWK....", "...KWWWWWKEWK...", "..KWWWWWWKKWKKK.", "..KWWWWWWWWYYYYK", "..KwWWWWWWKYYYYK", "..KwwWWWWWWKKYK.", "...KwwWWWWWWKK..", "....KKwwWWWWK...", "......KKKKKK...."], { K: "#1a1626", W: "#f6f2e8", w: "#c4bcb0", Y: "#fac436", y: "#fac436", r: "#ce4034", E: "#1a1626" }, 2);
-    } else {
-      g.fillStyle = "#3a1c1c"; g.fillRect(0, 0, 16, 16);
-      g.fillStyle = "#5a2a22"; for (let x = 0; x < 16; x++) { const h = 6 - Math.abs(x - 7.5) * 0.4; g.fillRect(x, 16 - h, 1, h); }
-      g.fillStyle = "#e0533f"; g.fillRect(5, 9, 6, 2); g.fillStyle = "#ffb03c"; g.fillRect(6, 8, 4, 1); g.fillRect(7, 6, 2, 2);
-    }
-    return c.toDataURL();
   }
 
   /* ---------- Rune ---------- */
@@ -163,10 +128,11 @@
     btn.addEventListener("click", () => {
       if (!arm) { arm = setTimeout(() => { arm = 0; btn.textContent = "Hapus kemajuan"; btn.classList.remove("warn"); }, 3000); btn.textContent = "Ketuk lagi untuk menghapus"; btn.classList.add("warn"); return; }
       clearTimeout(arm); arm = 0;
-      LEVELS.forEach(l => { try { localStorage.removeItem("permainan.selesai." + l.id); } catch (e) {} });
+      // Semua catatan kemenangan: permainan.selesai.*, permainan.duel*, permainan.bintang.*
+      try { Object.keys(localStorage).filter(k => /^permainan\.(selesai\.|duel|bintang\.)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
       btn.textContent = "Kemajuan dihapus"; btn.classList.remove("warn"); setelah && setelah();
     });
   }
 
-  window.Lobby = { LEVELS, SENJATA, selesai, punyaRune, terbuka, get pilihan() { return pilihan; }, pilih, dengar, sprite, ikonSenjata, ikonLevel, gayaRune, kanvasRune, detailRune, pemilihSenjata, hapusKemajuan, SIM };
+  window.Lobby = { LEVELS, SENJATA, selesai, punyaRune, terbuka, get pilihan() { return pilihan; }, pilih, dengar, sprite, ikonSenjata, gayaRune, kanvasRune, detailRune, pemilihSenjata, hapusKemajuan, SIM };
 })();

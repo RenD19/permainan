@@ -6,380 +6,160 @@
 <title>Petualangan Matematika</title>
 <script src="bersama/papan-pintar.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="Perkemahan Pathfinder: pilih level, ganti senjata, dan kumpulkan rune. Game pendidikan matematika tentang fungsi kuadrat.">
+<meta name="description" content="Rumah Nenek Parabela: pilih level di peta, berlatih, dan ulangi pertarungan. Game pendidikan matematika tentang fungsi kuadrat.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
 <link rel="stylesheet" href="lobby/lobby-bersama.css">
-<style>
-/* LOBBY PERKEMAHAN TAMPAK ATAS (2.5D). Rune gaya B (Kristal) melayang di atas api unggun.
-   Ketuk tanah: petualang berjalan (8 arah). Ketuk batang kayu: duduk. Ketuk ransel: berjalan ke ransel lalu
-   membuka isinya (pilih senjata). Ketuk rune: ide kuncinya. Level dipilih dari baris di bawah.
-   Api unggun: Lingkar Batu (pilihan j). Bagian bersama dan gambar ada di folder lobby/ (rancangan di folder proyek rune-lobby/).
-   Uji tampilan: ?rune=0..5 (simulasi level selesai), ?upacara=1 (putar ulang upacara rune terakhir). */
-.app { height: 100vh; height: 100dvh; max-width: 1280px; margin: 0 auto; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 10px;
-  padding: max(10px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
-.scene { position: relative; border: 3px solid #000; outline: 3px solid var(--line); overflow: hidden; min-height: 0; background: #16281f; cursor: pointer; touch-action: manipulation; }
-.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-.judul { position: absolute; left: 12px; top: 8px; font: 700 clamp(18px, 3vw, 32px)/1 var(--f-display); text-shadow: 2px 2px 0 #000; pointer-events: none; transition: opacity .3s; }
-.judul span { color: var(--gold); }
-.judul small { display: block; font: 500 clamp(12px, 1.5vw, 16px) var(--f-display); color: var(--sand); margin-top: 4px; text-shadow: 1px 1px 0 #000; }
-.scene.upacara .judul { opacity: 0; }
-.capt { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: min(92%, 520px); text-align: center; pointer-events: none;
-  background: rgba(10, 18, 22, .88); border: 3px solid #000; box-shadow: 0 0 0 3px var(--rw, var(--gold)); padding: 8px 12px; opacity: 0; transition: opacity .3s; }
-.capt.on { opacity: 1; }
-.capt b { display: block; font: 700 clamp(16px, 2.2vw, 24px) var(--f-display); color: var(--rw, var(--gold)); }
-.capt span { display: block; font-size: clamp(13px, 1.6vw, 16px); }
-.capt code { display: inline-block; margin-top: 4px; font: 500 clamp(14px, 1.7vw, 18px) var(--f-display); }
-.lewati { position: absolute; left: 10px; bottom: 10px; font: 500 13px var(--f-display); color: var(--muted); background: rgba(10,18,22,.7); padding: 2px 8px; border: 2px solid var(--line); pointer-events: none; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-
-.levels { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
-.lvl.wip { border-style: dashed; border-color: var(--gold); } .lvl.wip .badge { background: var(--gold); }
-.lvl { height: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--panel-2); border: 3px solid var(--line); color: inherit; text-decoration: none; min-width: 0; }
-a.lvl:hover, a.lvl:focus-visible, a.lvl.next { border-color: var(--gold); }
-.lvl.locked { border-style: dashed; opacity: .6; }
-.icon { width: 36px; height: 36px; border: 2px solid #000; image-rendering: pixelated; flex: none; }
-.lvl .tx { min-width: 0; } .lvl h3 { margin: 2px 0 0; font: 700 15px/1.1 var(--f-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lvl .st { font: 500 12px var(--f-display); color: var(--muted); white-space: nowrap; } .lvl .st.done { color: var(--ok); }
-.window.lv { padding: 8px 10px; }
-.bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
-
-.ransel-box { max-width: 560px; align-items: stretch; }
-.ransel-box .pajang { width: 140px; min-width: 140px; min-height: 160px; flex: none; position: relative; background: radial-gradient(ellipse at 50% 85%, #3a2a1c, #17292e 70%); border: 2px solid var(--line); }
-.ransel-box .pajang canvas { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: 92%; aspect-ratio: 1; }
-.ransel-box .isi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.ransel-box .senjata { flex-direction: column; }
-.ransel-box .catatan { font-size: 13.5px; color: var(--muted); margin: 0; min-height: 2.6em; }
-
-@media (orientation: portrait), (max-width: 900px) { .levels { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px) {
-  .app { gap: 8px; padding-left: 10px; padding-right: 10px; }
-  .levels { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
-  .lvl { padding: 4px 6px; } .icon { width: 30px; height: 30px; } .lvl h3 { font-size: 13.5px; } .badge { font-size: 10px; padding: 0 4px; }
-  .bottom .petunjuk { display: none; }
-  .ransel-box { flex-direction: column !important; text-align: left !important; gap: 8px !important; padding: 10px !important; } .ransel-box .pajang { width: 100%; min-width: 0; min-height: 0; height: 92px; } .ransel-box .pajang canvas { width: 84px; }
-  .ransel-box .senj-tx small { display: block !important; } .ransel-box .nm-pjg { display: inline !important; } .ransel-box .nm-pdk { display: none !important; }
-  .ransel-box .senj { flex-direction: row !important; text-align: left !important; gap: 6px !important; }
-}
-</style>
+<link rel="stylesheet" href="lobby/lobby-peta.css">
 </head>
 <body>
+<!-- LOBBY PETA: rumah Nenek Parabela di depan, empat level bersambung di belakangnya.
+     Peta: lobby/peta.js · isi level dan musuh: lobby/daftar-level.js · menu: lobby/mini-games.js
+     Uji tampilan: ?rune=0..5 (simulasi level selesai), ?menu=mini | replay (langsung membuka menu). -->
 <main class="app">
-  <section class="scene" id="scene" aria-label="Perkemahan: ketuk untuk berjalan, ketuk ransel untuk memilih senjata">
+  <section class="scene" id="scene" aria-label="Peta level">
     <canvas id="cv" aria-hidden="true"></canvas>
-    <div class="judul">Petualangan <span>Matematika</span><small id="jml"></small></div>
-    <div class="capt" id="capt" aria-live="polite"></div>
-    <div class="lewati" id="lewati" hidden>ketuk untuk lewati</div>
-    <button class="sr" id="srRansel" type="button">Buka ransel: pilih senjata</button>
-    <span class="sr" id="srRune"></span>
+    <h1 class="judul">Petualangan <span>Matematika</span></h1>
+    <div id="papanLevel"></div>
+    <p class="gelembung" id="gelembung" hidden></p>
     <div id="layarPenuh"></div>
   </section>
-  <section class="window lv" aria-label="Pilih level"><ol class="levels" id="levels"></ol></section>
-  <div class="bottom"><span class="petunjuk">Ketuk tanah untuk berjalan · ketuk ransel untuk ganti senjata · ketuk rune untuk ide kuncinya</span>
-    <span><a class="linkbtn" href="serangan-goblin/index.html?pratinjau=1" title="Untuk guru: picu tiap serangan, animasi, dan fase musuh">Pratinjau musuh</a> · <button class="linkbtn" id="reset" type="button">Hapus kemajuan</button> · <span id="papanSetelan"></span></span></div>
+  <aside class="samping">
+    <section class="kartu-level" id="kartu" aria-live="polite"></section>
+    <nav class="menu" aria-label="Menu">
+      <button class="tb utama" id="bMini" type="button">Mini Games</button>
+      <button class="tb" id="bSenjata" type="button">Senjata</button>
+      <button class="tb" id="bLain" type="button">Lainnya</button>
+    </nav>
+  </aside>
 </main>
+
+<div class="rune-pop" id="dSenjata" role="dialog" aria-label="Pilih senjata" hidden><div class="rune-pop-box senjata-box">
+  <div class="pajang"><canvas id="pajang" width="32" height="32"></canvas></div>
+  <div class="isi"><b class="nm">Pilih senjata</b><div class="senjata" id="senjata"></div><p class="catatan" id="catatan"></p><button class="play tutup" type="button">Tutup</button></div>
+</div></div>
+<div class="rune-pop" id="dLain" role="dialog" aria-label="Lainnya" hidden><div class="rune-pop-box lain-box"><div class="isi">
+  <b class="nm">Rune</b><div class="rune-baris" id="rune"></div>
+  <b class="nm">Pengaturan</b>
+  <a class="linkbtn" href="serangan-goblin/index.html?pratinjau=1">Pratinjau musuh (untuk guru)</a>
+  <span id="papanSetelan"></span>
+  <button class="linkbtn" id="reset" type="button">Hapus kemajuan</button>
+  <button class="play tutup" type="button">Tutup</button></div></div></div>
+
+<script src="lobby/daftar-level.js"></script>
 <script src="lobby/rune.js"></script>
 <script src="lobby/sprite-senjata.js"></script>
-<script src="lobby/sprite-duduk.js"></script>
-<script src="lobby/sprite-8arah.js"></script>
-<script src="lobby/api-unggun.js"></script>
 <script src="lobby/lobby-bersama.js"></script>
+<script src="lobby/peta.js"></script>
+<script src="lobby/mini-games.js"></script>
 <script>
-const Q = new URLSearchParams(location.search);
-const ID = ["tutorial", "level1", "level2", "level3", "final"];
-const JENIS_API = "batu";
-const img = src => { const i = new Image(); i.src = src; return i; };
-const DUDUK = { laki: SPRITE_DUDUK.duduk.laki.map(img), putri: SPRITE_DUDUK.duduk.putri.map(img) };
-const RANSEL = SPRITE_DUDUK.ransel.map(img), SENJ = {}; for (const k in SPRITE_DUDUK.senjata) SENJ[k] = img(SPRITE_DUDUK.senjata[k]);
-const ARAH8 = {}; for (const g in SPRITE_8ARAH) { ARAH8[g] = {}; for (const a in SPRITE_8ARAH[g]) ARAH8[g][a] = { diam: SPRITE_8ARAH[g][a].diam.map(img), jalan: SPRITE_8ARAH[g][a].jalan.map(img) }; }
+const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-const ease = x => 1 - (1 - x) * (1 - x), easeIO = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const lerp = (a, b, s) => a + (b - a) * s;
-const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const LEVEL = DAFTAR.LEVEL, scene = $("scene"), cv = $("cv");
+const bisaHover = matchMedia("(hover: hover)").matches;
 
-/* ---------- Kartu level + pilihan api (prototipe) ---------- */
-/* Versi uji coba (WIP) di baris level. Tidak memberi rune dan tidak menyimpan kemajuan. */
-const WIP = [{ label: "WIP", judul: "Duel Pertama", ket: "Level 1 versi kecil", tautan: "duel-pertama/index.html", ikon: "goblin" },
-  { label: "WIP", judul: "Werewolf King", ket: "Boss Level 2", tautan: "duel-werewolf/index.html", ikon: "kobold" }];
-function renderLevel() {
-  const list = document.getElementById("levels"); list.innerHTML = "";
-  const next = Lobby.LEVELS.findIndex(l => l.tautan && Lobby.selesai(l.id) == null);
-  Lobby.LEVELS.forEach((lv, i) => {
-    const done = Lobby.selesai(lv.id), li = el("li");
-    const card = el(lv.tautan ? "a" : "div", "lvl" + (lv.tautan ? "" : " locked") + (i === next ? " next" : "")); if (lv.tautan) card.href = lv.tautan;
-    const ic = el("img", "icon"); ic.alt = ""; ic.src = Lobby.ikonLevel(lv.ikon);
-    const tx = el("div", "tx");
-    tx.append(el("span", "badge", lv.label), el("h3", null, lv.judul), el("div", "st" + (done != null ? " done" : ""), !lv.tautan ? "Segera" : done != null ? "✓ rune didapat" : i === next ? "▶ Mulai di sini" : "Belum"));
-    card.append(ic, tx); li.append(card); list.append(li);
+/* ---------- Status level ---------- */
+const berikut = () => LEVEL.find(l => l.tautan && !Lobby.punyaRune(l.id)) || null;
+const status = n => { const l = LEVEL[n - 1]; return !l.tautan ? "segera" : Lobby.punyaRune(l.id) ? "selesai" : l === berikut() ? "berikut" : "terbuka"; };
+const KET = { segera: "Segera", selesai: "✓ Selesai", berikut: "▶ Mulai di sini", terbuka: "Belum selesai" };
+
+/* ---------- Peta ---------- */
+let terpilih = 0, dekat = 0, kataK = -1;   // terpilih: diketuk · dekat: di bawah kursor
+const peta = buatPeta(cv, { status, kata, setelahUkur: letakkan, jeda: () => MiniGames.terbuka });
+const papan = LEVEL.map(l => {
+  const b = el("button", "papan"); b.type = "button"; b.append(el("span", null, l.nama)); $("papanLevel").append(b);
+  b.addEventListener("click", e => { e.stopPropagation(); pilih(l.n); });
+  if (bisaHover) { b.addEventListener("mouseenter", () => lewat(l.n)); b.addEventListener("mouseleave", () => lewat(0)); }
+  return b;
+});
+function letakkan() {
+  scene.style.setProperty("--s", peta.skala);
+  LEVEL.forEach((l, i) => { const k = peta.kotakPapan(l.n); Object.assign(papan[i].style, { left: k.x + "px", top: k.y + "px", width: k.w + "px", height: k.h + "px" }); });
+  const n = peta.kepalaNenek(); $("gelembung").style.left = n.x + "px"; $("gelembung").style.top = n.y + "px";
+}
+function segarkan() {
+  const s = dekat || terpilih; peta.sorot(s);
+  LEVEL.forEach((l, i) => {
+    papan[i].className = "papan " + (l.n === s ? "emas" : l.tautan ? "kayu" : "batu"); papan[i].setAttribute("aria-pressed", l.n === terpilih);
+    papan[i].setAttribute("aria-label", `${l.label}: ${l.nama}. ${KET[status(l.n)].replace(/^\W+/, "")}`);
   });
-  // Versi uji coba (WIP): tidak ikut rune dan kemajuan
-  for (const w of WIP) {
-    const li = el("li"), card = el("a", "lvl wip"); card.href = w.tautan;
-    const ic = el("img", "icon"); ic.alt = ""; ic.src = Lobby.ikonLevel(w.ikon);
-    const tx = el("div", "tx"); tx.append(el("span", "badge", w.label), el("h3", null, w.judul), el("div", "st", w.ket));
-    card.append(ic, tx); li.append(card); list.append(li);
-  }
-  document.getElementById("jml").textContent = ID.filter(Lobby.punyaRune).length + " / 5 rune terkumpul";
-  document.getElementById("srRune").textContent = "Rune: " + ID.filter(Lobby.punyaRune).map(id => RuneArt.RUNES[RuneArt.IDX[id]].nama).join(", ");
+}
+function lewat(n) { if (n !== dekat) { dekat = n; segarkan(); } }
+/* Ketukan pertama menyorot dan membuka kartu; ketukan kedua pada level yang sama masuk ke level. */
+function pilih(n) {
+  if (n && n === terpilih && LEVEL[n - 1].tautan) { location.href = LEVEL[n - 1].tautan; return; }
+  terpilih = n; segarkan(); kartu();
+}
+const titik = e => { const r = cv.getBoundingClientRect(); return peta.di(e.clientX - r.left, e.clientY - r.top); };
+scene.addEventListener("click", e => {
+  if (e.target.closest("button")) return;
+  const d = titik(e);
+  if (d === "mimbar") MiniGames.buka(); else if (d === "hero") bukaSenjata(); else if (d === "nenek") nasihat(); else pilih(typeof d === "number" ? d : 0);
+});
+if (bisaHover) {
+  scene.addEventListener("mousemove", e => { if (e.target !== cv) return; const d = titik(e); lewat(typeof d === "number" ? d : 0); cv.style.cursor = d ? "pointer" : ""; });
+  scene.addEventListener("mouseleave", () => lewat(0));
 }
 
-/* ---------- Dunia perkemahan (koordinat kanvas, H tetap) ---------- */
-const cv = document.getElementById("cv"), g = cv.getContext("2d");
-let W = 340, H = 220;   // layar lebar (papan pintar): H lebih kecil supaya piksel lebih besar
-function ukur() { const r = cv.getBoundingClientRect(), asp = r.width / Math.max(1, r.height); H = asp > 1.6 ? 180 : 220; W = Math.round(clamp(H * asp, 190, 560)); cv.width = W; cv.height = H; }
-addEventListener("resize", ukur);
-function dunia() {
-  const cx = Math.round(W / 2), cy = Math.round(H * 0.6);
-  return { cx, cy, api: { x: cx, y: cy },
-    kayuA: { x: cx - 40, y: cy + 2, w: 22, duduk: { x: cx - 32, y: cy + 3, hadap: "E" } },
-    kayuB: { x: cx + 26, y: cy + 22, w: 22, duduk: { x: cx + 36, y: cy + 23, hadap: "W" } },
-    ransel: { x: cx - 62, y: cy + 20 }, tenda: { x: cx - Math.min(120, W / 2 - 40), y: cy - 40 },
-    pusat: { x: cx, y: cy - 56 }, orbit: { x: cx, y: cy - 52, rx: Math.min(40, W / 2 - 30), ry: 11 },
-    lapang: { x: cx, y: cy, rx: Math.min(W / 2 - 18, 190), ry: Math.round(H * 0.33) } };
+/* ---------- Kartu level ---------- */
+function kartu() {
+  const k = $("kartu"), l = LEVEL[(terpilih || (berikut() || LEVEL[0]).n) - 1], st = status(l.n); k.innerHTML = ""; k.classList.toggle("terbuka", !!terpilih);
+  const tutup = el("button", "tutup-kartu", "✕"); tutup.type = "button"; tutup.setAttribute("aria-label", "Tutup kartu level"); tutup.onclick = () => pilih(0);
+  const kp = el("div", "kp"), im = el("img"); im.src = `lobby/gambar/lambang-${l.n}.png`; im.alt = "";
+  const tx = el("div"); tx.append(el("span", "badge", l.label), el("h2", null, l.judul), el("span", "st " + st, KET[st])); kp.append(im, tx);
+  const p = el("p", "ide"); p.append(el("b", null, l.topik + ". "), l.ide);
+  k.append(tutup, kp, p);
+  if (l.tautan) { const a = el("a", "play", st === "selesai" ? "Main lagi" : "Masuk"); a.href = l.tautan; k.append(a); }
+  if (l.lain) { const a = el("a", "lain", l.lain.nama); a.href = l.lain.tautan; k.append(a); }
 }
 
-/* Petualang: duduk di kayu A di awal; ketuk → berjalan (8 arah). */
-const hero = { x: 0, y: 0, arah: "E", duduk: "kayuA", tuju: null, lalu: null, langkahT: 0 };
-let heroSiap = false;
-function arahDari(dx, dy) {
-  const a = (Math.atan2(dy, dx) * 180 / Math.PI + 360 + 22.5) % 360;
-  return ["E", "SE", "S", "SW", "W", "NW", "N", "NE"][Math.floor(a / 45)];
+/* ---------- Nenek Parabela ---------- */
+let nasihatSampai = 0;
+function kata(jenis, k) {
+  const g = $("gelembung"); if (performance.now() < nasihatSampai) return;
+  if (!jenis) { g.hidden = true; kataK = -1; return; }
+  if (k !== kataK) { kataK = k; const isi = DAFTAR.NENEK[jenis]; g.textContent = isi[Math.floor(k / 3) % isi.length]; g.hidden = false; }
 }
-function jalanKe(x, y, lalu) {
-  const D = dunia();
-  // tetap di lapangan, tidak masuk api
-  const L = D.lapang; let ex = (x - L.x) / L.rx, ey = (y - L.y) / L.ry, d = Math.hypot(ex, ey); if (d > 0.95) { x = L.x + ex / d * 0.95 * L.rx; y = L.y + ey / d * 0.95 * L.ry; }
-  ex = (x - D.api.x) / 20; ey = (y - D.api.y) / 11; d = Math.hypot(ex, ey); if (d < 1) { const s = 1 / Math.max(d, 0.01); x = D.api.x + ex * s * 20; y = D.api.y + ey * s * 11; }
-  if (hero.duduk) { const s = D[hero.duduk].duduk; hero.x = s.x; hero.y = s.y + 8; hero.duduk = null; }
-  hero.tuju = { x, y }; hero.lalu = lalu || null;
-}
-function geser(dt) {
-  if (!hero.tuju) return;
-  const dx = hero.tuju.x - hero.x, dy = hero.tuju.y - hero.y, d = Math.hypot(dx, dy), v = 46 * dt;
-  if (d <= v) { hero.x = hero.tuju.x; hero.y = hero.tuju.y; hero.tuju = null; const f = hero.lalu; hero.lalu = null; if (f) f(); return; }
-  hero.arah = arahDari(dx, dy * 1.6); hero.x += dx / d * v; hero.y += dy / d * v; hero.langkahT += dt;
-}
+function nasihat() { const l = berikut() || LEVEL[0], g = $("gelembung"); g.textContent = l.ide; g.hidden = false; kataK = -1; nasihatSampai = performance.now() + 5000; }
 
-/* ---------- Upacara rune baru (sama dengan lobby api unggun) ---------- */
+/* ---------- Senjata + lainnya ---------- */
+let serang = -9;
+function tampil(d, on) { d.hidden = !on; if (on) d.querySelector("button, a").focus(); }
+for (const d of [$("dSenjata"), $("dLain")]) d.addEventListener("click", e => { if (e.target === d || e.target.closest(".tutup")) d.hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { $("dSenjata").hidden = $("dLain").hidden = true; } });
+Lobby.pemilihSenjata($("senjata"), { pesan: t => $("catatan").textContent = "🔒 " + t });
+const catat = p => { $("catatan").textContent = Lobby.SENJATA.find(s => s.id === p.senjata).info; };
+Lobby.dengar.push(p => { catat(p); serang = performance.now() / 1000; });
+function bukaSenjata() { catat(Lobby.pilihan); tampil($("dSenjata"), true); pajang(); }
+function pajang() {
+  if ($("dSenjata").hidden) return;
+  const c = $("pajang").getContext("2d"), t = performance.now() / 1000, d = t - serang, s = d < 0.6, fr = Lobby.sprite(s ? "serang" : "idle"), f = fr[s ? Math.min(2, Math.floor(d / 0.2)) : Math.floor(t * 2) % fr.length];
+  c.clearRect(0, 0, 32, 32); if (f && f.complete) c.drawImage(f, 0, 0); setTimeout(pajang, 90);
+}
+function bukaLain() {
+  const r = $("rune"); r.innerHTML = "";
+  for (const l of Lobby.LEVELS) { const b = el("button"); b.type = "button"; b.setAttribute("aria-label", (Lobby.punyaRune(l.id) ? "Rune " : "Rune belum ditemukan, ") + l.label); b.append(Lobby.kanvasRune(l.id, "b", { kilau: null })); b.onclick = () => Lobby.detailRune(l.id, "b"); r.append(b); }
+  tampil($("dLain"), true);
+}
+$("bMini").onclick = () => MiniGames.buka(); $("bSenjata").onclick = bukaSenjata; $("bLain").onclick = bukaLain;
+
+/* ---------- Rune baru: tampilkan sekali setelah level selesai ---------- */
 const KUNCI_LIHAT = "permainan.runeDilihat";
-const punya = () => ID.filter(Lobby.punyaRune).length;
-let dilihat = Q.has("upacara") ? Math.max(0, punya() - 1) : (() => { if (Lobby.SIM != null) return punya(); try { const v = localStorage.getItem(KUNCI_LIHAT); return v == null ? punya() : +v; } catch (e) { return punya(); } })();
-let upacara = null; const LAMA = 4.2;
-if (Lobby.SIM == null && !Q.has("upacara")) try { if (localStorage.getItem(KUNCI_LIHAT) == null) localStorage.setItem(KUNCI_LIHAT, String(dilihat)); } catch (e) {}
-function mulaiUpacaraBerikut(t) {
-  if (dilihat >= punya()) { upacara = null; return; }
-  upacara = { idx: dilihat, t0: t }; dilihat++;
-  if (Lobby.SIM == null && !Q.has("upacara")) try { localStorage.setItem(KUNCI_LIHAT, String(dilihat)); } catch (e) {}
+function runeBaru() {
+  if (Lobby.SIM != null) return;
+  const ada = Lobby.LEVELS.filter(l => Lobby.punyaRune(l.id));
+  try {
+    const v = localStorage.getItem(KUNCI_LIHAT); localStorage.setItem(KUNCI_LIHAT, ada.length);
+    if (v != null && ada.length > +v) Lobby.detailRune(ada[ada.length - 1].id, "b");
+  } catch (e) { /* penyimpanan diblokir */ }
 }
-const capt = document.getElementById("capt"), lewati = document.getElementById("lewati"), scene = document.getElementById("scene");
-function caption(u, idx) {
-  const on = u > 0.7 && u < LAMA + 1.6;
-  if (on && capt.dataset.idx != idx) {
-    const R = RuneArt.RUNES[idx]; capt.style.setProperty("--rw", R.w.l); capt.dataset.idx = idx;
-    capt.innerHTML = idx === 4 ? `<b>Quadratic Codex utuh!</b><span>Tiga batu menyatu: tiga titik menentukan a, b, dan c.</span><code>${R.rumus}</code>` : `<b>Rune baru: ${R.nama}</b><span>${R.ide}</span><code>${R.rumus}</code>`;
-  }
-  capt.classList.toggle("on", on); scene.classList.toggle("upacara", on); lewati.hidden = !(u >= 0 && u < LAMA);
-}
+Lobby.hapusKemajuan($("reset"), () => { try { localStorage.removeItem(KUNCI_LIHAT); } catch (e) {} segarkan(); kartu(); });
 
-/* ---------- Menggambar ---------- */
-const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
-const bayang = (x, y, rx, ry, a) => { g.globalAlpha = a; g.fillStyle = "#000"; g.beginPath(); g.ellipse(Math.round(x), Math.round(y), rx, ry, 0, 0, 7); g.fill(); g.globalAlpha = 1; };
-let latar = null, latarKunci = "";
-function gambarLatar(D) {
-  const k = W + "x" + H; if (latarKunci === k) return; latarKunci = k;
-  latar = document.createElement("canvas"); latar.width = W; latar.height = H; const c = latar.getContext("2d");
-  const p = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
-  p(0, 0, W, H, "#1b3324");
-  for (let i = 0; i < W * H / 60; i++) p(rnd(i) * W, rnd(i + 3) * H, 2, 1, i % 3 ? "#203b2a" : "#264530");
-  // tanah lapang (elips, bertingkat)
-  const L = D.lapang;
-  [[1.0, "#2b3a26"], [0.78, "#38422a"], [0.5, "#454a2e"]].forEach(([s, col]) => { c.fillStyle = col; c.beginPath(); c.ellipse(L.x, L.y + 4, L.rx * s, L.ry * s, 0, 0, 7); c.fill(); });
-  for (let i = 0; i < 40; i++) { const a = rnd(i + 50) * 7, r = rnd(i + 60) * 0.9; p(L.x + Math.cos(a) * L.rx * r, L.y + Math.sin(a) * L.ry * r, 1, 1, "#5a5a3a"); }
-  // jalan setapak ke bawah (ke level)
-  for (let y = L.y + L.ry - 8; y < H; y += 2) p(L.x - 8 + Math.sin(y * 0.15) * 3, y, 16, 2, "#38422a");
-}
-function pohon(x, y, s, t) {   // pohon dilihat dari atas-depan: batang + tajuk bulat berlapis
-  bayang(x + 2, y + 1, 10 * s, 4 * s, .35);
-  px(x - 2, y - 8 * s, 4, 8 * s, "#3a2616");
-  const r = 11 * s, goy = Math.sin(t * 0.8 + x) * 0.6;
-  [[0, -14 * s, r, "#163322"], [-3 * s, -16 * s, r * 0.8, "#1f4a2c"], [2 * s, -19 * s, r * 0.6, "#2c6338"], [-1 * s, -21 * s, r * 0.3, "#3d7a44"]].forEach(([dx, dy, rr, col]) => { g.fillStyle = col; g.beginPath(); g.arc(Math.round(x + dx + goy), Math.round(y + dy), rr, 0, 7); g.fill(); });
-}
-function tenda(x, y) {
-  bayang(x, y + 2, 22, 6, .35);
-  for (let r = 0; r < 22; r++) { const w = Math.round(r * 1.1); px(x - w, y - 22 + r, w, 1, "#a8452f"); px(x, y - 22 + r, w, 1, "#c95b3c"); }
-  for (let r = 6; r < 22; r++) px(x - 1, y - 22 + r, 3, 1, "#1a1626");
-  px(x - 1, y - 23, 3, 2, "#e8c040");
-  px(x - 24, y - 1, 48, 2, "#7a2e20");
-}
-function kayu(k) {
-  bayang(k.x + k.w / 2, k.y + 6, k.w / 2 + 2, 3, .4);
-  px(k.x - 1, k.y - 1, k.w + 2, 8, "#1a1626"); px(k.x, k.y, k.w, 6, "#6b4428"); px(k.x, k.y, k.w, 2, "#8a5a36");
-  px(k.x + k.w - 4, k.y, 4, 6, "#c89a5a"); px(k.x + k.w - 3, k.y + 2, 2, 2, "#8a5a36");
-}
-function gambarHero(t) {
-  const D = dunia(), gnd = Lobby.pilihan.gender;
-  if (hero.duduk) {
-    const s = D[hero.duduk].duduk, f = DUDUK[gnd][Math.floor(t * 1.2) % 2];
-    if (!f.complete) return;
-    if (s.hadap === "W") { g.save(); g.translate(Math.round(s.x) * 2, 0); g.scale(-1, 1); g.drawImage(f, Math.round(s.x) - 16, Math.round(s.y) - 24); g.restore(); }
-    else g.drawImage(f, Math.round(s.x) - 16, Math.round(s.y) - 24);
-    return;
-  }
-  bayang(hero.x, hero.y, 7, 2.5, .4);
-  const set = ARAH8[gnd][hero.arah], fr = hero.tuju ? set.jalan[Math.floor(hero.langkahT * 8) % 4] : set.diam[Math.floor(t * 2) % 2];
-  if (fr.complete) g.drawImage(fr, Math.round(hero.x) - 16, Math.round(hero.y) - 30);
-}
-let hit = [], kotakRansel = null, ranselBuka = false, tanda = null;
-function gambarRune(id, x, y, uk, opsi, putih) {
-  const k = RuneArt.render(id, "b", Object.assign({ ukuran: uk }, opsi));
-  const X = Math.round(x - uk / 2), Y = Math.round(y - uk / 2); g.drawImage(k, X, Y);
-  if (putih > 0) { const o = document.createElement("canvas"); o.width = o.height = uk; const c = o.getContext("2d"); c.drawImage(k, 0, 0); c.globalCompositeOperation = "source-atop"; c.fillStyle = "#fff"; c.fillRect(0, 0, uk, uk); g.globalAlpha = clamp(putih); g.drawImage(o, X, Y); g.globalAlpha = 1; }
-  return { x, y, r: uk / 2, id };
-}
-function garis(x0, y0, x1, y1, col, a) {
-  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0; g.globalAlpha = a; g.fillStyle = col;
-  for (let i = 0; i <= n; i++) g.fillRect(Math.round(lerp(x0, x1, i / n)), Math.round(lerp(y0, y1, i / n)), 1, 1);
-  g.globalAlpha = 1;
-}
-
-let tLalu = 0;
-window.gambar = function (t) {
-  if (Math.abs(W / H - cv.clientWidth / Math.max(1, cv.clientHeight)) > 0.03) { ukur(); if (hero.tuju) hero.tuju = null; }
-  const dt = clamp(t - tLalu, 0, 0.1); tLalu = t; geser(dt);
-  g.imageSmoothingEnabled = false;
-  const D = dunia(); gambarLatar(D);
-  if (!heroSiap) { heroSiap = true; }
-  g.drawImage(latar, 0, 0);
-  // gelap malam + pendar api
-  g.globalAlpha = 0.28; px(0, 0, W, H, "#0a1430"); g.globalAlpha = 1;
-  // pohon di tepi (urut y), di belakang lapangan
-  const pohonList = [];
-  for (let x = -6; x < W + 10; x += 24) { pohonList.push([x + rnd(x) * 8, 22 + rnd(x + 1) * 10, 1]); }
-  for (let y = 40; y < H; y += 30) { pohonList.push([6 + rnd(y) * 8, y, 0.9]); pohonList.push([W - 8 - rnd(y + 2) * 8, y + 10, 0.9]); }
-  // objek dengan urutan kedalaman
-  const objek = [];
-  pohonList.forEach(([x, y, s]) => objek.push({ y, f: () => pohon(x, y, s, t) }));
-  objek.push({ y: D.tenda.y, f: () => tenda(D.tenda.x, D.tenda.y) });
-  objek.push({ y: D.kayuA.y + 4, f: () => kayu(D.kayuA) }, { y: D.kayuB.y + 4, f: () => kayu(D.kayuB) });
-  objek.push({ y: D.api.y + 2, f: () => ApiUnggun.gambar(g, D.api.x, D.api.y, t, JENIS_API, { rune: ID.filter(Lobby.punyaRune), cahaya: false }) });
-  objek.push({ y: D.ransel.y + 14, f: () => {
-    const r = D.ransel; bayang(r.x, r.y + 14, 11, 3, .4);
-    const sj = SENJ[Lobby.pilihan.senjata]; if (sj.complete) g.drawImage(sj, r.x - 18, r.y + 15 - sj.height);
-    const rs = RANSEL[ranselBuka ? 1 : 0]; if (rs.complete) g.drawImage(rs, r.x - 10, r.y);
-    kotakRansel = { x: r.x - 20, y: r.y - 10, w: 34, h: 30 };
-    const kl = (t % 3) / 3; if (kl < 0.25) { const a = Math.sin(kl / 0.25 * Math.PI); g.globalAlpha = a; px(r.x + 7, r.y - 3, 1, 5, "#fff6c8"); px(r.x + 5, r.y - 1, 5, 1, "#fff6c8"); g.globalAlpha = 1; }
-  } });
-  const hy = hero.duduk ? D[hero.duduk].duduk.y + 6 : hero.y;
-  objek.push({ y: hy, f: () => gambarHero(t) });
-  // pendar api di tanah (di bawah objek)
-  const warnaApi = JENIS_API === "rune" && !Lobby.punyaRune("final") ? "#7fe0d0" : "#ffb347";
-  const fl = 1 + Math.sin(t * 9) * 0.04 + Math.sin(t * 23) * 0.03;
-  [[96, .06], [70, .07], [44, .09], [24, .12]].forEach(([r, a]) => { g.globalAlpha = a; g.fillStyle = warnaApi; g.beginPath(); g.ellipse(D.api.x, D.api.y, r * fl, r * 0.5 * fl, 0, 0, 7); g.fill(); });
-  g.globalAlpha = 1;
-  // tanda tujuan ketukan
-  if (tanda && t - tanda.t < 0.6) { const s = (t - tanda.t) / 0.6; g.globalAlpha = 1 - s; g.strokeStyle = "#f1e3c6"; g.beginPath(); g.ellipse(tanda.x, tanda.y, 3 + s * 5, 1.5 + s * 2.5, 0, 0, 7); g.stroke(); g.globalAlpha = 1; }
-  // bayangan rune di tanah (petunjuk kedalaman 2.5D)
-  const tampil = [0, 1, 2, 3].filter(i => Lobby.punyaRune(ID[i]));
-  const u = upacara ? t - upacara.t0 : -1, idx = upacara ? upacara.idx : -1;
-  let satu = 0;
-  if (upacara) satu = u < 1.7 ? 0 : u < 2.5 ? easeIO((u - 1.7) / 0.8) : u < 2.7 ? 1 : u < 3.7 ? 1 - easeIO((u - 2.7) / 1.0) : 0;
-  const pos = {};
-  tampil.forEach(i => {
-    const a = i * Math.PI / 2 + t * 0.35, o = { x: D.orbit.x + Math.cos(a) * D.orbit.rx, y: D.orbit.y + Math.sin(a) * D.orbit.ry + Math.sin(t * 2 + i) * 2, z: Math.sin(a), gx: D.api.x + Math.cos(a) * D.orbit.rx * 1.1, gy: D.api.y + Math.sin(a) * D.orbit.ry * 1.6 };
-    const ac = i * Math.PI / 2 + t * 3, cl = { x: D.pusat.x + Math.cos(ac) * 11, y: D.pusat.y + Math.sin(ac) * 5, z: Math.sin(ac) };
-    let p = { x: lerp(o.x, cl.x, satu), y: lerp(o.y, cl.y, satu), z: lerp(o.z, cl.z, satu), gx: lerp(o.gx, D.api.x, satu), gy: lerp(o.gy, D.api.y, satu) };
-    if (upacara && i === idx && u < 1.7) { const s = ease(clamp(u / 0.7)); p = { x: D.api.x, y: lerp(D.api.y - 14, D.pusat.y, s), z: 2, baru: true, gx: D.api.x, gy: D.api.y }; }
-    if (upacara && idx === 4 && u >= 2.5 && u < 2.7) p.hilang = true;
-    pos[i] = p;
-  });
-  tampil.forEach(i => { const p = pos[i]; if (!p.hilang && !(p.baru && u < 0)) bayang(p.gx, p.gy, 5, 2, .3); });
-  objek.sort((a, b) => a.y - b.y).forEach(o => o.f());
-
-  /* ----- Rune melayang di atas api ----- */
-  hit = [];
-  const adaFinal = Lobby.punyaRune("final") && !(upacara && idx === 4 && u < 2.6);
-  const urut = tampil.filter(i => !pos[i].baru);
-  if (satu > 0.05) urut.forEach(i => garis(pos[i].x, pos[i].y, D.pusat.x, D.pusat.y, RuneArt.RUNES[i].w.l, 0.5 * satu));
-  else for (let a = 0; a < urut.length; a++) for (let b = a + 1; b < urut.length; b++) garis(pos[urut[a]].x, pos[urut[a]].y, pos[urut[b]].x, pos[urut[b]].y, "#cfe8ff", 0.12 + 0.06 * Math.sin(t * 3 + a));
-  const satuRune = i => {
-    const p = pos[i]; if (p.hilang || (p.baru && u < 0)) return;
-    let uk = 20, opsi = { cahaya: 0.45 + 0.25 * Math.sin(t * 3 + i), kilau: t * 0.7 + i * 0.6 }, putih = 0;
-    if (p.baru) { uk = 28; opsi = { jejak: clamp((u - 0.7) / 1.0), cahaya: 0.8, kilau: null }; putih = u < 0.15 ? u / 0.15 : clamp(1 - (u - 0.15) / 0.4); }
-    if (upacara && idx === 4 && u >= 1.7 && u < 2.5) putih = (u - 1.7) / 0.8;
-    hit.push(gambarRune(ID[i], p.x, p.y, uk, opsi, putih));
-  };
-  tampil.filter(i => pos[i].z < 0 && !pos[i].baru).forEach(satuRune);
-  if (adaFinal || (upacara && idx === 4 && u >= 2.6)) {
-    const s = upacara && idx === 4 ? ease(clamp((u - 2.6) / 0.8)) : 1, uk = Math.round(lerp(14, 32, s) / 2) * 2;
-    hit.push(gambarRune("final", D.pusat.x, D.pusat.y - 4 + Math.sin(t * 1.6) * 2, uk, { cahaya: 0.7 + 0.2 * Math.sin(t * 2), kilau: t * 0.6 }, upacara && idx === 4 ? clamp(1 - (u - 2.6) / 0.6) : 0));
-  } else if (!upacara || idx !== 4) {
-    g.globalAlpha = 0.25 + 0.1 * Math.sin(t * 2); g.strokeStyle = "#e0b632"; g.setLineDash([2, 2]); g.beginPath(); g.arc(D.pusat.x + .5, D.pusat.y - 3.5, 7, 0, 7); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
-  }
-  tampil.filter(i => pos[i].z >= 0 && !pos[i].baru).forEach(satuRune);
-  tampil.filter(i => pos[i].baru).forEach(satuRune);
-  if (upacara) {
-    if (u >= 0 && u < 0.8) for (let p = 0; p < 14; p++) { const a = p / 14 * 7, d = ease(u / 0.8) * 26; g.globalAlpha = 1 - u / 0.8; px(D.api.x + Math.cos(a) * d, D.api.y - 14 + Math.sin(a) * d * 0.6, 2, 2, p % 2 ? RuneArt.RUNES[idx].w.l : "#fff"); }
-    if (u >= 2.45 && u < 3.2) {
-      const s = (u - 2.45) / 0.75; g.globalAlpha = Math.max(0, 0.85 * (1 - s * 2.2)); px(0, 0, W, H, "#fff8e0");
-      g.globalAlpha = 1 - s; g.strokeStyle = RuneArt.RUNES[idx].w.l; g.lineWidth = 2; g.beginPath(); g.ellipse(D.pusat.x, D.pusat.y, 8 + s * 90, 4 + s * 40, 0, 0, 7); g.stroke(); g.lineWidth = 1;
-    }
-    g.globalAlpha = 1;
-    caption(u, idx);
-    if (u > LAMA + 1.6) { capt.classList.remove("on"); scene.classList.remove("upacara"); mulaiUpacaraBerikut(t); }
-  }
-};
-
-/* ---------- Ketukan ---------- */
-let tSekarang = 0;
-function ketuk(x, y) {
-  const D = dunia();
-  if (upacara && tSekarang - upacara.t0 < LAMA) { upacara.t0 = tSekarang - LAMA; return; }
-  let best = null; hit.forEach(h => { const d = Math.hypot(h.x - x, h.y - y); if (d < h.r + 3 && (!best || d < best.d)) best = { d, id: h.id }; });
-  if (best) return Lobby.detailRune(best.id, "b");
-  const b = kotakRansel;
-  if (b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return jalanKe(D.ransel.x + 14, D.ransel.y + 15, () => { hero.arah = "W"; bukaRansel(); });
-  for (const k of ["kayuA", "kayuB"]) { const L = D[k]; if (x >= L.x - 3 && x <= L.x + L.w + 3 && y >= L.y - 10 && y <= L.y + 9) { const s = L.duduk; return jalanKe(s.x, s.y + 8, () => { hero.duduk = k; }); } }
-  tanda = { x, y, t: tSekarang }; jalanKe(x, y);
-}
-window.ketukDunia = ketuk;
-scene.addEventListener("click", e => { const r = cv.getBoundingClientRect(); ketuk((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H); });
-document.getElementById("srRansel").addEventListener("click", e => { e.stopPropagation(); bukaRansel(); });
-
-/* ---------- Isi ransel: pilih senjata ---------- */
-let dlg, heroCv, catatan, serangMulai = -9;
-function bukaRansel() {
-  ranselBuka = true;
-  if (!dlg) {
-    dlg = el("div", "rune-pop"); dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-label", "Isi ransel");
-    const box = el("div", "rune-pop-box ransel-box"); box.style.setProperty("--rw", "#8a5a36");
-    const paj = el("div", "pajang"); heroCv = el("canvas"); heroCv.width = heroCv.height = 32; paj.append(heroCv);
-    const isi = el("div", "isi"); isi.append(el("b", "nm", "Isi ransel"));
-    const sj = el("div", "senjata"); isi.append(sj); catatan = el("p", "catatan"); isi.append(catatan);
-    const tutup = el("button", "play tutup", "Tutup"); tutup.type = "button"; isi.append(tutup);
-    box.append(paj, isi); dlg.append(box); document.body.append(dlg);
-    Lobby.pemilihSenjata(sj, { pesan: t => catatan.textContent = "🔒 " + t });
-    Lobby.dengar.push(p => { catatan.textContent = Lobby.SENJATA.find(s => s.id === p.senjata).info; serangMulai = tSekarang; });
-    dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest(".tutup")) tutupRansel(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") tutupRansel(); });
-  }
-  catatan.textContent = Lobby.SENJATA.find(s => s.id === Lobby.pilihan.senjata).info;
-  dlg.hidden = false; dlg.querySelector(".senj.on")?.focus();
-}
-function tutupRansel() { if (dlg) dlg.hidden = true; ranselBuka = false; }
-window.bukaRansel = bukaRansel; window.tutupRansel = tutupRansel;
-function gambarPajang(t) {
-  if (!heroCv || dlg.hidden) return;
-  const c = heroCv.getContext("2d"); c.clearRect(0, 0, 32, 32);
-  const ds = t - serangMulai, serang = ds >= 0 && ds < 0.6, fr = Lobby.sprite(serang ? "serang" : "idle");
-  const f = fr[serang ? Math.min(2, Math.floor(ds / 0.2)) : Math.floor(t * 2) % fr.length]; if (f && f.complete) c.drawImage(f, 0, 0);
-}
-
-Lobby.hapusKemajuan(document.getElementById("reset"), () => { try { localStorage.removeItem(KUNCI_LIHAT); } catch (e) {} dilihat = 0; renderLevel(); });
-addEventListener("pageshow", renderLevel);
-renderLevel(); ukur();
-const t0 = performance.now(); let akhir = 0;
-const jalan = t => { tSekarang = t; if (!upacara && dilihat < punya()) mulaiUpacaraBerikut(t + 0.6); gambar(t); gambarPajang(t); };
-window.langkah = jalan;
-if (!window.REKAM) (function loop(now) { if (now - akhir > 32) { akhir = now; jalan((now - t0) / 1000); } requestAnimationFrame(loop); })(t0);
+function muatUlang() { terpilih = dekat = 0; segarkan(); kartu(); runeBaru(); }
+addEventListener("pageshow", muatUlang);
+for (const l of LEVEL) if (l.cek && l.lain) DAFTAR.siap(l).then(ada => { if (!ada) { l.tautan = l.lain.tautan; l.lain = null; segarkan(); kartu(); } });
+new ResizeObserver(() => peta.ukur()).observe(scene);
+peta.jalankan();
+if (Q.get("menu")) MiniGames.buka(Q.get("menu"));
 </script>
 </body>
 </html>
