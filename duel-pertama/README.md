@@ -1,21 +1,45 @@
-# Duel Pertama (WIP)
+# Level 1: latihan Nenek Parabela sampai Goblin Shaman
 
-Versi kecil Level 1 (pertarungan pertama) untuk mencoba aset baru: **pendekar pedang** (lompatan Terjang Lari, 4 tebasan) melawan **goblin petarung** (siaga, tebasan + telegraf, hindar, kena, tumbang). Latar hutan perbatasan dan gelombang tebasan dibuat dengan ChatGPT lalu dibedah (skrip di folder proyek `duel-pertama/aset-chatgpt/skrip/`).
+Pendekar pedang berlatih di halaman Nenek Parabela, lalu melawan Goblin Archer, Goblin Petarung, dan Goblin Shaman. Setiap persamaan berbentuk akar `y = a(x − p)(x − q)`: `p` tempat pendekar berdiri, `q` kaki musuh.
 
-Alur satu serangan: pilih fungsi lompatan (4 pilihan, bentuk puncak) → goblin melepas gelombang tebasan → pendekar melompat mengikuti pilihan itu → benar: mendarat di kaki goblin dengan tebasan jatuh (−10, kombo +1), lalu QTE tebas 4 soal; salah (jatuh di depan, menabrak, atau lewat di atas goblin): kena, pilihan dicoret, ulangi.
+## Alamat
 
-- Titik serangan sama dengan Goblin Pemanah (`serangan-goblin/musuh.js`). Ubah di `SERANGAN` pada `game.js`.
-- Tidak memberi rune dan tidak menyimpan kemajuan.
-- Uji: `?uji=1` menghentikan putaran animasi (jam dimajukan lewat `__duel.langkah(ms)`), `?cepat=1` animasi 3× lebih cepat.
+| Alamat | Isi |
+|---|---|
+| `index.html?cerita=1` | Cerita, lanjut dari bagian yang belum selesai |
+| `?lawan=latihan`, `archer`, `petarung`, `shaman`, `kombo` | Satu bagian saja (Mini Games). Tidak mengubah kemajuan |
+| `&mulai=sihir`, `murka` | Shaman langsung dari fase itu (untuk guru) |
+| `&tingkat=mudah`, `normal`, `sulit` | Pengali damage musuh dan waktu hitung cepat |
+| `&soal=ketik` | Mulai di mode ketik sendiri |
+| `&cepat=1`, `&uji=1` | Animasi 3 kali lebih cepat; uji = jam dimajukan lewat `__duel.langkah(ms)` |
 
-Sprite (`sprite/`): strip mendatar. Pendekar **versi rinci** 192×120, telapak (80, 114), menghadap kanan, `k: 0.5` (digambar ulang ChatGPT dari lembar acuan gerak lama, dibedah dengan registrasi per frame; skrip di folder proyek `duel-pertama/versi-tajam/pendekar-rinci/skrip/`). Goblin **desain baru** (digambar ulang ChatGPT dari lembar acuan; siaga, tebas, kena dibedah dengan skrip di folder proyek `duel-pertama/versi-tajam/goblin-desain-baru/skrip/`, telegraf/hindar/tumbang diturunkan dengan `duel-pertama/versi-tajam/goblin-rinci/skrip/turunan_rinci.py`) 112×88, telapak (67, 87), menghadap kiri, digambar dengan piksel setengah ukuran (`k: 0.5`); ukuran piksel pendekar dibulatkan ke bilangan genap supaya keduanya tetap tajam. Lompatan **lompat-tebas** (`lompat-tebas.png`, 8 frame rinci dari ChatGPT: jongkok, tolak, naik, ancang di puncak, tebasan, mendarat tebas, pulih; angkatan badan di dalam frame dibuang karena tinggi diatur lintasan). Goblin berdiri di titik mendarat; lintasan benar memicu tebasan jatuh saat pendekar 0,5 satuan dari goblin, goblin terdorong 1 satuan. Pilihan salah bisa jatuh di depan, menabrak badan goblin (tinggi < 1,15 di x goblin), atau lewat di atas lalu goblin berbalik. Gelombang 62×38, jangkar dasar depan (7, 38). Latar 4 lapis skala ½ dari gambar asli, permukaan tanah di baris 17 lapisan `latar-tanah.png`.
+Kemajuan di localStorage: `permainan.duel.<bagian>` = `1`, dan `permainan.selesai.level1` = `1` setelah shaman kalah di cerita.
 
-Angka & pecahan: angka/rumus memakai Atkinson Hyperlegible (`--f-angka`), pecahan berpenyebut ≤ 16 tampil bertingkat (`angka()`, `rumus()` mengembalikan HTML; label titik di kanvas lewat `tulisPotong()`). Mode **Ketik sendiri** (tombol di panel atau `?soal=ketik`): kotak a, h, k + papan tombol angka, −, koma, pecahan; `opsiKetik()` membaca isian dan menggolongkan kesalahan (tanda-a, a, tanda-h, puncak).
+## Berkas
 
-Kombo + ULTIMATE (`ultimate.js`): tebasan QTE benar +1 kombo (maks 8), salah → 0. Kombo penuh: setelah lompatan benar siswa memilih **Tebas biasa** atau **ULTIMATE** (charge 3 soal; tiap benar = aura naik + 1 aksi: terjang kiri → kanan 15, terjang kanan → kiri 15, meteor parabola 30). Aset: `charge.png`, `aura-1..3.png` (rinci 256×200, telapak 128,186), `ult-dash.png` (13 frame) dan `ult-meteor.png` (9 frame: 3 pose angkat, smear + ayun ×3) native 96×60 telapak (40,57), `ult.json` pucuk/genggaman bilah per frame; dibuat dengan `duel-pertama/ultimate/skrip/buat_sprite_ultimate.py` di folder proyek. VFX (jejak emas, pita emas, impact frame, tinta, sayatan) digambar oleh kode. Uji: `__duel.G.kombo = 8` lalu `__duel.pilihSerangan()`.
+| Berkas | Isi |
+|---|---|
+| `angka-combat.js` | **Semua angka**: nyawa, damage, waktu, kombo, bantuan Nenek |
+| `soal.js` | Pola persamaan tiap tahap, pengecoh, akibat jawaban, petunjuk |
+| `game.js` | Mesin: sprite, panel, gambar, latar |
+| `pertarungan.js` | Lompatan, tebasan, balasan, terhempas, Goblin Petarung |
+| `bos.js` | Goblin Shaman (melee, sihir, murka) |
+| `latihan.js` | Halaman Nenek, empat latihan boneka, Goblin Archer |
+| `ultimate.js`, `crystal.js` | Meteor; crystal lepas kendali dan tutorial kombo |
+| `alur.js` | Urutan cerita, layar akhir, kemajuan |
 
-Boss **Goblin Shaman** (`bos.js`): HP 300, tiga fase. Melee (300 → 200): lompat ke kaki shaman lalu QTE, shaman mundur (`SERANGAN_MELEE`). Sihir (≤ 200, titik simpan): bola arwah, siswa memilih rumus lintasan lalu **Tangkis!** (benar = bola berbalik −20 lalu QTE, salah = kena −25); shaman berteleport tiap giliran (`SERANGAN_MAGIC`). Murka (≤ 80, titik simpan): tancap golok, raung dengan riak (kode), aura, soal tangkis dengan a ekstrem dan bola lebih cepat (`SERANGAN_MURKA`). Sprite `shaman-*.png` (kanvas 176 atau 208, telapak (92, 123) / (108, 123), menghadap kiri), efek `efek-*.png`, pendekar `tangkis.png`. Layar awal sementara: pilih lawan (Goblin Petarung atau Shaman per fase) untuk pratinjau. Uji langsung: `?bos=1`, `?bos=magic`, `?bos=murka`.
+## Aturan
 
-Perpindahan antar serangan (`geser()` di `game.js`): lompatan benar membuat musuh terpental 2 satuan, soal QTE pertama = dash tebas (`dashTebas()`, frame `u_dash`) yang menutup jarak. Setelah QTE musuh berpindah (goblin dan shaman melee: lompat mundur; sihir: teleport; murka: raungan mendorong pendekar), lalu kamera (`G.kam`) menggeser latar berlapis (paralaks 0,3/0,6/1), grid, dan batu sampai pendekar berdiri di titik pijak serangan berikutnya; koordinat lalu dijangkar ulang dan posisi baru musuh ditandai lingkaran rune.
+- **Perpindahan beralasan.** Selama bertarung pendekar hanya berpindah karena menyerang, menghindar, atau terhempas. Tempat ia berhenti = titik awal soal berikutnya. Berjalan hanya di luar pertarungan. Origin Stone (0, 0) dan angka lantai tidak berganti selama satu pertarungan. Level 1 tidak memakai pijakan.
+- **Salah = ulangi soal yang sama.** Akibat pilihan terlihat (tersapu gelombang, menabrak dahan, tidak terangkat, mendarat pendek/jauh), lalu pilihan itu dicoret.
+- **Kombo:** persamaan benar +2, salah −2; hitungan benar +1, salah −1; maks 8. Sebelum crystal didapat, kombo menambah damage. ULTIMATE belum ada saat melawan goblin dan shaman.
+- **Akhir shaman:** nyawanya berhenti di 10, crystal lepas dari tongkat dan memaksa ULTIMATE sebagai pukulan penutup. Nenek menstabilkannya, lalu tutorial kombo.
+- **Bantuan Nenek** turun tiap tahap, naik setelah 2 kali salah, dan tidak pernah memuat jawaban. Ia diam selama hitung cepat dan di fase murka hanya berbicara lewat tombol "Tanya Nenek" atau setelah jawaban salah.
 
-ULTIMATE (`ultimateRencana()` di `ultimate.js`): saat kombo 8, tombol ULTIMATE muncul di panel pilih persamaan. Persamaan benar → charge 3 soal, terjang dari titik pijak menembus musuh, terjang balik ke titik pijak, meteor (fase melee mengikuti persamaan pilihan siswa; fase bola arwah: bola pecah di portal). Persamaan salah → lompatan/tangkisan biasa dengan lintasan salah (−25) dan kombo turun jadi 4. Tombol U = ULTIMATE.
+## Mengubah soal
+
+Satu pola di `TAHAP` = jarak akar `D`, nilai `a`, dan titik `t: [jarak dari p, y]`. Permainan memilih sendiri `p`, pengecoh, dan urutan. Tiap pola soal lompatan perlu tepat satu pengecoh yang terlalu tinggi (menabrak dahan). Persamaan yang sudah muncul dihindari selama masih ada yang baru.
+
+## Sprite
+
+Strip mendatar di `sprite/`, menghadap kanan untuk pendekar dan kiri untuk musuh serta Nenek; ukuran, jangkar, dan durasi ada di tabel `STRIP` tiap berkas (`k: 0.5` = piksel rinci). Gear melayang dimuat dari `../bersama/gear/`.

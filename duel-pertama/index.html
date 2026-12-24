@@ -3,16 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Duel Pertama (WIP) · Pendekar vs Goblin Petarung + Goblin Shaman</title>
+<title>Level 1 · Pathfinder dan Goblin Shaman</title>
 <script src="../bersama/papan-pintar.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
 <link rel="stylesheet" href="../lobby/lobby-bersama.css">
 <style>
-/* DUEL PERTAMA (WIP): versi kecil Level 1 (pertarungan pertama) dengan aset pendekar pedang + goblin petarung.
-   Alur satu serangan: pilih fungsi lompatan (pilihan ganda) → goblin melepas gelombang tebasan di tanah →
-   pendekar melompat mengikuti pilihan → benar: mendarat di kaki goblin dengan tebasan jatuh (−10, kombo +1), lalu QTE tebas 4 soal; salah (jatuh di depan, menabrak, atau lewat di atas goblin): kena, pilihan dicoret.
-   Uji: ?cepat=1 (animasi 3× lebih cepat), ?soal=ketik (mulai di mode ketik sendiri). */
+/* LEVEL 1: latihan di halaman Nenek Parabela, Goblin Archer, Goblin Petarung, Goblin Shaman, tutorial kombo.
+   Alamat dan urutan: alur.js. Angka pertarungan: angka-combat.js. Uji: ?uji=1, ?cepat=1, ?soal=ketik. */
 .app { height: 100vh; height: 100dvh; max-width: 1400px; margin: 0 auto; display: grid; gap: 10px;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); grid-template-rows: auto minmax(0, 1fr);
   padding: max(8px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
@@ -27,6 +25,7 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
 .bar { height: 12px; border: 2px solid #000; background: #2a1a1a; position: relative; }
 .bar i { position: absolute; inset: 0; right: auto; background: var(--ok); transition: width .3s; }
 .bar.musuh i { background: var(--scarf); }
+#isi { display: flex; flex-direction: column; gap: 7px; min-height: 0; }
 .judulS { font: 700 17px/1.2 var(--f-display); color: var(--gold); margin: 0; }
 .ket { margin: 0; font-size: 14.5px; color: var(--muted); }
 .titik { margin: 0; font: 500 14.5px/1.5 var(--f-display); }
@@ -36,10 +35,8 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
 .opsi button[aria-checked="true"] { border-color: var(--gold); background: #33402a; }
 .opsi button.salah { text-decoration: line-through; opacity: .45; cursor: default; }
 .opsi .h { font-weight: 700; color: var(--ink); background: var(--gold); border: 2px solid #000; min-width: 24px; text-align: center; }
-.aksi { display: flex; gap: 8px; align-items: center; }
+.aksi { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .aksi .play { flex: 1; }
-.aksi .ult { flex: 1; font: 700 18px var(--f-display); letter-spacing: 1px; min-height: 42px; background: linear-gradient(#ffe46a, #e8a020); color: #2a1406; border: 3px solid #000; cursor: pointer; }
-.aksi .ult:disabled { opacity: .45; cursor: default; }
 .play:disabled { opacity: .45; cursor: default; box-shadow: none; }
 .umpan { margin: 0; min-height: 2.8em; font-size: 14.5px; }
 .umpan.salah { color: #ffb09e; } .umpan.benar { color: var(--ok); }
@@ -53,15 +50,20 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
 .kombo { display: flex; gap: 3px; height: 12px; } .kombo i { flex: 1; border: 2px solid #000; background: #2a2622; }
 .kombo i.on { background: var(--gold); } .kombo.penuh i { background: #ffe14a; box-shadow: 0 0 6px #ffd34a; }
 #komboT { white-space: nowrap; }
-.pilihUlt { display: grid; grid-template-columns: 1fr; gap: 8px; }
-.pilihUlt button { min-height: 52px; font: 700 18px var(--f-display); cursor: pointer; }
-.pilihUlt .ult { font-size: 22px; letter-spacing: 1px; background: linear-gradient(#ffe46a, #e8a020); color: #2a1406; border: 3px solid #000; }
-.pilihUlt .biasa { background: var(--panel-2); border: 3px solid var(--line); color: var(--sand); }
+#komboT::after { content: attr(data-ubah); font-weight: 700; margin-left: 5px; opacity: 0; } #komboT.naik::after { color: var(--ok); } #komboT.turun::after { color: #ffb09e; }
+#komboT.naik::after, #komboT.turun::after { animation: ubah 1.6s ease-out; } @keyframes ubah { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.hp[hidden], .tanpaMusuh .musuhH, .tanpaKombo .komboH { display: none; }
+/* Nenek Parabela: potret + satu kalimat */
+.nenek { display: flex; gap: 8px; align-items: center; } .nenek .umpan { flex: 1; }
+.potret { flex: none; width: 56px; height: 56px; border: 3px solid var(--line); background: #33524a url(sprite/potret-nenek.png) calc(var(--p, 0) * -56px) 0 / 336px 56px no-repeat; background-clip: padding-box; background-origin: padding-box; image-rendering: pixelated; box-sizing: content-box; }
+.jawab.angka { grid-template-columns: repeat(9, 1fr); gap: 4px; } .jawab.angka button { padding: 2px 0; font-size: 19px; }
+.soal.kecil { font-size: 22px; } .kosongAkar { display: inline-block; min-width: 1.6em; border: 2px dashed var(--gold); color: var(--gold); }
+.geserA { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .geserA button { min-height: 44px; font: 700 15px var(--f-display); background: var(--panel-2); border: 3px solid var(--line); color: var(--sand); cursor: pointer; } .geserA button:disabled { opacity: .4; }
+.rumusCharge { margin: 0; text-align: center; font-size: 18px; color: var(--gold); }
+.ringkas { list-style: none; margin: 0 0 6px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 14.5px; text-align: left; } .ringkas b { display: inline-block; min-width: 1.8em; color: var(--gold); }
+.lewati { margin-left: auto; font: 700 13px var(--f-display); min-height: 40px; padding: 4px 10px; background: var(--panel-2); color: var(--sand); border: 2px solid var(--line); cursor: pointer; white-space: nowrap; } .lewati[hidden] { display: none; }
 .selesai { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
-.pilihMusuh { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pilihMusuh .play { grid-column: 1 / -1; }
 .selesai h2 { margin: 0; font: 700 24px var(--f-display); justify-content: center; }
-.wip { font-size: 12.5px; color: var(--muted); margin: auto 0 0; }
 /* Angka & rumus: Atkinson Hyperlegible (5/S, 1/l, 0/O, 6/8 tidak tertukar). Pixelify Sans hanya untuk judul dan label. */
 :root { --f-angka: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; }
 .titik, .rm, .soal, .jawab button, .cetak, .pratinjau, .umpan { font-family: var(--f-angka); font-variant-numeric: tabular-nums; }
@@ -89,8 +91,7 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
   .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 8px; }
   .arena { aspect-ratio: 1.45; max-height: 52dvh; }
   .opsi button { padding: 4px 8px; min-height: 40px; }
-  .wip { display: none; }
-}
+  }
 @media (orientation: portrait) and (max-width: 560px) {
   .app { padding-left: 8px; padding-right: 8px; }
   header .back { font-size: 13px; padding: 3px 7px; }
@@ -101,39 +102,52 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
   #isi:has(.cetak) .ket { display: none; }
   .papan button { min-height: 40px; font-size: 18px; } .kotak { min-width: 42px; min-height: 42px; font-size: 19px; } .cetak { font-size: 19px; }
 }
+@media (orientation: portrait) and (max-width: 560px) and (max-height: 760px) {   /* ponsel pendek: pilihan 2 × 2 */
+  .ket { display: none; } .selesai .ket { display: block; }
+  .papan { grid-template-columns: repeat(8, 1fr); gap: 4px; } .papan button { padding: 0; } .pratinjau { display: none; }
+  .opsi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .opsi button { font-size: 12px; padding: 2px 4px; gap: 4px; min-height: 42px; } .opsi .h { min-width: 18px; } .opsi .rm { letter-spacing: -.2px; }
+  .potret { width: 48px; height: 48px; background-size: 288px 48px; background-position-x: calc(var(--p, 0) * -48px); }
+}
 /* Ponsel mendatar (pendek): panel lebih sempit, huruf lebih kecil. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .app { grid-template-columns: minmax(0, 1fr) 300px; gap: 6px; }
+@media (orientation: landscape) and (max-height: 580px) {
+  .app { grid-template-columns: minmax(0, 1fr) 334px; gap: 6px; }
+  .ket { display: none; } .selesai .ket { display: block; } #isi { gap: 4px; } .aksi .play { min-height: 38px; padding-top: 2px; padding-bottom: 2px; }
+  .potret { width: 44px; height: 44px; background-size: 264px 44px; background-position-x: calc(var(--p, 0) * -44px); }
+  .jawab.angka button { min-height: 40px; font-size: 16px; } .lewati { min-height: 34px; }
   .panel { padding: 6px 8px; gap: 5px; }
-  .ket, .wip { display: none; }
-  .opsi { grid-template-columns: 1fr 1fr; } .opsi button { font-size: 13px; min-height: 34px; padding: 2px 5px; gap: 4px; }
+  .opsi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .opsi button { font-size: 13px; min-height: 34px; padding: 2px 5px; gap: 4px; }
   .jawab button { min-height: 40px; font-size: 18px; }
   .soal { font-size: 24px; }
   .umpan { font-size: 13px; }
   .titik { font-size: 12.5px; }
   .hp { grid-template-columns: auto 1fr auto 1fr; } .kombo { grid-column: 2 / -1; height: 10px; }
-  .pilihUlt { grid-template-columns: 1fr 1fr; } .pilihUlt button { min-height: 40px; font-size: 15px; } .pilihUlt .ult { font-size: 17px; }
-  .judulS { font-size: 14px; } .hp { font-size: 12px; gap: 2px 8px; } .panel { gap: 4px; } .titik { font-size: 12px; line-height: 1.35; } .umpan { min-height: 0; line-height: 1.3; }
+    .judulS { font-size: 14px; } .hp { font-size: 12px; gap: 2px 8px; } .panel { gap: 4px; } .titik { font-size: 12px; line-height: 1.35; } .umpan { min-height: 0; line-height: 1.3; }
   .papan { gap: 3px; grid-template-columns: repeat(8, 1fr); } .papan button { min-height: 34px; font-size: 16px; border-width: 2px; padding: 0; }
   .pratinjau { display: none; }
   .opsi .rm { font-size: 11.5px; letter-spacing: -.2px; } .opsi .h { min-width: 18px; }
   .kotak { min-width: 38px; min-height: 36px; font-size: 17px; } .cetak { font-size: 17px; } .pratinjau { font-size: 13px; min-height: 0; }
-  .ganti { min-height: 34px; } .aksi .ult { min-height: 34px; font-size: 14px; }
+  .ganti { min-height: 34px; }
 }
 </style>
 </head>
 <body>
 <main class="app">
-  <header><a class="back" href="../index.html">◀ Level</a><h1>Duel Pertama <span class="badge">WIP</span></h1></header>
-  <section class="arena" aria-label="Arena duel"><canvas id="cv" aria-hidden="true"></canvas></section>
+  <header><a class="back" href="../index.html">◀ Lobby</a><h1>Level 1</h1><button class="lewati" id="lewati" type="button" hidden>Lewati</button></header>
+  <section class="arena" aria-label="Arena"><canvas id="cv" aria-hidden="true"></canvas></section>
   <section class="panel window" id="panel" aria-live="polite">
-    <div class="hp"><span>Pendekar</span><div class="bar"><i id="hpP"></i></div><span id="namaG">Goblin</span><div class="bar musuh"><i id="hpG"></i></div><span id="komboT">Kombo 0/8</span><div class="kombo" id="kombo"></div></div>
+    <div class="hp" id="hud"><span>Pendekar</span><div class="bar"><i id="hpP"></i></div><span id="namaG" class="musuhH">Goblin</span><div class="bar musuh musuhH"><i id="hpG"></i></div><span id="komboT" class="komboH">Kombo 0/8</span><div class="kombo komboH" id="kombo"></div></div>
     <div id="isi"></div>
-    <p class="wip">Versi uji coba: aset pendekar pedang, goblin petarung, dan boss Goblin Shaman. Kemajuan tidak disimpan ke lobby.</p>
   </section>
 </main>
+<script src="../bersama/gear/gear.js"></script>
+<script src="angka-combat.js"></script>
+<script src="soal.js"></script>
 <script src="game.js"></script>
+<script src="pertarungan.js"></script>
 <script src="ultimate.js"></script>
 <script src="bos.js"></script>
+<script src="latihan.js"></script>
+<script src="crystal.js"></script>
+<script src="alur.js"></script>
 </body>
 </html>
