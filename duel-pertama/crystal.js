@@ -17,8 +17,9 @@ Object.assign(STRIP, {
 });
 muatStrip();
 /* Tongkat shaman setelah crystal lepas: warna ungu di bagian tongkat digelapkan (sekali). */
+const WADAH = ['s_hantam', 's_pusing', 's_tumbang'];   // pose shaman yang tampil setelah crystal lepas
 function lepasCrystal() {
-  for (const k of ['s_kena_m', 's_tumbang']) {
+  for (const k of WADAH) {
     const s = STRIP[k]; if (!s.img.naturalWidth || s.kosong) continue;
     const c = document.createElement('canvas'), w = c.width = s.img.naturalWidth, h = c.height = s.img.naturalHeight, b = c.getContext('2d'); b.drawImage(s.img, 0, 0);
     const D = b.getImageData(0, 0, w, h), a = D.data;
@@ -26,7 +27,7 @@ function lepasCrystal() {
     b.putImageData(D, 0, 0); c.naturalWidth = w; c.complete = true; s.penuh = s.img; s.img = c; s.kosong = true;
   }
 }
-function pasangCrystal() { for (const k of ['s_kena_m', 's_tumbang']) { const s = STRIP[k]; if (s.kosong) { s.img = s.penuh; s.kosong = false; } } }
+function pasangCrystal() { for (const k of WADAH) { const s = STRIP[k]; if (s.kosong) { s.img = s.penuh; s.kosong = false; } } }
 /* Petir kecil di sekitar crystal yang belum stabil. */
 function petir(x, y, r, n) {
   g.save(); g.lineWidth = Math.max(2, px * 0.5);
@@ -53,10 +54,10 @@ async function adeganCrystal({ nenek = true } = {}) {
   const h = G.hero, go = G.gob, U1 = 1 / 52;
   G.mode = 'cerita'; Object.assign(G, { soal: null, jejak: null, jejakLama: null, bola: null, tebakan: null });
   panel('Crystal terlepas!', '<p class="umpan" id="umpan">Crystal di tongkat shaman retak dari dudukannya dan melesat ke arahmu.</p>');
-  await hud({ tanpaKombo: true }); siagaHero(); lepasCrystal(); go.paksa = { kunci: 's_kena_m', f: 1 };
+  await hud({ tanpaKombo: true }); siagaHero(); lepasCrystal(); G.retak = 0; G.sisi = 1; go.paksa = { kunci: 's_pusing', f: 2 };
   if (h.x > 4) await kejut(go.x - 0.6, 3);   // crystal yang terlepas meledakkan tenaga: pendekar terdorong, tanpa damage
-  const C = G.crystal = { x: go.x - 44 * U1, y: 92 * U1, kuat: 0.2 }, xa = C.x, ya = C.y; pose('p_crystal', 0);
-  const xb = h.x + 21 * U1, yb = 48 * U1; await gerak(900, u => { C.x = lerp(xa, xb, u); C.y = lerp(ya, yb, u) + 4 * 1.6 * u * (1 - u); go.paksa.f = Math.min(3, 1 + Math.floor(u * 3)); });
+  const C = G.crystal = { x: go.x - 50 * U1, y: 76 * U1, kuat: 0.2 }, xa = C.x, ya = C.y; pose('p_crystal', 0);
+  const xb = h.x + 21 * U1, yb = 48 * U1; await gerak(900, u => { C.x = lerp(xa, xb, u); C.y = lerp(ya, yb, u) + 4 * 1.6 * u * (1 - u); go.paksa.f = u < 0.4 ? 2 : 3; });
   C.x = h.x + 26 * U1; C.y = 43 * U1; pose('p_crystal', 1); ucap('Crystalnya belum stabil, dan energinya memaksa keluar!');
   await gerak(1500, u => { C.gelap = 0.1 + 0.35 * u; C.kuat = 0.3 + 0.5 * u; G.goyang = G.t + 40; });
   $('isi').querySelector('.judulS').textContent = 'ULTIMATE tak terkendali!'; pose('p_crystal', 2); C.x = h.x + 24 * U1; C.y = 96 * U1; await gerak(900, u => { C.kuat = 0.8 + 0.5 * u; });

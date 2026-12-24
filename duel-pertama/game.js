@@ -90,18 +90,19 @@ const buatSoalQte = () => ['+', '−', '×', ':'].sort(() => Math.random() - 0.5
 /* ---------- Keadaan ---------- */
 const TINGKAT = COMBAT.tingkat[Q.get('tingkat')] || COMBAT.tingkat.normal;
 const G = {
-  t: 0, hpP: COMBAT.pendekar.nyawa, hpG: 0, hpMaks: 1, musuh: 'goblin', tahap: null, giliran: 0, soal: null, fase: '', tempat: 'hutan',
+  t: 0, nyata: 0, lambat: 1, bt: null, sisi: 1, turun: 0, bentuk: null, golok: null, yUdara: null, kamera: null, sisa: 0, retak: 0, hpP: COMBAT.pendekar.nyawa, hpG: 0, hpMaks: 1, musuh: 'goblin', tahap: null, giliran: 0, soal: null, fase: '', tempat: 'hutan',
   salah: [], pilih: -1, mode: 'cerita', ketik: Q.get('soal') === 'ketik', kotak: { a: '', p: '', q: '' }, aktif: 'a',
   bantu: { ekstra: 0, salah: 0, benar: 0 }, tanya: 0,
   hero: { x: 0, y: 0, anim: 'diam', t0: 0, hadap: 1, putih: 0 },
   gob: { x: 7, y: 0, anim: 'g_siaga', t0: 0, putih: 0, dorong: 0, tampil: true },
-  gelombang: [], panah: [], fx: [], jejak: null, jejakLama: null, efek: [], angka: [], goyang: 0, tunggu: [],
+  gelombang: [], panah: [], fx: [], jejak: null, jejakLama: null, efek: [], angka: [], goyang: 0, tunggu: [], tungguNyata: [],
   kombo: 0, komboAktif: true, ult: null, impact: null, crystal: null, tenang: false,
   latarX: 0, batuX: 0, gridA: 0, gridR: 99, batu: 0, rune: null, celahT: 0, dahanT: null,
 };
 const S = () => G.soal;
 const main = (e, anim) => { e.anim = anim; e.t0 = G.t; };
 const tunggu = ms => new Promise(r => G.tunggu.push({ akhir: G.t + ms, r }));
+const tungguNyata = ms => new Promise(r => G.tungguNyata.push({ akhir: G.nyata + ms, r }));   // tidak ikut melambat
 /* Gerak halus: fn(u) dipanggil tiap langkah dengan u dari 0 sampai 1. */
 async function gerak(ms, fn) { const m = G.t; for (;;) { const u = ms <= 0 ? 1 : Math.min(1, (G.t - m) / ms); fn(u); if (u >= 1) return; await tunggu(16); } }
 const keluar = u => 1 - (1 - u) ** 2;
@@ -144,8 +145,9 @@ function pilihan(judul, badan, tombol, kelas = 'jawab', teks = '', potret = 'pet
 const NAMA_TAHAP = { latihan: 'Latihan 2 dari 4', kombo: 'ULTIMATE', archer: 'Goblin Archer', petarung: 'Goblin Petarung', melee: 'Shaman · fase melee', sihir: 'Shaman · fase sihir', murka: 'Shaman · fase murka' };
 /* Tingkat bantuan 0–3: dasar tahap ini, lalu naik setelah 2 kali salah dan turun setelah 2 kali benar. */
 function tingkatBantuan() {
-  const dasar = { latihan: [1], archer: [1, 0, 0], petarung: [3, 0, 0], melee: [0], sihir: [1, 0], murka: [0] }[G.tahap] || [0];
-  return Math.max(0, Math.min(3, (dasar[G.giliran] || 0) + G.bantu.ekstra));
+  const dasar = { latihan: [1], archer: [1, 0, 0], petarung: [3, 0, 0], melee: [0], sihir: [1, 0], murka: [1, 0] }[G.tahap] || [0];
+  const paling = G.tahap === 'murka' && G.giliran === 0 ? 1 : 0;   // bola a > 0 pertama selalu diberi petunjuk, sebaik apa pun jawaban sebelumnya
+  return Math.max(paling, Math.min(3, (dasar[G.giliran] || 0) + G.bantu.ekstra));
 }
 function catatJawaban(benar) {
   const b = G.bantu, N = COMBAT.nenek;
@@ -162,10 +164,12 @@ function tampilRencana(teks, kelas, potret) {
   const musuh = { latihan: 'boneka', kombo: 'boneka', archer: 'archer', petarung: 'goblin' }[G.tahap] || 'shaman';
   const ket = G.tahap === 'latihan' ? `Lompat dari kakimu ke kaki boneka. Nilai a = ${angka(s.a)}.` : s.polos ? 'Pilih persamaan yang melewati titiknya. Meteormu mengikuti lengkung itu.'
     : s.jenis === 'akar' ? `Panah datang! Lompat dari kakimu dan mendaratlah di kaki archer. Nilai a = ${angka(s.a)}.`
+    : s.api ? 'Shaman tergeletak! Lewati celah di antara api arwah dan dahan, lalu mendarat di kakinya.'
+    : s.selam ? 'Bola menukik menembus tanah, lalu muncul di kakimu. Pilih persamaan lintasannya, lalu tangkis.'
     : s.jenis === 'a' ? `Lewati celah di antara gelombang dan dahan, lalu mendarat di kaki ${musuh}.`
     : 'Bola arwah meluncur di lintasan ungu. Pilih persamaan lintasannya, lalu tangkis.';
   const titikDitulis = s.jenis === 'a' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · ${s.polos ? 'titik' : 'celah'} <b>${titikTeks(s.titik)}</b> · ${musuh} <b>${titikTeks([s.q, 0])}</b>`
-    : s.jenis === 'baca' ? `puncak <b>${titikTeks(s.titik)}</b> · kedua akar baca di lantai` : G.giliran === 0 && G.tahap === 'archer' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · archer <b>${titikTeks([s.q, 0])}</b>` : 'kedua akar baca di lantai';
+    : s.jenis === 'baca' ? `${s.selam ? 'tangan shaman' : 'puncak'} <b>${titikTeks(s.titik)}</b> · kedua akar baca di lantai` : G.giliran === 0 && G.tahap === 'archer' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · archer <b>${titikTeks([s.q, 0])}</b>` : 'kedua akar baca di lantai';
   const kepala = `<p class="judulS">${NAMA_TAHAP[G.tahap]}${s.polos ? '' : ` · ${G.tahap === 'latihan' ? 'lompatan' : 'giliran'} ${G.giliran + 1}`}</p><p class="ket">${ket}</p><p class="titik">${titikDitulis}</p>`;
   const tombol = s.polos ? 'ULTIMATE!' : s.magic ? 'Tangkis!' : 'Lompat!';
   const aksi = mati => `<div class="aksi"><button class="play" id="lompat" type="button" ${mati ? 'disabled' : ''}>${tombol}</button><button class="ganti" id="tanya" type="button">Tanya Nenek</button><button class="ganti" id="ganti" type="button" aria-label="${G.ketik ? 'Pilihan ganda' : 'Ketik sendiri'}" title="${G.ketik ? 'Pilihan ganda' : 'Ketik sendiri'}">${G.ketik ? '☰' : '✎'}</button></div>`;
@@ -269,6 +273,7 @@ function ukur() {
   W = Math.max(1, Math.round(r.width * DPR)); H = Math.max(1, Math.round(r.height * DPR)); cv.width = W; cv.height = H;
   sk = Math.min(W / (XMAKS - XMIN), H / (YMAKS - YMIN));
   ox = (W - sk * (XMAKS - XMIN)) / 2 - XMIN * sk; oy = H - ((H - sk * (YMAKS - YMIN)) / 2) + YMIN * sk;
+  oy -= Math.round(G.turun * sk);   // kamera turun: tanah naik, bagian bawah tanah terlihat (fase murka)
   // tinggi pendekar ≈ 1,3 satuan. Piksel rinci (goblin) = px/2, jadi px dibulatkan ke bilangan genap agar keduanya tetap tajam.
   const pr = sk * 1.3 / 68; px = pr >= 1 ? 2 * Math.round(pr) : 2 * pr;
   latar = null;
@@ -278,7 +283,7 @@ addEventListener('resize', ukur);
 /* Latar hutan perbatasan (ChatGPT, dibedah jadi 4 lapisan, skala 1/2 dari gambar asli: 1 piksel seni ≈ 2,25 px).
    Permukaan tanah lapisan "tanah" ada di baris 17 → disejajarkan dengan y = 0. */
 const LATAR = {};
-for (const n of ['langit', 'pohon-jauh', 'pohon-dekat', 'tanah']) { LATAR[n] = new Image(); LATAR[n].src = 'sprite/latar-' + n + '.png'; LATAR[n].onload = () => { latar = null; }; }
+for (const n of ['langit', 'pohon-jauh', 'pohon-dekat', 'tanah', 'bawah-tanah']) { LATAR[n] = new Image(); LATAR[n].src = 'sprite/latar-' + n + '.png'; LATAR[n].onload = () => { latar = null; }; }
 const PERMUKAAN = 17;
 /* Latar dipecah jadi lapisan yang sudah diskalakan (sekali per ukuran layar): dasar (langit + tanah gelap) dan
    tiga lapisan ubin selebar W + 1 ubin. Saat kamera bergeser, lapisan cukup ditempel dengan geser paralaks
@@ -306,14 +311,15 @@ function buatLapis() {
   const lp = [
     ubin(L['pohon-jauh'], y0 - L['pohon-dekat'].naturalHeight * bs * 0.72 - L['pohon-jauh'].naturalHeight * bs * 0.55, 0.3),
     ubin(L['pohon-dekat'], y0 - (L['pohon-dekat'].naturalHeight - 4) * bs, 0.6),
+    G.turun ? ubin(L['bawah-tanah'], y0 + (L.tanah.naturalHeight - PERMUKAAN) * bs - 1, 1) : null,
     ubin(L.tanah, y0 - PERMUKAAN * bs, 1),
   ].filter(Boolean);
   return { W, H, d, lp };
 }
-function tempelLatar(b) {
+function tempelLatar(b, turun = 0) {   // turun: geser ke bawah selama kamera bergerak; langit diregangkan supaya tepi atas tetap tertutup
   const geserPx = G.latarX * sk;
-  b.drawImage(lapis.d, 0, 0);
-  for (const l of lapis.lp) b.drawImage(l.c, -Math.round(((geserPx * l.paralaks) % l.dw + l.dw) % l.dw), l.y);
+  b.drawImage(lapis.d, 0, 0, W, H + turun);
+  for (const l of lapis.lp) b.drawImage(l.c, -Math.round(((geserPx * l.paralaks) % l.dw + l.dw) % l.dw), l.y + turun);
 }
 function buatLatar() {   // komposit tetap (dipakai saat latar diam)
   lapis = G.tempat === 'halaman' && typeof buatLapisHalaman === 'function' ? buatLapisHalaman() : buatLapis();
@@ -330,7 +336,7 @@ function grid() {
   g.beginPath();
   const x0 = Math.max(XMIN, -Rg), x1 = Math.min(XMAKS, Rg), y1 = Math.min(YMAKS, Rg);
   for (let x = Math.ceil(x0); x <= x1; x++) { g.moveTo(SX(x), SY(0)); g.lineTo(SX(x), SY(y1)); }
-  for (let y = 0; y <= y1; y++) { g.moveTo(SX(x0), SY(y)); g.lineTo(SX(x1), SY(y)); }
+  for (let y = G.turun ? -1 : 0; y <= y1; y++) { g.moveTo(SX(x0), SY(y)); g.lineTo(SX(x1), SY(y)); }
   g.stroke();
   g.strokeStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.moveTo(SX(0), SY(0)); g.lineTo(SX(0), SY(y1)); g.stroke();
   // angka sumbu kecil dan redup, supaya label koordinat titik yang menonjol
@@ -340,6 +346,7 @@ function grid() {
   const tulis = (t, x, y) => { g.strokeText(t, x, y); g.fillText(t, x, y); };
   for (let x = Math.ceil(x0); x <= x1; x++) tulis(neg(x), SX(x), SY(0) + sk * 0.08);
   g.textAlign = 'right'; g.textBaseline = 'middle';
+  if (G.turun) tulis('−1', SX(0) - sk * 0.3, SY(-1));
   for (let y = 1; y <= y1; y++) tulis(String(y), SX(0) - sk * 0.08, SY(y));
   g.restore();
 }
@@ -430,6 +437,7 @@ const DAHAN = { img: new Image(), batang: new Image(), bawah: new Image(), w: 15
 DAHAN.img.src = 'sprite/dahan.png'; DAHAN.batang.src = 'sprite/batang-tengah.png'; DAHAN.bawah.src = 'sprite/batang-bawah.png';
 const JARAK_CELAH = 0.3, TINGGI_BADAN = 1.45;   // puncak gelombang di bawah telapak, sisi bawah daun di atas kepala
 function gelombang(w) {   // w.x = letak puncaknya
+  if (w.api) return apiArwah(w);
   const t = GEL[Math.max(2, Math.min(4, Math.round(w.tinggi)))]; if (!t.img.naturalWidth) return;
   const u = G.t - w.t0, f = w.pecah != null ? 3 : u < 160 ? 0 : 1 + Math.floor(u / 90) % 2, k = (w.tinggi - JARAK_CELAH) * sk / t.py;
   if (w.pecah != null) g.globalAlpha = Math.max(0, 1 - (G.t - w.pecah) / 320); else if (w.bayangan) g.globalAlpha = 0.34;
@@ -472,7 +480,7 @@ function gambar() {
   g.imageSmoothingEnabled = false;
   g.save();
   if (G.goyang > G.t) g.translate((Math.random() - 0.5) * sk * 0.08, (Math.random() - 0.5) * sk * 0.08);
-  if (G.geser) tempelLatar(g); else g.drawImage(latar, 0, 0);   // berjalan antar pertarungan: tempel lapisan langsung
+  if (G.geser) tempelLatar(g); else if (G.kamera) tempelLatar(g, G.kamera); else g.drawImage(latar, 0, 0);   // berjalan antar pertarungan: tempel lapisan langsung
   const Sx = S(), soalTampil = Sx && (G.mode === 'rencana' || G.mode === 'aksi');
   if (soalTampil && Sx.jenis === 'a' && !Sx.polos) { G.pohonAkhir = { s: Sx, t: G.t }; pohon(Sx); }
   else if (G.pohonAkhir) { const u = (G.t - G.pohonAkhir.t) / 400; if (u >= 1) G.pohonAkhir = null; else pohon(G.pohonAkhir.s, 1 - u); }   // memudar setelah soal selesai
@@ -482,7 +490,7 @@ function gambar() {
   grid();
   rune();
   for (const e of G.fx) if (e.belakang) gambarFx(e);
-  if (G.mode === 'rencana' && Sx.jenis === 'a' && !Sx.polos) gelombang({ x: Sx.titik[0], tinggi: Sx.titik[1], t0: -1e6, bayangan: true });
+  if (G.mode === 'rencana' && Sx.jenis === 'a' && !Sx.polos && !Sx.api) gelombang({ x: Sx.titik[0], tinggi: Sx.titik[1], t0: -1e6, bayangan: true });
   if (soalTampil) titik(Sx);
   if (G.labelLantai) { g.save(); g.font = `700 ${Math.round(Math.max(12 * DPR, sk * 0.3))}px "Atkinson Hyperlegible", system-ui, sans-serif`; for (const x of G.labelLantai) tulisPotong(potongTitik([x, 0]), SX(x), SY(0) + sk * 0.34, false); g.restore(); }
   if (G.jejakLama) gambarJejak(G.jejakLama, 'rgba(255,110,90,0.8)');
@@ -527,8 +535,9 @@ function gambar() {
 
 /* ---------- Putaran ---------- */
 let lalu = null;
-function langkah(dt) {
-  G.t += dt;
+function langkah(dt) {   // G.nyata = jam pemain, G.t = jam adegan (melambat saat bullet time)
+  G.nyata += dt; dt *= G.lambat; G.t += dt;
+  if (G.yUdara != null) G.gob.y = G.yUdara + 0.05 * Math.sin(G.t / 260);   // shaman melayang di tempat
   for (const w of G.gelombang) if (w.pecah == null) { w.x -= w.v * dt / 1000; if (w.x < XMIN - 1) w.pecah = G.t; }
   G.gelombang = G.gelombang.filter(w => w.pecah == null || G.t - w.pecah < 320);
   for (const p of G.panah) p.x += p.v * dt / 1000;
@@ -536,6 +545,7 @@ function langkah(dt) {
   G.fx = G.fx.filter(e => G.t - e.t0 < e.d * (e.f ? e.f.length : 1));
   G.efek = G.efek.filter(e => G.t - e.t < 300);
   const siap = G.tunggu.filter(w => G.t >= w.akhir); G.tunggu = G.tunggu.filter(w => G.t < w.akhir); siap.forEach(w => w.r());
+  const siapN = G.tungguNyata.filter(w => G.nyata >= w.akhir); G.tungguNyata = G.tungguNyata.filter(w => G.nyata < w.akhir); siapN.forEach(w => w.r());
 }
 function putar(now) {
   if (lalu != null) langkah(Math.min(50, now - lalu) * LAJU);

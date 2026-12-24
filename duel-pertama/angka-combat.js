@@ -20,8 +20,10 @@ const COMBAT = {
   archer:   { lompatan: 3, panah: 5 },
   petarung: { nyawa: 150, gelombang: 25, balasan: 8 },
   shaman:   { nyawa: 300, faseSihir: 200, faseMurka: 80, sisaTerakhir: 10,   // sisaTerakhir: dihabisi ULTIMATE tak terkendali
-              giliranMurka: 2,   // paling sedikit dua bola di fase murka, walau siswa selalu benar
-              gelombang: 25, bolaArwah: 25, balasan: 10 },
+              // Fase murka: shaman jatuh setelah menerima damage tangkisan sebanyak ini (bonus kombo tidak dihitung).
+              jatuhSetelah: 40,     // 40 = dua tangkisan
+              jatuhLagi: 20,        // bila ia sempat terbang lagi
+              gelombang: 25, bolaArwah: 25, apiArwah: 25, balasan: 10, sambutan: 10 },   // sambutan: tebasan setelah teleport (fase sihir)
 
   /* Pendekar */
   tebasanJatuh: 10,          // mendarat di kaki musuh
@@ -37,7 +39,8 @@ const COMBAT = {
     bonus: [{ mulai: 8, damage: 4 }, { mulai: 4, damage: 2 }],
   },
 
-  waktu: { tebas: 8.8, hindar: 8.8, archer: 8.8, charge: 12 },
+  waktu: { tebas: 8.8, hindar: 8.8, sambutan: 8.8, archer: 8.8, charge: 12 },
+  bulletTime: 0.1,   // laju adegan saat shaman menyambut (waktu menjawab tidak ikut melambat)
   hitungCepat: { tambah: [2, 12], kali: [2, 5] },   // rentang bilangan (tanda bisa negatif)
 
   /* Bantuan Nenek Parabela */

@@ -29,7 +29,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Hukuman:** ritual pemulihan bos (pedang) **bertingkat**: tiap jawaban benar mengurangi pemulihan (Kepala Goblin 0/1/2 benar = +12/+8/+4, 3 benar patah). **Checkpoint bos** tiap level di 50% (Raja Kobold dan Griffin: awal amukan/mengudara; Kepala Goblin: 50% nyawa); tumbang sebelum checkpoint tetap reset penuh, musuh biasa reset penuh.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
 - **Penilaian tembakan kelas jauh** (2026-12-10): kena hanya bila lintasan melewati tangan dan sasaran (toleransi 0,05) **dan** a < 0, tidak menembus tanah, puncak ≤ 8. Gagal lepas karena pembulatan a = 1 soal hindar; koefisien ditampilkan sebagai pecahan.
-- **Level 1 baru** (2026-12-24, `duel-pertama/`): latihan Nenek Parabela (4 boneka jerami, bisa dilewati) → Goblin Archer (akar, a diketahui) → Goblin Petarung (mencari a) → Goblin Shaman (a dari lereng, lalu membaca grafik) → crystal dan tutorial kombo. Pilihan ganda bentuk akar tanpa batas waktu, salah = soal yang sama diulang. Kombo +2/−2 persamaan, +1/−1 hitungan. Semua angka di `duel-pertama/angka-combat.js`.
+- **Level 1 baru** (2026-12-24, `duel-pertama/`): latihan Nenek Parabela (4 boneka jerami, bisa dilewati) → Goblin Archer (akar, a diketahui) → Goblin Petarung (mencari a) → Goblin Shaman (a dari lereng, lalu membaca grafik dari dua arah, lalu a > 0 saat ia terbang) → crystal dan tutorial kombo. Pilihan ganda bentuk akar tanpa batas waktu, salah = soal yang sama diulang. Kombo +2/−2 persamaan, +1/−1 hitungan. Semua angka di `duel-pertama/angka-combat.js`.
 - **Werewolf King** (2026-12-24, isi Level 2, `duel-werewolf/`): menggantikan Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Kombo 0–8 (persamaan ±2, hitung cepat ±1); kombo 8 membuka ULTIMATE di Crescent Claw dengan 3 soal dari persamaan yang dipilih (jarak akar, jumlah akar, sumbu simetri).
 - **Werewolf King bersama** (2026-12-24, `multiplayer-werewolf/`): Co-op 2 sampai 4 pemain dan Time Attack 1 sampai 4 pemain di satu perangkat, untuk review. Di Time Attack siswa menyusun persamaan dari faktor, dan jam berhenti selama ia berpikir (60 detik per persamaan di Normal).
 - **Level 3 baru** (2026-12-24, `duel-gunung/`): Mountain Hawk (memilih persamaan), Griffin (mengisi a), Mountain Wyvern (a berubah bersama medan). Sasaran satu titik puncak untuk katana dan crossbow. Persamaan tanpa batas waktu; hitung cepat hanya di Feather Volley dan Talon Rush.
@@ -113,6 +113,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-24 · Boss Level 1: sihir bertukar posisi, murka terbang (a > 0)
+
+Catatan playthrough j: perlawanan boss terlalu hambar dan teleportnya tidak termanfaatkan. Rancangan disetujui j: fase melee tetap, fase sihir bertukar posisi dengan satu hitung cepat dalam bullet time, lalu shaman terbang dan melempar bola yang menembus tanah.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (akar dan tanda a) | Menguat: persamaan sama dibaca dari dua arah, dan a > 0 pertama kali menjadi jawaban di Level 1. | Main sempurna memuat 2 soal a > 0 dan 5 soal a < 0. 18.000 soal acak: tiap soal punya 4 pilihan berbeda dan tepat satu benar. Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Naik di murka: a positif, lintasan di bawah tanah, titik di tangan shaman. | Persamaan 6 → 7. Petunjuk bola pertama sempat tidak muncul bagi pemain yang selalu benar, lalu dibuat selalu tampil. Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Paling banyak tetap 4 per giliran; bullet time tidak mengurangi waktu. | 16 → 17 hitungan untuk main sempurna. Waktu menjawab memakai jam terpisah, tetap 8,8 detik. | ✅ |
+| Motivasi | Naik: boss menyergap, terbang, dan jatuh karena tangkisan siswa. | Belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Lemah berisiko di bola a > 0 pertama. Kuat tetap harus memilih tanda a karena lompatan terakhir a < 0. | Pemain otomatis yang salah 30–35 % menang dengan 0–1 kali tumbang. Yang selalu salah tumbang setelah 4 jawaban salah dan mulai lagi dari titik simpan fase itu. | ⚠️ |
+| Perangkat | Arena turun sedikit di murka, berisiko sempit di ponsel mendatar. | Tanpa gulir dan tanpa error di 360×670, 800×360, 1366×768, 1920×1080. Kedua akar, titik, dan shaman terlihat utuh. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Risiko yang perlu dipantau:** siswa menebak "murka = a positif" tanpa membaca lintasan; lintasan yang sangat dalam terpotong tepi bawah; label akar baru muncul setelah salah.
+
+**Pelajaran:** bantuan yang menyesuaikan kemampuan bisa menghilangkan petunjuk untuk hal yang benar-benar baru. Konsep yang muncul pertama kali perlu petunjuk minimum yang tidak bisa turun.
 
 ### 2026-12-24 · ULTIMATE Level 1 kembali tiga pukulan
 
