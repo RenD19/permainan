@@ -200,6 +200,7 @@ async function tebasanJatuh() {
 const lajuLompat = s => (s.q - s.p) / (0.7 + 0.09 * (s.q - s.p));
 /* Aksi satu persamaan pada soal lompatan melewati celah. */
 async function aksiLompat(o, benar) {
+  while (!jebakanSiap()) await tunggu(16);   // tunggu jebakan selesai dipasang
   const s = S(), h = G.hero, go = G.gob, A = akibat(o, s), [tx, ty] = s.titik, vx = lajuLompat(s), xL = go.x - 0.7;
   // gelombang melintas di celah tepat saat pendekar ada di sana
   const tLintas = LEPAS + (xL - tx) / LAJU_GELOMBANG * 1000, tCelah = PRA + (tx - s.p) / vx * 1000, awal = tLintas - tCelah;

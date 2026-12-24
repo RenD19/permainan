@@ -119,10 +119,12 @@ Catatan j setelah satu playthrough: pohon tiba-tiba muncul, dan pendekar terpent
 | Dimensi | Prediksi | Hasil | Status |
 |---|---|---|---|
 | Ide kunci (nilai a) | Menguat: akibat a terlalu besar terlihat di tempat sentuhan. | Semua pola × semua tempat berdiri (1.080 soal): jawaban benar tidak pernah menyentuh jebakan, dan semua pengecoh terlalu tinggi menyentuh jebakan atau tajuk. Pemahaman siswa belum diamati. | ⏳ |
-| Beban kognitif | Turun sedikit: latar tidak berganti. | Pohon ada sejak pertarungan dibuka; hanya jebakan yang bergerak (turun 0,5 detik). Belum diamati pada siswa. | ⏳ |
-| Hitung cepat | Tidak berubah. | Jebakan terangkat selama hitung cepat. | ✅ |
+| Beban kognitif | Turun sedikit: latar tidak berganti. | Pohon ada sejak pertarungan dibuka; hanya jebakan yang bergerak. Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Tidak berubah. | Jebakan diam selama hitung cepat dan tidak menutupi tebasan. | ✅ |
 | Motivasi | Naik: benturan terasa adil. | Belum diamati pada siswa. | ⏳ |
 | Perangkat | Risiko jaring atau pohon menutupi grid dan label. | Tangkapan layar 360×670, 800×360, 1180×740, 1366×768: label titik dan angka lantai terbaca. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Tambahan permintaan j:** Goblin Trapper di pos jaga pohon besar memutar kerekan untuk mengangkat, menggeser, dan memasang jebakan tiap soal berganti. Prediksi: siswa melihat bahwa celahnya berubah, tanpa menambah waktu tunggu. Hasil uji otomatis: pemasangan pertama 0,4 detik dan perpindahan terpanjang yang terukur 1,1 detik, dimulai saat musuh berpindah dan selesai setelah soal tampil, jadi panel soal tidak tertunda ✅. Pertanyaan untuk kelas: apakah siswa mengira Goblin Trapper bisa diserang ⏳.
 
 **Batas:** di mode ketik, jawaban yang hanya sedikit terlalu tinggi (selisih sekitar 0,15 satuan) dihentikan tepat di celah walau kepala belum benar-benar menyentuh duri.
 

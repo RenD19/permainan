@@ -453,7 +453,7 @@ function gambar() {
   if (G.goyang > G.t) g.translate((Math.random() - 0.5) * sk * 0.08, (Math.random() - 0.5) * sk * 0.08);
   if (G.geser) tempelLatar(g); else g.drawImage(latar, 0, 0);   // berjalan antar pertarungan: tempel lapisan langsung
   const Sx = S(), soalTampil = Sx && (G.mode === 'rencana' || G.mode === 'aksi');
-  jebakan(soalTampil && Sx.jenis === 'a' && !Sx.polos ? Sx : null);
+  posJaga(); jebakan();
   if (typeof halamanBelakang === 'function') halamanBelakang();
   gambarBatu();
   if (typeof gambarGear === 'function') gambarGear();
