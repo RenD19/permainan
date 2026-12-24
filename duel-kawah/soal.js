@@ -80,7 +80,7 @@ const SoalKawah = (() => {
        Jawaban berangka terkecil paling sering muncul sendiri, jadi sebagian soalnya ditolak dan buat() mencari soal lain. */
     const besarAngka = k => k.reduce((n, v) => n + Math.abs(v), 0), undi = L => { if (!L.length) return null; const per = [[], [], [], []]; for (const q of L) { const n = besarAngka(balasan); per[q.filter(o => besarAngka(o.k) < n).length].push(q); } const q = ambil(r, per.filter(q => q.length)); return q === per[0] && r() < .6 ? null : ambil(r, q); }, cari = (...v) => undi(calon(...v));
     /* Sumbu naik: bentuk lompatan tetap dan hanya c yang berubah. Pengecoh: c lama, atau lompatan lain dari pijakan yang sama. */
-    if (jenis === 'naik') return cari(aLain, v => { const b2 = b + (a - v) * x0; return [balasan, [a, b, serangan[2]], [v, b2, c], [v, b2, serangan[2]]]; }, k => [k[2] !== c && `masih memakai c = ${tulisN(k[2])}, sebelum sumbu x naik`, k[0] !== a && 'bentuknya berbeda dari lompatan sebelumnya'].filter(Boolean));
+    if (jenis === 'naik') return cari(aLain, v => { const b2 = b + (a - v) * x0; return [balasan, [a, b, serangan[2]], [v, b2, c], [v, b2, serangan[2]]]; }, k => [k[2] !== c && `masih memakai c lama (${tulisN(k[2])})`, k[0] !== a && 'bentuknya berbeda'].filter(Boolean));
     /* Titik asal bergeser: a tetap. Pengecoh: b lama, atau c yang tidak cocok dengan pijakan. */
     if (jenis === 'geser') return cari([serangan[1]], v => { const c2 = lewat(a, v)[2]; return [balasan, [a, v, c2], [a, b, c2], [a, v, c]]; }, k => [k[1] !== b && 'masih memakai b yang lama', K.nilai(k, x0) !== y0 && 'tidak melewati pijakanmu'].filter(Boolean));
     /* Tiga titik: satu pengecoh juga melewati titik kedua atau ketiga. */
