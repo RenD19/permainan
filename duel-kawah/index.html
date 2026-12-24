@@ -76,7 +76,7 @@ td:last-child { white-space: nowrap; } .ket { color: var(--redup); margin: 0; ma
   </details>
   </div>
 </main>
-<script src="skala.js"></script><script src="data-kawah.js"></script><script src="soal.js"></script><script src="angka-combat.js"></script><script src="panduan.js"></script>
+<script src="../bersama/cut-in/cut-in.js"></script><script src="skala.js"></script><script src="data-kawah.js"></script><script src="soal.js"></script><script src="angka-combat.js"></script><script src="panduan.js"></script>
 <script>
 {
   const $ = i => document.getElementById(i), cv = $('cv'), g = cv.getContext('2d'), U = 52, W = 562, H = 432, GY = 341, M = 2; cv.width = W * M; cv.height = H * M;
@@ -203,7 +203,8 @@ td:last-child { white-space: nowrap; } .ket { color: var(--redup); margin: 0; ma
   let jam = 0; const henti = () => { cancelAnimationFrame(jam); jam = 0; }, lerp = (a, b, u) => a + (b - a) * u;
   class Bubar extends Error {}
   const main = async f => { try { await f(); } catch (e) { if (!(e instanceof Bubar)) throw e; } };
-  const gerak = (ms, f) => { const sesi = G.sesi, lama = tenang ? 1 : ms * G.laju, t0 = performance.now(); return new Promise((ya, tidak) => { const k = t => { if (sesi !== G.sesi) return tidak(new Bubar()); const u = Math.min(1, Math.max(0, (t - t0) / lama)); f(u); gambar(); u < 1 ? requestAnimationFrame(k) : ya(); }; requestAnimationFrame(k); }); };
+  const gerak = (ms, f) => { const sesi = G.sesi, lama = tenang ? 1 : ms * G.laju, t0 = performance.now(); return new Promise((ya, tidak) => { const k = t => { if (sesi !== G.sesi) return tidak(new Bubar()); const u = Math.min(1, Math.max(0, (t - t0) / lama)); f(u); gambar(); cutIn.gambar(); u < 1 ? requestAnimationFrame(k) : ya(); }; requestAnimationFrame(k); }); };
+  const cutIn = CutIn.buat('ren', { cv, g, jam: () => performance.now(), tunggu: ms => gerak(ms, () => {}) });   // Origin Eclipse, sekali saat Ren menelan Origin Stone
   const nilaiKotak = q => { const [A, B, C] = q.map(([n, d]) => n / d); return x => A * x * x + B * x + C; };
   function luka(n) { const d = Math.round(n * kali().damageMusuh); G.nyawa = Math.max(0, G.nyawa - d); G.angka = [['pendekar', d]]; if (G.nyawa) return false;
     G.tumbang[cp().id] = tumbangKe() + 1; G.mode = 'tumbang'; kata(`Kamu tumbang. Bagian ini diulang dengan nyawa penuh.${tumbangKe() >= COMBAT.nenek.tumbang ? ' Nenek akan memandu cara membacanya.' : ''}`); return true; }
@@ -215,6 +216,7 @@ td:last-child { white-space: nowrap; } .ket { color: var(--redup); margin: 0; ma
     if (geser && o.jenis !== 'geser') pesan += ` Ren bergeser ${Math.abs(geser) * o.sx} ke ${geser > 0 ? 'kanan' : 'kiri'}, jadi x pijakanmu sekarang ${neg(x * o.sx)}.`;
     if (o.kebal && !o.hancur.length) pesan = 'Ren menelan Origin Stone dan menjadi kebal. Bertahanlah!'; if (dulu?.kebal && !o.kebal) { if (G.tepatKebal === dulu.hancur.length + 1) G.crystal = G.isi = COMBAT.imbalanKebal; pesan = `Semburannya habis, Ren bisa diserang lagi!${G.isi ? ' Semua lompatanmu tepat: satu crystal ULTIMATE terisi.' : ''}${pesan}`; }
     if (o.babak && o.babak !== dulu?.babak) pesan = `${o.babak}! ${pesan}`; if (beda) pesan += ` ${o.kebal ? 'Ren menggerakkan pijakan. ' : ''}Pijakanmu ${beda < 0 ? 'terangkat' : 'turun'} ke y = ${neg(y * o.sy)}.`; if (o.sama) pesan += ' Ren memutar skala: gambarnya sama, angkanya berubah.'; kata(pesan.trim()); tampil();
+    if (o.kebal && !o.hancur.length) { if (!dulu) G.kam = o.kam; await cutIn.putar(); }
     if (dulu || o.kebal) { await gerak(o.kebal ? 1000 : geser ? 800 : 500, u => { const v = u * u * (3 - 2 * u); if (o.kebal) G.naikan = v; G.kam = lerp(dulu ? kam0 : o.kam, o.kam, v); G.angkat = beda * (1 - v); G.gs = geser * (1 - v); G.hero.x = x + G.gs; G.lt = lt0 - geser * v; }); } G.kam = o.kam; G.naikan = 1; G.angkat = G.gs = 0; G.hero.x = x;
     if (tumbangKe() >= COMBAT.nenek.tumbangLagi) G.coret.add(o.pilihan.findIndex(p => p.salah.length));
     if (COMBAT.senjata[o.jenis].saat === 'hindar' && !await hitungCepat(JURUS.hindar, 1)) return; if (G.pandu && o.jenis !== 'tolong') await dipandu(); G.mode = 'pilih'; tampil();
