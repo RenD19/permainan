@@ -16,7 +16,7 @@ Perubahan murni teknis (perbaikan bug tanpa efek terlihat, refaktor) cukup brief
 
 Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
-- **Alur:** Tutorial Jejak Parabola → L1 Hutan Perbatasan (Goblin Pemanah, Dukun, Pemburu, Kepala Goblin) → L2 Sarang Kobold (Prajurit, Pemanah, Raja Kobold) → L3 Puncak Griffin (Kelelawar, Gargoyle, Griffin). Final (Wyvern/Ren, bentuk umum) belum ada di game.
+- **Alur:** Tutorial Jejak Parabola → L1 Hutan Perbatasan (Goblin Pemanah, Dukun, Pemburu, Kepala Goblin) → L2 Sarang Kobold (Prajurit, Pemanah, Raja Kobold) → L3 Puncak Griffin (Kelelawar, Gargoyle, Griffin). Final (bentuk umum) = Level 4 di `duel-kawah/`.
 - **Kelas pedang** (awal): fungsi kuadrat untuk **menghindar** (lompat parabola melewati titik-titik, atau gali terowongan untuk serangan area), lalu **QTE tebas** 4 soal hitung cepat untuk menyerang.
 - **Kelas jauh** (busur terbuka setelah Level 2, tongkat setelah Level 3; sejak 2026-12-16, sebelumnya keduanya setelah Griffin): **QTE hindar** 3 soal → **tulis fungsi** lintasan proyektil dari tangan (x₀, y₀ + 1) ke sasaran (akar di kaki musuh darat, atau titik indikator musuh terbang) → QTE tembak. Sejak 2026-12-12 tembakan dinilai dengan **kotak musuh** (hitbox) dan benda padat (tanah, tugu batu, tebing penghalang di 9 serangan): kena inti (±0,25 dari sasaran) = kritikal ×1,5, kena badan = pinggir; paling banyak 3 tembakan per soal, lalu contoh lintasan dan soal berikutnya; lintasan baru tampil setelah menembak (tanpa slider), tanpa batas tinggi (penanda puncak di tepi atas). Saat bos memakai skill area, kelas jauh menggali seperti pedang lalu serangan kejutan (PR #28). Saat terdesak cakar kobold (desakan), kelas jauh melompati musuh ke titik cerminan seperti pedang, lalu berbalik dan menembak punggungnya lewat 4 soal QTE. Saat amukan Raja Kobold, tembakan meleset dibalas cakar jarak dekat (2 soal mundur), dan serangan kejutan terakhir berupa tembakan ke leher.
 - **Parabola Puzzle** (2026-12-24, Mini Games → Mandiri): kenai semua sasaran diam dalam 1–3 lompatan katana; siswa mengisi titik mendarat dan a; tanpa waktu dan nyawa.
@@ -38,7 +38,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Cut-in skill boss** (2026-12-24, `bersama/cut-in/`): Soul Dive, Crimson Frenzy, Crumble, dan Origin Eclipse diputar sekali tepat sebelum aturan pertarungan berganti, bisa dilewati dengan ketukan. Co-op dan Time Attack tidak memakainya.
 
-- **Level 4** (2026-12-24, `duel-kawah/`, halaman coba, belum ditautkan dari lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Jawaban salah tidak diulang. Ren punya tiga fase, fase kebal, dan penutup Skyfall.
+- **Level 4** (2026-12-24, `duel-kawah/`, dibuka dari papan Gunung Api di lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Jawaban salah tidak diulang. Ren punya tiga fase, fase kebal, dan penutup Skyfall.
 
 - **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss penuh di tepi atas layar. Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
 
@@ -117,6 +117,21 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-25 · Level 4 dibuka dari lobby
+
+Papan Gunung Api membuka menu Level 4, dan Skyfall yang tamat memberi tanda selesai di peta. Menu dan arena muat tanpa menggulir; "Buka semua" hanya di mode tinjau.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (bentuk umum) | Tetap, soal dan angka tidak berubah. | Tidak ada perubahan di `soal.js`, `data-kawah.js`, dan `angka-combat.js`. | ✅ |
+| Beban kognitif | Turun sedikit di ponsel: arena, soal, dan pilihan terlihat bersamaan. | Sebelumnya di 360×670 arena menggulir sampai 139 piksel dan menu 551 piksel, sekarang 0. Pengaruhnya pada siswa belum diamati. | ⚠️ |
+| Hitung cepat | Tetap. | Waktu tidak diubah. | ✅ |
+| Motivasi | Naik: petualangan punya akhir. | Belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Lobby tidak mengunci level, jadi siswa bisa masuk Level 4 sebelum siap. | Benar, masih bisa. Di dalam Level 4 lawan tetap terkunci berurutan. | ⏳ |
+| Perangkat | Risiko arena mengecil. | Tinggi arena paling kecil 261 piksel di 360×670 dan 273 di 740×340. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Cara mengukur berikutnya:** catat berapa siswa yang membuka Level 4 sebelum Level 3 selesai, dan berapa yang tamat.
 
 ### 2026-12-24 · Penggabungan Level 1 tahap 1–4, cut-in boss, dan Level 4
 

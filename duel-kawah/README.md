@@ -1,6 +1,8 @@
 # Level 4: Gema Ren (rancangan)
 
-Baru mesin skala, pembuat soal, dan halaman coba dengan menu (`index.html`). Belum ditautkan dari lobby.
+Dibuka dari papan Gunung Api di lobby (`lobby/daftar-level.js`, id `final`). Kemajuan per bagian disimpan di `permainan.duelKawah`; Skyfall tamat menulis `permainan.selesai.final`, yang dibaca lobby.
+
+Di game setiap layar muat tanpa menggulir. `index.html?tinjau=1` membuka mode tinjau: halaman panjang, tabel kelipatan, dan tombol "Buka semua". Salinan di luar repo memakai `<html data-tinjau="1">`, yang juga menyembunyikan tautan ke lobby.
 
 ## Rumus
 
@@ -14,7 +16,7 @@ Gambar disusun dalam kotak: Y = AX² + BX + C. Bila 1 kotak = `sx` satuan mendat
 
 ## Level kecil dan kunci
 
-4-1 Gema Shaman, 4-2 Gema Werewolf, 4-3 Gema Wyvern, 4-4 Ren (tiga fase + Skyfall). Bagian terbuka setelah bagian sebelumnya tamat. Yang sudah tamat bisa diulang. Tombol "Buka semua" hanya untuk meninjau dan tidak boleh ikut ke game.
+4-1 Gema Shaman, 4-2 Gema Werewolf, 4-3 Gema Wyvern, 4-4 Ren (tiga fase + Skyfall). Bagian terbuka setelah bagian sebelumnya tamat. Yang sudah tamat bisa diulang. Tombol "Buka semua" hanya ada di mode tinjau, dan tidak berlaku di luar mode itu.
 
 ## Serangan berjalan terus
 

@@ -56,7 +56,11 @@
       b.append(im, el("span", null, L.label)); b.addEventListener("click", () => { replay(L.n).then(() => isi.querySelector('.mg-tab [aria-pressed="true"]').focus()); }); tab.append(b);
     }
     const badan = el("div", "mg-badan"); isi.append(tab, badan);
-    if (!M.length) { badan.append(el("p", "mg-kosong", "Musuh Level " + lv + " belum tersedia.")); return; }
+    if (!M.length) {   // level dengan menu lawannya sendiri
+      const L = DAFTAR.LEVEL[lv - 1]; badan.append(el("p", "mg-kosong", L.tautan ? `Lawan ${L.label} diulang dari menu ${L.judul}.` : `Musuh ${L.label} belum tersedia.`));
+      if (L.tautan) { const a = el("a", "mg-lawan", "Buka " + L.label); a.href = L.tautan; badan.append(a); }
+      return;
+    }
     if (!musuh || !M.includes(musuh)) musuh = M.find((m, i) => siap[i]) || null;
     const kartu = el("div", "mg-kartu"), bawah = el("div", "mg-bawah"); badan.append(kartu, bawah);
     M.forEach((m, i) => {
