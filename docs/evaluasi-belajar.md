@@ -114,6 +114,19 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-24 · Level 1 tahap 4: rekap belajar, tingkat di cerita, dan ponsel
+
+Layar akhir menampilkan soal yang benar pada percobaan pertama untuk membaca akar, menghitung a, dan membaca lintasan, dengan satu saran latihan bila yang terendah di bawah 80%. Cerita menanyakan tingkat sekali setiap halaman dibuka, sebelum Goblin Petarung atau Goblin Shaman. Di ponsel tegak kalimat tugas satu baris tampil lagi, dan tombol ✎ menjadi "Ketik sendiri".
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Sedikit menguat: siswa tahu apa yang perlu dilatih. | Angka rekap cocok dengan jawaban di 4 cerita penuh. Pengaruhnya pada siswa belum diamati. | ⏳ |
+| Beban kognitif | Tetap, satu pilihan baru di luar pertarungan. | Satu layar dan satu ketukan bila memakai Normal. | ✅ |
+| Hitung cepat | Hanya berubah bila siswa memilih tingkat lain. | 13, 9, atau 7 detik (Mudah, Normal, Sulit). | ✅ |
+| Siswa lemah vs kuat | Lemah terbantu tingkat Mudah. | Simulasi siswa lemah (40%/45%), 12 kali main: tumbang di Shaman 2,3 (Mudah), 4,0 (Normal), 6,1 (Sulit); di Petarung 0,4, 1,1, 1,5. | ✅ |
+| Motivasi | Rekap dibaca sebagai kemajuan, risikonya angka rendah mengecilkan hati. | Belum diamati pada siswa. | ⏳ |
+| Perangkat | Risiko panel ponsel meluber karena tambah satu baris. | Memang meluber di percobaan pertama (sampai 43 piksel), lalu tiga tombol dibuat satu baris dan layar akhir dipadatkan. Setelah itu tidak ada yang meluber di 360×670, 360×800, 740×340, 820×1080, 1366×768. | ✅ |
+
 ### 2026-12-24 · Level 1 tahap 3: siswa menghitung a sebelum bertarung
 
 Latihan 3 ditutup satu soal terpandu tanpa damage dan tanpa waktu. Sasaran di (3, 2), akar 1 dan 5: masukkan titik → 2 = −4a → a = −1/2, lalu pendekar melompat mengenainya. Pilihan salah mewakili kesalahan umum (x dan y tertukar, memakai y = 0, tanda hasil kali, menjumlahkan kurung, pembagian terbalik) dan dijawab dengan alasannya. Sasaran geser sekarang hanya a = −3/4 dan −1, supaya −1/2 belum pernah jadi jawaban.

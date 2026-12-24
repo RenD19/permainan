@@ -45,5 +45,6 @@ const COMBAT = {
   hitungCepat: { tambah: [2, 12], kali: [2, 5] },   // rentang bilangan (tanda bisa negatif)
 
   /* Bantuan Nenek Parabela */
+  rekapKuat: 0.8,   // layar akhir: bagian benar pada percobaan pertama supaya sebuah kemampuan disebut kuat
   nenek: { tumbangNaik: 1, salahNaik: 2, benarTurun: 2, mahir: 2, contohBaruSetelah: 3 },
 };

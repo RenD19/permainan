@@ -13,7 +13,7 @@ Pendekar pedang berlatih di halaman Nenek Parabela, lalu melawan Goblin Archer, 
 | `&soal=ketik` | Mulai di mode ketik sendiri |
 | `&cepat=1`, `&uji=1` | Animasi 3 kali lebih cepat; uji = jam dimajukan lewat `__duel.langkah(ms)` |
 
-Kemajuan di localStorage: `permainan.duel.<bagian>` = `1`, dan `permainan.selesai.level1` = `1` setelah shaman kalah di cerita.
+Kemajuan di localStorage: `permainan.duel.<bagian>` = `1`, dan `permainan.selesai.level1` = `1` setelah shaman kalah di cerita. `permainan.duel.rekap` menyimpan jumlah soal yang benar pada percobaan pertama per jenis soal (ditampilkan di layar akhir), dan `permainan.duel.tingkat` tingkat yang terakhir dipilih. Di cerita, tingkat ditanyakan sekali setiap halaman dibuka, sebelum Goblin Petarung atau Goblin Shaman.
 
 ## Berkas
 

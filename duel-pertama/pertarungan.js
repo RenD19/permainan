@@ -148,8 +148,9 @@ function lompat() {
 async function selesaikan(s, aksi) {
   G.soal = s; G.salah = []; G.labelAkar = false; G.jejakLama = null; G.kotak = { a: '', p: '', q: '' }; G.aktif = 'a';
   let pesan = [];
-  for (;;) {
+  for (let coba = 1;; coba++) {
     const { o, i } = await tanyaRencana(...pesan), benar = akibat(o, s).jenis === 'benar';
+    if (coba === 1 && !s.polos) catatRekap(s.jenis, benar);
     catatJawaban(benar); ubahKombo(benar ? COMBAT.kombo.persamaanBenar : COMBAT.kombo.persamaanSalah);
     ucap(`Persamaanmu: ${rumus(o)}`); $('umpan').previousElementSibling.hidden = true;
     await aksi(o, benar);

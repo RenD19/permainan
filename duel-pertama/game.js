@@ -88,7 +88,7 @@ function soalQte(op) {
 const buatSoalQte = () => ['+', '−', '×', ':'].sort(() => Math.random() - 0.5).map(soalQte);
 
 /* ---------- Keadaan ---------- */
-const TINGKAT = COMBAT.tingkat[Q.get('tingkat')] || COMBAT.tingkat.normal;
+let TINGKAT = COMBAT.tingkat[Q.get('tingkat')] || COMBAT.tingkat.normal;   // di cerita dipilih sebelum Goblin Petarung (alur.js)
 const G = {
   t: 0, nyata: 0, lambat: 1, bt: null, sisi: 1, turun: 0, bentuk: null, golok: null, yUdara: null, kamera: null, sisa: 0, retak: 0, hpP: COMBAT.pendekar.nyawa, hpG: 0, hpMaks: 1, musuh: 'goblin', tahap: null, giliran: 0, soal: null, fase: '', tempat: 'hutan',
   salah: [], pilih: -1, mode: 'cerita', ketik: Q.get('soal') === 'ketik', kotak: { a: '', p: '', q: '' }, aktif: 'a',
@@ -168,11 +168,14 @@ function tampilRencana(teks, kelas, potret) {
     : s.selam ? 'Bola menukik menembus tanah, lalu muncul di kakimu. Pilih persamaan lintasannya, lalu tangkis.'
     : s.jenis === 'a' ? `Lewati celah di antara gelombang dan jebakan, lalu mendarat di kaki ${musuh}.`
     : 'Bola arwah meluncur di lintasan ungu. Pilih persamaan lintasannya, lalu tangkis.';
+  const singkat = G.tahap === 'latihan' ? `Lompat ke kaki boneka, a = ${angka(s.a)}.` : s.polos ? 'Pilih persamaan yang melewati titiknya.'   // satu baris untuk ponsel tegak
+    : s.jenis === 'akar' ? `Mendaratlah di kaki archer, a = ${angka(s.a)}.` : s.jenis === 'a' ? `Lewati celah, lalu mendarat di kaki ${musuh}.`
+    : s.selam ? 'Pilih lintasan bola yang menembus tanah.' : 'Pilih persamaan lintasan bola arwah.';
   const titikDitulis = s.jenis === 'a' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · ${s.polos ? 'titik' : 'celah'} <b>${titikTeks(s.titik)}</b> · ${musuh} <b>${titikTeks([s.q, 0])}</b>`
     : s.jenis === 'baca' ? `${s.selam ? 'tangan shaman' : 'puncak'} <b>${titikTeks(s.titik)}</b> · ${s.selam || G.giliran === 0 ? 'kedua akar baca di lantai' : 'satu akar di kakimu, cari yang lain'}` : G.giliran === 0 && G.tahap === 'archer' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · archer <b>${titikTeks([s.q, 0])}</b>` : 'kedua akar baca di lantai';
-  const kepala = `<p class="judulS">${NAMA_TAHAP[G.tahap]}${s.polos ? '' : ` · ${G.tahap === 'latihan' ? 'lompatan' : 'giliran'} ${G.giliran + 1}`}</p><p class="ket">${ket}</p><p class="titik">${titikDitulis}</p>`;
+  const kepala = `<p class="judulS">${NAMA_TAHAP[G.tahap]}${s.polos ? '' : ` · ${G.tahap === 'latihan' ? 'lompatan' : 'giliran'} ${G.giliran + 1}`}</p><p class="ket">${ket}</p><p class="ket singkat">${singkat}</p><p class="titik">${titikDitulis}</p>`;
   const tombol = s.polos ? 'ULTIMATE!' : s.magic ? 'Tangkis!' : 'Lompat!';
-  const aksi = mati => `<div class="aksi"><button class="play" id="lompat" type="button" ${mati ? 'disabled' : ''}>${tombol}</button><button class="ganti" id="tanya" type="button">Tanya Nenek</button><button class="ganti" id="ganti" type="button" aria-label="${G.ketik ? 'Pilihan ganda' : 'Ketik sendiri'}" title="${G.ketik ? 'Pilihan ganda' : 'Ketik sendiri'}">${G.ketik ? '☰' : '✎'}</button></div>`;
+  const aksi = mati => `<div class="aksi"><button class="play" id="lompat" type="button" ${mati ? 'disabled' : ''}>${tombol}</button><button class="ganti" id="tanya" type="button">Tanya Nenek</button><button class="ganti" id="ganti" type="button">${G.ketik ? 'Pilihan ganda' : 'Ketik sendiri'}</button></div>`;
   if (G.ketik) {
     isi.innerHTML = kepala + `<div class="cetak" role="group" aria-label="Isi a, p, q">y = ${kotakHtml('a')}(x − ${kotakHtml('p')})(x − ${kotakHtml('q')})</div>
     <p class="pratinjau" id="pratinjau"></p>
