@@ -43,6 +43,8 @@ const COMBAT = {
     katana:        { nama: 'Vertex Slash',   damage: 36 },
     crossbow:      { nama: 'Lunar Volley',   damage: [10, 10, 10], penanda: 6 }, // penanda: bonus bila titik penanda langsung benar
   },
+  soalBaca: 2,        // Hawk: banyaknya soal yang cukup membaca puncak dan tanda a, sebelum besar a ikut diuji
+  boulderKena: 0.4,   // bagian lemparan Boulder Toss yang tepat mengarah ke pendekar
   bantuanLangkah: 2,  // setelah salah sebanyak ini, langkah dari Origin Stone ke x puncak dihitungkan di lantai
   bantuanIsian: 2,   // setelah salah sebanyak ini, isian nilai a diganti langkah hitung + pilihan
 };

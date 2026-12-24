@@ -18,7 +18,11 @@ const MEDAN = {
     { c: 1, mulai: [-3, 1], benda: [['platform-S-b', -3, 1], ['platform-M-a', 3, 4]] },
     { c: 1, mulai: [-2, 1], benda: [['platform-S-b', -2, 1], ['platform-M-b', 1, 4], ['platform-S-a', 4, 1]] },
   ],
-  griffin: [{ c: -2, mulai: [-6, 2], benda: [['platform-S-b', -6, 2], ['tebing-L', 2, 2], ['tebing-L', 10, 2]] }],
+  griffin: [
+    { c: -2, mulai: [-6, 2], benda: [['platform-S-b', -6, 2], ['tebing-L', 2, 2], ['tebing-L', 10, 2]] },
+    { c: -2, mulai: [-4, 2], benda: [['platform-S-b', -4, 2], ['tebing-L', 2, 2], ['tebing-L', 10, 2]] },
+    { c: -2, mulai: [-2, 2], benda: [['platform-S-b', -2, 2], ['tebing-L', 2, 2], ['tebing-L', 10, 2]] },
+  ],
   wyvern: [{ c: 2, mulai: [-1, 1], benda: [['bukit-S', -1, 1], ['bukit-L', 2, 4], ['bukit-S', 5, 1]] }],
   wyvern2: [{ c: 2, mulai: [-1, 1], benda: [['platform-L-b', -2, 1], ['platform-L-a', 6, 1]] }],
 };
@@ -90,26 +94,39 @@ function soalTukik(M, [x1, y1]) {
 }
 /* Terkaman Griffin dari pijakannya (x0, y0) lewat puncak ke pijakan pendekar. */
 function soalTerkam(M, [x0, y0], [x1, y1]) {
-  const L = []; for (let p = Math.min(x0, x1) + 1; p < Math.max(x0, x1); p++) for (const q of [3, 4, 5]) { if (q <= Math.max(y0, y1)) continue; const a = (y1 - q) / (x1 - p) ** 2; if (Math.abs(puncakF([a, p, q])(x0) - y0) > 1e-9 || !rapi(a) || !jalanBebas(M, puncakF([a, p, q]), x0, x1, 0)) continue; L.push({ soal: [a, p, q], dari: [x0, y0] }); }
+  const L = []; for (let p = Math.min(x0, x1) + 1; p < Math.max(x0, x1); p++) for (const q of [3, 4, 5, 6]) { if (q <= Math.max(y0, y1)) continue; const a = (y1 - q) / (x1 - p) ** 2; if (Math.abs(puncakF([a, p, q])(x0) - y0) > 1e-9 || !rapi(a) || !jalanBebas(M, puncakF([a, p, q]), x0, x1, 0)) continue; L.push({ soal: [a, p, q], dari: [x0, y0] }); }
   return L;
 }
-/* Lemparan batu wyvern dari puncak bukitnya (cx). Persamaan diberi, siswa mencari titik jatuh di ketinggian t. */
+/* Lemparan batu wyvern dari puncak bukitnya (cx). Persamaan diberi, siswa mencari x batu di ketinggian pijakannya (t = y1).
+   lintas: 'kena' = tepat di pendekar, 'lewat' = melayang di atas kepalanya, 'pendek' = jatuh di depannya. akhir = tempat batu pecah.
+   Ketinggian yang ditanyakan selalu sama, jadi jawabannya tidak terlihat dari letak pendekar. */
 function soalBatu(M, cx, [x1, y1]) {
-  const L = [], s = Math.sign(x1 - cx); for (let d = 1; d <= 2; d++) for (const q of [5, 6]) for (const [x, t] of [[x1, y1], [x1 + s, 0]]) {
-    const p = cx + s * d, b = x - p; if (b * s < 2) continue; const a = (t - q) / b ** 2, f = pecahan(a); if (!f || f[0] > 4 || !jalanBebas(M, puncakF([a, p, q]), cx + s * 0.2, x, 0.15)) continue; L.push({ soal: [a, p, q], jatuh: x, t, kena: x === x1 }); }
+  const L = [], s = Math.sign(x1 - cx); for (let d = 1; d <= 2; d++) for (const q of [5, 6]) for (const [lintas, x] of [['kena', x1], ['lewat', x1 + s], ['lewat', x1 + 2 * s], ['pendek', x1 - s]]) {
+    const p = cx + s * d, b = (x - p) * s; if (b < 1) continue; const a = (y1 - q) / b ** 2, f = puncakF([a, p, q]), n = pecahan(a); if (!n || n[0] > 4) continue;
+    if (!jalanBebas(M, f, cx + s * 0.2, lintas === 'lewat' ? x1 : x, 0.15) || lintas === 'lewat' && f(x1) < y1 + 1.5) continue;
+    let u = x; if (lintas !== 'kena') while (f(u) > 0 && Math.abs(u - M.c) < 6.5 && !M.benda.some(o => didalam(kotakMedan(o), u, f(u)))) u += s * 0.02;
+    L.push({ soal: [a, p, q], jatuh: x, t: y1, lintas, akhir: u });
+  }
   return L;
 }
 
 /* ---------- Pengecoh. Pilihan pertama selalu yang benar; lewat = lengkungnya melewati titik awal. ---------- */
 const samaS = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-9);
-function pilihanPuncak([a, p, q], [x1, y1]) {
-  const L = [[a, p, q]], tambah = o => { if (rapi(o[0]) && !L.some(k => samaS(k, o))) L.push(o); };
-  if (p) tambah([a, -p, q]); else tambah([a, q, 0]);
-  tambah([-a, p, q]);
-  // lengkung lain yang juga melewati titik awal, tetapi puncaknya bukan di musuh
-  const lain = []; for (const dp of [-1, 1, 2, -2]) for (const dq of [0, -1, 1]) { const P = p + dp, K = q + dq; if (P === x1 || K === y1 || (P - x1) * (p - x1) <= 0) continue; const A = (y1 - K) / (x1 - P) ** 2; if (A * a > 0 && rapi(A)) lain.push([A, P, K]); }
-  if (lain.length) tambah(lain[0]); tambah([a, p, -q]); tambah([a * 2, p, q]); tambah([a / 2, p, q]); tambah([a, p + 1, q]);
-  return L.slice(0, 4).map(o => ({ soal: o, lewat: Math.abs(puncakF(o)(x1) - y1) < 1e-9 }));
+/* Empat pilihan = 2 puncak × 2 nilai a, supaya tidak ada pilihan yang menonjol karena paling mirip dengan yang lain.
+     hitung = false: a dan −a. Cukup membaca puncak dan tanda a.
+     hitung = true : dua nilai a bertanda sama. Puncak saja tidak cukup, siswa harus memeriksa titik awal. */
+function pilihanPuncak([a, p, q], [x1, y1], hitung = false) {
+  const satu = L => L[Math.floor(Math.random() * L.length)], sisi = Math.random() < 0.5 ? 1 : -1; let P = p ? [-p, q] : hitung ? [sisi, q] : [q, 0], A = -a;
+  if (hitung) {
+    // puncak tetangga dengan a yang juga melewati titik awal: melewati titik awal saja juga tidak cukup
+    const dekat = [p - 1, p + 1].filter(v => (v - x1) * (p - x1) > 0).map(v => [v, (y1 - q) / (x1 - v) ** 2]).filter(v => rapi(v[1]));
+    if (dekat.length && Math.random() < 0.5) { const v = satu(dekat); P = [v[0], q]; A = v[1]; }
+    else {   // a terlalu lebar atau terlalu sempit (termasuk lupa mengkuadratkan), sama seringnya
+      const calon = [(y1 - q) / Math.abs(x1 - p), a * 2, a / 2, a * 3, a / 3].filter(v => rapi(v) && Math.abs(v - a) > 1e-9), besar = calon.filter(v => Math.abs(v) > Math.abs(a)), kecil = calon.filter(v => Math.abs(v) < Math.abs(a));
+      A = besar.length && kecil.length ? (sisi > 0 ? besar[0] : kecil[0]) : calon[0];
+    }
+  }
+  return [[a, p, q], [A, p, q], [a, ...P], [A, ...P]].map(o => ({ soal: o, lewat: Math.abs(puncakF(o)(x1) - y1) < 1e-9 }));
 }
 /* Tiga nilai a untuk bantuan: benar, tanda terbalik, lupa mengkuadratkan. */
 function pilihanA([a, p, q], [x1, y1]) { const L = [a, -a]; for (const v of [(y1 - q) / Math.abs(x1 - p), 1 / a, a * 2, a / 2]) if (rapi(v) && L.length < 3 && !L.some(k => Math.abs(k - v) < 1e-9)) L.push(v); return L; }

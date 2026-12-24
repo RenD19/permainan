@@ -32,7 +32,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Level 1 baru** (2026-12-24, `duel-pertama/`): latihan Nenek Parabela (4 boneka jerami, bisa dilewati) → Goblin Archer (akar, a diketahui) → Goblin Petarung (mencari a) → Goblin Shaman (a dari lereng, lalu membaca grafik dari dua arah, lalu a > 0 saat ia terbang) → crystal dan tutorial kombo. Pilihan ganda bentuk akar tanpa batas waktu, salah = soal yang sama diulang. Kombo +2/−2 persamaan, +1/−1 hitungan. Satu giliran = 25 damage dari persamaan + 25 dari tiga tebasan; tiap tumbang menaikkan bantuan Nenek satu tingkat. Semua angka di `duel-pertama/angka-combat.js`.
 - **Werewolf King** (2026-12-24, isi Level 2, `duel-werewolf/`): menggantikan Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Kombo 0–8 (persamaan ±2, hitung cepat ±1); kombo 8 membuka ULTIMATE di Crescent Claw dengan 3 soal dari persamaan yang dipilih (jarak akar, jumlah akar, sumbu simetri).
 - **Werewolf King bersama** (2026-12-24, `multiplayer-werewolf/`): Co-op 2 sampai 4 pemain dan Time Attack 1 sampai 4 pemain di satu perangkat, untuk review. Di Time Attack siswa menyusun persamaan dari faktor, dan jam berhenti selama ia berpikir (60 detik per persamaan di Normal).
-- **Level 3 baru** (2026-12-24, `duel-gunung/`): Mountain Hawk (memilih persamaan), Griffin (mengisi a), Mountain Wyvern (a berubah bersama medan). Sasaran satu titik puncak untuk katana dan crossbow. Persamaan tanpa batas waktu; hitung cepat hanya di Feather Volley dan Talon Rush.
+- **Level 3 baru** (2026-12-24, `duel-gunung/`): Mountain Hawk (memilih persamaan; dua soal pertama membaca puncak dan tanda, sesudahnya juga memeriksa besar a), Griffin (mengisi a), Mountain Wyvern (a berubah bersama medan). Sasaran satu titik puncak untuk katana dan crossbow. Persamaan tanpa batas waktu; hitung cepat hanya di Feather Volley dan Talon Rush.
 
 - **Origin Stone dan Busur Parabola** (2026-12-24, `bersama/`): ada di semua pertarungan baru. Batu tetap di (0, 0); setelah 2 kali salah langkah dihitung dari 0 (Werewolf King dan Level 3; Level 1 memakai bantuan Nenek). Gear selalu di belakang pendekar dan diam saat hitung cepat.
 
@@ -117,6 +117,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-25 · Level 3 tahap 1: soal tidak bisa lagi ditebak
+
+Permintaan j (kartu "Tahap 1: soal"). Pengecoh Mountain Hawk dan Staff of Vertex menjadi 2 × 2, Boulder Toss bisa meleset, dan serangan sesudah Sky Pounce memakai puncak lain.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (bentuk puncak) | Menguat: siswa memakai titik awal untuk memeriksa a. | Mencocokkan puncak dan tanda turun dari 100% ke 50% pada soal yang menguji besar a. Memilih yang paling mirip turun dari 100% ke 25%. Boulder Toss semula 80 dari 80 jatuh di pendekar, sekarang ±40%. Pemahaman siswa belum diamati. | ⚠️ |
+| Beban kognitif | Naik sedikit di Hawk. | Dua soal pertama tetap hanya membaca. Setelah dua kali salah, langkah memasukkan titik ditampilkan. | ⏳ |
+| QTE | Tidak berubah. | Kode hitung cepat tidak disentuh. | ✅ |
+| Motivasi | Naik: batu bisa meleset. Risiko: bingung kapan harus menangkis. | Teks soal menyebut bahwa batu bisa meleset, dan pembahasan menyebut di depan, tepat, atau di belakang. Belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Lemah lebih sering salah di Hawk. | Pemain otomatis yang benar 40%: soal Hawk 16,8 → 19,7 dan tumbang 0 → 0,2; Griffin 0,6 → 0,4; Wyvern 0,7 → 0,6. Selisih sekecil ini bisa kebetulan (10 pertarungan per sel). | ⚠️ |
+| Perangkat | Tetap muat. | Tujuh ukuran layar tanpa menggulir, dari 360×670 sampai 1920×1080. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Efek samping:** di Griffin, giliran yang membebaskan pilihan senjata turun dari 2,2 dari 4,5 menjadi 0,7 dari 4,8 pada permainan sempurna, karena letak awal yang baru dan puncak kembar dilarang. Perlu dilihat lagi di tahap variasi.
+**Cara mengukur berikutnya:** catat jawaban pertama yang benar pada soal ketiga Hawk dan soal pertama Griffin.
+**Pelajaran untuk kerangka:** hitung selalu persen soal yang benar dengan strategi tanpa menghitung (cocokkan yang tertulis di layar, pilih yang paling mirip, lihat letak pendekar). Uji "soal sah" saja tidak menemukan ketiganya.
 
 ### 2026-12-25 · Level terkunci berurutan + mode pratinjau
 

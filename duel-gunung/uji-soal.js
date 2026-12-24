@@ -3,9 +3,14 @@
 const S = require('./soal.js'), dekat = (a, b) => Math.abs(a - b) < 1e-9; let soal = 0, tempat = 0, salah = 0; const hitung = {};
 const periksa = (ok, pesan) => { if (!ok) { salah++; if (salah < 20) console.log('SALAH', pesan); } };
 function periksaPilihan(o, titik, nama) {
-  const L = S.pilihanPuncak(o, titik), A = S.pilihanA(o, titik); soal++;
-  periksa(dekat(S.puncakF(o)(titik[0]), titik[1]), nama + ' tidak melewati titik awal'); periksa(L.length === 4, `${nama} pilihan ${L.length} ${o}`); periksa(A.length >= 2 && dekat(A[0], o[0]), nama + ' pilihan a');
-  periksa(new Set(L.map(k => k.soal.join())).size === L.length, nama + ' kembar'); periksa(L.slice(1).every(k => !(k.lewat && dekat(k.soal[1], o[1]) && dekat(k.soal[2], o[2]))), nama + ' pengecoh juga benar'); periksa(S.rapi(o[0]), nama + ' a tidak bisa diisi');
+  const A = S.pilihanA(o, titik); soal++; for (const hitung of [false, true]) for (let i = 0; i < 6; i++) periksaOpsi(o, titik, S.pilihanPuncak(o, titik, hitung), hitung, nama);
+  periksa(dekat(S.puncakF(o)(titik[0]), titik[1]), nama + ' tidak melewati titik awal'); periksa(A.length >= 2 && dekat(A[0], o[0]), nama + ' pilihan a'); periksa(S.rapi(o[0]), nama + ' a tidak bisa diisi');
+}
+const tebak = { baca: [0, 0, 0], hitung: [0, 0, 0] };   // [soal, mencocokkan puncak dan tanda, memilih yang paling mirip dengan pilihan lain]
+function periksaOpsi(o, titik, L, hitung, nama) {
+  const cocok = L.filter(k => k.soal[1] === o[1] && k.soal[2] === o[2] && k.soal[0] * o[0] > 0).length, mirip = L.map(x => L.reduce((n, y) => n + (dekat(x.soal[0], y.soal[0])) + (x.soal[1] === y.soal[1] && x.soal[2] === y.soal[2]), 0)), m = Math.max(...mirip), h = tebak[hitung ? 'hitung' : 'baca']; h[0]++; h[1] += 1 / cocok; if (mirip[0] === m) h[2] += 1 / mirip.filter(v => v === m).length;
+  periksa(cocok === (hitung ? 2 : 1), `${nama} cocok ${cocok}`); periksa(L.length === 4 && L.every(k => k.soal.every(Number.isFinite) && S.rapi(k.soal[0])), `${nama} pilihan ${o}`);
+  periksa(new Set(L.map(k => k.soal.join())).size === L.length, nama + ' kembar'); periksa(L.slice(1).every(k => !(k.lewat && dekat(k.soal[1], o[1]) && dekat(k.soal[2], o[2]))), nama + ' pengecoh juga benar');
 }
 function telusuri(M, musuh, mulai, opsi, nama) {
   const ada = new Set(), antre = [mulai];
@@ -19,14 +24,14 @@ function telusuri(M, musuh, mulai, opsi, nama) {
     }
     if (!opsi) for (const s of [-1, 1]) antre.push(S.terdorong(M, musuh, T, s, opsi));
     for (const V of S.soalTukik(M, T)) periksaPilihan(V.soal, V.dari, n + ' tukikan');
-    if (musuh === 'wyvern' && opsi) { const B = S.soalBatu(M, M.benda[1].x, T); periksa(B.length, n + ' tanpa batu'); for (const V of B) periksa(dekat(S.puncakF(V.soal)(V.jatuh), V.t), n + ' batu'); }
+    if (musuh === 'wyvern' && opsi) { const B = S.soalBatu(M, M.benda[1].x, T); periksa(B.length, n + ' tanpa batu'); periksa(B.some(v => v.lintas === 'kena') && B.some(v => v.lintas !== 'kena'), n + ' batu selalu sama'); for (const V of B) periksa(dekat(S.puncakF(V.soal)(V.jatuh), V.t) && V.t === T[1] && (V.lintas === 'kena') === (V.jatuh === T[0]) && Number.isFinite(V.akhir), n + ' batu'); }
   }
 }
 for (const cermin of [false, true]) for (const geser of [-3, -1, 0, 1, 3, 4]) {
   const N = `geser ${geser} ${cermin ? 'cermin' : ''}`, P = D => S.pasangMedan(D, geser, cermin);
   for (const D of S.MEDAN.hawk) { const M = P(D); telusuri(M, 'hawk', M.mulai, undefined, 'hawk ' + N); }
-  { const M = P(S.MEDAN.griffin[0]); telusuri(M, 'griffin', M.mulai, undefined, 'griffin 1 ' + N); const M2 = { ...M, c: M.c + (cermin ? -8 : 8) }; for (const d of [-1, 0, 1]) telusuri(M2, 'griffin', [M.benda[1].x + d, 2], undefined, 'griffin 2 ' + N); }
+  for (const D of S.MEDAN.griffin) { const M = P(D); telusuri(M, 'griffin', M.mulai, undefined, 'griffin 1 ' + N); const M2 = { ...M, c: M.c + (cermin ? -8 : 8) }; for (const d of [-1, 0, 1]) telusuri(M2, 'griffin', [M.benda[1].x + d, 2], undefined, 'griffin 2 ' + N); }
   for (const y of [1, 2, 3]) { const M = P(S.MEDAN.wyvern[0]); M.benda[0].y = M.benda[2].y = y; telusuri(M, 'wyvern', [M.mulai[0], y], { p: [M.benda[1].x], q: [5] }, `wyvern y=${y} ${N}`); }
   { const M = P(S.MEDAN.wyvern2[0]); for (const b of [M.benda[0], M.benda[1]]) telusuri(M, 'wyvern', [b.x + Math.sign(M.c - b.x), 1], undefined, 'wyvern 2 ' + N); }
 }
-console.log(`${tempat} tempat, ${soal} soal, ${salah} salah`, hitung); process.exit(salah ? 1 : 0);
+console.log(`${tempat} tempat, ${soal} soal, ${salah} salah`, hitung); for (const k in tebak) console.log(`tertebak tanpa menghitung, soal ${k}: puncak dan tanda ${Math.round(100 * tebak[k][1] / tebak[k][0])}%, paling mirip ${Math.round(100 * tebak[k][2] / tebak[k][0])}%`); process.exit(salah ? 1 : 0);

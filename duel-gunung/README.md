@@ -4,7 +4,7 @@ Tiga pertarungan di puncak gunung untuk bentuk puncak y = a(x − p)² + q. Leve
 
 | Lawan | Yang dilatih | Serangan |
 | --- | --- | --- |
-| Mountain Hawk | Membaca titik puncak dan tanda a (pilihan ganda) | Feather Volley, Dive Strike, Rock Shelter |
+| Mountain Hawk | Membaca titik puncak dan tanda a, lalu memeriksa besar a (pilihan ganda) | Feather Volley, Dive Strike, Rock Shelter |
 | Griffin | Menghitung a (mengisi tanda, pembilang, penyebut) | Sky Pounce, Talon Rush, Wing Gust, Cliff Retreat |
 | Mountain Wyvern | Menghitung ulang a saat medan berubah | Boulder Toss, Rising Peak, Stone Barrier, Summit Dive, Crumble + Staff of Vertex |
 
@@ -13,19 +13,22 @@ Tiga pertarungan di puncak gunung untuk bentuk puncak y = a(x − p)² + q. Leve
 - **Satu puncak untuk dua senjata.** Sasaran (p, q) sama. Katana memakai pijakan sebagai titik awal, crossbow memakai kristal di sumbu x, dan penandanya adalah cerminan kristal. Senjata yang tidak bisa dipakai ditampilkan mati beserta alasannya.
 - **Pendekar hanya berpindah karena ada penyebab:** melompat untuk menyerang, terdorong, dibawa medan, atau melesat meraih tongkat. Soal berikutnya dimulai dari tempat ia berdiri.
 - **Persamaan serangan yang salah:** lengkungnya digambar, musuh membalas (8 damage), lalu soal yang sama diulang dengan pilihan itu dicoret. Bila lengkung yang salah tetap sah dari pijakan, pendekar melompat dan mendarat di medan pertama yang kena, lalu mendapat soal baru.
+- **Pilihan ganda 2 × 2:** dua puncak × dua nilai a. Dua soal pertama Hawk (`soalBaca`) memakai a dan −a; sesudahnya, juga di babak kedua dan penutup Staff of Vertex, kedua nilai a bertanda sama, sehingga siswa harus memeriksa titik awal.
+- **Boulder Toss:** pertanyaannya selalu x batu di ketinggian pijakan. Batunya bisa tepat kena, lewat di atas kepala, atau jatuh di depan (`boulderKena`).
+- **Griffin:** serangan sesudah Sky Pounce tidak memakai puncak yang sama. Soal pertamanya dipilih yang pecahannya paling sederhana.
 - **Bantuan isian:** setelah 2 kali salah, isian a diganti langkah hitung dan pilihan jawaban.
 - Titik simpan di awal tiap babak. Penutup Wyvern tidak memberi damage.
 
 ## Sementara, mudah diganti
 
 - Staff of Vertex memakai bentuk Puncak yang dipilih (`sprite/tongkat.png`, `sprite/pendekar-staff.png`). Urutan geraknya di `penutup` (`pertarungan.js`) masih usulan, dan belum ada pose lari dengan tongkat.
-- Tempat mendarat setelah lompatan salah, dan Boulder Toss yang menanyakan titik jatuh, masih usulan.
+- Tempat mendarat setelah lompatan salah, dan Boulder Toss yang menanyakan titik jatuh (termasuk akibat salah saat batunya meleset), masih usulan.
 
 ## Berkas
 
 - `angka-combat.js`: semua angka combat, satu baris per serangan, dengan pengali Mudah/Normal/Sulit.
 - `soal.js`: medan, pijakan, dan pembuat soal. Tidak menyentuh kanvas.
-- `uji-soal.js`: `node uji-soal.js` menelusuri semua tempat yang bisa dicapai pendekar dan memeriksa tiap soalnya. Jalankan setiap kali medan diubah.
+- `uji-soal.js`: `node uji-soal.js` menelusuri semua tempat yang bisa dicapai pendekar dan memeriksa tiap soalnya, termasuk persen soal yang tertebak tanpa menghitung. Jalankan setiap kali medan diubah.
 - `pose.js`: letak jangkar tiap pose musuh (dibuat skrip).
 - `mesin.js`: sprite, kamera, latar, panel. `pertarungan.js`: alur.
 - Memakai `../bersama/gear/`, `../bersama/origin-stone/` (tetap di dasar gunung; langkah dihitung ke x puncak setelah `bantuanLangkah` kali salah), dan sprite pendekar dari `../duel-pertama/sprite/` dan `../duel-werewolf/sprite/`.
