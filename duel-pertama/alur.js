@@ -33,9 +33,12 @@ function layarAkhir(judul, teks, tombol) {   // tombol: [[teks, fungsi], …]; y
 const keLobby = ['Kembali ke lobby', () => { location.href = LOBBY; }];
 /* Pertarungan yang bisa kalah: diulang dari awal atau dari titik simpan. */
 async function lawan(jalankan, saran) {
+  G.tumbang = 0;   // tiap kali tumbang, bantuan Nenek mulai satu tingkat lebih tinggi
   for (let ulang = false;; ulang = true) {
-    try { await jalankan(ulang); return; } catch (e) { if (e !== KALAH) throw e; }
-    const s = G.musuh === 'shaman' && G.simpan !== FASE_MELEE ? ` Kamu mulai lagi dari fase ${G.simpan}.` : '';
+    try { await jalankan(ulang); G.tumbang = 0; return; } catch (e) { if (e !== KALAH) throw e; }
+    G.tumbang++;
+    const s = G.musuh === 'shaman' && G.simpan !== FASE_MELEE ? ` Kamu mulai lagi dari fase ${G.simpan}.`
+      : G.musuh === 'goblin' && G.hpG <= COMBAT.petarung.titikSimpan ? ` Goblin masih terluka: nyawanya mulai dari ${COMBAT.petarung.titikSimpan}.` : '';
     await layarAkhir('Pendekar tumbang', saran + s, [['Coba lagi', () => 0], keLobby]);
   }
 }
@@ -43,7 +46,7 @@ const SARAN = 'Masukkan titik celah ke x dan y, lalu hitung a. Tombol "Tanya Nen
 const MAIN = {
   latihan: async () => { await mainLatihan(); },
   archer: async lanjut => { await lawanArcher({ lanjut }); },
-  petarung: async () => { let g1 = false; await lawan(async ulang => { await lawanPetarung({ geser: g1 && !ulang }); }, SARAN); },
+  petarung: async () => { let g1 = false; await lawan(async ulang => { await lawanPetarung({ geser: g1 && !ulang, ulang }); }, SARAN); },
   shaman: async lanjut => {
     let mulai = ['sihir', 'murka'].includes(Q.get('mulai')) ? Q.get('mulai') : FASE_MELEE;
     await lawan(async ulang => { if (ulang) mulai = G.simpan; await lawanShaman({ mulai, geser: lanjut && !ulang }); }, 'Baca kedua akar di lantai, lalu pakai titik yang diketahui untuk menghitung a.');

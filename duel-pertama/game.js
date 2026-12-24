@@ -92,7 +92,7 @@ const TINGKAT = COMBAT.tingkat[Q.get('tingkat')] || COMBAT.tingkat.normal;
 const G = {
   t: 0, nyata: 0, lambat: 1, bt: null, sisi: 1, turun: 0, bentuk: null, golok: null, yUdara: null, kamera: null, sisa: 0, retak: 0, hpP: COMBAT.pendekar.nyawa, hpG: 0, hpMaks: 1, musuh: 'goblin', tahap: null, giliran: 0, soal: null, fase: '', tempat: 'hutan',
   salah: [], pilih: -1, mode: 'cerita', ketik: Q.get('soal') === 'ketik', kotak: { a: '', p: '', q: '' }, aktif: 'a',
-  bantu: { ekstra: 0, salah: 0, benar: 0 }, tanya: 0,
+  bantu: { ekstra: 0, salah: 0, benar: 0 }, tumbang: 0, tanya: 0,
   hero: { x: 0, y: 0, anim: 'diam', t0: 0, hadap: 1, putih: 0 },
   gob: { x: 7, y: 0, anim: 'g_siaga', t0: 0, putih: 0, dorong: 0, tampil: true },
   gelombang: [], panah: [], fx: [], jejak: null, jejakLama: null, efek: [], angka: [], goyang: 0, tunggu: [], tungguNyata: [],

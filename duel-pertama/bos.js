@@ -143,7 +143,7 @@ async function aksiTangkis(o, benar) {
   if (!s.selam) { const x0 = B.x; await gerak(Math.abs(s.h - x0) / V2 * 1000, u => { B.x = lerp(x0, s.h, u); B.y = f(B.x); }); xa = s.h; }
   const ya = B.y; await gerak(Math.hypot(dada()[0] - xa, dada()[1] - ya) / (V2 * 1.3) * 1000, u => { const [bx, by] = dada(); B.x = lerp(xa, bx, u); B.y = lerp(ya, by, u); });
   B.pecah = G.t; if (s.selam) G.sisa = COMBAT.tebas.length + 1;   // sisakan nyawa untuk lompatan dan tiga tebasan
-  kenaMusuh(COMBAT.tangkis, { dorong: 0.3, dy: 1 }); G.sisa = 0; G.tebakan = null;
+  kenaMusuh(COMBAT.tangkis[G.tahap], { dorong: 0.3, dy: 1 }); G.sisa = 0; G.tebakan = null;
   await tunggu(900); h.x = s.kaki; siagaHero(); main(go, 'g_siaga'); G.bola = null;
 }
 
@@ -207,7 +207,7 @@ async function terbangSampaiJatuh(batas) {
   if (G.aura == null) G.aura = G.t;
   G.bentuk = 'terbang'; main(go, 'g_siaga'); await Promise.all([terbangKe(s.gx, s.gy), kamera(TURUN)]);
   for (;;) {
-    siapkanBola(); await selesaikan(s, aksiTangkis); G.tebakanLama = null; terkena += COMBAT.tangkis; G.retak = Math.min(3, G.retak + 1);
+    siapkanBola(); await selesaikan(s, aksiTangkis); G.tebakanLama = null; terkena += COMBAT.tangkis.murka; G.retak = Math.min(3, G.retak + 1);
     if (terkena >= batas) break;
     ucap('Ditangkis! Crystalnya mulai retak.', 'bangga', 'benar'); G.mode = 'cerita'; await tunggu(500);
     s = soalBaru(FASE_MURKA, ++G.giliran); G.yUdara = null; await teleport(true); await munculDi(s.gx, s.gy); await raung(s.p); G.soal = s;

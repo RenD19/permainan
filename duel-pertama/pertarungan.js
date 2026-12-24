@@ -286,8 +286,9 @@ async function giliranLompat(s, cek = musuhHabis) {
   await musuhKe(s2.gx); main(G.gob, 'g_siaga');
   return false;
 }
-async function lawanPetarung({ geser = false } = {}) {
-  Object.assign(G, { musuh: 'goblin', tahap: 'petarung', giliran: 0, hpMaks: COMBAT.petarung.nyawa, hpG: COMBAT.petarung.nyawa, hpP: COMBAT.pendekar.nyawa, tempat: 'hutan' });
+async function lawanPetarung({ geser = false, ulang = false } = {}) {
+  const C = COMBAT.petarung, nyawa = ulang && G.hpG <= C.titikSimpan ? C.titikSimpan : C.nyawa;
+  Object.assign(G, { musuh: 'goblin', tahap: 'petarung', giliran: 0, hpMaks: C.nyawa, hpG: nyawa, hpP: COMBAT.pendekar.nyawa, tempat: 'hutan' });
   siapkanLawan(); G.soal = soalBaru('petarung', 0);
   panel('Hutan Perbatasan', '<p class="umpan" id="umpan">Pendekar membangunkan Origin Stone. Titik (0, 0) ada di sana.</p>');
   await bukaArena(G.soal.p, { geser }); await musuhMasuk();
@@ -296,7 +297,7 @@ async function lawanPetarung({ geser = false } = {}) {
   await tunggu(1500); G.mode = 'cerita'; G.soal = null;
 }
 function siapkanLawan() {   // awal tiap pertarungan
-  Object.assign(G, { kombo: 0, salah: [], pilih: -1, soal: null, jejak: null, jejakLama: null, gelombang: [], panah: [], efek: [], angka: [], ult: null, impact: null, bola: null, tebakan: null, tebakanLama: null, aura: null, riak: null, tele: null, rapal: null, kilat: null, jebakanT: null, penutup: false, komboAktif: true, labelAkar: false, angkaBesar: false, bantu: { ekstra: 0, salah: 0, benar: 0 } });
+  Object.assign(G, { kombo: 0, salah: [], pilih: -1, soal: null, jejak: null, jejakLama: null, gelombang: [], panah: [], efek: [], angka: [], ult: null, impact: null, bola: null, tebakan: null, tebakanLama: null, aura: null, riak: null, tele: null, rapal: null, kilat: null, jebakanT: null, penutup: false, komboAktif: true, labelAkar: false, angkaBesar: false, bantu: { ekstra: Math.min(3, G.tumbang * COMBAT.nenek.tumbangNaik), salah: 0, benar: 0 } });
   Object.assign(G, { sisi: 1, lambat: 1, bt: null, bentuk: null, golok: null, yUdara: null, sisa: 0, retak: 0, tungguNyata: [] }); G.gob.y = 0; G.gob.hadap = 1;
   if (G.turun) { G.turun = 0; ukur(); }
   latar = null; G.animJalan = 'jalan'; G.animDiam = 'diam'; siagaHero(); G.gob.paksa = null; G.gob.alpha = 1; G.gob.dorong = 0;

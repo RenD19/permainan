@@ -18,7 +18,7 @@ const COMBAT = {
 
   /* Musuh */
   archer:   { lompatan: 3, panah: 5 },
-  petarung: { nyawa: 150, gelombang: 25, balasan: 8 },
+  petarung: { nyawa: 150, titikSimpan: 75, gelombang: 25, balasan: 8 },   // titikSimpan: nyawa goblin saat "Coba lagi", bila sudah serendah itu
   shaman:   { nyawa: 300, faseSihir: 200, faseMurka: 80, sisaTerakhir: 10,   // sisaTerakhir: dihabisi ULTIMATE tak terkendali
               // Fase murka: shaman jatuh setelah menerima damage tangkisan sebanyak ini (bonus kombo tidak dihitung).
               jatuhSetelah: 40,     // 40 = dua tangkisan
@@ -26,9 +26,10 @@ const COMBAT = {
               gelombang: 25, bolaArwah: 25, apiArwah: 25, balasan: 10, sambutan: 10 },   // sambutan: tebasan setelah teleport (fase sihir)
 
   /* Pendekar */
-  tebasanJatuh: 10,          // mendarat di kaki musuh
-  tebas: [13, 13, 14],       // tiga soal hitung cepat
-  tangkis: 20,               // bola arwah berbalik
+  // Persamaan (25) sama berharganya dengan tiga hitung cepat (8 + 8 + 9)
+  tebasanJatuh: 25,          // persamaan benar: mendarat di kaki musuh
+  tebas: [8, 8, 9],          // tiga soal hitung cepat
+  tangkis: { sihir: 35, murka: 20 },   // persamaan benar: bola arwah berbalik. murka × 2 = jatuhSetelah
   ultimate: { dasar: 50, charge: [15, 15, 20] },   // meteor = dasar + charge 3; charge 1 dan 2 = terjang dan terjang balik
   ultimateLiar: [30, 30, 40],   // crystal lepas kendali: terjang, terjang balik, meteor (selalu menghabisi shaman)
 
@@ -44,5 +45,5 @@ const COMBAT = {
   hitungCepat: { tambah: [2, 12], kali: [2, 5] },   // rentang bilangan (tanda bisa negatif)
 
   /* Bantuan Nenek Parabela */
-  nenek: { salahNaik: 2, benarTurun: 2, mahir: 2, contohBaruSetelah: 3 },
+  nenek: { tumbangNaik: 1, salahNaik: 2, benarTurun: 2, mahir: 2, contohBaruSetelah: 3 },
 };

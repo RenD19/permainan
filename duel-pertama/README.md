@@ -33,6 +33,8 @@ Kemajuan di localStorage: `permainan.duel.<bagian>` = `1`, dan `permainan.selesa
 
 - **Perpindahan beralasan.** Selama bertarung pendekar hanya berpindah karena menyerang, menghindar, atau terhempas. Tempat ia berhenti = titik awal soal berikutnya. Berjalan hanya di luar pertarungan. Origin Stone (0, 0) dan angka lantai tidak berganti selama satu pertarungan. Level 1 tidak memakai pijakan.
 - **Salah = ulangi soal yang sama.** Akibat pilihan terlihat (tersapu gelombang, menabrak jebakan, tidak terangkat, mendarat pendek/jauh), lalu pilihan itu dicoret.
+- **Damage:** persamaan benar (mendarat 25) senilai dengan tiga tebasan (8 + 8 + 9). Tangkisan 35 di fase sihir dan 20 di fase murka; dua tangkisan murka harus sama dengan `jatuhSetelah`.
+- **Setelah tumbang:** bantuan Nenek mulai satu tingkat lebih tinggi tiap kali (`tumbangNaik`). Goblin Petarung mulai dari `titikSimpan` bila nyawanya sudah serendah itu; shaman mulai dari fase terakhir.
 - **Kombo:** persamaan benar +2, salah −2; hitungan benar +1, salah −1; maks 8. Sebelum crystal didapat, kombo menambah damage. ULTIMATE belum ada saat melawan goblin dan shaman.
 - **Akar di fase sihir:** giliran pertama lintasan tersambung sampai lantai di kedua akar. Sesudahnya garis berhenti di bola, dan akar kedua dicari dengan simetri dari puncak.
 - **Fase sihir:** bola arwah ditangkis, tiga tebasan, lalu tebasan shaman hanya tipuan: ia teleport ke belakang pendekar (x = 1, 2, atau 3 di sisi kiri) dan menebas dalam bullet time, satu hitung cepat. Benar = terdorong tanpa damage, salah = kena; keduanya berhenti di tempat yang sama. Posisi bertukar tiap giliran (`G.sisi`: 1 = shaman di kanan). Bullet time memperlambat jam adegan (`G.lambat`), sedangkan waktu menjawab memakai jam pemain (`G.nyata`).
