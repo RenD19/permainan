@@ -9,7 +9,7 @@ const F = () => [Math.round(H.x), Math.round(H.y)], M = () => G.medan;
 
 /* ---------- Nyawa ---------- */
 function perbaruiHp() { const I = COMBAT.musuh[G.lawan]; BarNyawa.boss(G.bar && I.boss ? { nama: I.nama, nyawa: R.hp, maks: I.nyawa, batas: [Math.round(I.nyawa * I.batas)] } : null); }
-function kenaMusuh(n, besar = false) { n = Math.min(n, R.hp - G.batas); R.putih = G.t + 90; goyang(160, 4); if (n > 0) { R.hp -= n; angkaTerbang(R.x, R.y + (R.melayang ? 1.1 : 2.2), n, 'musuh', 'musuh', besar); perbaruiHp(); } }
+function kenaMusuh(n, besar = false) { n = Math.min(n, R.hp - G.batas); R.putih = G.t + 90; goyang(160, 4); if (n > 0) { R.hp -= n; angkaTerbang(R.x, R.y + (R.bar ? R.bar.v + 0.35 : R.melayang ? 1.1 : 2.2), n, 'musuh', 'musuh', besar); perbaruiHp(); } }
 /* s = arah dorongan (0 = tetap di tempat). Di puncak bukit yang sempit (babak pertama Wyvern) pendekar selalu bertahan di tempat. */
 async function kenaHero(dasar, s = 0) {
   const n = Math.max(1, Math.round(dasar * G.tingkat.damageMusuh)); H.hp -= n; perbaruiHp(); H.putih = G.t + 120; goyang(240, 4); angkaTerbang(H.x, H.y + 2.1, n, 'pemain');
