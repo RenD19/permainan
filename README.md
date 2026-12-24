@@ -7,15 +7,13 @@ Game trigonometri Fase E **Ekspedisi Pengukur** ada di folder terpisah: buka `tr
 | Level | Game | Topik | Berkas |
 | --- | --- | --- | --- |
 | Tutorial | Jejak Parabola | Fungsi kuadrat (bentuk puncak, akar, umum) | `jejak-parabola/index.html` |
-| Level 1 | Serangan Goblin | Fungsi kuadrat + bilangan negatif (QTE) | `serangan-goblin/index.html` |
-| Level 2 | Sarang Kobold | Fungsi kuadrat + bilangan negatif (QTE) | `serangan-goblin/index.html?level=2` |
-| Level 3 | Puncak Griffin (musuh terbang) | Fungsi kuadrat + bilangan negatif (QTE) | `serangan-goblin/index.html?level=3` |
+| Level 1 | Hutan Perbatasan (Goblin Archer, Petarung, Shaman) | Koefisien a dan akar + bilangan negatif (QTE) | `duel-pertama/index.html?cerita=1` |
+| Level 2 | Reruntuhan di Tebing (Werewolf King) | Bentuk akar, sumbu simetri + bilangan negatif (QTE) | `duel-werewolf/index.html?cerita=1` |
+| Level 3 | Vertex Mount (Mountain Hawk, Griffin, Mountain Wyvern) | Bentuk puncak + bilangan negatif (QTE) | `duel-gunung/index.html?cerita=1` |
 
-Level 1 baru: `duel-pertama/index.html?cerita=1` (latihan Nenek Parabela, Goblin Archer, Goblin Petarung, Goblin Shaman, tutorial kombo; lihat `duel-pertama/README.md`). Versi uji coba (dibuka dari kartu Level 2 dan menu Replay): `duel-werewolf/index.html` (preview boss Werewolf King untuk Level 2).
+Level 1, 2, dan 3 versi lama (`serangan-goblin/`) tidak lagi ditampilkan di lobby. Berkasnya masih ada dan bisa dibuka lewat alamatnya: `serangan-goblin/index.html`, `?level=2`, `?level=3`, dan `?pratinjau=1`.
 
 Permainan bersama satu perangkat: `multiplayer-werewolf/co-op.html` (kerja sama) dan `multiplayer-werewolf/time-attack.html` (berlomba), keduanya melawan Werewolf King.
-
-Level 3 baru: `duel-gunung/index.html` (Mountain Hawk, Griffin, Mountain Wyvern; bentuk puncak). Level 3 lama tetap ada.
 
 ## Evaluasi belajar
 
@@ -58,4 +56,4 @@ Menu Replay membaca `permainan.duel.<musuh>` = `1` (sudah dikalahkan di cerita; 
 
 Peta di `lobby/peta.js`: rumah Nenek Parabela di depan, empat level bersambung di belakangnya. Tiap level adalah satu gambar tersendiri, `lobby/gambar/level-N-mendatar.png` (384 px) dan `level-N-tegak.png` (180 px, ponsel), jadi satu level bisa diganti tanpa menyentuh yang lain. Jalan digambar di lapisan sendiri (`jalan-*.png`) di atas semua level supaya selalu menyambung. Letak lambang, papan nama, dan tokoh ada di `TATA`. Bingkai dan ikon menu: `lobby/gambar/mg-*.png`. Potret musuh Replay: `lobby/gambar/musuh-<id>.png` (68 × 58).
 
-Ketuk level sekali untuk menyorot dan melihat ide kuncinya, ketuk lagi (atau **Masuk**) untuk mulai. Pendekar = pilih senjata, Nenek = ide kunci berikutnya, mimbar = Mini Games. Uji tampilan: `?rune=0..5`, `?menu=mini`, `?menu=replay`.
+Ketuk level sekali untuk menyorot dan melihat ide kuncinya, ketuk lagi (atau **Masuk**) untuk mulai. Pendekar atau Nenek = ide kunci berikutnya, mimbar = Mini Games. Uji tampilan: `?rune=0..5`, `?menu=mini`, `?menu=replay`.

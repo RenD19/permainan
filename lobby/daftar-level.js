@@ -12,18 +12,14 @@
     // Tutorial tidak ada di peta (dibuka dari Mini Games), tetapi tetap memberi rune.
     TUTORIAL: { id: "tutorial", label: "Tutorial", judul: "Jejak Parabola", tempat: "Desa Lembah Lengkung", tautan: "jejak-parabola/index.html" },
 
-    /* nama: papan di peta. tautan + judul: tombol utama. lain: pilihan kedua di kartu level yang sama,
-       juga menjadi tombol utama selama halaman utamanya (cek) belum ada. */
+    /* nama: papan di peta. tautan + judul: tombol Masuk di kartu level. */
     LEVEL: [
       { id: "level1", n: 1, label: "Level 1", nama: "Hutan", judul: "Hutan Perbatasan", tempat: "Hutan Perbatasan", topik: "Koefisien a",
-        ide: "Tanda a menentukan arah buka parabola, besar a menentukan lebarnya.", tautan: "duel-pertama/index.html?cerita=1",
-        lain: { nama: "Versi lama: Serangan Goblin", tautan: "serangan-goblin/index.html" } },
+        ide: "Tanda a menentukan arah buka parabola, besar a menentukan lebarnya.", tautan: "duel-pertama/index.html?cerita=1" },
       { id: "level2", n: 2, label: "Level 2", nama: "Reruntuhan", judul: "Reruntuhan di Tebing", tempat: "Reruntuhan di Tebing", topik: "Akar dan sumbu simetri",
-        ide: "Dua akar memberi tahu di mana lintasan menyentuh tanah. Puncaknya tepat di tengah.", tautan: "serangan-goblin/index.html?level=2",
-        lain: { nama: "Boss baru: Werewolf King", tautan: "duel-werewolf/index.html" } },
+        ide: "Dua akar memberi tahu di mana lintasan menyentuh tanah. Puncaknya tepat di tengah.", tautan: "duel-werewolf/index.html?cerita=1" },
       { id: "level3", n: 3, label: "Level 3", nama: "Puncak", judul: "Vertex Mount", tempat: "Vertex Mount", topik: "Puncak dan nilai maksimum",
-        ide: "Bentuk puncak langsung menunjukkan titik tertinggi lintasan.", tautan: "duel-gunung/index.html?cerita=1", cek: true,
-        lain: { nama: "Versi lama: Puncak Griffin", tautan: "serangan-goblin/index.html?level=3" } },
+        ide: "Bentuk puncak langsung menunjukkan titik tertinggi lintasan.", tautan: "duel-gunung/index.html?cerita=1" },
       { id: "final", n: 4, label: "Level 4", nama: "Gunung Api", judul: "Kawah Mahkota", tempat: "Kawah Mahkota", topik: "Bentuk umum",
         ide: "Bentuk umum menyatukan arah buka, akar, dan puncak.", tautan: null }
     ],
