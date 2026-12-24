@@ -14,7 +14,7 @@
 <body>
 <!-- LOBBY PETA: rumah Nenek Parabela di depan, empat level bersambung di belakangnya.
      Peta: lobby/peta.js · isi level dan musuh: lobby/daftar-level.js · menu: lobby/mini-games.js
-     Uji tampilan: ?rune=0..5 (simulasi level selesai), ?menu=mini | replay (langsung membuka menu). -->
+     Uji tampilan: ?selesai=0..3 (simulasi level selesai), ?menu=mini | replay (langsung membuka menu). -->
 <main class="app">
   <section class="scene" id="scene" aria-label="Peta level">
     <canvas id="cv" aria-hidden="true"></canvas>
@@ -32,15 +32,15 @@
   </aside>
 </main>
 
-<div class="rune-pop" id="dLain" role="dialog" aria-label="Lainnya" hidden><div class="rune-pop-box lain-box"><div class="isi">
-  <b class="nm">Rune</b><div class="rune-baris" id="rune"></div>
-  <b class="nm">Pengaturan</b>
-  <span id="papanSetelan"></span>
-  <button class="linkbtn" id="reset" type="button">Hapus kemajuan</button>
+<div class="jendela" id="dLain" role="dialog" aria-label="Lainnya" hidden><div class="jendela-box lain-box"><div class="isi">
+  <div class="bagian"><b class="nm">Busur Parabola</b><div class="koleksi" id="koleksi"></div></div>
+  <div class="bagian"><b class="nm">Pengaturan</b>
+    <span id="papanSetelan"></span>
+    <button class="linkbtn" id="reset" type="button">Hapus kemajuan</button></div>
   <button class="play tutup" type="button">Tutup</button></div></div></div>
 
 <script src="lobby/daftar-level.js"></script>
-<script src="lobby/rune.js"></script>
+<script src="bersama/gear/gear.js"></script>
 <script src="lobby/lobby-bersama.js"></script>
 <script src="lobby/peta.js"></script>
 <script src="lobby/mini-games.js"></script>
@@ -51,8 +51,8 @@ const LEVEL = DAFTAR.LEVEL, scene = $("scene"), cv = $("cv");
 const bisaHover = matchMedia("(hover: hover)").matches;
 
 /* ---------- Status level ---------- */
-const berikut = () => LEVEL.find(l => l.tautan && !Lobby.punyaRune(l.id)) || null;
-const status = n => { const l = LEVEL[n - 1]; return !l.tautan ? "segera" : Lobby.punyaRune(l.id) ? "selesai" : l === berikut() ? "berikut" : "terbuka"; };
+const berikut = () => LEVEL.find(l => l.tautan && !Lobby.tamat(l.id)) || null;
+const status = n => { const l = LEVEL[n - 1]; return !l.tautan ? "segera" : Lobby.tamat(l.id) ? "selesai" : l === berikut() ? "berikut" : "terbuka"; };
 const KET = { segera: "Segera", selesai: "✓ Selesai", berikut: "▶ Mulai di sini", terbuka: "Belum selesai" };
 
 /* ---------- Peta ---------- */
@@ -117,26 +117,12 @@ function nasihat() { const l = berikut() || LEVEL[0], g = $("gelembung"); g.text
 function tampil(d, on) { d.hidden = !on; if (on) d.querySelector("button, a").focus(); }
 $("dLain").addEventListener("click", e => { if (e.target === $("dLain") || e.target.closest(".tutup")) $("dLain").hidden = true; });
 document.addEventListener("keydown", e => { if (e.key === "Escape") $("dLain").hidden = true; });
-function bukaLain() {
-  const r = $("rune"); r.innerHTML = "";
-  for (const l of Lobby.LEVELS) { const b = el("button"); b.type = "button"; b.setAttribute("aria-label", (Lobby.punyaRune(l.id) ? "Rune " : "Rune belum ditemukan, ") + l.label); b.append(Lobby.kanvasRune(l.id, "b", { kilau: null })); b.onclick = () => Lobby.detailRune(l.id, "b"); r.append(b); }
-  tampil($("dLain"), true);
-}
+function bukaLain() { Lobby.koleksi($("koleksi")); tampil($("dLain"), true); }
 $("bMini").onclick = () => MiniGames.buka(); $("bLain").onclick = bukaLain;
 
-/* ---------- Rune baru: tampilkan sekali setelah level selesai ---------- */
-const KUNCI_LIHAT = "permainan.runeDilihat";
-function runeBaru() {
-  if (Lobby.SIM != null) return;
-  const ada = Lobby.LEVELS.filter(l => Lobby.punyaRune(l.id));
-  try {
-    const v = localStorage.getItem(KUNCI_LIHAT); localStorage.setItem(KUNCI_LIHAT, ada.length);
-    if (v != null && ada.length > +v) Lobby.detailRune(ada[ada.length - 1].id, "b");
-  } catch (e) { /* penyimpanan diblokir */ }
-}
-Lobby.hapusKemajuan($("reset"), () => { try { localStorage.removeItem(KUNCI_LIHAT); } catch (e) {} segarkan(); kartu(); });
+Lobby.hapusKemajuan($("reset"), () => { segarkan(); kartu(); Lobby.koleksi($("koleksi")); });
 
-function muatUlang() { terpilih = dekat = 0; segarkan(); kartu(); runeBaru(); }
+function muatUlang() { terpilih = dekat = 0; segarkan(); kartu(); }
 addEventListener("pageshow", muatUlang);
 new ResizeObserver(() => peta.ukur()).observe(scene);
 peta.jalankan();

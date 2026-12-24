@@ -7,8 +7,12 @@
    lantai tidak pernah berganti di tengah pertarungan.
    jenis 'akar' : a diketahui, siswa mencari kedua akar (Goblin Archer)
    jenis 'a'    : kedua akar sama, siswa mencari a lewat celah di antara
-                  gelombang dan dahan (Goblin Petarung, shaman fase melee)
-   jenis 'baca' : lintasan bola tergambar, siswa membaca akar dan puncak
+                  gelombang dan jebakan (Goblin Petarung, shaman fase melee)
+   jenis 'baca' : lintasan bola tergambar, siswa membaca akar dan satu titik
+                  sihir: titiknya puncak; bola datang dari kanan atau kiri (sisi)
+                  murka (selam): titiknya tangan shaman yang terbang, a > 0,
+                  bola masuk tanah di q lalu muncul di kaki pendekar p
+   p selalu akar kiri dan q akar kanan. kaki = akar tempat pendekar berdiri.
    ===================================================================== */
 'use strict';
 const TAHAP = {
@@ -27,11 +31,18 @@ const TAHAP = {
     { D: 8, a: -1/4 }, { D: 6, a: -1/3 }, { D: 4, a: -3/4 }, { D: 4, a: -1/2 }, { D: 2, a: -4 }, { D: 2, a: -3 },
   ]] },
   murka: { jenis: 'baca', giliran: [[
-    { D: 8, a: -1/8 }, { D: 6, a: -1/2 }, { D: 5, a: -4/5 }, { D: 5, a: -2/5 }, { D: 3, a: -2 }, { D: 3, a: -1 },
+    { D: 2, a: 1, t: [3, 3] }, { D: 2, a: 1/2, t: [4, 4] }, { D: 3, a: 2/5, t: [5, 4] },
+    { D: 4, a: 1/4, t: [6, 3] }, { D: 4, a: 1/3, t: [6, 4] }, { D: 4, a: 1/6, t: [6, 2] }, { D: 3, a: 1/2, t: [4, 2] },
+  ]] },
+  jatuh: { jenis: 'a', giliran: [[   // shaman tergeletak: lompati api arwah dengan a < 0
+    { D: 4, a: -1/2, t: [2, 2] }, { D: 4, a: -3/4, t: [2, 3] }, { D: 5, a: -1/2, t: [3, 3] }, { D: 5, a: -1/3, t: [2, 2] }, { D: 6, a: -1/2, t: [4, 4] }, { D: 6, a: -1/3, t: [3, 3] },
+    { D: 7, a: -1/4, t: [3, 3] }, { D: 7, a: -1/4, t: [4, 3] },
   ]] },
 };
 const DORONG = [1.5, 6.5];     // jauh pendekar terdorong ke belakang di antara dua giliran (satuan)
-const X_SHAMAN_SIHIR = 8.3;    // tempat shaman berdiri di fase sihir dan murka
+const X_SAMBUT = { 1: [7, 8], '-1': [1, 2, 3] };   // tempat shaman berdiri di fase sihir: sisi kanan (1) atau kiri (−1)
+const X_SHAMAN_SIHIR = 8.3;    // sisi kanan bila akarnya terlalu dekat; juga tempat ia mendarat sebelum murka
+const TANGAN_TERBANG = [0.75, 1.45];   // telapak shaman terbang dari bola di cakarnya: [ke kanan, ke bawah]
 
 /* ---------- Format angka (koma desimal, minus asli, pecahan bertingkat) ---------- */
 const fmt = v => { const r = Math.round(v * 100) / 100; return (r < 0 ? '−' : '') + String(Math.abs(r)).replace('.', ','); };
@@ -67,22 +78,27 @@ const kunciSoal = o => `${o.a.toFixed(3)}|${Math.min(o.p, o.q)}|${Math.max(o.p, 
 const nilai = (o, x) => o.a * (x - o.p) * (x - o.q);
 const TERPAKAI = new Set();    // persamaan yang sudah muncul dalam permainan ini
 
-function pasangPola(tahap, P, p) {
+function pasangPola(tahap, P, p, sisi = 1) {
   const T = TAHAP[tahap], q = p + P.D, h = (p + q) / 2, k = -P.a * (P.D / 2) ** 2;
   const s = { tahap, jenis: T.jenis, a: P.a, p, q, h, k, magic: T.jenis === 'baca' };
-  s.titik = s.magic ? [h, k] : [p + P.t[0], P.t[1]];
-  s.gx = s.magic ? X_SHAMAN_SIHIR : q;
-  if (s.magic) s.lepas = h + 0.8 * (h - p);   // tempat bola arwah muncul
+  s.selam = s.magic && P.a > 0; s.api = tahap === 'jatuh';
+  s.titik = P.t ? [p + P.t[0], P.t[1]] : [h, k];
+  s.sisi = sisi; s.kaki = sisi > 0 ? p : q; s.gx = q;
+  if (s.selam) { s.lepas = s.titik[0]; s.gx = s.titik[0] + TANGAN_TERBANG[0]; s.gy = s.titik[1] - TANGAN_TERBANG[1]; }
+  else if (s.magic) {
+    s.lepas = h + sisi * 0.4 * P.D;   // tempat bola arwah muncul
+    const L = X_SAMBUT[sisi].filter(x => sisi > 0 ? x >= q + 1 : x <= p - 1); s.gx = L.length ? acak(L)[0] : X_SHAMAN_SIHIR;
+  }
   s.opsi = susunOpsi(s);
   return s;
 }
 /* Soal berikutnya. x = tempat pendekar sekarang (null = giliran pertama, bebas memilih tempat awal).
    Persamaan yang belum muncul selalu didahulukan; pendekar selalu terdorong ke belakang sejauh DORONG. */
 function soalBaru(tahap, giliran, x = null, pMaks = null) {
-  const T = TAHAP[tahap], magic = T.jenis === 'baca', L = [];
+  const T = TAHAP[tahap], magic = T.jenis === 'baca', L = [], sisi = tahap === 'sihir' && giliran % 2 ? -1 : 1;   // fase sihir: posisi bertukar tiap giliran
   for (const P of T.giliran[giliran % T.giliran.length]) {
-    const batas = pMaks != null ? pMaks : magic ? Math.min(2, 9 - P.D) : 8 - P.D;
-    for (let p = 0; p <= batas; p++) {
+    const batas = pMaks != null ? pMaks : sisi < 0 ? 8 - P.D : magic ? Math.min(2, P.t ? 7 - P.t[0] : 8 - P.D) : 8 - P.D;
+    for (let p = sisi < 0 ? Math.max(2, 6 - P.D) : 0; p <= batas; p++) {
       if (x == null && !magic && p > 3) continue;
       if (x != null && !magic && (x - p < DORONG[0] || x - p > DORONG[1])) continue;
       L.push([P, p]);
@@ -91,8 +107,13 @@ function soalBaru(tahap, giliran, x = null, pMaks = null) {
   const baru = L.filter(([P, p]) => !TERPAKAI.has(kunciSoal({ a: P.a, p, q: p + P.D })));
   const terakhir = G.soal ? kunciSoal(G.soal) : '', cadang = L.filter(([P, p]) => kunciSoal({ a: P.a, p, q: p + P.D }) !== terakhir);
   const [P, p] = acak(baru.length ? baru : cadang.length ? cadang : L)[0];
-  const s = pasangPola(tahap, P, p); TERPAKAI.add(kunciSoal(s));
+  const s = pasangPola(tahap, P, p, sisi); TERPAKAI.add(kunciSoal(s));
   return s;
+}
+/* Lompatan ke shaman yang jatuh: pendekar tetap di p, akar kedua = bilangan bulat terdekat dari tempat jatuhnya. */
+function soalJatuh(p, xJatuh) {
+  const L = TAHAP.jatuh.giliran[0].filter(P => p + P.D <= 7), jarak = P => Math.abs(p + P.D - xJatuh), dekat = Math.min(...L.map(jarak));
+  return pasangPola('jatuh', acak(L.filter(P => jarak(P) < dekat + 0.01))[0], p);
 }
 
 /* Empat pilihan: satu benar + pengecoh dari kesalahan umum. */
@@ -106,12 +127,12 @@ function susunOpsi(s) {
     tambah({ a, p, q: q - 1, alasan: 'meleset' });
   } else {
     const [tx, ty] = s.titik, u = tx - p, v = q - tx;   // kesalahan umum: hanya satu kurung, terbalik, lupa membagi dua
-    const calon = [[-ty / u, 'satu-kurung'], [-ty / v, 'satu-kurung'], [1 / a, 'terbalik'], [2 * a, 'ganda'], [a / 2, 'separuh']]
+    const calon = [[(a > 0 ? ty : -ty) / u, 'satu-kurung'], [-ty / v, 'satu-kurung'], [1 / a, 'terbalik'], [2 * a, 'ganda'], [a / 2, 'separuh']]
       .filter(([b]) => Math.abs(b) <= 8 && pec(b) && pec(b).d <= 8 + (s.tahap === 'murka' ? 8 : 0));
     const tinggi = calon.filter(([b]) => b / a > 1.2), rendah = calon.filter(([b]) => b / a < 0.85);
     tambah({ a: -a, p, q, alasan: 'tanda-a' });
     if (s.jenis === 'baca') tambah({ a, p: -p || 0, q: -q, alasan: 'tanda-akar' });
-    // tepat satu pilihan terlalu tinggi (menabrak dahan), sisanya terlalu rendah (tersapu gelombang)
+    // tepat satu pilihan terlalu tinggi (menabrak jebakan), sisanya terlalu rendah (tersapu gelombang)
     const [b, al] = s.jenis === 'baca' ? acak([tinggi[0], rendah[0]].filter(Boolean))[0] : tinggi[0];
     tambah({ a: b, p, q, alasan: al });
     for (const [c, al2] of rendah) tambah({ a: c, p, q, alasan: al2 });
@@ -130,7 +151,7 @@ function akibat(o, s) {
   if (s.jenis === 'a') {
     const [tx, ty] = s.titik, y = tx < r ? nilai(o, tx) : 0;
     if (y < ty - 0.05) return { jenis: 'gelombang', r };
-    if (y > ty + 0.05) return { jenis: 'dahan', r };
+    if (y > ty + 0.05) return { jenis: 'jebakan', r };
   }
   if (s.magic) return { jenis: 'salah', r };
   return { jenis: r < s.q ? 'pendek' : r > s.q ? 'jauh' : 'benar', r };
@@ -139,14 +160,15 @@ function akibat(o, s) {
 function alasanSalah(o, s) {
   const A = akibat(o, s), [tx, ty] = s.titik, y = nilai(o, tx), y0 = nilai(o, s.p);
   if (s.magic) {
-    if (o.a > 0) return 'a positif membuat lembah, padahal bola arwah melengkung seperti bukit.';
+    if (s.selam && o.a < 0) return 'a negatif membuat bukit, padahal lintasan bola ini turun ke dalam tanah lalu naik lagi.';
+    if (!s.selam && o.a > 0) return 'a positif membuat lembah, padahal bola arwah melengkung seperti bukit.';
     if (Math.abs(nilai(o, s.p)) > 0.05 || Math.abs(nilai(o, s.q)) > 0.05) return `Pilihanmu memotong lantai di x = ${angka(o.p)} dan x = ${angka(o.q)}. Lihat lagi di mana bola menyentuh lantai.`;
-    return `Di x = ${angka(tx)} pilihanmu setinggi ${angka(y)}, padahal puncak bola setinggi ${angka(ty)}.`;
+    return `Di x = ${angka(tx)} pilihanmu setinggi ${angka(y)}, padahal ${s.selam ? 'bola dilempar dari ketinggian' : 'puncak bola setinggi'} ${angka(ty)}.`;
   }
   if (A.sebab === 'lembah') return 'a positif membuat lembah, jadi kakimu tidak bisa lepas dari tanah.';
   if (A.sebab === 'akar') return `Di x = ${angka(s.p)} pilihanmu bernilai y = ${angka(y0)}, bukan 0, jadi lompatanmu tidak berangkat dari kakimu.`;
-  if (A.jenis === 'gelombang') return `Di x = ${angka(tx)} lompatanmu hanya setinggi ${angka(y)}, padahal celahnya di y = ${angka(ty)}. Kamu tersapu gelombang.`;
-  if (A.jenis === 'dahan') return `Di x = ${angka(tx)} lompatanmu setinggi ${angka(y)}, padahal celahnya di y = ${angka(ty)}. Kamu menabrak dahan.`;
+  if (A.jenis === 'gelombang') return `Di x = ${angka(tx)} lompatanmu hanya setinggi ${angka(y)}, padahal celahnya di y = ${angka(ty)}. Kamu ${s.api ? 'tersambar api arwah' : 'tersapu gelombang'}.`;
+  if (A.jenis === 'jebakan') return `Di x = ${angka(tx)} lompatanmu setinggi ${angka(y)}, padahal celahnya di y = ${angka(ty)}. Kamu terlalu tinggi dan terbentur.`;
   return `Lompatanmu mendarat di x = ${angka(A.r)}, padahal musuh berdiri di x = ${angka(s.q)}.`;
 }
 
@@ -166,6 +188,12 @@ function petunjuk(s, tingkat) {
     if (tingkat === 2) return `Coba hitung: <span class="rm">${angka(ty)} = a${kr(tx, s.p)}${kr(tx, s.q)}</span>. Berapa a?`;
     const c = lain([{ p: 1, q: 5, x: 3, y: 4, n: -4, a: -1 }, { p: 0, q: 4, x: 2, y: 2, n: -4, a: -1/2 }, { p: 2, q: 5, x: 3, y: 4, n: -2, a: -2 }]);
     return `Contoh: dari ${c.p} ke ${c.q} lewat (${c.x}, ${c.y}). <span class="rm">${c.y} = a(${c.x} − ${c.p})(${c.x} − ${c.q}) = ${fmt(c.n)}a</span>, jadi <span class="rm">a = ${angka(c.a)}</span>.`;
+  }
+  if (s.selam) {
+    if (tingkat === 1) return 'Bola masuk tanah di satu angka dan muncul di kakimu. Lengkungnya terbuka ke atas atau ke bawah?';
+    if (tingkat === 2) return `Setelah akarnya ketemu, pakai titik di tangan shaman: <span class="rm">${angka(ty)} = a(${angka(tx)} − p)(${angka(tx)} − q)</span>.`;
+    const c = lain([{ p: 1, q: 3, x: 4, y: 3, n: 3, a: 1 }, { p: 0, q: 2, x: 4, y: 4, n: 8, a: 1/2 }]);
+    return `Contoh: akar ${c.p} dan ${c.q}, lewat (${c.x}, ${c.y}). <span class="rm">${c.y} = a(${c.x} − ${c.p})(${c.x} − ${c.q}) = ${fmt(c.n)}a</span>, jadi <span class="rm">a = ${angka(c.a)}</span>.`;
   }
   if (tingkat === 1) return 'Lintasan bola menyentuh lantai di dua angka. Itulah kedua akarnya.';
   if (tingkat === 2) return `Setelah akarnya ketemu, pakai puncaknya: <span class="rm">${angka(ty)} = a(${angka(tx)} − p)(${angka(tx)} − q)</span>.`;

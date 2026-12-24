@@ -10,7 +10,7 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--ink); color: var(--sand); }
 body { font-family: var(--f-body); font-size: 16px; line-height: 1.4; -webkit-text-size-adjust: 100%; touch-action: manipulation; }
-canvas, .rune-kanvas { image-rendering: pixelated; }
+canvas { image-rendering: pixelated; }
 button { font: inherit; color: inherit; }
 
 .window { background: var(--panel); border: 3px solid #000; box-shadow: 0 0 0 3px var(--line), 6px 6px 0 3px rgba(0,0,0,.35); padding: 12px 14px 14px; min-width: 0; min-height: 0; }
@@ -25,16 +25,14 @@ button { font: inherit; color: inherit; }
 .goyang { animation: goyang .35s; }
 @keyframes goyang { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
-/* Popup rune */
-.rune-pop { position: fixed; inset: 0; background: rgba(5, 12, 14, .72); display: grid; place-items: center; z-index: 50; padding: 16px; }
-.rune-pop-box { background: var(--panel); border: 3px solid #000; box-shadow: 0 0 0 3px var(--rw, var(--line)), 8px 8px 0 3px rgba(0,0,0,.4); padding: 16px; display: flex; gap: 16px; align-items: center; max-width: 520px; width: 100%; }
-.rune-pop-box .rune-kanvas { width: 112px; height: 112px; flex: none; }
-.rune-pop-box .nm { font-family: var(--f-display); font-size: 22px; display: block; }
-.rune-pop-box small { color: var(--muted); display: block; margin-top: 2px; }
-.rune-pop-box p { margin: 8px 0; }
-.rune-pop-box code { display: inline-block; font-family: var(--f-display); font-size: 17px; background: var(--ink); border: 2px solid var(--line); padding: 2px 8px; margin-bottom: 10px; }
-.rune-pop-box .tutup { display: flex; margin-top: 4px; }
-@media (max-width: 480px) { .rune-pop-box { flex-direction: column; text-align: center; } .rune-pop-box .tutup { margin: 4px auto 0; } }
+/* Jendela di atas lobby */
+.jendela { position: fixed; inset: 0; background: rgba(5, 12, 14, .72); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.jendela-box { background: var(--panel); border: 3px solid #000; box-shadow: 0 0 0 3px var(--line), 8px 8px 0 3px rgba(0,0,0,.4); padding: 16px; display: flex; gap: 16px; align-items: center; max-width: 520px; width: 100%; }
+.jendela-box .nm { font-family: var(--f-display); font-size: 22px; display: block; }
+.jendela-box small { color: var(--muted); display: block; margin-top: 2px; }
+.jendela-box p { margin: 8px 0; }
+.jendela-box .tutup { display: flex; margin-top: 4px; }
+@media (max-width: 480px) { .jendela-box { flex-direction: column; text-align: center; } .jendela-box .tutup { margin: 4px auto 0; } }
 
 .linkbtn { font: inherit; color: var(--muted); background: none; border: 0; padding: 6px 0; text-decoration: underline; cursor: pointer; }
 .linkbtn.warn { color: #ffb09f; }

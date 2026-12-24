@@ -1,7 +1,7 @@
 /* Medan dan soal Level 3. Tidak menyentuh kanvas atau panel, jadi bisa diperiksa sendiri dengan node uji-soal.js.
    Sasaran tiap giliran serang = satu titik puncak (p, q) pada musuh, sama untuk katana dan crossbow:
      katana   : lewat pijakan (x1, y1)  → a = (y1 − q) / (x1 − p)²
-     crossbow : lewat kristal (r1, 0)   → a = −q / (r1 − p)², penanda di cerminannya r2 = 2p − r1
+     crossbow : lewat crystal (r1, 0)   → a = −q / (r1 − p)², penanda di cerminannya r2 = 2p − r1
    Persamaan disimpan sebagai [a, p, q] untuk y = a(x − p)² + q. */
 'use strict';
 const puncakF = ([a, p, q]) => x => a * (x - p) ** 2 + q;

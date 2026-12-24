@@ -8,11 +8,11 @@ const arahKe = (a, b) => b > a ? 1 : -1, pilih = L => L[Math.floor(Math.random()
 const F = () => [Math.round(H.x), Math.round(H.y)], M = () => G.medan;
 
 /* ---------- Nyawa ---------- */
-function perbaruiHp() { $('hpP').style.width = Math.max(0, H.hp) / COMBAT.pendekar.nyawa * 100 + '%'; $('hpG').style.width = Math.max(0, R.hp) / COMBAT.musuh[G.lawan].nyawa * 100 + '%'; $('hpT').textContent = R.hp; }
-function kenaMusuh(n) { n = Math.min(n, R.hp - G.batas); R.putih = G.t + 90; goyang(160, 4); if (n > 0) { R.hp -= n; angkaTerbang(R.x, R.y + (R.melayang ? 0.9 : 2.2), '−' + n, '#ffe45c'); perbaruiHp(); } }
+function perbaruiHp() { const I = COMBAT.musuh[G.lawan]; BarNyawa.boss(G.bar && I.boss ? { nama: I.nama, nyawa: R.hp, maks: I.nyawa, batas: [Math.round(I.nyawa * I.batas)] } : null); }
+function kenaMusuh(n, besar = false) { n = Math.min(n, R.hp - G.batas); R.putih = G.t + 90; goyang(160, 4); if (n > 0) { R.hp -= n; angkaTerbang(R.x, R.y + (R.bar ? R.bar.v + 0.35 : R.melayang ? 1.1 : 2.2), n, 'musuh', 'musuh', besar); perbaruiHp(); } }
 /* s = arah dorongan (0 = tetap di tempat). Di puncak bukit yang sempit (babak pertama Wyvern) pendekar selalu bertahan di tempat. */
 async function kenaHero(dasar, s = 0) {
-  const n = Math.max(1, Math.round(dasar * G.tingkat.damageMusuh)); H.hp -= n; perbaruiHp(); H.putih = G.t + 120; goyang(240, 4); angkaTerbang(H.x, H.y + 1.7, '−' + n, '#ff8a7a');
+  const n = Math.max(1, Math.round(dasar * G.tingkat.damageMusuh)); H.hp -= n; perbaruiHp(); H.putih = G.t + 120; goyang(240, 4); angkaTerbang(H.x, H.y + 2.1, n, 'pemain');
   if (H.hp <= 0) { pose(H, 'pkena', [0, 1, 2, 3, 4, 5, 6], 75); await tunggu(1000); throw new Tumbang(); }
   if (s && !G.opsiSerang) await hempas(terdorong(M(), G.lawan, F(), s, G.opsiSerang)); else { pose(H, 'pkena', [0, 1, 2, 3, 4, 5, 6], 75); await tunggu(520); siagaHero(); }
 }
@@ -47,7 +47,7 @@ async function terbangKe(x, y, rendah = false) {
 async function terpental(s, d = 1.1) { const x = R.x, y = R.y; R.melayang = false; pm('kena-udara'); await gerak(460, u => { R.x = x + s * d * u; R.y = y + 0.35 * Math.sin(Math.PI * u); }, keluar); if (R.hp > G.batas) kepak(terlindung(M(), Math.round(R.x), Math.round(R.y))); }
 
 /* ---------- Panel soal ---------- */
-const AKHIR_LANGKAH = { katana: 'pijakanmu', crossbow: 'kristal' };
+const AKHIR_LANGKAH = { katana: 'pijakanmu', crossbow: 'crystal' };
 const langkahA = ([a, p, q], [x, y]) => `Masukkan ${ttk(x, y)}: ${T(y)} = a(${T(x)} ${p < 0 ? '+' : '−'} ${Math.abs(p)})² + ${q}, jadi ${T(y - q)} = ${(x - p) ** 2}a.`;
 function alasan(o, benar, [x, y], nama) {
   const [a, p, q] = o, [, P, K] = benar, v = puncakF(o)(x);
@@ -81,7 +81,7 @@ function pilihGiliran(L) {
 function pilihSenjata(V) {
   const TOLAK = { rendah: 'Musuh lebih rendah daripada pijakanmu', mendarat: 'Tidak ada pijakan di seberang', jarak: 'Jarak ke sasaran tidak pas', batu: 'Lintasan bolanya tertutup batu' }, alasanK = TOLAK[V.tolakK], alasanX = TOLAK[V.tolakX];
   return new Promise(res => {
-    isi.innerHTML = `<p class="judulS">Pilih senjata</p><p class="titik">Pijakan <b>${ttk(...F())}</b> · sasaran <b>${ttk(V.p, V.q)}</b></p><div class="senjata"><button type="button" data-s="katana" ${V.katana ? '' : 'disabled'}>Katana<small>${V.katana ? 'Lompat dari pijakan lewat puncak' : alasanK}</small></button><button type="button" data-s="crossbow" ${V.crossbow ? '' : 'disabled'}>Crossbow<small>${V.crossbow ? 'Bola dari kristal lewat puncak' : alasanX}</small></button></div><p class="umpan" id="umpan">Sasarannya sama. Yang berbeda hanya titik awal lengkungnya.</p>`;
+    isi.innerHTML = `<p class="judulS">Pilih senjata</p><p class="titik">Pijakan <b>${ttk(...F())}</b> · sasaran <b>${ttk(V.p, V.q)}</b></p><div class="senjata"><button type="button" data-s="katana" ${V.katana ? '' : 'disabled'}>Katana<small>${V.katana ? 'Lompat dari pijakan lewat puncak' : alasanK}</small></button><button type="button" data-s="crossbow" ${V.crossbow ? '' : 'disabled'}>Crossbow<small>${V.crossbow ? 'Bola dari crystal lewat puncak' : alasanX}</small></button></div><p class="umpan" id="umpan">Sasarannya sama. Yang berbeda hanya titik awal lengkungnya.</p>`;
     const ok = s => { if (!V[s]) return; G.tekan = null; isi.querySelectorAll('button').forEach(b => { b.disabled = true; }); DATA[s]++; res(s); };
     isi.querySelector('.senjata').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) ok(b.dataset.s); }; G.tekan = k => { if (k === '1') ok('katana'); if (k === '2') ok('crossbow'); };
   });
@@ -124,24 +124,24 @@ function tempatAman([x, y]) {
   return h;
 }
 async function serangCrossbow(V) {
-  const K = pilih(V.crossbow), { soal, r1, r2 } = K, ingat = {}, C = SR.crossbow, awal = [r1, 0]; G.kristal = [{ x: r1, y: 0, f: 0 }]; G.titik = [{ x: r1, warna: BIRU, teks: `kristal ${ttk(r1, 0)}` }]; kilau(r1, 0.4); H.arah = arahKe(H.x, r2);
-  // panah penanda: cerminan kristal terhadap sumbu simetri
+  const K = pilih(V.crossbow), { soal, r1, r2 } = K, ingat = {}, C = SR.crossbow, awal = [r1, 0]; G.kristal = [{ x: r1, y: 0, f: 0 }]; G.titik = [{ x: r1, warna: BIRU, teks: `crystal ${ttk(r1, 0)}` }]; kilau(r1, 0.4); H.arah = arahKe(H.x, r2);
+  // panah penanda: cerminan crystal terhadap sumbu simetri
   const kand = [r2]; for (const v of [-r1, -r2, V.p, 2 * V.p, r2 + 1, r2 - 1, r2 + 2]) if (kand.length < 4 && !kand.includes(v) && v !== r1) kand.push(v); const D = acak(kand), mati = new Set(); let umpan = '', pertama = true;
   for (;;) {
-    const i = await pilihan({ judul: 'Crossbow: penanda', ket: 'Bola mendarat di titik penanda. Jarak kristal dan penanda ke sumbu simetri harus sama.', titik: `kristal <b>${ttk(r1, 0)}</b> · puncak <b>${ttk(V.p, V.q)}</b>`, daftar: D.map((x, k) => ({ html: `<span class="rm">${ttk(x, 0)}</span>`, benar: x === r2, mati: mati.has(k) })), tombol: 'Tembak penanda', umpan, kelas: umpan ? 'salah' : '' });
-    if (D[i] === r2) { DATA.pilihBenar++; break; } DATA.pilihSalah++; mati.add(i); pertama = false; umpan = `Puncak di x = ${T(V.p)}, kristal berjarak ${Math.abs(V.p - r1)} satuan. Penanda harus sejauh itu di sisi lain.`;
+    const i = await pilihan({ judul: 'Crossbow: penanda', ket: 'Bola mendarat di titik penanda. Jarak crystal dan penanda ke sumbu simetri harus sama.', titik: `crystal <b>${ttk(r1, 0)}</b> · puncak <b>${ttk(V.p, V.q)}</b>`, daftar: D.map((x, k) => ({ html: `<span class="rm">${ttk(x, 0)}</span>`, benar: x === r2, mati: mati.has(k) })), tombol: 'Tembak penanda', umpan, kelas: umpan ? 'salah' : '' });
+    if (D[i] === r2) { DATA.pilihBenar++; break; } DATA.pilihSalah++; mati.add(i); pertama = false; umpan = `Puncak di x = ${T(V.p)}, crystal berjarak ${Math.abs(V.p - r1)} satuan. Penanda harus sejauh itu di sisi lain.`;
   }
-  teksPanel('Crossbow: penanda', '✓ Kristal dan penanda sama jauh dari puncak.', 'benar'); await panahKe(r2); if (pertama) kenaMusuh(C.penanda);
+  teksPanel('Crossbow: penanda', '✓ Crystal dan penanda sama jauh dari puncak.', 'benar'); await panahKe(r2); if (pertama) kenaMusuh(C.penanda);
   G.titik.push({ x: r2, warna: '#e8c040', teks: `penanda ${ttk(r2, 0)}` });
   for (;;) {
-    G.kurva = []; const { o, tepat } = await tanya(soal, awal, ingat, { judul: 'Crossbow: lengkung bola', ket: G.lawan === 'hawk' ? 'Pilih persamaan yang berpuncak di sasaran.' : 'Isi a supaya bola mulai dari kristal dan berpuncak di sasaran.', titik: `kristal <b>${ttk(r1, 0)}</b> · penanda <b>${ttk(r2, 0)}</b> · puncak <b>${ttk(V.p, V.q)}</b>`, tombol: 'Tembak!' });
+    G.kurva = []; const { o, tepat } = await tanya(soal, awal, ingat, { judul: 'Crossbow: lengkung bola', ket: G.lawan === 'hawk' ? 'Pilih persamaan yang berpuncak di sasaran.' : 'Isi a supaya bola mulai dari crystal dan berpuncak di sasaran.', titik: `crystal <b>${ttk(r1, 0)}</b> · penanda <b>${ttk(r2, 0)}</b> · puncak <b>${ttk(V.p, V.q)}</b>`, tombol: 'Tembak!' });
     teksPanel(tepat ? C.nama : 'Belum tepat', ''); const f = puncakF(o), lewat = Math.abs(f(r1)) < 1e-9 && o[0] < 0;
     pose(H, 'pxbow', [1, 2, 0], 160); if (tepat || lewat) await lukis(o, r1, 2 * o[1] - r1, tepat ? HIJAU : MERAH); else await lukis(o, ...rentang(o), MERAH);
     if (tepat) {
-      setUmpan('✓ Bola mulai dari kristal dan berpuncak di sasaran.', 'benar'); banner(C.nama); G.sasaran = null; const s = arahKe(r1, r2); let balik;
+      setUmpan('✓ Bola mulai dari crystal dan berpuncak di sasaran.', 'benar'); banner(C.nama); G.sasaran = null; const s = arahKe(r1, r2); let balik;
       await Promise.all(C.damage.map(async (n, i) => { await tunggu(i * 240); await bola(o, r1, V.p); kenaMusuh(n); fx('efx', [8, 9, 10, 11], 60, V.p, V.q, { skala: 1.1 }); if (i === C.damage.length - 1) balik = R.melayang ? terpental(s, 0.5) : goyah(); else if (R.melayang) pm('kena-udara'); })); await balik; return 'kena';
     }
-    const pesan = alasan(o, soal, awal, `kristal ${ttk(r1, 0)}`); if (lewat) await bola(o, r1, Math.max(kiriArena(M()), Math.min(kananArena(M()), 2 * o[1] - r1))); else fx('efx', [4, 5, 4], 90, r1, 0.4);
+    const pesan = alasan(o, soal, awal, `crystal ${ttk(r1, 0)}`); if (lewat) await bola(o, r1, Math.max(kiriArena(M()), Math.min(kananArena(M()), 2 * o[1] - r1))); else fx('efx', [4, 5, 4], 90, r1, 0.4);
     ingat.umpan = pesan; await balasan(pesan); H.arah = arahKe(H.x, r2);
   }
 }
@@ -255,10 +255,11 @@ async function penutup() {
   const soal = [-1 / 4, c, 4], awal = [xs, 0], ingat = {}; G.sasaran = { titik: [c, 4] }; G.titik = [{ x: xs, warna: BIRU }];
   for (;;) { G.kurva = []; const { o, tepat } = await tanya(soal, awal, ingat, { judul: 'Staff of Vertex', ket: 'Pilih lengkung dari pijakanmu yang berpuncak di wyvern. Tidak ada batas waktu.', titik: `pijakan <b>${ttk(xs, 0)}</b> · puncak <b>${ttk(c, 4)}</b>`, tombol: 'Bangun!', isian: false }); if (tepat) break; ingat.umpan = alasan(o, soal, awal, `pijakanmu ${ttk(xs, 0)}`); teksPanel('Batunya belum tersambung', ingat.umpan, 'salah'); await lukis(o, ...rentang(o), MERAH); await tunggu(1300); }
   teksPanel('Staff of Vertex', '✓ Lengkungnya tersambung sampai ke puncak!', 'benar'); const f = puncakF(soal); G.sasaran = null; G.titik = []; const batu = []; for (let i = 0; i <= 16; i++) { const x = xs + s * i * 0.25; batu.push({ t0: G.t + i * 60, d: 3400, belakang: true, gambar: u => { if (u < 0) return; const a = GUNUNG['pecahan-' + (i % 5 + 1)]; g.save(); g.globalAlpha = u > 0.8 ? (1 - u) * 5 : 1; g.translate(Math.round(SX(x)), Math.round(SY(f(x)) + 6 + (u > 0.8 ? (u - 0.8) * 300 : 0))); g.scale(1.5, 1.2); g.drawImage(a, -a.naturalWidth / 2, -a.naturalHeight / 2); g.restore(); } }); } G.fx.push(...batu); pose(H, 'pstaff', 3); goyang(900, 2); await tunggu(1100);
-  pose(H, 'pstaff', 0); H.jejak = true; await gerak(1000, u => { H.x = lerp(xs, c - s * 0.9, u); H.y = f(H.x) + 0.05 * Math.abs(Math.sin(u * 25)); }); H.jejak = false; H.y = f(H.x); pose(H, 'pstaff', 2); await tunggu(280); pose(H, 'pstaff', 4); banner('Apex Critical!', 2000); fx('efx', [8, 9, 10, 11], 90, c, 4.4, { skala: 2.4 }); goyang(600, 6); kenaMusuh(R.hp); R.melayang = false; pm('kena-udara'); await tunggu(350);
+  pose(H, 'pstaff', 0); H.jejak = true; await gerak(1000, u => { H.x = lerp(xs, c - s * 0.9, u); H.y = f(H.x) + 0.05 * Math.abs(Math.sin(u * 25)); }); H.jejak = false; H.y = f(H.x); pose(H, 'pstaff', 2); await tunggu(280); pose(H, 'pstaff', 4); banner('Apex Critical!', 2000); fx('efx', [8, 9, 10, 11], 90, c, 4.4, { skala: 2.4 }); goyang(600, 6); kenaMusuh(R.hp, true); R.melayang = false; pm('kena-udara'); await tunggu(350);
   pm('jatuh'); const ry = R.y; await gerak(700, u => { R.y = lerp(ry, 1.6, u * u); }); R.y = 0; pm('kalah'); goyang(400, 6); debuDi(c - 1, 0, { skala: 1.5 }); debuDi(c + 1, 0, { skala: 1.5 });
   const a = H.x, b = H.y, xk = c - 3 * s; pose(H, 'pstaff', 0); await gerak(560, u => { H.x = lerp(a, xk, u); H.y = b * (1 - u * u); }); H.x = xk; H.y = 0; pose(H, 'pstaff', 0); debuDi(xk, 0);
-  const K = { x: c, y: 1.2, f: 1 }; G.kristal = [K]; teksPanel('Crystal putih', 'Crystal terlepas dan retakan di tubuh wyvern padam. Ia tenang kembali.', 'benar'); await gerak(1100, u => { K.y = 1.2 + 1.6 * u; }, halus); G.kristal = []; const ms = gear.isi('putih', G.t, { x: K.x, y: K.y }); await tunggu(ms + 700);
+  const K = { x: c, y: 1.2, f: 1 }; G.kristal = [K]; teksPanel('Mountain Wyvern', 'Crystal terlepas dan retakan di tubuhnya padam. Ia tenang kembali.', 'benar'); await gerak(1100, u => { K.y = 1.2 + 1.6 * u; }, halus); G.kristal = []; const ms = gear.isi('putih', G.t, { x: K.x, y: K.y }); await tunggu(ms + 300);
+  await dialog('Vertex Crystal didapat!', 'Crystal puncak: dari y = a(x − h)² + k, titik puncak (h, k) langsung terbaca.');
 }
 
 /* =====================================================================  JALANNYA PERTARUNGAN + TITIK SIMPAN  ===================================================================== */
@@ -270,7 +271,7 @@ function siapkan(lawan, babak, hp) {
   const I = COMBAT.musuh[lawan]; if (gear.senjata !== 'katana') { gear.tukar('katana', G.t - 5000); }
   Object.assign(H, { x: mulai[0], y: mulai[1], hp, putih: 0, jejak: false, getar: false, putar: 0, arah: arahKe(mulai[0], G.medan.c + 0.01) }); Object.assign(R, { hp: babak === 1 ? I.nyawa : babak === 2 ? Math.round(I.nyawa * I.batas) : I.sisaPenutup, jejak: false, getar: false, putih: 0, hilang: false, melayang: true, x: G.medan.c + G.sisi, y: 4.4 });
   if (lawan === 'wyvern' && babak === 1) { R.x = bukitWyvern().x; R.y = bukitWyvern().y; R.melayang = false; G.opsiSerang = { p: [R.x], q: [5] }; pm('berdiri'); } else { if (lawan === 'griffin' && babak === 1) { R.x = G.medan.benda[1].x; } kepak(); }
-  G.gridT = 1; batuAsal.menyala(); G.batas = 0; hadap(); G.kamT = G.medan.c - 5.4; siagaHero(); perbaruiHp(); $('namaMusuh').textContent = I.nama; $('labelMusuh').firstChild.textContent = I.nama.split(' ').pop() + ' ';
+  G.gridT = 1; batuAsal.menyala(); G.batas = 0; hadap(); G.kamT = G.medan.c - 5.4; siagaHero(); perbaruiHp(); $('namaMusuh').textContent = I.nama;
 }
 async function babak(batas, bertahan) { G.batas = batas; for (let i = 0; R.hp > batas; i++) { await bertahan(i); if (R.hp <= batas) break; await serang({ saring: G.saring, diam: G.lawan === 'wyvern' && !R.melayang }); await tunggu(250); } }
 const BABAK = {
@@ -295,7 +296,7 @@ async function bangunkanBatu() {
   await tunggu(batuAsal.bangunkan(G.t) * 0.6); G.gridA = G.gridT = 1; await tunggu(batuAsal.sebarkan(G.t));
 }
 async function mulai(lawan, mulaiBabak = 1, ulang = false) {
-  const giliran = G.sesi = (G.sesi || 0) + 1, penuh = COMBAT.pendekar.nyawa, I = COMBAT.musuh[lawan], batas = Math.round(I.nyawa * I.batas); siapkan(lawan, mulaiBabak, ulang ? Math.max(COMBAT.pendekar.nyawaUlangMin, G.hpSimpan || penuh) : penuh); G.kam = G.kamT; G.gelapT = 0; G.saring = undefined;
+  const giliran = G.sesi = (G.sesi || 0) + 1, penuh = COMBAT.pendekar.nyawa, I = COMBAT.musuh[lawan], batas = Math.round(I.nyawa * I.batas); siapkan(lawan, mulaiBabak, ulang ? Math.max(COMBAT.pendekar.nyawaUlangMin, G.hpSimpan || penuh) : penuh); G.kam = G.kamT; G.gelapT = 0; G.saring = undefined; G.bar = true; perbaruiHp();
   try {
     if (mulaiBabak === 1 && !ulang) await bangunkanBatu();
     for (let b = mulaiBabak; b <= BABAK[lawan].length; b++) { G.simpan = b; G.hpSimpan = H.hp; bersih(); await BABAK[lawan][b - 1](b === 1 ? batas : lawan === 'wyvern' ? I.sisaPenutup : 0); }
@@ -314,13 +315,14 @@ function simpanMenang(l) { tulis('permainan.duelGunung', JSON.stringify({ ...kem
 const kartu = html => { isi.innerHTML = `<div class="selesai">${html}</div>`; };
 const KET = { hawk: 'Membaca titik puncak dan tanda a', griffin: 'Menghitung a dari pijakan', wyvern: 'Menghitung ulang a saat medan berubah' };
 function layarAwal() {
-  siapkan('hawk', 1, COMBAT.pendekar.nyawa); G.kam = G.kamT; $('namaMusuh').textContent = 'Level 3 · Puncak Gunung'; const K = kemajuan();
+  G.bar = false; siapkan('hawk', 1, COMBAT.pendekar.nyawa); G.kam = G.kamT; $('namaMusuh').textContent = 'Level 3 · Puncak Gunung'; const K = kemajuan();
   kartu(`<h2>Pilih lawan</h2><div class="tingkat" role="radiogroup" aria-label="Tingkat kesulitan">${Object.entries(COMBAT.tingkat).map(([k, v]) => `<button type="button" role="radio" data-k="${k}" aria-checked="${v === G.tingkat}">${v.nama}</button>`).join('')}</div><div class="musuh3">${URUT.map(l => `<button type="button" data-l="${l}">${K[l] ? '✓ ' : ''}${COMBAT.musuh[l].nama}<small>${KET[l]}</small></button>`).join('')}</div>`);
   isi.querySelector('.tingkat').onclick = e => { const b = e.target.closest('button'); if (b) { G.tingkat = COMBAT.tingkat[b.dataset.k]; isi.querySelectorAll('.tingkat button').forEach(q => q.setAttribute('aria-checked', q === b)); } };
   isi.querySelector('.musuh3').onclick = e => { const b = e.target.closest('button'); if (b) ulangi(b.dataset.l, 1); };
 }
 function layarKalah() { DATA.ulang++; const n = NAMA_BABAK[G.lawan][G.simpan - 1]; kartu(`<h2>Pendekar tumbang</h2><p class="ket">Kamu mulai lagi dari ${n}${G.simpan > 1 ? ', bukan dari awal' : ''}.</p><button class="play" id="lagi" type="button">Coba lagi</button><button class="linkbtn" id="awal" type="button">Pilih lawan lain</button>`); $('lagi').onclick = () => ulangi(G.lawan, G.simpan, true); $('awal').onclick = layarAwal; }
 function layarMenang(l) {
+  G.bar = false; perbaruiHp();
   const j = URUT[URUT.indexOf(l) + 1]; kartu(`<h2>${l === 'wyvern' ? 'Mountain Wyvern tenang kembali' : COMBAT.musuh[l].nama + ' kalah!'}</h2><p class="ket">Persamaan tepat ${DATA.pilihBenar}, keliru ${DATA.pilihSalah}. Hitung cepat benar ${DATA.qteBenar} dari ${DATA.qteBenar + DATA.qteSalah}. Katana ${DATA.katana} kali, crossbow ${DATA.crossbow} kali.</p>${j ? `<button class="play" id="lanjut" type="button">Lawan ${COMBAT.musuh[j].nama}</button>` : ''}<button class="${j ? 'linkbtn' : 'play'}" id="lagi" type="button">Pilih lawan</button><a class="linkbtn" href="../index.html">Kembali ke lobby</a>`);
   const nol = () => { for (const k in DATA) DATA[k] = 0; }; if (j) $('lanjut').onclick = () => { nol(); ulangi(j, 1); }; $('lagi').onclick = () => { nol(); layarAwal(); };
 }

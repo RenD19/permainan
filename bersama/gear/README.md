@@ -52,6 +52,6 @@ Semua ukuran dan waktu ada di `ANGKA`, dan daftar senjata ada di `SENJATA`, di a
 | Berkas | Isi |
 | --- | --- |
 | `gear.png` | 8 sel 48×48: kusam, emas, cahaya 1–4, cakar depan kusam, cakar depan emas |
-| `crystal.png` | 3 sel 16×24: ungu, biru, putih |
+| `crystal.png` | 3 sel 16×24: ungu (Curve Crystal), biru (Root Crystal), putih (Vertex Crystal) |
 | `swap.png` | 6 sel 128×96, telapak (64, 90): katana ke gear, tangan kosong ke gear, crossbow ke gear, crossbow diayun, katana diayun, siaga tanpa senjata |
 | `larut.png` | 4 sel 128×96: katana larut 60% dan 100%, crossbow larut 60% dan 100% |

@@ -29,12 +29,14 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Hukuman:** ritual pemulihan bos (pedang) **bertingkat**: tiap jawaban benar mengurangi pemulihan (Kepala Goblin 0/1/2 benar = +12/+8/+4, 3 benar patah). **Checkpoint bos** tiap level di 50% (Raja Kobold dan Griffin: awal amukan/mengudara; Kepala Goblin: 50% nyawa); tumbang sebelum checkpoint tetap reset penuh, musuh biasa reset penuh.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
 - **Penilaian tembakan kelas jauh** (2026-12-10): kena hanya bila lintasan melewati tangan dan sasaran (toleransi 0,05) **dan** a < 0, tidak menembus tanah, puncak ≤ 8. Gagal lepas karena pembulatan a = 1 soal hindar; koefisien ditampilkan sebagai pecahan.
-- **Level 1 baru** (2026-12-24, `duel-pertama/`): latihan Nenek Parabela (4 boneka jerami, bisa dilewati) → Goblin Archer (akar, a diketahui) → Goblin Petarung (mencari a) → Goblin Shaman (a dari lereng, lalu membaca grafik) → crystal dan tutorial kombo. Pilihan ganda bentuk akar tanpa batas waktu, salah = soal yang sama diulang. Kombo +2/−2 persamaan, +1/−1 hitungan. Semua angka di `duel-pertama/angka-combat.js`.
+- **Level 1 baru** (2026-12-24, `duel-pertama/`): latihan Nenek Parabela (4 boneka jerami, bisa dilewati) → Goblin Archer (akar, a diketahui) → Goblin Petarung (mencari a) → Goblin Shaman (a dari lereng, lalu membaca grafik dari dua arah, lalu a > 0 saat ia terbang) → crystal dan tutorial kombo. Pilihan ganda bentuk akar tanpa batas waktu, salah = soal yang sama diulang. Kombo +2/−2 persamaan, +1/−1 hitungan. Semua angka di `duel-pertama/angka-combat.js`.
 - **Werewolf King** (2026-12-24, isi Level 2, `duel-werewolf/`): menggantikan Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Kombo 0–8 (persamaan ±2, hitung cepat ±1); kombo 8 membuka ULTIMATE di Crescent Claw dengan 3 soal dari persamaan yang dipilih (jarak akar, jumlah akar, sumbu simetri).
 - **Werewolf King bersama** (2026-12-24, `multiplayer-werewolf/`): Co-op 2 sampai 4 pemain dan Time Attack 1 sampai 4 pemain di satu perangkat, untuk review. Di Time Attack siswa menyusun persamaan dari faktor, dan jam berhenti selama ia berpikir (60 detik per persamaan di Normal).
 - **Level 3 baru** (2026-12-24, `duel-gunung/`): Mountain Hawk (memilih persamaan), Griffin (mengisi a), Mountain Wyvern (a berubah bersama medan). Sasaran satu titik puncak untuk katana dan crossbow. Persamaan tanpa batas waktu; hitung cepat hanya di Feather Volley dan Talon Rush.
 
 - **Origin Stone dan Busur Parabola** (2026-12-24, `bersama/`): ada di semua pertarungan baru. Batu tetap di (0, 0); setelah 2 kali salah langkah dihitung dari 0 (Werewolf King dan Level 3; Level 1 memakai bantuan Nenek). Gear selalu di belakang pendekar dan diam saat hitung cepat.
+
+- **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss penuh di tepi atas layar. Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
 
 ## Dimensi yang dinilai
 
@@ -111,6 +113,105 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-24 · Penggabungan semua revisi playthrough
+
+Hutan goblin dan jebakan, bar nyawa, nama crystal, ULTIMATE tiga pukulan, dan boss Goblin Shaman baru dikerjakan terpisah lalu disatukan. Yang dinilai di sini hanya akibat penyatuannya; tiap revisi punya entri sendiri di bawah.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (nilai a, tanda a) | Menguat, asal jebakan adil juga di lompatan setelah shaman jatuh. | Awalnya tidak: pada satu pola (celah setelah puncak) lompatan yang benar menembus jebakan. Letak jebakan diperbaiki; 1.640 soal, tidak ada jawaban benar yang menyentuhnya. | ⚠️ |
+| Beban kognitif | Naik di murka: shaman terbang, lintasan bawah tanah, dan bar boss bersamaan. | Jebakan tidak tampil selama ia terbang. Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Tidak berubah. | Main sempurna melawan shaman tetap 7 persamaan dan 17 hitungan. | ✅ |
+| Siswa lemah vs kuat | Petunjuk Nenek di bola a > 0 pertama harus tetap muncul. | Tetap muncul. | ✅ |
+| Perangkat | Risiko terbesar: hutan bergeser atau menutupi lintasan saat kamera turun. | Lapisan hutan, tajuk, dan pos jaga ikut kamera tanpa celah. Diperiksa di 360×670, 800×360, 1366×768, 1920×1080. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Ditemukan saat menguji:** ketika posisi bertukar di fase sihir, lintasan ungu hanya tergambar beberapa piksel karena masih dihitung ke akar kiri, padahal siswa diminta membacanya. Sekarang digambar sampai kaki pendekar.
+
+**Pelajaran:** uji otomatis yang memilih jawaban dari data tidak tahu apakah siswa bisa melihat soalnya. Setiap jenis soal perlu dilihat di tangkapan layar pada kedua arah.
+
+### 2026-12-24 · Boss Level 1: sihir bertukar posisi, murka terbang (a > 0)
+
+Catatan playthrough j: perlawanan boss terlalu hambar dan teleportnya tidak termanfaatkan. Rancangan disetujui j: fase melee tetap, fase sihir bertukar posisi dengan satu hitung cepat dalam bullet time, lalu shaman terbang dan melempar bola yang menembus tanah.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (akar dan tanda a) | Menguat: persamaan sama dibaca dari dua arah, dan a > 0 pertama kali menjadi jawaban di Level 1. | Main sempurna memuat 2 soal a > 0 dan 5 soal a < 0. 18.000 soal acak: tiap soal punya 4 pilihan berbeda dan tepat satu benar. Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Naik di murka: a positif, lintasan di bawah tanah, titik di tangan shaman. | Persamaan 6 → 7. Petunjuk bola pertama sempat tidak muncul bagi pemain yang selalu benar, lalu dibuat selalu tampil. Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Paling banyak tetap 4 per giliran; bullet time tidak mengurangi waktu. | 16 → 17 hitungan untuk main sempurna. Waktu menjawab memakai jam terpisah, tetap 8,8 detik. | ✅ |
+| Motivasi | Naik: boss menyergap, terbang, dan jatuh karena tangkisan siswa. | Belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Lemah berisiko di bola a > 0 pertama. Kuat tetap harus memilih tanda a karena lompatan terakhir a < 0. | Pemain otomatis yang salah 30–35 % menang dengan 0–1 kali tumbang. Yang selalu salah tumbang setelah 4 jawaban salah dan mulai lagi dari titik simpan fase itu. | ⚠️ |
+| Perangkat | Arena turun sedikit di murka, berisiko sempit di ponsel mendatar. | Tanpa gulir dan tanpa error di 360×670, 800×360, 1366×768, 1920×1080. Kedua akar, titik, dan shaman terlihat utuh. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Risiko yang perlu dipantau:** siswa menebak "murka = a positif" tanpa membaca lintasan; lintasan yang sangat dalam terpotong tepi bawah; label akar baru muncul setelah salah.
+
+**Pelajaran:** bantuan yang menyesuaikan kemampuan bisa menghilangkan petunjuk untuk hal yang benar-benar baru. Konsep yang muncul pertama kali perlu petunjuk minimum yang tidak bisa turun.
+
+### 2026-12-24 · ULTIMATE Level 1 kembali tiga pukulan
+
+Catatan playthrough j: ULTIMATE di akhir Level 1 terlalu cepat, bukan dua terjangan + satu meteor, dan impact frame tidak terasa. Penyebabnya: penulisan ulang Level 1 menyisakan satu meteor (kena 0,8 detik setelah mulai) dengan impact frame 0,07–0,08 detik.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (akar dan a) | Netral sampai menguatkan: meteor tutorial mengikuti persamaan siswa dan lengkungnya lebih lama terlihat. | Meteor menggantung 0,42 detik di puncak, rumusnya tampil di dalam lengkung, dan bilah kini benar-benar sampai ke sasaran (sebelumnya berhenti di atasnya). Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif dan hitung cepat | Sama: jumlah soal dan total damage 50–100 tidak berubah. | Tiga charge, damage 15 + 15 + 70. | ✅ |
+| Motivasi | Naik: penutup Level 1 terasa sebagai hadiah. | Belum diamati pada siswa. | ⏳ |
+| Siswa lemah vs kuat | Adegan crystal sama untuk semua; di tutorial charge salah melewatkan satu terjangan. | Diuji otomatis dengan charge benar semua, salah satu, dan salah dua. | ✅ |
+| Perangkat | Risiko: kilatan menyilaukan di Smartboard, adegan lebih panjang. | Dari 1,6 menjadi sekitar 6 detik. Paling banyak dua kilatan dalam satu detik. Tanpa gulir di 360×670, 800×360, 1366×768. Belum di perangkat asli. | ⚠️ |
+
+**Pelajaran:** perubahan yang menghapus sesuatu yang sudah disetujui harus ditulis sebagai pilihan tersendiri di kartu persetujuan, bukan hanya di dokumen.
+
+### 2026-12-24 · Bar nyawa di atas sprite, bar boss penuh, satu angka damage
+
+Catatan j setelah playthrough penuh: angka damage cukup satu tanpa simbol operasi, hijau untuk pemulihan, tanpa damage kombo terpisah, HP di atas sprite bersama kombo, HP boss dari ujung kiri ke ujung kanan.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral, soal tidak berubah. | Soal tidak disentuh. Di Level 1 tulisan kombo sempat menutupi koordinat celah, lalu koordinat digambar di atas bar. | ✅ |
+| Beban kognitif | Turun: "−50 +4" tidak lagi muncul di tengah soal bilangan negatif. | Tanda + dan − kini hanya ada di soal dan aturan kombo. Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Sama. | Soal dan waktu tidak berubah. | ✅ |
+| Motivasi | Naik: tiap pukulan ke boss terlihat di bar yang panjang. | Belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Lemah lebih melihat pemulihan; kuat kehilangan rincian bonus kombo. | Belum diamati. | ⏳ |
+| Perangkat | Rawan di ponsel 360 px. | Playwright: semua pertarungan selesai tanpa galat dan tanpa panel terpotong di 360×670, 800×360, 820×1080, 1366×768. Di 1366 bar terlalu tipis, lalu dibuat ikut membesar. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Perbandingan letak (permintaan j, 2026-12-24):** bar di bawah kaki membuat area lintasan bersih, tetapi menutup angka sumbu x tepat di posisi tokoh, padahal akar dibaca di sana. j memilih tetap di atas sprite. Bar Griffin yang terlalu jauh dari badan saat terbang didekatkan.
+
+**Cara mengukur berikutnya:** tanyakan "nyawamu berapa, kombomu berapa?" tanpa menunjuk layar, dan lihat apakah siswa memakai ULTIMATE saat kombo pertama kali penuh.
+
+### 2026-12-24 · Level 1: pohon tetap, jebakan gantung, dan kotak sentuh yang sesuai gambar
+
+Catatan j setelah satu playthrough: pohon tiba-tiba muncul, dan pendekar terpental sebelum menyentuhnya. Penyebab: pohon hanya digambar selama soal dan letaknya mengikuti celah; benturan dihitung dari ketinggian saja. Sekarang pohon besar bagian dari latar, dan batas atas lompatan = kayu berduri dengan jaring yang digantung goblin.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (nilai a) | Menguat: akibat a terlalu besar terlihat di tempat sentuhan. | Semua pola × semua tempat berdiri (1.080 soal): jawaban benar tidak pernah menyentuh jebakan, dan semua pengecoh terlalu tinggi menyentuh jebakan atau tajuk. Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Turun sedikit: latar tidak berganti. | Pohon ada sejak pertarungan dibuka; hanya jebakan yang bergerak. Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Tidak berubah. | Jebakan diam selama hitung cepat dan tidak menutupi tebasan. | ✅ |
+| Motivasi | Naik: benturan terasa adil. | Belum diamati pada siswa. | ⏳ |
+| Perangkat | Risiko jaring atau pohon menutupi grid dan label. | Tangkapan layar 360×670, 800×360, 1180×740, 1366×768: label titik dan angka lantai terbaca. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Tambahan permintaan j:** Goblin Trapper di pos jaga pohon besar memutar kerekan untuk mengangkat, menggeser, dan memasang jebakan tiap soal berganti. Prediksi: siswa melihat bahwa celahnya berubah, tanpa menambah waktu tunggu. Hasil uji otomatis: pemasangan pertama 0,4 detik dan perpindahan terpanjang yang terukur 1,1 detik, dimulai saat musuh berpindah dan selesai setelah soal tampil, jadi panel soal tidak tertunda ✅. Pertanyaan untuk kelas: apakah siswa mengira Goblin Trapper bisa diserang ⏳.
+
+**Latar baru (hutan jauh, kampung goblin, tanah):** prediksi: suasana lebih hidup tanpa mengurangi keterbacaan. Kontras latar terhadap warna garis di area grid (median): lintasan benar 5,3, angka 6,8, tetapi lintasan salah hanya 2,5, jadi semua lintasan diberi tepi gelap ⚠️. Prop diletakkan di antara angka bulat dan diredupkan. Belum dicek di vivo Y21 dan Smartboard asli ⏳.
+
+**Tajuk, jebakan berduri, obor, dan gambar Goblin Trapper:** prediksi: batas tinggi lompatan lebih mudah dikenali tanpa mengubah aturan sentuhnya. Hasil uji otomatis: 1.080 pola soal, tidak ada jawaban benar yang menyentuh jebakan ✅; pertarungan petarung, shaman, kombo, dan archer selesai tanpa galat ✅. Trapper tertawa 0,9 detik saat jebakan kena dan kaget saat goblin tumbang. Risiko: siswa yang sering salah merasa diejek ⏳ (tanyakan setelah playthrough; bila ya, hapus frame tertawa di `frameTrapper`).
+
+**Batas:** di mode ketik, jawaban yang hanya sedikit terlalu tinggi (selisih sekitar 0,15 satuan) dihentikan tepat di celah walau kepala belum benar-benar menyentuh duri.
+
+### 2026-12-24 · Nama crystal menggantikan rune, pop up lobby dihapus
+
+Catatan playthrough j: pop up Direction Stone (desain lama) muncul setelah Level 1. Rune lama dan crystal baru adalah dua hadiah untuk level yang sama, dengan nama dan warna berbeda. Sekarang hanya ada Curve Crystal (a), Root Crystal (akar), dan Vertex Crystal (puncak); "Stone" hanya untuk Origin Stone.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Nama crystal mengingatkan materi levelnya. | Kalimat materi tampil saat crystal didapat di Level 1 (cerita), 2, dan 3, dan tetap ada di koleksi lobby. Pemahaman siswa belum diukur. | ⏳ |
+| Beban kognitif | Turun: satu koleksi, bukan dua. | Lima rune hilang dari lobby dan ejaan disamakan menjadi "crystal". Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Tidak berubah. | Soal, waktu, dan damage tidak diubah. | ✅ |
+| Motivasi | Naik sedikit: hadiah diumumkan saat didapat. | Level 2 dan 3 bertambah satu dialog. Belum diamati. | ⏳ |
+| Perangkat | Koleksi bisa terlalu tinggi di ponsel rebah. | Terbukti di 800×360 (tinggi 516 px), lalu dibuat dua kolom (316 px). Muat di 360×670, 800×360, dan 1920×1080. vivo Y21 dan Smartboard asli belum diuji. | ⚠️ |
+
+**Cara mengukur berikutnya:** setelah Level 1, tanya siswa apa yang diatur oleh Curve Crystal.
+**Pelajaran untuk kerangka:** saat hadiah atau istilah baru masuk, cari hadiah lama untuk level yang sama dan hapus di perubahan yang sama.
 
 ### 2026-12-24 · Mini game Dive Puzzle (bermain sebagai musuh, a > 0)
 
@@ -920,3 +1021,4 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 - Boss bertingkat: uji kalah di setiap fase, karena titik simpan per fase adalah jalan keluar siswa lemah. *(Goblin Shaman Duel Pertama)*
 - Hadiah beruntun (kombo) dihitung dari peluang siswa lemah mencapainya, dan HP musuh disetel ulang tiap kali ada sumber kerusakan baru. *(ultimate Duel Pertama)*
 - Untuk fitur yang mengganti cara menjawab (slider, pilihan): uji bahwa jawaban benar bisa dicapai lewat kontrol baru di semua bentuk soal (pecahan, cermin kiri, kelas jauh), bukan hanya bahwa UI-nya tampil. *(PR #32)*
+- **Tampilan pertarungan mengalah pada koordinat soal.** Bar, angka damage, dan kombo digambar di bawah label titik; periksa soal yang titiknya rendah dan dekat kepala pendekar.

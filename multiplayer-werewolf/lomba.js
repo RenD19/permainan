@@ -37,9 +37,9 @@ const majuSoal = () => { L.ke++; $('ke').textContent = `${L.ke}/${JUMLAH}`; kiri
 
 /* ---------- Tanpa nyawa ---------- */
 const kenaHeroSolo = kenaHero;
-kenaHero = (dasar, dorong) => { H.hp = 1e9; const n = G.angka.length, p = kenaHeroSolo(0, dorong); G.angka.splice(n, 1); return p; };
+kenaHero = (dasar, dorong) => { H.hp = 1e9; const p = kenaHeroSolo(0, dorong); G.angka = G.angka.filter(a => a.id !== 'pemain'); return p; };
 kenaRaja = () => { R.putih = G.t + 90; goyang(160, 4); };
-aturKombo = tambahKombo = perbaruiKombo = () => {}; G.kombo = 0;   // tanpa kombo dan ULTIMATE
+aturKombo = tambahKombo = () => {}; G.kombo = 0;   // tanpa kombo dan ULTIMATE
 huntersMark = async () => {};   // serangan crossbow langsung ke Crimson Volley
 
 /* ---------- Hitung cepat: waktu berjalan ---------- */
@@ -76,7 +76,7 @@ function susunPersamaan(V, lompat, o) {
   });
 }
 const samaSoal = (o, b) => kunciSoal(o) === kunciSoal(b);
-ALASAN.rakit = (V, o) => { const [, p, q] = V.opsi[0]; return `Pilihanmu ${faktor(o[1])}${faktor(o[2])} berakar x = ${T(o[1])} dan x = ${T(o[2])}. Akar yang tepat adalah ${V.j == null ? `penanda x = ${T(p)} dan kristal x = ${T(q)}` : `tempat raja mendarat x = ${T(V.j)} dan tempat ia berdiri x = ${T(V.r)}`}.`; };
+ALASAN.rakit = (V, o) => { const [, p, q] = V.opsi[0]; return `Pilihanmu ${faktor(o[1])}${faktor(o[2])} berakar x = ${T(o[1])} dan x = ${T(o[2])}. Akar yang tepat adalah ${V.j == null ? `penanda x = ${T(p)} dan crystal x = ${T(q)}` : `tempat raja mendarat x = ${T(V.j)} dan tempat ia berdiri x = ${T(V.r)}`}.`; };
 /* Penjelasan untuk lompatan: tinggi di titik emas dulu, lalu tempat mendarat. */
 function alasanLompat(V, o) { const n = nilaiLompatan(V, o); return o[2] === V.r ? ALASAN_LOMPAT[n](V, o) : `Faktor ${faktor(o[2])} membuatmu mendarat di x = ${T(o[2])}, padahal harus di x = ${T(V.r)}. Nilai a yang tepat: ${hitungA(V)}.`; }
 async function tunjukkan(V, o) {   // dua lintasan berdampingan: merah pilihan siswa, hijau yang tepat
@@ -129,7 +129,7 @@ async function lomba() {
   for (let i = 0; i < LB.jumlahVolley; i++) { teksPanel('Crimson Volley', 'Raja bersiap menembak…'); await seranganCrossbow(i ? volleyBerikut(false) : pilihSoal(RENCANA[0].filter(P => P.D === 6).map(P => ({ P, V: susunVolley(P, awalX, 1) }))), !i); }
   await adegan(pergantianFase); await savageLunge(terjangBerikut()); await tunggu(300); await cakarHantam(); await tunggu(300); await crescentClaw(lompatBerikut(GELOMBANG, [0.6, 1.6, 2.6])); await tunggu(300);
   await adegan(termakanKristal); await terjanganDanPilar(); await hantamanTerakhir();
-  G.retak = null; R.api = 0; G.merahT = 0; G.titik = []; pose(R, 'tumbang', [1, 2, 3], 260); debu(R.x); banner('Raja terbebas!'); teksPanel('Raja terbebas!', 'Kutukan kristalnya pecah.'); await tunggu(1500);
+  G.retak = null; R.api = 0; G.merahT = 0; G.titik = []; pose(R, 'tumbang', [1, 2, 3], 260); debu(R.x); banner('Raja terbebas!'); teksPanel('Raja terbebas!', 'Kutukan crystalnya pecah.'); await tunggu(1500);
   kirim({ jenis: 'tumbang', ms: L.ms }); await perbaikan(); selesai();
 }
 function selesai() {
