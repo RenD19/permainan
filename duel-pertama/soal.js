@@ -116,28 +116,40 @@ function soalJatuh(p, xJatuh) {
   return pasangPola('jatuh', acak(L.filter(P => jarak(P) < dekat + 0.01))[0], p);
 }
 
-/* Empat pilihan: satu benar + pengecoh dari kesalahan umum. */
+/* Empat pilihan: satu benar + pengecoh dari kesalahan umum. Jawaban benar tidak boleh punya ciri tetap (paling
+   tengah, paling besar, paling mirip pilihan lain), supaya tidak bisa dipilih tanpa menghitung.
+   'akar' : a sama, pasangan akar berbeda.
+   'a'    : tiga nilai a bertanda benar (yang benar bisa terkecil, tengah, atau terbesar) + satu bertanda salah.
+   'baca' : dua nilai a × dua pasang akar, jadi akar DAN a harus benar. */
 function susunOpsi(s) {
-  const { a, p, q, h } = s, benar = { a, p, q, benar: true }, L = [benar];
-  const tambah = o => { if (L.length < 4 && Math.abs(o.p - o.q) > 1e-9 && !L.some(b => kunciSoal(b) === kunciSoal(o))) L.push(o); };
+  const { a, p, q, h } = s, benar = { a, p, q, benar: true };
   if (s.jenis === 'akar') {
+    const L = [benar], tambah = o => { if (L.length < 4 && Math.abs(o.p - o.q) > 1e-9 && !L.some(b => kunciSoal(b) === kunciSoal(o))) L.push(o); };
     tambah({ a, p: -p || 0, q: -q, alasan: 'tanda-akar' });
     tambah({ a, p, q: h, alasan: 'puncak' });
     tambah({ a, p, q: Math.random() < 0.5 && q < 8 ? q + 1 : q - 1, alasan: 'meleset' });
     tambah({ a, p, q: q - 1, alasan: 'meleset' });
-  } else {
-    const [tx, ty] = s.titik, u = tx - p, v = q - tx;   // kesalahan umum: hanya satu kurung, terbalik, lupa membagi dua
-    const calon = [[(a > 0 ? ty : -ty) / u, 'satu-kurung'], [-ty / v, 'satu-kurung'], [1 / a, 'terbalik'], [2 * a, 'ganda'], [a / 2, 'separuh']]
-      .filter(([b]) => Math.abs(b) <= 8 && pec(b) && pec(b).d <= 8 + (s.tahap === 'murka' ? 8 : 0));
-    const tinggi = calon.filter(([b]) => b / a > 1.2), rendah = calon.filter(([b]) => b / a < 0.85);
-    tambah({ a: -a, p, q, alasan: 'tanda-a' });
-    if (s.jenis === 'baca') tambah({ a, p: -p || 0, q: -q, alasan: 'tanda-akar' });
-    // tepat satu pilihan terlalu tinggi (menabrak jebakan), sisanya terlalu rendah (tersapu gelombang)
-    const [b, al] = s.jenis === 'baca' ? acak([tinggi[0], rendah[0]].filter(Boolean))[0] : tinggi[0];
-    tambah({ a: b, p, q, alasan: al });
-    for (const [c, al2] of rendah) tambah({ a: c, p, q, alasan: al2 });
+    return acak(L);
   }
-  return acak(L);
+  const { rendah, tinggi } = pengecohA(s), t = Math.sign(a);
+  if (s.jenis === 'a') {
+    const urut = Math.min(Math.floor(Math.random() * 3), rendah.length);   // banyaknya pilihan yang lebih landai daripada jawaban
+    const L = [...rendah.slice(0, urut), ...tinggi.slice(0, 2 - urut)], m = acak([Math.abs(a), ...L.map(c => c.m)])[0];
+    return acak([benar, ...L.map(c => ({ a: t * c.m, p, q, alasan: c.alasan })), { a: -t * m, p, q, alasan: 'tanda-a' }]);
+  }
+  const c = acak([rendah[0], tinggi[0]].filter(Boolean))[0], tanda = Math.random() < (s.selam ? 0.5 : 0.35);
+  const a2 = tanda ? -a : t * c.m, geser = acak([[p, q + 1], [p, q - 1], [p + 1, q]].filter(([x, y]) => x !== y))[0];
+  const [p2, q2] = p > 0 && Math.random() < 0.5 ? [-p, -q] : geser;
+  return acak([benar, { a: a2, p, q, alasan: tanda ? 'tanda-a' : c.alasan }, { a, p: p2, q: q2, alasan: p2 < 0 ? 'tanda-akar' : 'meleset' }, { a: a2, p: p2, q: q2, alasan: 'akar-dan-a' }]);
+}
+/* Besar a yang keliru, dibagi: lebih landai dan lebih curam daripada jawaban. Kesalahan umum didahulukan (hanya satu
+   kurung, terbalik, lupa membagi dua); kelipatan sederhana hanya mengisi bila kurang. */
+function pengecohA(s) {
+  const m = Math.abs(s.a), [tx, ty] = s.titik, sah = d => ([b]) => b <= 8 && pec(b) && pec(b).d <= d;
+  const umum = acak([[ty / Math.abs(tx - s.p), 'satu-kurung'], [ty / Math.abs(s.q - tx), 'satu-kurung'], [1 / m, 'terbalik'], [2 * m, 'ganda'], [m / 2, 'separuh']]);
+  const isi = acak([1.5, 3, 4, 2 / 3, 1 / 3, 1 / 4].map(k => [k * m, 'kelipatan'])), L = [];
+  for (const [b, alasan] of [...umum.filter(sah(8)), ...isi.filter(sah(8)), ...umum.filter(sah(12)), ...isi.filter(sah(12))]) if (!L.some(c => Math.abs(c.m - b) < 1e-6)) L.push({ m: b, alasan });
+  return { rendah: L.filter(c => c.m / m < 0.85), tinggi: L.filter(c => c.m / m > 1.2) };
 }
 
 /* ---------- Akibat sebuah persamaan (dipakai pilihan ganda maupun ketik sendiri) ---------- */
@@ -195,7 +207,7 @@ function petunjuk(s, tingkat) {
     const c = lain([{ p: 1, q: 3, x: 4, y: 3, n: 3, a: 1 }, { p: 0, q: 2, x: 4, y: 4, n: 8, a: 1/2 }]);
     return `Contoh: akar ${c.p} dan ${c.q}, lewat (${c.x}, ${c.y}). <span class="rm">${c.y} = a(${c.x} − ${c.p})(${c.x} − ${c.q}) = ${fmt(c.n)}a</span>, jadi <span class="rm">a = ${angka(c.a)}</span>.`;
   }
-  if (tingkat === 1) return 'Lintasan bola menyentuh lantai di dua angka. Itulah kedua akarnya.';
+  if (tingkat === 1) return G.giliran === 0 ? 'Lintasan bola menyentuh lantai di dua angka. Itulah kedua akarnya.' : 'Satu akar ada di kakimu, dan puncak ada tepat di tengah kedua akar.';
   if (tingkat === 2) return `Setelah akarnya ketemu, pakai puncaknya: <span class="rm">${angka(ty)} = a(${angka(tx)} − p)(${angka(tx)} − q)</span>.`;
   const c = lain([{ p: 1, q: 5, x: 3, y: 4, n: -4, a: -1 }, { p: 0, q: 6, x: 3, y: 3, n: -9, a: -1/3 }]);
   return `Contoh: akar ${c.p} dan ${c.q}, puncak (${c.x}, ${c.y}). <span class="rm">${c.y} = a(${c.x} − ${c.p})(${c.x} − ${c.q}) = ${fmt(c.n)}a</span>, jadi <span class="rm">a = ${angka(c.a)}</span>.`;

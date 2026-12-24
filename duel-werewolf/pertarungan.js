@@ -336,7 +336,7 @@ async function termakanKristal() {
   fokus(H.x, R.x); pose(R, 'kena', [0, 1], 200); goyang(200, 3); await tunggu(450); pose(R, 'termakan', 0, 200, false, true); debu(R.x); goyang(90, 2); await tunggu(1200);
   pose(R, 'termakan', 1); R.getar = true; const xk = R.x + R.arah * -1.1, t0 = G.t; G.fx.push({ t0, d: 1500, gambar: u => { for (let c = 0; c < 4; c++) { const r = ((u * 4 - c) * 34); if (r > 2 && r < 60) { g.globalAlpha = 1 - r / 60; g.strokeStyle = '#ff7846'; g.lineWidth = 2; g.beginPath(); g.arc(SX(xk), SY(0.75), r, 0, 7); g.stroke(); g.globalAlpha = 1; } } } });
   banner('Crystal mengambil alih…', 1400); await tunggu(1500); R.getar = false; pose(R, 'termakan', 2, 200, false, true); debu(R.x); for (const n of [2, 4]) { R.api = n; await tunggu(420); }
-  R.api = 5; perbaruiHp('Dikuasai crystal'); G.retak = 0; banner('Crimson Frenzy', 2200); pose(R, 'termakan', 3, 200, false, true); G.gridT = 1; batuAsal.goyahkan(G.t, 1500); await raung(2.3, pijakanFrenzy());
+  R.api = 5; perbaruiHp('Dikuasai crystal'); G.retak = 0; if (cutIn) await cutIn.putar(); banner('Crimson Frenzy', 2200); pose(R, 'termakan', 3, 200, false, true); G.gridT = 1; batuAsal.goyahkan(G.t, 1500); await raung(2.3, pijakanFrenzy());
   siagaRaja(); await tunggu(400);
 }
 /* Satu terjangan menembus pendekar. henti = titik berhenti; pilar = terjangan terakhir. */
@@ -500,7 +500,7 @@ function layarKalah() { DATA.ulang++; kartu(`<h2>Pendekar tumbang</h2><p class="
 /* Bintang untuk menu Replay di lobby: 1 Mudah, 2 Normal, 3 Sulit. Di cerita (?cerita=1) Level 2 juga selesai. Hanya bila pertarungan dimulai dari awal. */
 function simpanBintang() {
   if (G.mulaiDari !== 'crossbow') return; const n = Object.values(COMBAT.tingkat).indexOf(G.tingkat) + 1, k = 'permainan.bintang.werewolf';
-  try { if (Q.get('cerita') === '1') localStorage.setItem('permainan.selesai.level2', '1'); if (n > (+localStorage.getItem(k) || 0)) localStorage.setItem(k, n); } catch (e) { /* penyimpanan dimatikan */ }
+  try { if (Q.get('cerita') === '1') Kemajuan.selesai('level2'); if (n > (+localStorage.getItem(k) || 0)) localStorage.setItem(k, n); } catch (e) { /* penyimpanan dimatikan */ }
 }
 function layarMenang() { simpanBintang(); G.bar = false; perbaruiHp(); kartu(`<h2>Raja terbebas!</h2><p class="ket">Persamaan tepat ${DATA.pilihBenar}, keliru ${DATA.pilihSalah}. Hitung cepat benar ${DATA.qteBenar} dari ${DATA.qteBenar + DATA.qteSalah}.${DATA.ultimate ? ` ULTIMATE ${DATA.ultimate} kali, charge benar ${DATA.charge} dari ${DATA.ultimate * 3}.` : ''}</p><button class="play" id="lagi" type="button">Main lagi</button><a class="linkbtn" href="../index.html">Kembali ke lobby</a>`); $('lagi').onclick = () => { for (const k in DATA) DATA[k] = 0; layarAwal(); }; }
 

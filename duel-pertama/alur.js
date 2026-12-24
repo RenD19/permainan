@@ -6,7 +6,8 @@
                                   tidak mengubah kemajuan
      &mulai=sihir|murka           shaman langsung dari fase itu (guru)
    &tingkat=mudah|normal|sulit    pengali di angka-combat.js
-   Kemajuan (localStorage): permainan.duel.<bagian> = '1' dan
+   Kemajuan (localStorage): permainan.duel.rekap (rekap belajar), .tingkat,
+   permainan.duel.<bagian> = '1' dan
    permainan.selesai.level1 = '1' setelah shaman kalah di cerita.
    ===================================================================== */
 'use strict';
@@ -15,7 +16,43 @@ const simpanan = { baca: k => { try { return localStorage.getItem(k) === '1'; } 
 const kunciBagian = b => 'permainan.duel.' + b;
 const LAWAN = BAGIAN.includes(Q.get('lawan')) ? Q.get('lawan') : null, CERITA = !LAWAN;
 const LOBBY = '../index.html';
-function selesaiBagian(b) { if (!CERITA) return; simpanan.tulis(kunciBagian(b)); if (b === 'shaman') simpanan.tulis('permainan.selesai.level1'); }
+function selesaiBagian(b) { if (!CERITA) return; simpanan.tulis(kunciBagian(b)); if (b === 'shaman') Kemajuan.selesai('level1'); }
+
+/* Rekap belajar: soal yang benar pada percobaan pertama, per kemampuan (jenis soal di soal.js). Cerita menyimpannya di perangkat
+   ini supaya tetap utuh bila siswa berhenti di tengah; Mini Games hanya menghitung satu kali main. */
+const KEMAMPUAN = {
+  akar: { nama: 'Membaca akar', saran: 'Goblin Archer', tautan: '?lawan=archer' },
+  a:    { nama: 'Menghitung a', saran: 'Goblin Petarung', tautan: '?lawan=petarung' },
+  baca: { nama: 'Membaca lintasan', saran: 'Goblin Shaman fase sihir', tautan: '?lawan=shaman&mulai=sihir' },
+};
+const teksSimpanan = { baca: k => { try { return localStorage.getItem(k); } catch { return null; } }, tulis: (k, v) => { try { localStorage.setItem(k, v); } catch { /* penyimpanan dimatikan */ } } };
+const K_REKAP = kunciBagian('rekap'), K_TINGKAT = kunciBagian('tingkat');
+let rekap = {};
+if (CERITA) try { rekap = JSON.parse(teksSimpanan.baca(K_REKAP)) || {}; } catch { /* simpanan rusak: mulai dari kosong */ }
+function catatRekap(jenis, benar) {
+  const r = rekap[jenis] || (rekap[jenis] = { benar: 0, soal: 0 }); r.soal++; if (benar) r.benar++;
+  if (CERITA) teksSimpanan.tulis(K_REKAP, JSON.stringify(rekap));
+}
+function layarRekap() {   // { html, lemah }: lemah = kemampuan yang paling perlu dilatih, atau null
+  const L = Object.keys(KEMAMPUAN).filter(k => rekap[k] && rekap[k].soal), bagian = k => rekap[k].benar / rekap[k].soal;
+  if (!L.length) return { html: '', lemah: null };
+  const rendah = L.reduce((x, y) => bagian(y) < bagian(x) ? y : x), lemah = bagian(rendah) < COMBAT.rekapKuat ? KEMAMPUAN[rendah] : null;
+  const html = `<p class="ket">Soal yang benar pada percobaan pertama:</p><ul class="rekap">${L.map(k => `<li><span>${KEMAMPUAN[k].nama}</span><b>${rekap[k].benar} dari ${rekap[k].soal}</b></li>`).join('')}</ul>`;
+  return { html: html + `<p class="ket">${lemah ? `Latihan berikutnya: ${lemah.saran}.` : 'Hampir semuanya langsung benar. Hebat!'}</p>`, lemah };
+}
+const tombolLatih = lemah => lemah ? [['Latih ' + lemah.nama.toLowerCase(), () => { location.search = lemah.tautan; }]] : [];
+
+/* Tingkat di cerita: ditanyakan sekali setiap cerita dibuka, sebelum pertarungan pertama yang bisa kalah. Pilihan terakhir sudah
+   terpilih. Ditanyakan lagi saat dibuka kembali supaya siswa tidak terjebak di tingkat yang terlalu sulit. */
+let tingkatDipilih = !!COMBAT.tingkat[Q.get('tingkat')];
+function pilihTingkat() {
+  if (tingkatDipilih) return; tingkatDipilih = true; G.mode = 'cerita';
+  let pilihan_ = teksSimpanan.baca(K_TINGKAT); if (!COMBAT.tingkat[pilihan_]) pilihan_ = 'normal';
+  const ket = T => `${T.damageMusuh === 1 ? 'damage biasa' : `damage musuh ${T.damageMusuh < 1 ? '−' : '+'}${Math.round(Math.abs(T.damageMusuh - 1) * 100)}%`} · hitung ${Math.round(COMBAT.waktu.tebas * T.waktu)} detik`;
+  panel('Pilih tingkat', `<div class="tingkat" role="radiogroup" aria-label="Tingkat">${Object.entries(COMBAT.tingkat).map(([k, T]) => `<button type="button" role="radio" data-t="${k}" aria-checked="${k === pilihan_}">${T.nama}<span>${ket(T)}</span></button>`).join('')}</div><div class="aksi"><button class="play" id="mulaiTingkat" type="button">Mulai bertarung</button></div>` + nenekHtml('Soalnya sama di semua tingkat. Pilih yang nyaman untukmu.', 'menjelaskan'));
+  isi.querySelector('.tingkat').onclick = e => { const b = e.target.closest('button'); if (!b) return; pilihan_ = b.dataset.t; for (const c of isi.querySelectorAll('.tingkat button')) c.setAttribute('aria-checked', String(c === b)); };
+  return new Promise(r => { $('mulaiTingkat').onclick = () => { TINGKAT = COMBAT.tingkat[pilihan_]; teksSimpanan.tulis(K_TINGKAT, pilihan_); r(); }; });
+}
 
 /* Tombol Lewati: latihan dan tutorial kombo. Muat ulang halaman = jalan keluar yang pasti bersih. */
 function segarLewati() {
@@ -33,9 +70,12 @@ function layarAkhir(judul, teks, tombol) {   // tombol: [[teks, fungsi], …]; y
 const keLobby = ['Kembali ke lobby', () => { location.href = LOBBY; }];
 /* Pertarungan yang bisa kalah: diulang dari awal atau dari titik simpan. */
 async function lawan(jalankan, saran) {
+  G.tumbang = 0;   // tiap kali tumbang, bantuan Nenek mulai satu tingkat lebih tinggi
   for (let ulang = false;; ulang = true) {
-    try { await jalankan(ulang); return; } catch (e) { if (e !== KALAH) throw e; }
-    const s = G.musuh === 'shaman' && G.simpan !== FASE_MELEE ? ` Kamu mulai lagi dari fase ${G.simpan}.` : '';
+    try { await jalankan(ulang); G.tumbang = 0; return; } catch (e) { if (e !== KALAH) throw e; }
+    G.tumbang++;
+    const s = G.musuh === 'shaman' && G.simpan !== FASE_MELEE ? ` Kamu mulai lagi dari fase ${G.simpan}.`
+      : G.musuh === 'goblin' && G.hpG <= COMBAT.petarung.titikSimpan ? ` Goblin masih terluka: nyawanya mulai dari ${COMBAT.petarung.titikSimpan}.` : '';
     await layarAkhir('Pendekar tumbang', saran + s, [['Coba lagi', () => 0], keLobby]);
   }
 }
@@ -43,7 +83,7 @@ const SARAN = 'Masukkan titik celah ke x dan y, lalu hitung a. Tombol "Tanya Nen
 const MAIN = {
   latihan: async () => { await mainLatihan(); },
   archer: async lanjut => { await lawanArcher({ lanjut }); },
-  petarung: async () => { let g1 = false; await lawan(async ulang => { await lawanPetarung({ geser: g1 && !ulang }); }, SARAN); },
+  petarung: async () => { let g1 = false; await lawan(async ulang => { await lawanPetarung({ geser: g1 && !ulang, ulang }); }, SARAN); },
   shaman: async lanjut => {
     let mulai = ['sihir', 'murka'].includes(Q.get('mulai')) ? Q.get('mulai') : FASE_MELEE;
     await lawan(async ulang => { if (ulang) mulai = G.simpan; await lawanShaman({ mulai, geser: lanjut && !ulang }); }, 'Baca kedua akar di lantai, lalu pakai titik yang diketahui untuk menghitung a.');
@@ -56,9 +96,10 @@ const JUDUL = { latihan: 'Latihan selesai!', archer: 'Goblin Archer tumbang!', p
 async function mulaiCerita() {
   let lanjut = false;
   if (Q.get('ringkasan')) { siapkanHalaman(true); pasangGear(true, ['ungu']); pasangBoneka(6); G.hero.x = 2; await layarAkhir('Ringkasan kombo', `${KARTU_KOMBO()}Crystal penuh di ${COMBAT.kombo.maks}: pilih persamaan, jawab tiga charge, lalu ULTIMATE.`, [['Mengerti', () => 0]]); }
-  if (BAGIAN.every(b => simpanan.baca(kunciBagian(b)))) { siapkanHalaman(true); pasangGear(true, ['ungu']); pasangBoneka(6); G.hero.x = 2; return layarAkhir('Level 1 selesai!', 'Kamu bisa mengulang tiap pertarungan lewat Mini Games di lobby.', [keLobby, ['Ulangi cerita Level 1', () => { try { for (const b of BAGIAN) localStorage.removeItem(kunciBagian(b)); } catch { /* */ } location.search = '?cerita=1'; }]]); }
+  if (BAGIAN.every(b => simpanan.baca(kunciBagian(b)))) { siapkanHalaman(true); pasangGear(true, ['ungu']); pasangBoneka(6); G.hero.x = 2; const R = layarRekap(); return layarAkhir('Level 1 selesai!', 'Ulangi tiap pertarungan di Mini Games.' + R.html, [keLobby, ...tombolLatih(R.lemah), ['Ulangi cerita Level 1', () => { try { for (const b of [...BAGIAN, 'rekap']) localStorage.removeItem(kunciBagian(b)); } catch { /* */ } location.search = '?cerita=1'; }]]); }
   for (const b of BAGIAN) {
     if (simpanan.baca(kunciBagian(b))) { lanjut = false; continue; }
+    if (b === 'petarung' || b === 'shaman') await pilihTingkat();
     await MAIN[b](lanjut); selesaiBagian(b); lanjut = true;
     if (b === 'latihan') {
       if (!await dialog('Nenek Parabela', 'Kamu siap mencoba lawan sungguhan. Menurutku Goblin Archer di balik pagar cocok untukmu.', { potret: 'ayo', tombol: 'Lawan Goblin Archer', tombol2: 'Ulangi latihan' })) { await MAIN.latihan(); }
@@ -68,10 +109,10 @@ async function mulaiCerita() {
     if (b === 'petarung') pulihkanPendekar();
     if (b === 'petarung') await dialog('Goblin Petarung tumbang!', 'Kamu menemukan a dari titik yang dilewati. Di depan ada shaman, dan nyawamu sudah kupulihkan.', { potret: 'bangga', tombol: 'Lanjut berjalan' });
   }
-  return layarAkhir('Level 1 selesai!', 'Kamu bisa membaca akar, menghitung a, dan menyimpan energi kombo di crystal. Level 2 menunggu.', [keLobby]);
+  const R = layarRekap(); return layarAkhir('Level 1 selesai!', 'Crystal-mu menyala dan Level 2 menunggu.' + R.html, [keLobby, ...tombolLatih(R.lemah)]);
 }
 async function mulaiUlang() {
-  for (;;) { await MAIN[LAWAN](false); if (await layarAkhir(JUDUL[LAWAN], 'Angka soalnya berganti setiap kali diulang.', [['Main lagi', () => true], keLobby]) !== true) return; }
+  for (;;) { rekap = {}; await MAIN[LAWAN](false); if (await layarAkhir(JUDUL[LAWAN], 'Angka soalnya berganti setiap kali diulang.' + layarRekap().html, [['Main lagi', () => true], keLobby]) !== true) return; }
 }
 Object.assign(window.__duel, { lawanPetarung, lawanShaman, lawanArcher, mainLatihan, adeganCrystal, tutorialKombo });
 if (!Q.get('uji')) requestAnimationFrame(putar);

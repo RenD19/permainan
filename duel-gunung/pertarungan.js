@@ -247,7 +247,7 @@ async function naikKeUdara() {   // pergantian babak: bukit runtuh, batu melayan
 }
 /* Penutup: Crumble, staff tertancap di tanah, satu soal tanpa batas waktu. Salah = coba lagi tanpa damage. */
 async function penutup() {
-  const c = M().c, s = arahKe(H.x, c + 0.01), xs = c - 4 * s; G.batas = 0; bersih(); banner('Crumble', 1800); teksPanel('Crumble', 'Semua pijakan runtuh!'); await terbangKe(c, 4.6); pm('terbang-meraung'); const y = H.y, xh = H.x; gerak(560, u => { H.y = y * (1 - u * u); }); if (M().benda.length) await runtuhkan(M().benda.slice()); H.y = 0; debuDi(xh, 0); await terbangKe(c, 4);
+  const c = M().c, s = arahKe(H.x, c + 0.01), xs = c - 4 * s; G.batas = 0; bersih(); teksPanel('Crumble', 'Semua pijakan runtuh!'); await cutIn.putar(); banner('Crumble', 1800); await terbangKe(c, 4.6); pm('terbang-meraung'); const y = H.y, xh = H.x; gerak(560, u => { H.y = y * (1 - u * u); }); if (M().benda.length) await runtuhkan(M().benda.slice()); H.y = 0; debuDi(xh, 0); await terbangKe(c, 4);
   G.staff = { x: xs + 0.4 * s, y: 0, putar: 0.12 * s }; kilau(xs, 1.4, 1.4); teksPanel('Tongkat tua', 'Sebuah tongkat tertancap di antara batu. Pendekar melesat meraihnya.'); await tunggu(900); await gantiSenjata('katana');
   if (Math.abs(H.x - xs) > 0.05) { const a = H.x; H.arah = arahKe(a, xs); pose(H, 'jalan', [0, 1, 2, 3, 4, 5, 6, 7], 60, true); await gerak(250 + Math.abs(xs - a) * 130, u => { H.x = lerp(a, xs, u); }); } H.x = xs; H.arah = s;
   G.staff = null; pose(H, 'pstaff', 1); H.getar = true; await tunggu(550); H.getar = false; pose(H, 'pstaff', 2); kilau(xs + 0.5 * s, 1.6, 2); goyang(200, 3); banner('Staff of Vertex', 2200); await tunggu(700); pose(H, 'pstaff', 0);
@@ -309,7 +309,7 @@ async function ulangi(lawan, b, dariSimpan) { isi.querySelectorAll('button').for
 /* ---------- Kemajuan ---------- */
 const baca = k => { try { return localStorage.getItem(k); } catch { return null; } }, tulis = (k, v) => { try { localStorage.setItem(k, v); } catch { /* mode pribadi */ } };
 function kemajuan() { try { return JSON.parse(baca('permainan.duelGunung')) || {}; } catch { return {}; } }
-function simpanMenang(l) { tulis('permainan.duelGunung', JSON.stringify({ ...kemajuan(), [l]: true })); tulis('permainan.duel.' + l, '1'); if (l === 'wyvern') tulis('permainan.selesai.level3', '1'); }
+function simpanMenang(l) { tulis('permainan.duelGunung', JSON.stringify({ ...kemajuan(), [l]: true })); tulis('permainan.duel.' + l, '1'); if (l === 'wyvern') Kemajuan.selesai('level3'); }
 
 /* ---------- Layar ---------- */
 const kartu = html => { isi.innerHTML = `<div class="selesai">${html}</div>`; };

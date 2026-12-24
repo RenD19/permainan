@@ -18,7 +18,7 @@
       { id: "level3", n: 3, label: "Level 3", nama: "Puncak", judul: "Vertex Mount", tempat: "Vertex Mount", topik: "Puncak dan nilai maksimum",
         ide: "Bentuk puncak langsung menunjukkan titik tertinggi lintasan.", tautan: "duel-gunung/index.html?cerita=1" },
       { id: "final", n: 4, label: "Level 4", nama: "Gunung Api", judul: "Kawah Mahkota", tempat: "Kawah Mahkota", topik: "Bentuk umum",
-        ide: "Bentuk umum menyatukan arah buka, akar, dan puncak.", tautan: null }
+        ide: "Bentuk umum menyatukan arah buka, akar, dan puncak.", tautan: "duel-kawah/index.html" }
     ],
 
     /* Crystal hadiah level: koleksi di menu Lainnya dan tanda selesai di peta. gear = nama crystal di bersama/gear. */
@@ -48,7 +48,7 @@
         { id: "wyvern", nama: "Mountain Wyvern", boss: true, tautan: "duel-gunung/index.html?lawan=wyvern", cek: true, tamat: duel("wyvern"),
           pilihan: [tingkat("kesulitan"), { kunci: "fase", nama: "Mulai dari", awal: "", isi: [["", "Awal"], ["2", "Fase 2"]] }] }
       ],
-      4: []
+      4: []   // lawan Level 4 berurutan dan terkunci, jadi diulang dari menu levelnya
     },
 
     MODE: [
