@@ -1,0 +1,48 @@
+# Level 4: Gema Ren (rancangan)
+
+Baru mesin skala, pembuat soal, dan halaman coba dengan menu (`index.html`). Belum memakai mesin boss Level 1–3 dan belum ditautkan dari lobby.
+
+## Rumus
+
+Gambar disusun dalam kotak: Y = AX² + BX + C. Bila 1 kotak = `sx` satuan mendatar dan `sy` satuan tegak:
+
+- a = A · sy / sx²
+- b = B · sy / sx
+- c = C · sy
+
+`sx` bebas. `Skala.syTerkecil` menghitung `sy` terkecil yang membuat ketiganya bulat, untuk serangan dan balasan sekaligus. Kelipatannya juga bulat. Bila sy = sx², a dan bentuknya tetap, b dikali sx, dan c dikali sx².
+
+## Level kecil dan kunci
+
+4-1 Gema Shaman, 4-2 Gema Werewolf, 4-3 Gema Wyvern, 4-4 Ren (tiga fase + Skyfall). Bagian terbuka setelah bagian sebelumnya tamat. Yang sudah tamat bisa diulang. Tombol "Buka semua" hanya untuk meninjau dan tidak boleh ikut ke game.
+
+## Serangan berjalan terus
+
+Tiap gema mengikuti urutan jurus boss aslinya (`babak` dan `siklus` di `data-kawah.js`). Jawaban salah tidak diulang: serangan berikutnya datang dengan angka baru sampai salah satu nyawa habis.
+
+Pendekar hanya berpindah karena serangannya sendiri, dan soal berikutnya dimulai dari tempat ia mendarat. Menembak dengan crossbow atau menjawab salah = tetap di pijakan. Pijakan bisa naik turun (Rising Peak). Pada fase berserk Ren yang bergerak, jadi koordinat berubah walau pendekar diam. `uji-skala.js` memeriksa bahwa tidak ada perpindahan tanpa alasan.
+
+## Sumbu yang pindah
+
+Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = tinggi sumbu x di atas pijakan (kotak). Fase 2: hanya c berubah. Fase 3: Ren adalah titik asal, jadi b dan c berubah saat ia bergeser. Ia selalu di tengah layar; pijakan, pendekar, dan latar yang bergeser. Batu di dadanya digambar tepat di (0, 0) (`BATU` di `index.html`), dan sasaran di sayapnya ada di `RETAKAN` (`soal.js`). Ubah keduanya bila gambarnya diganti.
+
+## Fase kebal
+
+Awal fase berserk. Ren tidak kehilangan nyawa dan pendekar hanya berpindah pijakan, tiga kali (`KEBAL` di `data-kawah.js`, paling banyak 3 karena pijakannya empat). Sebelum tiap lompatan Ren menaik-turunkan pijakan yang masih utuh, lalu Dragon Breath menghancurkan pijakan yang ditinggalkan. Lompatan ditentukan tiga titik: pijakan asal, celah api, dan pijakan tujuan. Jawaban salah = jatuh ke lava, kehilangan `lava` nyawa (`angka-combat.js`), lalu muncul di pijakan tujuan. Fase ini dilewati saat mengulang setelah tumbang. Bila semua lompatan tepat, `imbalanKebal` crystal ULTIMATE langsung terisi, jadi soal ULTIMATE berkurang sebanyak itu; isinya tetap ada setelah tumbang.
+
+## Skyfall
+
+Death throes Ren, fase keempat level 4-4, dibuka setelah fase berserk. Ren diselamatkan, bukan dibunuh. Tiga serangan (`selam`, `akar`, `puncak`) masing-masing mengembalikan satu crystal; soal terakhir (`tolong`) meminta siswa mencari tempat Ren jatuh lalu melompat ke sana, tanpa damage dan tanpa waktu, dengan petunjuk dari Ren. Tumbang = mengulang tanpa pembuka, crystal yang sudah direbut tetap ada. Pose tiap kalimat dialog ditulis di sebelah kalimatnya (`menolong` di `index.html`).
+
+Cut-in Origin Eclipse memakai modul `bersama/cut-in`. Halaman coba memuatnya dari `bersama/cut-in/`, bukan `../bersama/cut-in/`.
+
+## Berkas
+
+- `skala.js`: mesin skala dengan pecahan eksak (`cari`, `syTerkecil`, `terapkan`, `dariPuncak`, `tulis`).
+- `data-kawah.js`: empat level kecil dan urutan wajibnya (`LEVEL_KECIL`), bagian, babak, dan siklus jurus (`CHECKPOINT`), kelipatan yang boleh, dan batas besar angka. Ganti di sini.
+- `soal.js`: menyusun rangkaian serangan (`rangkaian(cp).berikut(...)`): gambar, skala, dan empat pilihan (dua koefisien × dua nilai).
+- `uji-skala.js`: `node uji-skala.js [jumlah]`. Jalankan setiap kali data atau soal diubah.
+- `angka-combat.js`: nyawa, damage, senjata, waktu, dan bantuan Nenek. USULAN, dipakai halaman coba.
+- `panduan.js`: pertanyaan panduan Nenek dan soal hitung cepat.
+- `uji-combat.js`: `node uji-combat.js` memeriksa angka itu dan memperkirakan seberapa sering siswa tumbang (peluang benarnya andaian).
+- `sprite/`: gema dan pijakan masih gambar pengganti dari Level 1–3. `ksatria`, `naga`, `naga-terjang`, dan `berserk` sudah memakai desain Ren yang baru. Pose serangan (`ksatria-tebas-*`, `naga-angkat-*`, `berserk-raung`) dipilih `POSE` di `index.html`.

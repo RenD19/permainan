@@ -1,0 +1,70 @@
+/* =====================================================================
+   ANGKA COMBAT · Level 4 (Gema Shaman, Gema Werewolf, Gema Wyvern, Ren)
+   ---------------------------------------------------------------------
+   USULAN, belum diputuskan. Dipakai halaman coba.
+   Semua angka pertarungan ada di berkas ini. Ubah di sini, tidak perlu
+   menyentuh kode lain. Urutan level, jumlah soal, dan skala ada di
+   data-kawah.js.
+     damage : nyawa yang hilang sebelum dikali pengali tingkat kesulitan
+     waktu  : detik untuk menjawab satu soal hitung cepat
+     operasi: jenis tiap soal hitung cepat, '+' '−' '×' ':'
+   ===================================================================== */
+'use strict';
+const COMBAT = {
+  // Sama dengan Level 1–3.
+  tingkat: {
+    mudah:  { nama: 'Mudah',  damageMusuh: 0.6, waktu: 1.5 },
+    normal: { nama: 'Normal', damageMusuh: 1,   waktu: 1 },
+    sulit:  { nama: 'Sulit',  damageMusuh: 1.3, waktu: 0.75 },
+  },
+  pendekar: { nyawa: 100 },   // penuh lagi di awal tiap bagian
+
+  pukulan: 30,   // damage tiap persamaan balasan yang tepat, sama untuk semua senjata
+
+  /* Musuh. Serangan berjalan terus sampai nyawanya habis; batas babak tiap gema ada di data-kawah.js (sampai). */
+  musuh: {
+    shaman:  { nama: 'Gema Shaman',   nyawa: 150 },
+    raja:    { nama: 'Gema Werewolf', nyawa: 150 },
+    wyvern:  { nama: 'Gema Wyvern',   nyawa: 150 },
+    ren:     { nama: 'Ren', nyawa: 300, boss: true },
+  },
+  bagian: {
+    // mulai, sampai: bagian nyawa musuh di awal dan akhir bagian. salah: persamaan balasan keliru. balas: satu soal hitung cepat keliru.
+    shaman:  { musuh: 'shaman', mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
+    raja:    { musuh: 'raja',   mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
+    wyvern:  { musuh: 'wyvern', mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
+    ksatria: { musuh: 'ren',    mulai: 1,   sampai: 0.7, salah: 14, balas: 5 },
+    naga:    { musuh: 'ren',    mulai: 0.7, sampai: 0.3, salah: 14, balas: 5 },
+    berserk: { musuh: 'ren',    mulai: 0.3, sampai: 0,   salah: 14, balas: 5, lava: 10 },   // lava: jatuh ke lava saat Ren kebal
+    skyfall: { musuh: 'ren',    mulai: 0,   sampai: 0,   salah: 10, balas: 0, crystal: 3 },   // crystal: jumlah yang direbut; soal terakhir tanpa damage
+  },
+
+  /* Senjata menurut jenis soal. saat: hitung cepat milik pendekar, sebelum (hindar) atau sesudah persamaannya tepat. Sesudah itu lawan
+     membalas satu kali (susulan di data-kawah.js). Terjangan hanya bisa ditangkis katana; dengan crossbow pendekar menghindar dulu. */
+  senjata: {
+    akar:    { pakai: 'katana',   saat: 'tebas' },
+    selam:   { pakai: 'katana',   saat: 'tebas' },
+    jatuh:   { pakai: 'crossbow', saat: 'isi' },
+    puncak:  { pakai: 'staff',    saat: 'charge' },
+    tukik:   { pakai: 'staff',    saat: 'charge' },
+    naik:    { pakai: 'katana',   saat: 'tebas' },
+    terjang: { pakai: 'katana',   saat: 'tebas' },
+    tembak:  { pakai: 'crossbow', saat: 'hindar' },
+    lompat:  { pakai: 'katana' },   // fase kebal: hanya melompat, tanpa hitung cepat dan tanpa damage ke Ren
+    geser:   { pakai: 'katana',   saat: 'tebas' },
+    retak:   { pakai: 'staff',    saat: 'charge' },
+    tolong:  { pakai: 'katana' },   // soal terakhir Skyfall
+    akhir:   { pakai: 'ultimate', saat: 'ultimate', hitung: 3 },   // tiga crystal, satu soal per crystal
+  },
+  imbalanKebal: 1,   // crystal ULTIMATE yang langsung terisi bila semua lompatan saat Ren kebal tepat; tiap crystal terisi = satu soal ULTIMATE berkurang
+  hitungCepat: { waktu: 9, tambah: [2, 12], kali: [2, 9], operasi: ['+', '×'] },   // menjumlah dan mengalikan dua akar
+
+  /* Bantuan Nenek Parabela */
+  nenek: {
+    salahBerturut: 2, // persamaan keliru sebanyak ini berturut-turut: langkah membaca serangan dipandu
+    tumbang: 2,       // tumbang sebanyak ini di bagian yang sama: dipandu sejak serangan pertama
+    tumbangLagi: 4,   // tumbang sebanyak ini: satu pengecoh juga dicoret sejak awal
+    benarLepas: 2,    // tepat sebanyak ini berturut-turut: panduan dilepas
+  },
+};
+if (typeof module !== 'undefined') module.exports = COMBAT;
