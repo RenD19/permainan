@@ -142,10 +142,10 @@ const Kawanan = (() => {
     if (sambung) { const x = Math.min(2, Math.max(-3, Math.round(P.x))), hp = P.hp, kombo = G.kombo; await jalanHero(x, 1); G.jam = null; siapkan(fase); P.hp = hp; G.kombo = kombo; pulihkanHero(COMBAT.pendekar.nyawa); fokus(P.x, P.x + 5); M.x = P.x + 8; }
     teksPanel(D.nama, serigala ? 'Lolongan terdengar dari balik reruntuhan…' : 'Langkah berat mendekat dari gerbang…'); await pindah(P.x + 4, serigala ? 130 : 330); M.arah = -1; siaga();
     if (serigala) { pose(M, 'serigala', 7); goyang(500, 2); await tunggu(700); siaga(); }
-    if (sisa[fase] == null && G.pengantar !== fase) await dialog(D.nama, KET[fase], 'Hadapi'); G.pengantar = null;   // pengantar sudah terbaca di layar awal
+    if (sisa[fase] == null && !await percakapan(fase, 'sebelum') && G.pengantar !== fase) await dialog(D.nama, KET[fase], 'Hadapi'); G.pengantar = null;   // pengantar sudah terbaca di layar awal
     for (let i = 0; M.hp > 0; i++) { if (serigala) await moonlitPounce(pounceBerikut(i)); else { if (i) await shieldBash(); await halfMoon(barrierBerikut(i)); } await tunggu(250); }
     G.titik = []; G.kurva = []; pose(M, serigala ? 'serigala' : 'penjaga', serigala ? 3 : 7); debu(M.x); P.arah = arahKe(P.x, M.x); siagaHero(); catat(fase); await tunggu(500);
-    await dialog(`${D.nama} tenang kembali`, serigala ? 'Cahaya merah di matanya padam. Ia lelah, lalu kembali ke kawanannya.' : 'Penjaga itu menurunkan perisainya dan membuka gerbang menuju sang raja.');
+    if (!await percakapan(fase, 'sesudah')) await dialog(`${D.nama} tenang kembali`, serigala ? 'Cahaya merah di matanya padam. Ia lelah, lalu kembali ke kawanannya.' : 'Penjaga itu menurunkan perisainya dan membuka gerbang menuju sang raja.');
     if (serigala) await pindah(G.kam + 14 + padL / U, 85); else await pindah(G.kam + 13 + padL / U, 170);
   }
   return { URUT, KET, tamat, siaga, baru, siapkan, pajang, lawan: lawan_ };

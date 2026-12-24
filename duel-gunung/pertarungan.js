@@ -353,13 +353,19 @@ async function bangunkanBatu() {
   batuAsal.tidur(); G.gridA = G.gridT = 0; teksPanel('Origin Stone', 'Batu titik (0, 0) di dasar gunung mengenalimu.'); await tunggu(300);
   await tunggu(batuAsal.bangunkan(G.t) * 0.6); G.gridA = G.gridT = 1; await tunggu(batuAsal.sebarkan(G.t));
 }
+/* Percakapan sebelum dan sesudah pertarungan: sekali saja, dan tidak di Replay (?musuh= atau ?lawan=). kaki = tokoh yang lebih rendah, karena tebingnya tinggi. */
+async function percakapan(id, saat) {
+  if (Q.get('musuh') || Q.get('lawan')) return false; const bar = G.bar; G.bar = false;
+  try { return await Percakapan.adegan(id, saat, { arena: document.querySelector('.arena'), layar: cv, letak: () => ({ titik: { pendekar: [SX(H.x) / KC, SY(H.y + 1.5) / KC], lawan: [SX(R.x) / KC, SY(R.y + (id === 'hawk' ? 1.2 : id === 'griffin' ? 2 : 3)) / KC] }, kaki: SY(Math.min(H.y, R.y)) / KC }) }); }
+  finally { G.bar = bar; }
+}
 async function mulai(lawan, mulaiBabak = 1, ulang = false) {
   const giliran = G.sesi = (G.sesi || 0) + 1, penuh = COMBAT.pendekar.nyawa, I = COMBAT.musuh[lawan], batas = Math.round(I.nyawa * I.batas); siapkan(lawan, mulaiBabak, ulang ? Math.max(COMBAT.pendekar.nyawaUlangMin, G.hpSimpan || penuh) : penuh); G.kam = G.kamT; G.gelapT = 0; G.saring = undefined; G.bar = true; perbaruiHp();
   try {
-    if (mulaiBabak === 1 && !ulang) await bangunkanBatu();
+    if (mulaiBabak === 1 && !ulang) { await bangunkanBatu(); if (lawan === 'griffin' && Percakapan.boleh(lawan, 'sebelum')) await terbangKe(R.x, 3); await percakapan(lawan, 'sebelum'); }
     for (let b = mulaiBabak; b <= BABAK[lawan].length; b++) { G.simpan = b; G.hpSimpan = H.hp; bersih(); await BABAK[lawan][b - 1](b === 1 ? batas : lawan === 'wyvern' ? I.sisaPenutup : 0); }
     if (lawan !== 'wyvern') { R.melayang = false; pm(lawan === 'hawk' ? 'kena-udara' : 'kena-udara'); const y = R.y; let dasar = pijakanDi(M(), Math.round(R.x), y) || 0; await gerak(500, u => { R.y = lerp(y, dasar + 0.4, u * u); }); R.y = dasar; pm('kalah'); debuDi(R.x, dasar, { skala: 1.4 }); goyang(200, 4); await tunggu(900); }
-    batuAsal.padamkan(G.t); simpanMenang(lawan); layarMenang(lawan);
+    await percakapan(lawan, 'sesudah'); batuAsal.padamkan(G.t); simpanMenang(lawan); layarMenang(lawan);
   } catch (e) { if (!(e instanceof Tumbang)) throw e; if (giliran === G.sesi) layarKalah(); }
 }
 async function ulangi(lawan, b, dariSimpan) { isi.querySelectorAll('button').forEach(q => { q.disabled = true; }); G.gelapT = 1; await tunggu(420); mulai(lawan, b, dariSimpan); }

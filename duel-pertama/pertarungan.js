@@ -293,9 +293,10 @@ async function lawanPetarung({ geser = false, ulang = false } = {}) {
   siapkanLawan(); G.soal = soalBaru('petarung', 0);
   panel('Hutan Perbatasan', '<p class="umpan" id="umpan">Pendekar membangunkan Origin Stone. Titik (0, 0) ada di sana.</p>');
   await bukaArena(G.soal.p, { geser }); await musuhMasuk();
-  await dialog('Goblin Petarung', 'Ini aku, lewat Origin Stone. Kakimu dan kaki goblin adalah kedua akarnya, sekarang cari a.', { potret: 'menjelaskan', tombol: 'Hadapi!' });
+  if (ulang || !await percakapan('petarung', 'sebelum')) await dialog('Goblin Petarung', 'Ini aku, lewat Origin Stone. Kakimu dan kaki goblin adalah kedua akarnya, sekarang cari a.', { potret: 'menjelaskan', tombol: 'Hadapi!' });
   while (!await giliranLompat(G.soal));
-  await tunggu(1500); G.mode = 'cerita'; G.soal = null;
+  if (CERITA && Percakapan.boleh('petarung', 'sesudah')) { await tunggu(850); G.gob.paksa = { kunci: 'g_tumbang', f: 8 }; }   // goblin tetap terbaring supaya bisa bicara, tidak langsung lenyap
+  await tunggu(600); G.mode = 'cerita'; G.soal = null; await percakapan('petarung', 'sesudah'); G.gob.paksa = null; await tunggu(300);
 }
 function siapkanLawan() {   // awal tiap pertarungan
   Object.assign(G, { kombo: 0, salah: [], pilih: -1, soal: null, jejak: null, jejakLama: null, gelombang: [], panah: [], efek: [], angka: [], ult: null, impact: null, bola: null, tebakan: null, tebakanLama: null, aura: null, riak: null, tele: null, rapal: null, kilat: null, jebakanT: null, penutup: false, komboAktif: true, labelAkar: false, angkaBesar: false, bantu: { ekstra: Math.min(3, G.tumbang * COMBAT.nenek.tumbangNaik), salah: 0, benar: 0 } });

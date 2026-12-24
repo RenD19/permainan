@@ -243,7 +243,7 @@ async function lawanArcher({ lanjut = false } = {}) {
   if (lanjut) { h.x = x; G.batu = 3; G.gridA = 1; await jalan(G.soal.p); } else await bukaArena(G.soal.p);
   const gx = S().gx, xa = Math.min(gx + 1.6, XMAKS - 0.4); Object.assign(go, { x: xa, y: 0.4, tampil: true, alpha: 1, hadap: 1, paksa: null }); main(go, 'g_hindar');
   await gerak(620, u => { go.x = lerp(xa, gx, u); go.y = 0.4 * (1 - u) + 1.3 * Math.sin(Math.PI * u); }); go.y = 0; debu(gx); await tunggu(200); main(go, 'g_siaga'); G.rune = { t: G.t, x: gx, y: 0 };
-  await dialog('Goblin Archer', 'Lompati panahnya dan mendaratlah di kakinya, sama seperti melawan boneka.', { potret: 'ayo', tombol: 'Hadapi!' });
+  if (!await percakapan('archer', 'sebelum')) await dialog('Goblin Archer', 'Lompati panahnya dan mendaratlah di kakinya, sama seperti melawan boneka.', { potret: 'ayo', tombol: 'Hadapi!' });
   for (let i = 0; i < C.lompatan; i++) {
     G.giliran = i; main(go, 'g_charge'); await selesaikan(G.soal, aksiArcher);
     ucap('Mendarat tepat di kakinya!', 'bangga', 'benar'); await tunggu(500);
