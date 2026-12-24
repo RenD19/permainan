@@ -36,6 +36,10 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Origin Stone dan Busur Parabola** (2026-12-24, `bersama/`): ada di semua pertarungan baru. Batu tetap di (0, 0); setelah 2 kali salah langkah dihitung dari 0 (Werewolf King dan Level 3; Level 1 memakai bantuan Nenek). Gear selalu di belakang pendekar dan diam saat hitung cepat.
 
+- **Cut-in skill boss** (2026-12-24, `bersama/cut-in/`): Soul Dive, Crimson Frenzy, Crumble, dan Origin Eclipse diputar sekali tepat sebelum aturan pertarungan berganti, bisa dilewati dengan ketukan. Co-op dan Time Attack tidak memakainya.
+
+- **Level 4** (2026-12-24, `duel-kawah/`, halaman coba, belum ditautkan dari lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Jawaban salah tidak diulang. Ren punya tiga fase, fase kebal, dan penutup Skyfall.
+
 - **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss penuh di tepi atas layar. Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
 
 ## Dimensi yang dinilai
@@ -114,6 +118,18 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-24 · Penggabungan Level 1 tahap 1–4, cut-in boss, dan Level 4
+
+Tiga pekerjaan disatukan untuk satu kali review, tanpa aturan baru. Rincian tiap prediksi ada di entri masing-masing di bawah.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Sama seperti catatan tiap pekerjaan. | Cerita penuh Level 1 selesai dan angka rekap cocok dengan jawaban. Pemahaman belum diamati pada siswa. | ⏳ |
+| Beban kognitif | Titik rawan: awal murka Goblin Shaman, karena perbaikan soal dan cut-in bekerja di saat yang sama. | Cut-in muncul sekali, tidak ada soal yang terbuka selama cut-in di ketiga boss. | ✅ |
+| Hitung cepat | Tetap. | Tidak ada perubahan waktu atau jumlah selain yang dicatat di Level 1 tahap 2. | ✅ |
+| Siswa lemah vs kuat | Titik simpan tetap jalan dan cut-in tidak terulang setelah tumbang. | Selalu salah di murka: tumbang dua kali, cut-in tetap satu kali. Werewolf King dengan 30% salah: tumbang sekali, menang, cut-in satu kali. | ✅ |
+| Perangkat | Risiko panel meluber setelah semuanya bersatu. | Tidak ada panel Level 1 yang meluber di 360×670 dan 1366×768. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
 ### 2026-12-24 · Level 1 tahap 4: rekap belajar, tingkat di cerita, dan ponsel
 
 Layar akhir menampilkan soal yang benar pada percobaan pertama untuk membaca akar, menghitung a, dan membaca lintasan, dengan satu saran latihan bila yang terendah di bawah 80%. Cerita menanyakan tingkat sekali setiap halaman dibuka, sebelum Goblin Petarung atau Goblin Shaman. Di ponsel tegak kalimat tugas satu baris tampil lagi, dan tombol ✎ menjadi "Ketik sendiri".
@@ -180,6 +196,25 @@ Permintaan j: skill besar boss tiap level punya cut-in. Soul Dive (Goblin Shaman
 **Ditemukan saat menguji:** letak tongkat dan cakar semula dihitung dari ukuran arena, sehingga terlepas dari badan di arena tinggi dan tepi potongnya terlihat di ponsel mendatar. Sekarang letaknya mengikuti potret.
 
 **Yang perlu dicek bersama siswa:** berapa yang melewati cut-in, dan apakah mereka bisa menyebut apa yang berubah di fase berikutnya.
+
+### 2026-12-24 · Level 4: Skyfall, death throes Ren
+
+Keputusan j: Ren diselamatkan. Fase keempat level 4-4: rebut tiga crystal, lalu hitung tempat Ren jatuh dan lompat ke sana.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Naik: akar dipakai sebagai tempat jatuh, dan siswa memilih akar yang searah dengan gerak jatuhnya. | Mesin soal menjamin kedua lintasan bertemu di akar yang sama; pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Tinggi di soal terakhir (dua langkah), jadi tanpa waktu, hitung cepat, dan damage. | Soal, petunjuk, dan pilihan terlihat bersamaan di 360 px. | ⏳ |
+| QTE / hitung cepat | Tidak ada di fase ini. | Sesuai rancangan. | ✅ |
+| Motivasi | Naik: persamaan dipakai untuk menolong. | Belum diamati. Gambar Ren jatuh, Ren manusia, dan pendekar menolong sudah terpasang. | ⏳ |
+| Siswa lemah vs kuat | Petunjuk Ren tiga tingkat menolong siswa lemah; tiga soal crystal mungkin singkat bagi siswa kuat. | Simulasi tingkat Normal: penebak lolos 62%, jauh di atas fase lain (8–32%), karena hanya perlu tiga balasan tepat. | ⚠️ |
+| Perangkat | Muat di ponsel dan layar lebar. | Diuji headless 360 dan 1180 px, jawaban benar dan salah, tanpa galat. Belum di vivo Y21 dan Smartboard. | ⏳ |
+
+**Cara mengukur:** jumlah pilihan salah di soal terakhir; minta siswa menjelaskan mengapa Ren jatuh di titik itu.
+
+**Tambahan 2026-12-24: cut-in Origin Eclipse dan Quadratic Codex.** Prediksi: beban tetap karena tidak ada soal baru; sumbu yang masuk ke tubuh Ren membantu siswa menerima titik asal yang baru; crystal di dua kaki dan puncak lengkung mengingatkan pada akar dan titik puncak. Hasil: cut-in 1,7 detik, muncul sekali, bisa dilewati; adegan buku 4,2 detik di akhir Skyfall. Diuji di 360 dan 1000 px tanpa galat, belum pada siswa (⏳). Cara mengukur: tanya di mana titik (0, 0) setelah cut-in.
+
+**Tambahan 2026-12-24: pose serangan Ren.** Prediksi: pemahaman tetap, siswa mengenali jenis serangan sebelum membaca persamaan, motivasi naik. Hasil: 14 pose terpasang tanpa mengubah soal; titik dan angka tetap terbaca di 360 dan 1000 px. Cakaran berserk bergantian dengan semburan api tanpa menambah hitung cepat; label titik tetap terbaca di 360 px. Pengaruhnya pada siswa belum diamati (⏳). Cara mengukur: tanya serangan apa yang akan datang sebelum siswa membaca soal.
 
 ### 2026-12-24 · Ren berserk di tengah layar + fase kebal di HP 30%, halaman coba
 
@@ -1118,25 +1153,6 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 **Revisi 2026-12-18 (j):** setelah charge pendekar langsung menerjang dari pose charge (aura padam saat terjangan dimulai), tanpa kembali ke pose diam. Efek ke belajar: tidak ada; hanya kesinambungan gerak. Diuji pola 111, 011, 001 tanpa error.
 **Revisi 2 (j):** jeda charge → dash dipersingkat lagi: soal charge terakhir benar 350 ms (sebelumnya 900 + 250), frame dash 0–1 (kuda-kuda) dilewati karena pose charge sudah menjadi ancang-ancang. Diuji pola 111, 100, 011 tanpa error.
 **Pelajaran untuk kerangka:** aturan hadiah beruntun ("salah → 0") perlu dihitung dari sisi peluang siswa lemah mencapainya, dan HP musuh harus disetel ulang setiap kali sumber kerusakan baru ditambahkan.
-
-### 2026-12-24 · Level 4: Skyfall, death throes Ren
-
-Keputusan j: Ren diselamatkan. Fase keempat level 4-4: rebut tiga crystal, lalu hitung tempat Ren jatuh dan lompat ke sana.
-
-| Dimensi | Prediksi | Hasil | Status |
-|---|---|---|---|
-| Ide kunci | Naik: akar dipakai sebagai tempat jatuh, dan siswa memilih akar yang searah dengan gerak jatuhnya. | Mesin soal menjamin kedua lintasan bertemu di akar yang sama; pemahaman siswa belum diamati. | ⏳ |
-| Beban kognitif | Tinggi di soal terakhir (dua langkah), jadi tanpa waktu, hitung cepat, dan damage. | Soal, petunjuk, dan pilihan terlihat bersamaan di 360 px. | ⏳ |
-| QTE / hitung cepat | Tidak ada di fase ini. | Sesuai rancangan. | ✅ |
-| Motivasi | Naik: persamaan dipakai untuk menolong. | Belum diamati. Gambar Ren jatuh, Ren manusia, dan pendekar menolong sudah terpasang. | ⏳ |
-| Siswa lemah vs kuat | Petunjuk Ren tiga tingkat menolong siswa lemah; tiga soal crystal mungkin singkat bagi siswa kuat. | Simulasi tingkat Normal: penebak lolos 62%, jauh di atas fase lain (8–32%), karena hanya perlu tiga balasan tepat. | ⚠️ |
-| Perangkat | Muat di ponsel dan layar lebar. | Diuji headless 360 dan 1180 px, jawaban benar dan salah, tanpa galat. Belum di vivo Y21 dan Smartboard. | ⏳ |
-
-**Cara mengukur:** jumlah pilihan salah di soal terakhir; minta siswa menjelaskan mengapa Ren jatuh di titik itu.
-
-**Tambahan 2026-12-24: cut-in Origin Eclipse dan Quadratic Codex.** Prediksi: beban tetap karena tidak ada soal baru; sumbu yang masuk ke tubuh Ren membantu siswa menerima titik asal yang baru; crystal di dua kaki dan puncak lengkung mengingatkan pada akar dan titik puncak. Hasil: cut-in 1,7 detik, muncul sekali, bisa dilewati; adegan buku 4,2 detik di akhir Skyfall. Diuji di 360 dan 1000 px tanpa galat, belum pada siswa (⏳). Cara mengukur: tanya di mana titik (0, 0) setelah cut-in.
-
-**Tambahan 2026-12-24: pose serangan Ren.** Prediksi: pemahaman tetap, siswa mengenali jenis serangan sebelum membaca persamaan, motivasi naik. Hasil: 14 pose terpasang tanpa mengubah soal; titik dan angka tetap terbaca di 360 dan 1000 px. Cakaran berserk bergantian dengan semburan api tanpa menambah hitung cepat; label titik tetap terbaca di 360 px. Pengaruhnya pada siswa belum diamati (⏳). Cara mengukur: tanya serangan apa yang akan datang sebelum siswa membaca soal.
 
 ## Pelajaran yang sudah terkumpul
 
