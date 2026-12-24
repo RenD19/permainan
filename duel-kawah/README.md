@@ -39,4 +39,4 @@ Awal fase berserk. Ren tidak kehilangan nyawa dan pendekar hanya berpindah pijak
 - `angka-combat.js`: nyawa, damage, senjata, waktu, dan bantuan Nenek. USULAN, dipakai halaman coba.
 - `panduan.js`: pertanyaan panduan Nenek dan soal hitung cepat.
 - `uji-combat.js`: `node uji-combat.js` memeriksa angka itu dan memperkirakan seberapa sering siswa tumbang (peluang benarnya andaian).
-- `sprite/`: gema dan pijakan masih gambar pengganti dari Level 1–3. `ksatria`, `naga`, `naga-terjang`, dan `berserk` sudah memakai desain Ren yang baru.
+- `sprite/`: gema dan pijakan masih gambar pengganti dari Level 1–3. `ksatria`, `naga`, `naga-terjang`, dan `berserk` sudah memakai desain Ren yang baru. Pose serangan (`ksatria-tebas-*`, `naga-angkat-*`, `berserk-raung`) dipilih `POSE` di `index.html`.
