@@ -29,10 +29,9 @@ function dunia(e, l) { return [e.x + e.hadap * (l[0] - 40) * U(), e.y + (57 - l[
 
 
 /* ---------- Meteor ---------- */
-const ultBaru = () => { G.ult = { aura: 0, pita: [], say: null, kilau: null, para: null, dmg: [], KJ: 1, mulai: G.t }; };
-function kenaUlt(L) { G.ult.dmg = L; G.ult.dmgT = G.t; kenaMusuh(L.reduce((a, b) => a + b, 0), { dorong: 0, bonus: 0 }); G.angka.pop(); }
-/* Meteor ke kaki musuh. o = persamaan yang dilalui (null = lengkung bawaan); nilai = daftar damage yang dijumlahkan. */
-async function meteor(o, nilaiDmg) {
+const ultBaru = () => { G.ult = { aura: 0, pita: [], say: null, kilau: null, para: null, KJ: 1, mulai: G.t }; };
+/* Meteor ke kaki musuh. o = persamaan yang dilalui (null = lengkung bawaan); damage = satu angka total. */
+async function meteor(o, damage) {
   const h = G.hero, go = G.gob, u = U(), y0 = h.y, xs = h.x;
   const X0 = xs + 12 * u, X1 = go.x - 17 * u, TOP = 1.5, fR = o ? x => nilai(o, x) : null;   // fR: lintasan = persamaan pilihan siswa
   G.ult.aura = 0;
@@ -66,7 +65,7 @@ async function meteor(o, nilaiDmg) {
       const gS = [SX(gw[0]), SY(gw[1])], tS = [SX(go.x) - 2 * px, SY(go.y) - 15 * px];
       const am = Math.atan2(tS[1] - gS[1], tS[0] - gS[0]), r = 20;
       G.ult.say = { cx: (tS[0] - SX(go.x)) / px - Math.cos(am) * r, cy: (tS[1] - SY(go.y)) / px - Math.sin(am) * r, r, a0: am - 0.63, a1: am + 0.56, t: G.t };
-      kenaUlt(nilaiDmg);
+      kenaMusuh(damage, { dorong: 0, bonus: 0, besar: true });
       G.impact = { sampai: G.t + 70, mulai: G.t, jenis: 'sayat', titik: [go.x - 2 * u, go.y + 15 * u] }; G.goyang = G.t + HS;
     }
     await tunggu(16);
@@ -104,18 +103,9 @@ function ultBelakang() {   // di belakang pendekar: aura, sayatan, pita emas, li
   pita();
   if (U_.aura > 0) { const s = 'aura' + Math.min(3, U_.aura); sprite(G.hero, s, frameDari(STRIP[s], G.t), 1); }
 }
-function ultDepan() {   // di depan: kilau pucuk, jumlah damage
+function ultDepan() {   // di depan: kilau pucuk
   const U_ = G.ult; if (!U_) return;
   if (U_.kilau && G.t - U_.kilau.t < 240 && G.hero.paksa && G.hero.paksa.kunci === 'u_meteor' && G.hero.paksa.f === 1) bintang(...pxd(...dunia(G.hero, U_.kilau.l)), Math.min(5, Math.floor((G.t - U_.kilau.t) / 40)));
-  if (U_.dmg.length) {   // angka kombo: penjumlahan bersusun (papan pintar / layar lebar) atau TOTAL (ponsel)
-    const lebar = W / DPR >= 700, tot = U_.dmg.reduce((a, b) => a + b, 0);
-    const teks = lebar ? U_.dmg.join(' + ') + (U_.dmg.length > 1 ? ' = ' + tot : '') : 'TOTAL ' + tot;
-    g.save(); g.font = `700 ${Math.round(sk * (lebar ? 0.4 : 0.46))}px "Atkinson Hyperlegible", system-ui, sans-serif`; g.textAlign = 'center';
-    const lt = g.measureText(teks).width * 0.63, x = lebar ? W / 2 : Math.max(lt, Math.min(W - lt, SX(G.gob.x))), y = lebar ? sk * 0.8 : SY(G.gob.y + 2.3);
-    const s = Math.min(1, (G.t - U_.dmgT) / 120), sc = 1 + 0.25 * (1 - s);
-    g.translate(x, y); g.scale(sc, sc);
-    g.lineWidth = 5 * DPR; g.strokeStyle = '#000'; g.strokeText(teks, 0, 0); g.fillStyle = '#ffd34a'; g.fillText(teks, 0, 0); g.restore();
-  }
 }
 function sayatan(umur, gX, gY, polos = null) {
   const S_ = G.ult.say, gr = polos ? 1 : Math.min(1, umur / 50), f = polos ? 0 : Math.max(0, Math.min(1, (umur - 560) / 240));

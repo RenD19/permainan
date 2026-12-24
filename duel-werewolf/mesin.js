@@ -51,7 +51,8 @@ const goyang = (ms = 220, kuat = 3) => { G.goyang = G.t + ms; G.kuat = kuat; };
 const fx = (s, f, d, x, y, o = {}) => G.fx.push({ s, f, d, x, y, t0: G.t, ...o });
 const debu = (x, o) => fx('debu', [8, 9, 10, 11], 90, x, 0, o);
 const kilau = (x, y, z = 1) => fx('efx', [4, 5, 4], 90, x, y, { skala: z });
-const angkaTerbang = (x, y, teks, warna) => G.angka.push({ x, y, teks, warna, t0: G.t });
+/* Satu angka per sasaran (id), tanpa simbol. jenis: 'musuh' | 'pemain' | 'pulih' (bersama/bar-nyawa). */
+const angkaTerbang = (x, y, n, jenis, id = jenis, besar = false) => BarNyawa.angka(G.angka, { id, x, y, n, jenis, besar, t: G.t });
 function banner(teks, ms = 1500) { G.judul = { teks, sampai: G.t + ms, t0: G.t }; }
 
 /* ---------- Kanvas ---------- */
@@ -157,6 +158,12 @@ function gambarLorong() {   // galian bola yang menyelam
 /* Busur Parabola: selalu melayang di belakang pendekar, diam selama hitung cepat (bersama/gear). */
 const gear = GearParabola.buat({ crystal: ['ungu'] });
 function gambarGear() { gear.gambar(g, G.hero, { t: G.t, SX, SY, tenang: !!G.jam, batas: [0, WR] }); }
+/* Bar nyawa pendekar + kombo di atas kepalanya. Nyawa raja ada di tepi atas layar. */
+const barNyawa = BarNyawa.buat();
+function gambarBar() {
+  const h = G.hero; if (!G.bar || !h.s) return;
+  barNyawa.gambar(g, { t: G.t, K: KC, W: WR }, [{ id: 'pemain', X: SX(h.x), Y: SY(h.y + 1.5), lebar: U, nyawa: h.hp, maks: COMBAT.pendekar.nyawa, kombo: komboAktif() ? G.kombo : null, komboMaks: COMBAT.kombo.maks }]);
+}
 function gambar() {
   g.setTransform(m, 0, 0, m, 0, 0); g.imageSmoothingEnabled = false; g.save();
   if (G.goyang > G.t) g.translate(Math.round((Math.random() - 0.5) * 2 * G.kuat), Math.round((Math.random() - 0.5) * G.kuat));
@@ -172,8 +179,8 @@ function gambar() {
   for (const p of G.kecil) tempel(p.padam ? 'padam' : 'kecil', 0, p.x, p.y);
   for (const b of G.bola) gambarBola(b);
   for (const e of G.fx) if (!e.belakang) gambarFx(e);
-  batuAsal.gambarDepan(g, oBatu()); gambarTitik(); batuAsal.panah(g, { ...oBatu(), alpha: G.gridA }, WR);
-  for (const a of G.angka) { const s = (G.t - a.t0) / 1000; g.save(); g.globalAlpha = 1 - Math.max(0, s - 0.6) / 0.4; g.font = huruf(22); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = 4; g.strokeStyle = '#000'; g.lineJoin = 'round'; const X = Math.min(WR - 24, Math.max(24, SX(a.x))), Y = Math.max(30, SY(a.y + s * 0.6)); g.strokeText(a.teks, X, Y); g.fillStyle = a.warna; g.fillText(a.teks, X, Y); g.restore(); }
+  gambarBar(); batuAsal.gambarDepan(g, oBatu()); gambarTitik(); batuAsal.panah(g, { ...oBatu(), alpha: G.gridA }, WR);
+  BarNyawa.gambarAngka(g, G.angka, { t: G.t, K: KC, W: WR, SX, SY });
   if (G.retak != null) { const z = Math.max(1, KC * 0.7); g.save(); g.translate(WR - 40 * z - 6, 40 * z + 6); g.scale(z, z); g.fillStyle = 'rgba(14,22,26,.92)'; g.strokeStyle = '#96283a'; g.lineWidth = 2; g.fillRect(-38, -38, 76, 78); g.strokeRect(-38, -38, 76, 78); g.drawImage(ST.effz.img, (4 + G.retak) * 96, 0, 96, 85, -48, -56, 96, 85); g.font = '700 15px "Atkinson Hyperlegible", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffe14a'; g.fillText(`${G.retak}/${COMBAT.retakanKristal}`, 0, 29); g.restore(); }
   if (G.judul) { const u = Math.min(1, (G.t - G.judul.t0) / 160, (G.judul.sampai - G.t) / 200); g.save(); g.globalAlpha = Math.max(0, u); label(G.judul.teks, WR / 2, 18 * Math.max(1, KC), '#96283a', 19); g.restore(); }
   gambarKilat(); g.restore();
@@ -198,7 +205,7 @@ function langkah(dt) {
   if (k && k.ikut) { const [x, y] = k.ikut(); k.x = dekati(k.x, x, dt, k.tau || 130); k.y = dekati(k.y, y, dt, k.tau || 130); }
   G.kecil.forEach((p, i) => { if (!p.ikut) return; const [x, y] = letakKecil(i); p.x = dekati(p.x, x, dt, 84); p.y = dekati(p.y, y, dt, 84); });
   for (const b of G.bola) if (b.fn(b.x) < 0) G.lorong.push([b.x, b.fn(b.x)]);
-  G.fx = G.fx.filter(e => G.t - e.t0 < e.d * (e.f ? e.f.length : 1)); G.angka = G.angka.filter(a => G.t - a.t0 < 1000); if (G.judul && G.t > G.judul.sampai) G.judul = null;
+  G.fx = G.fx.filter(e => G.t - e.t0 < e.d * (e.f ? e.f.length : 1)); if (G.judul && G.t > G.judul.sampai) G.judul = null;
   siap.forEach(w => w.r());
 }
 /* Dua permata kecil melayang di atas mahkota raja. */

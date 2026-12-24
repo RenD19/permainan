@@ -32,7 +32,7 @@ Soal mengikuti pendekar: `soal.js` hanya menyimpan pola, lalu dipasang di bilang
 - `angka-combat.js`: **semua angka combat**, satu baris per serangan, dengan pengali Mudah/Normal/Sulit.
 - `soal.js`: pola titik dan persamaan tiap serangan, dan cara memasangnya di posisi pendekar. Opsi pertama selalu yang benar.
 - `mesin.js`: sprite, kamera, latar, panel, soal hitung cepat.
-- `kombo.js`: meteran kombo, soal charge, dan animasi ULTIMATE.
+- `kombo.js`: aturan kombo (digambar di atas kepala pendekar, lihat `bersama/bar-nyawa`), soal charge, dan animasi ULTIMATE.
 - `pertarungan.js`: alur pertarungan. Semua fase memakai satu dunia (x −12..14) dan kamera yang bergeser halus.
 - `sprite/`: strip mendatar. Pendekar memakai `../duel-pertama/sprite/`.
 

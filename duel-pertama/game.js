@@ -113,10 +113,10 @@ const kunciMusuh = anim => KUNCI[G.musuh] ? KUNCI[G.musuh](anim) : anim;
 /* ---------- UI panel ---------- */
 const $ = id => document.getElementById(id);
 const isi = $('isi');
-function perbaruiHp() { $('hpP').style.width = Math.max(0, G.hpP) / COMBAT.pendekar.nyawa * 100 + '%'; $('hpG').style.width = Math.max(0, G.hpG) / G.hpMaks * 100 + '%'; }
+/* Nyawa: pendekar dan musuh biasa di atas sprite (gambarBar), Goblin Shaman di tepi atas layar. */
+function perbaruiHp() { const C = COMBAT.shaman; BarNyawa.boss(G.hud && G.hud.musuh && G.musuh === 'shaman' ? { nama: 'Goblin Shaman', nyawa: G.hpG, maks: C.nyawa, batas: [C.faseSihir, C.faseMurka] } : null); }
 function hud(o = {}) {   // bagian HUD yang tampil: nyawa musuh dan kombo disembunyikan selama latihan
-  $('namaG').textContent = { archer: 'Archer', shaman: 'Shaman', boneka: 'Boneka' }[G.musuh] || 'Goblin';
-  $('hud').classList.toggle('tanpaMusuh', !!o.tanpaMusuh); $('hud').classList.toggle('tanpaKombo', !!o.tanpaKombo); $('hud').hidden = !!o.sembunyi;
+  G.hud = o.sembunyi ? null : { musuh: !o.tanpaMusuh, kombo: !o.tanpaKombo }; perbaruiHp();
 }
 /* Ucapan Nenek Parabela: paling banyak satu kalimat dan satu contoh. Potret: 0 tenang, 1 menjelaskan, 2 petunjuk, 3 bangga, 4 khawatir, 5 ayo. */
 const NENEK = { tenang: 0, menjelaskan: 1, petunjuk: 2, bangga: 3, khawatir: 4, ayo: 5 };
@@ -459,6 +459,13 @@ function tempel(sKey, f, x, y, arah = 1, skala = 1, alfa = 1) {
   g.save(); g.globalAlpha = alfa; g.translate(Math.round(SX(x)), Math.round(SY(y))); if (arah < 0) g.scale(-1, 1);
   g.drawImage(s.img, f * s.w, 0, s.w, s.h, -s.ax * p, -s.ay * p, s.w * p, s.h * p); g.restore();
 }
+const barNyawa = BarNyawa.buat(), TINGGI_BAR = { archer: 1.45, goblin: 1.45 };   // satuan di atas kaki musuh
+function gambarBar() {
+  const o = G.hud, h = G.hero, go = G.gob; if (!o) return;
+  const L = [{ id: 'pemain', X: SX(h.x), Y: SY(h.y + 1.5), lebar: sk, nyawa: G.hpP, maks: COMBAT.pendekar.nyawa, kombo: o.kombo ? G.kombo : null, komboMaks: COMBAT.kombo.maks, alpha: h.alpha }];
+  if (o.musuh && TINGGI_BAR[G.musuh] && go.tampil !== false && !(G.hpG <= 0 && G.t - go.t0 > 900)) L.push({ id: G.musuh, X: SX(go.x), Y: SY(go.y + TINGGI_BAR[G.musuh]), lebar: sk, nyawa: G.hpG, maks: G.hpMaks, warna: BarNyawa.WARNA.musuh, alpha: go.alpha });
+  barNyawa.gambar(g, { t: G.t, K: DPR, W }, L);
+}
 function gambar() {
   if (!W) ukur();
   if (!latar) latar = buatLatar();
@@ -502,6 +509,7 @@ function gambar() {
   if (typeof halamanDepan === 'function') halamanDepan();
   if (typeof magicDepan === 'function') magicDepan();
   if (typeof gambarCrystal === 'function') gambarCrystal();
+  gambarBar(); if (soalTampil && G.mode === 'rencana') titik(Sx);   // koordinat soal tidak boleh tertutup bar
   // percikan
   for (const e of G.efek) {
     const s = (G.t - e.t) / 260; if (s > 1) continue;
@@ -509,11 +517,7 @@ function gambar() {
     for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.3, r0 = sk * (0.1 + s * 0.3), r1 = sk * (0.25 + s * 0.55); g.beginPath(); g.moveTo(SX(e.x) + Math.cos(a) * r0, SY(e.y) + Math.sin(a) * r0); g.lineTo(SX(e.x) + Math.cos(a) * r1, SY(e.y) + Math.sin(a) * r1); g.stroke(); }
     g.restore();
   }
-  for (const a of G.angka) {
-    const s = (G.t - a.t) / 900; if (s > 1) continue;
-    g.save(); g.globalAlpha = 1 - Math.max(0, s - 0.6) / 0.4; g.font = `700 ${Math.round(sk * 0.42)}px "Atkinson Hyperlegible", system-ui, sans-serif`; g.textAlign = 'center';
-    const y = SY(a.y + s * 0.6), lb = g.measureText(a.teks).width / 2 + 4 * DPR, ax = Math.max(lb, Math.min(W - lb, SX(a.x))); g.lineWidth = 4 * DPR; g.strokeStyle = '#000'; g.strokeText(a.teks, ax, y); g.fillStyle = a.warna; g.fillText(a.teks, ax, y); g.restore();
-  }
+  BarNyawa.gambarAngka(g, G.angka, { t: G.t, K: DPR, W, SX, SY });
   if (G.impact && G.t < G.impact.sampai && typeof ultImpact === 'function') ultImpact(w => {   // impact frame: siluet dua warna
     const s1 = (e, k, f, hd) => { const s = STRIP[k], p = px * (s.k || 1); g.save(); g.translate(Math.round(SX(e.x)), Math.round(SY(e.y))); if (hd < 0) g.scale(-1, 1); g.drawImage(kedip(s, f, w), -s.ax * p, -s.ay * p, s.w * p, s.h * p); g.restore(); };
     s1(go, kg, fg, go.hadap || 1); s1(he, kunci, fh, he.hadap);
@@ -530,7 +534,7 @@ function langkah(dt) {
   for (const p of G.panah) p.x += p.v * dt / 1000;
   G.panah = G.panah.filter(p => p.x > XMIN - 2 && p.x < XMAKS + 2 && !p.hilang);
   G.fx = G.fx.filter(e => G.t - e.t0 < e.d * (e.f ? e.f.length : 1));
-  G.efek = G.efek.filter(e => G.t - e.t < 300); G.angka = G.angka.filter(a => G.t - a.t < 1000);
+  G.efek = G.efek.filter(e => G.t - e.t < 300);
   const siap = G.tunggu.filter(w => G.t >= w.akhir); G.tunggu = G.tunggu.filter(w => G.t < w.akhir); siap.forEach(w => w.r());
 }
 function putar(now) {

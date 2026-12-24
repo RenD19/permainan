@@ -40,7 +40,7 @@ const goyang = (ms = 220, kuat = 3) => { G.goyang = G.t + ms; G.kuat = kuat; };
 const fx = (s, f, d, x, y, o = {}) => G.fx.push({ s, f, d, x, y, t0: G.t, ...o });
 const debu = (x, o) => fx('debu', [8, 9, 10, 11], 90, x, 0, o);
 const kilau = (x, y, z = 1) => fx('efx', [4, 5, 4], 90, x, y, { skala: z });
-const angkaTerbang = (x, y, teks, warna) => G.angka.push({ x, y, teks, warna, t0: G.t });
+const angkaTerbang = (x, y, n, jenis, id = jenis, besar = false) => BarNyawa.angka(G.angka, { id, x, y, n, jenis, besar, t: G.t });
 function banner(teks, ms = 1500) { G.judul = { teks, sampai: G.t + ms, t0: G.t }; }
 
 /* ---------- Kanvas ---------- */
@@ -129,6 +129,14 @@ function gambarMusuh() {
   for (const b of G.bekas) tempel(b.s, b.f, b.x, b.y, { arah: b.arah, warna: b.warna, alpha: 0.45 * (1 - (G.t - b.t0) / 190) });
   const x = r.x + (r.getar ? Math.sin(G.t / 14) * 0.03 : 0), y = r.y + (r.melayang ? Math.sin(G.t / 230) * 0.05 : 0); tempel(r.s, f, x, y, o); if (r.putih > G.t) tempel(r.s, f, x, y, { ...o, warna: '#fff4e8' });
 }
+/* Bar nyawa di atas pendekar dan musuh biasa. Nyawa boss (boss: true di angka-combat.js) ada di tepi atas layar. */
+const barNyawa = BarNyawa.buat(), TINGGI_BAR = { hawk: 1.6, griffin: 2.4 };   // satuan di atas titik acuan musuh
+function gambarBar() {
+  const h = G.hero, r = G.musuh, I = COMBAT.musuh[G.lawan]; if (!G.bar || !h.s) return;
+  const L = [{ id: 'pemain', X: SX(h.x), Y: SY(h.y + 1.5), lebar: U, nyawa: h.hp, maks: COMBAT.pendekar.nyawa }];
+  if (!I.boss && !r.hilang) L.push({ id: 'musuh', X: SX(r.x), Y: SY(r.y + TINGGI_BAR[G.lawan]), lebar: U * 1.2, nyawa: r.hp, maks: I.nyawa, warna: BarNyawa.WARNA.musuh });
+  barNyawa.gambar(g, { t: G.t, K: KC, W: WR }, L);
+}
 function gambar() {
   g.setTransform(m, 0, 0, m, 0, 0); g.imageSmoothingEnabled = false; g.save();
   if (G.goyang > G.t) g.translate(Math.round((Math.random() - 0.5) * 2 * G.kuat), Math.round((Math.random() - 0.5) * G.kuat));
@@ -144,8 +152,8 @@ function gambar() {
   if (G.batu) tempel('batu', Math.floor(G.t / 90) % 4, G.batu.x, G.batu.y);
   for (const p of G.pecah) { const a = GUNUNG[p.n]; g.save(); g.translate(Math.round(SX(p.x)), Math.round(SY(p.y))); g.rotate(p.putar); g.drawImage(a, -a.naturalWidth / 2, -a.naturalHeight / 2); g.restore(); }
   for (const e of G.fx) if (!e.belakang) gambarFx(e);
-  batuAsal.gambarDepan(g, oBatu()); gambarTitik(); batuAsal.panah(g, { ...oBatu(), alpha: G.gridA }, WR);
-  for (const a of G.angka) { const s = (G.t - a.t0) / 1000; g.save(); g.globalAlpha = 1 - Math.max(0, s - 0.6) / 0.4; g.font = huruf(22); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = 4; g.strokeStyle = '#000'; g.lineJoin = 'round'; const X = Math.min(WR - 24, Math.max(24, SX(a.x))), Y = Math.max(30, SY(a.y + s * 0.6)); g.strokeText(a.teks, X, Y); g.fillStyle = a.warna; g.fillText(a.teks, X, Y); g.restore(); }
+  gambarBar(); batuAsal.gambarDepan(g, oBatu()); gambarTitik(); batuAsal.panah(g, { ...oBatu(), alpha: G.gridA }, WR);
+  BarNyawa.gambarAngka(g, G.angka, { t: G.t, K: KC, W: WR, SX, SY });
   if (G.judul) { const u = Math.min(1, (G.t - G.judul.t0) / 160, (G.judul.sampai - G.t) / 200); g.save(); g.globalAlpha = Math.max(0, u); label(G.judul.teks, WR / 2, 18 * Math.max(1, KC), '#b8742c', 19); g.restore(); }
   g.restore();
   if (G.gelap > 0.01) { g.fillStyle = `rgba(12,8,20,${G.gelap})`; g.fillRect(0, 0, WR, HR); }
@@ -164,7 +172,7 @@ function langkah(dt) {
   for (const [o, warna] of [[G.musuh, '#c8823c'], [G.hero, '#dfe8ff']]) if (o.jejak && G.t - (o.jejakT || 0) > 45) { o.jejakT = G.t; G.bekas.push({ s: o.s, f: frame(o), x: o.x, y: o.y, arah: o.arah, t0: G.t, warna }); }
   G.bekas = G.bekas.filter(b => G.t - b.t0 < 190);
   for (const p of G.pecah) { p.x += p.vx * dt / 1000; p.vy -= 10 * dt / 1000; p.y += p.vy * dt / 1000; p.putar += dt / 120; } G.pecah = G.pecah.filter(p => p.y > 0);
-  G.fx = G.fx.filter(e => G.t - e.t0 < e.d * (e.f ? e.f.length : 1)); G.angka = G.angka.filter(a => G.t - a.t0 < 1000); if (G.judul && G.t > G.judul.sampai) G.judul = null;
+  G.fx = G.fx.filter(e => G.t - e.t0 < e.d * (e.f ? e.f.length : 1)); if (G.judul && G.t > G.judul.sampai) G.judul = null;
   siap.forEach(w => w.r());
 }
 

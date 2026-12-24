@@ -36,6 +36,8 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Origin Stone dan Busur Parabola** (2026-12-24, `bersama/`): ada di semua pertarungan baru. Batu tetap di (0, 0); setelah 2 kali salah langkah dihitung dari 0 (Werewolf King dan Level 3; Level 1 memakai bantuan Nenek). Gear selalu di belakang pendekar dan diam saat hitung cepat.
 
+- **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss penuh di tepi atas layar. Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
+
 ## Dimensi yang dinilai
 
 Setiap briefing menyentuh dimensi yang relevan saja. Dimensi yang tidak tersentuh boleh ditulis "tidak berubah".
@@ -111,6 +113,21 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-24 · Bar nyawa di atas sprite, bar boss penuh, satu angka damage
+
+Catatan j setelah playthrough penuh: angka damage cukup satu tanpa simbol operasi, hijau untuk pemulihan, tanpa damage kombo terpisah, HP di atas sprite bersama kombo, HP boss dari ujung kiri ke ujung kanan.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral, soal tidak berubah. | Soal tidak disentuh. Di Level 1 tulisan kombo sempat menutupi koordinat celah, lalu koordinat digambar di atas bar. | ✅ |
+| Beban kognitif | Turun: "−50 +4" tidak lagi muncul di tengah soal bilangan negatif. | Tanda + dan − kini hanya ada di soal dan aturan kombo. Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Sama. | Soal dan waktu tidak berubah. | ✅ |
+| Motivasi | Naik: tiap pukulan ke boss terlihat di bar yang panjang. | Belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Lemah lebih melihat pemulihan; kuat kehilangan rincian bonus kombo. | Belum diamati. | ⏳ |
+| Perangkat | Rawan di ponsel 360 px. | Playwright: semua pertarungan selesai tanpa galat dan tanpa panel terpotong di 360×670, 800×360, 820×1080, 1366×768. Di 1366 bar terlalu tipis, lalu dibuat ikut membesar. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Cara mengukur berikutnya:** tanyakan "nyawamu berapa, kombomu berapa?" tanpa menunjuk layar, dan lihat apakah siswa memakai ULTIMATE saat kombo pertama kali penuh.
 
 ### 2026-12-24 · Mini game Dive Puzzle (bermain sebagai musuh, a > 0)
 
@@ -920,3 +937,4 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 - Boss bertingkat: uji kalah di setiap fase, karena titik simpan per fase adalah jalan keluar siswa lemah. *(Goblin Shaman Duel Pertama)*
 - Hadiah beruntun (kombo) dihitung dari peluang siswa lemah mencapainya, dan HP musuh disetel ulang tiap kali ada sumber kerusakan baru. *(ultimate Duel Pertama)*
 - Untuk fitur yang mengganti cara menjawab (slider, pilihan): uji bahwa jawaban benar bisa dicapai lewat kontrol baru di semua bentuk soal (pecahan, cermin kiri, kelas jauh), bukan hanya bahwa UI-nya tampil. *(PR #32)*
+- **Tampilan pertarungan mengalah pada koordinat soal.** Bar, angka damage, dan kombo digambar di bawah label titik; periksa soal yang titiknya rendah dan dekat kepala pendekar.

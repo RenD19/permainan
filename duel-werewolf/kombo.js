@@ -9,15 +9,9 @@ for (const [k, s] of Object.entries({
   meteor: { ...lepas('', 96, 60, 40, 57), z: 2 },   // digambar setengah resolusi, jadi diperbesar 2×
 })) { if (k !== 'charge') s.src = DP + (k === 'meteor' ? 'ult-meteor' : k.replace('aura', 'aura-')); s.kunci = k; s.img = gambarBaru(s.src); ST[k] = s; }
 
-/* ---------- Meteran ---------- */
+/* ---------- Meteran: digambar di atas kepala pendekar (gambarBar di mesin.js) ---------- */
 const KB = COMBAT.kombo, komboAktif = () => G.fase !== 'frenzy', komboPenuh = () => komboAktif() && G.kombo >= KB.maks;
-function perbaruiKombo(beda = 0) {
-  const el = $('kombo'), t = $('komboT'); el.hidden = t.hidden = !komboAktif();   // Crimson Frenzy dan pemurnian: tanpa kombo
-  if (el.children.length !== KB.maks) el.innerHTML = '<i></i>'.repeat(KB.maks);
-  [...el.children].forEach((c, i) => { c.className = i < G.kombo ? 'on' : ''; }); el.classList.toggle('penuh', G.kombo >= KB.maks);
-  t.innerHTML = `Kombo <b>${G.kombo}</b><small class="${beda < 0 ? 'turun' : 'naik'}">${beda ? (beda > 0 ? '+' : '−') + Math.abs(beda) : ''}</small>`;
-}
-function aturKombo(n) { const lama = G.kombo; G.kombo = Math.min(KB.maks, Math.max(0, n)); perbaruiKombo(G.kombo - lama); if (G.kombo === KB.maks && lama < KB.maks) banner('Kombo penuh!', 1300); }
+function aturKombo(n) { const lama = G.kombo; G.kombo = Math.min(KB.maks, Math.max(0, n)); if (G.kombo === KB.maks && lama < KB.maks) banner('ULTIMATE siap: Crescent Claw', 2000); }
 function tambahKombo(beda) { if (komboAktif()) aturKombo(G.kombo + beda); }
 
 /* ---------- Soal charge, dari dua akar persamaan pilihan siswa ---------- */
@@ -56,7 +50,7 @@ async function charge(o) {   // hasil: [benar, benar, benar]
   const padam = lapis(() => { if (aura) tempel('aura' + aura, Math.floor(G.t / (100 - aura * 10)) % 4, H.x, H.y); }, true); let hapusSumbu = () => {};
   for (const [i, q] of soal.entries()) {
     const pips = `<div class="pips">${soal.map((_, j) => `<span class="${hasil[j] == null ? '' : hasil[j] ? 'ok' : 'no'}"></span>`).join('')}</div>`;
-    const { benar } = await qte({ judul: `Charge ${i + 1}/3: ${q.nama}`, atas: pips, soal: q, waktu: U_.waktu, ket: `Dari ${rumus(...o)}. Benar = ${AKSI_CHARGE[i]}, +${U_.charge[i]} damage.`, tanpaKombo: true });
+    const { benar } = await qte({ judul: `Charge ${i + 1}/3: ${q.nama}`, atas: pips, soal: q, waktu: U_.waktu, ket: `Dari ${rumus(...o)}. Benar = ${AKSI_CHARGE[i]}.`, tanpaKombo: true });
     hasil.push(benar); DATA.charge += benar ? 1 : 0; if (benar) { aura++; goyang(90, 2); kilau(H.x, 0.9, 1.4); } if (i === 2) hapusSumbu = garisSumbu(q.ans);
     await tunggu(benar ? 850 : 2000);
   }
@@ -64,9 +58,9 @@ async function charge(o) {   // hasil: [benar, benar, benar]
 }
 /* Tebasan charge 1 dan 2. Dua benar: menembus raja lalu menembus balik. Satu benar: menebas dari depan lalu mundur. Selalu berakhir di pijakan x0. */
 async function terjangUltimate(hasil, x0, s) {
-  const D = COMBAT.ultimate.charge, L = [0, 1].filter(i => hasil[i]); if (!L.length) return 0; let total = 0;
+  const D = COMBAT.ultimate.charge, L = [0, 1].filter(i => hasil[i]); if (!L.length) return;
   const jejak = [], hapus = lapis(() => { while (jejak.length && G.t - jejak[0].t > 170) jejak.shift(); g.save(); g.lineCap = 'square'; for (let i = 1; i < jejak.length; i++) { const u = i / jejak.length; g.strokeStyle = EMAS[u > 0.75 ? 0 : u > 0.4 ? 1 : 2]; g.lineWidth = 2 + 4 * u; g.beginPath(); g.moveTo(SX(jejak[i - 1].x), SY(jejak[i - 1].y)); g.lineTo(SX(jejak[i].x), SY(jejak[i].y)); g.stroke(); } g.restore(); });
-  const tebas = (n, arah, ke) => { sayatan(R.x, 1.35, ke ? -0.35 : 0.35); fx('efx', [8, 9, 10, 11], 60, R.x - arah * 0.5, 1.3, { skala: 1.5 }); pose(R, 'kena', [0, 1], 110); kenaRaja(n, 1); total += n; kilat(ke ? '#c8141e' : '#ffffff', '#000000'); };   // batas 1: pukulan penutup selalu meteor
+  const tebas = (n, arah, ke) => { sayatan(R.x, 1.35, ke ? -0.35 : 0.35); fx('efx', [8, 9, 10, 11], 60, R.x - arah * 0.5, 1.3, { skala: 1.5 }); pose(R, 'kena', [0, 1], 110); kenaRaja(n, 1); kilat(ke ? '#c8141e' : '#ffffff', '#000000'); };   // batas 1: pukulan penutup selalu meteor
   const lesat = async (ke, arah, n, urutan) => {
     const a = H.x, d = Math.abs(ke - a); let kena = false; H.arah = arah; pose(H, 'dashTebas', 0); debu(a, { skala: 0.9 }); H.jejak = true;
     await gerak(170 + d * 42, u => { H.x = lerp(a, ke, u); jejak.push({ x: H.x + arah * 0.95, y: 0.8, t: G.t }); if (!kena && (H.x - R.x) * arah > -0.7) { kena = true; pose(H, 'dashTebas', [1, 2], 110); tebas(n, arah, urutan); } }, keluar);
@@ -75,7 +69,7 @@ async function terjangUltimate(hasil, x0, s) {
   if (L.length === 2) {
     const kam = G.kamT; G.kamT = kam + s * 1.6; await lesat(R.x + s * 2.4, s, D[0], 0); await tunggu(230); G.kamT = kam; await lesat(x0, -s, D[1], 1); await tunggu(160); H.arah = s; siagaHero(); await tunggu(160);
   } else { await dashHero(R.x - s * 2.1, s, 'dashTebas'); pose(H, 'dashTebas', [1, 2], 110); tebas(D[L[0]], s, 0); await tunggu(280); await dashMundur(x0); }
-  hapus(); return total;
+  hapus();
 }
 /* Meteor: seperti terbangHero, tetapi memakai pose meteor dengan pita emas di bilah. Frame: 0 naik, 1 puncak, 2–4 ayun, 5–6 sayat. */
 const METEOR = { pucuk: [[64, 29], [45, 4], [30, 11], [64, 22], [64, 22], [62.8, 55.6], [62.8, 55.6], [15.2, 50.6], [15.2, 50.6]], genggam: [[46, 40], [42, 26], [38, 30], [43, 22], [43, 22], [48.4, 45.8], [48.4, 45.8], [31, 42], [31, 42]], ganti: [0, 0.5, 0.8, 0.86, 0.9, 0.94, 0.97] };
