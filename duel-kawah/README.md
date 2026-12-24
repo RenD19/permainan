@@ -1,6 +1,6 @@
 # Level 4: Gema Ren (rancangan)
 
-Baru mesin skala, pembuat soal, dan halaman coba dengan menu (`index.html`). Belum memakai mesin boss Level 1–3 dan belum ditautkan dari lobby.
+Baru mesin skala, pembuat soal, dan halaman coba dengan menu (`index.html`). Belum ditautkan dari lobby.
 
 ## Rumus
 
@@ -34,7 +34,11 @@ Awal fase berserk. Ren tidak kehilangan nyawa dan pendekar hanya berpindah pijak
 
 Death throes Ren, fase keempat level 4-4, dibuka setelah fase berserk. Ren diselamatkan, bukan dibunuh. Tiga serangan (`selam`, `akar`, `puncak`) masing-masing mengembalikan satu crystal; soal terakhir (`tolong`) meminta siswa mencari tempat Ren jatuh lalu melompat ke sana, tanpa damage dan tanpa waktu, dengan petunjuk dari Ren. Tumbang = mengulang tanpa pembuka, crystal yang sudah direbut tetap ada. Pose tiap kalimat dialog ditulis di sebelah kalimatnya (`menolong` di `index.html`).
 
-Cut-in Origin Eclipse memakai modul `bersama/cut-in`. Halaman coba memuatnya dari `bersama/cut-in/`, bukan `../bersama/cut-in/`.
+Cut-in Origin Eclipse memakai modul `bersama/cut-in`. Halaman coba memuat semua `../` dari foldernya sendiri.
+
+## Gerak tiga gema
+
+`gema.js` memindahkan pose dan urutan serangan boss Level 1–3 ke arena ini; soal, nyawa, dan damage tetap di `index.html` dan `angka-combat.js`. Lawan menunggu di tepi layar sampai soal dijawab, lalu bola, gelombang, batu, atau tubuhnya bergerak tepat di sepanjang persamaan soal (`SERANG`, satu fungsi per jenis soal). Jawaban salah memutar serangan yang sama sampai mengenai pendekar. Strip boss yang sudah diwarnai ada di `sprite/gema/`; strip pendekar dan efek dibaca dari `../duel-pertama/`, `../duel-werewolf/`, dan `../duel-gunung/`. Bila strip boss asli berubah, warnai ulang.
 
 ## Berkas
 
@@ -45,4 +49,5 @@ Cut-in Origin Eclipse memakai modul `bersama/cut-in`. Halaman coba memuatnya dar
 - `angka-combat.js`: nyawa, damage, senjata, waktu, dan bantuan Nenek. USULAN, dipakai halaman coba.
 - `panduan.js`: pertanyaan panduan Nenek dan soal hitung cepat.
 - `uji-combat.js`: `node uji-combat.js` memeriksa angka itu dan memperkirakan seberapa sering siswa tumbang (peluang benarnya andaian).
-- `sprite/`: gema dan pijakan masih gambar pengganti dari Level 1–3. `ksatria`, `naga`, `naga-terjang`, dan `berserk` sudah memakai desain Ren yang baru. Pose serangan (`ksatria-tebas-*`, `naga-angkat-*`, `berserk-raung`) dipilih `POSE` di `index.html`.
+- `gema.js`: gerak Gema Shaman, Werewolf, dan Wyvern.
+- `sprite/`: pijakan memakai gambar Level 3, dan `shaman`, `raja`, `wyvern` hanya untuk kartu menu. `ksatria`, `naga`, `naga-terjang`, dan `berserk` sudah memakai desain Ren yang baru. Pose serangan (`ksatria-tebas-*`, `naga-angkat-*`, `berserk-raung`) dipilih `POSE` di `index.html`.
