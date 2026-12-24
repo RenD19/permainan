@@ -9,6 +9,7 @@ const SoalKawah = (() => {
   const antara = (r, a, b) => a + Math.floor(r() * (b - a + 1)), ambil = (r, L) => L[Math.floor(r() * L.length)], aduk = (r, L) => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
   /* Tinggi yang tidak dilihat siswa boleh setengah kotak supaya soalnya beragam; titik yang dilihat siswa selalu di garis kotak.
      Tiap gambar: q serangan, t balasan (lengkung kotak), titik wajib balasan, petunjuk yang boleh dilihat siswa, dan letak tokoh. */
+  const RETAKAN = [[2, 1], [2, 2], [3, 1]];   // dicerminkan ke sayap kiri
   const GANJIL = [-3, -1, 1, 3];   // pendekar selalu di x ganjil: dari x genap sebagian besar soal punya b = 0 atau c = 0
   const GAMBAR = {
     /* Pendekar melompati serangan yang datang dari kaki lawan dan mendarat di depan lawan itu. */
@@ -36,21 +37,21 @@ const SoalKawah = (() => {
     /* Terjangan ditembak saat naga naik melewati sumbu x. Crystal melayang di sumbu x. */
     tembak(r, n, x) { const s = ambil(r, [1, -1]), k = antara(r, 1, 2), l = (x ?? ambil(r, GANJIL)) - s * (2 * k + 1), e = antara(r, 1, 2), m = antara(r, 1, n - 1), c = l + s * 2 * k, h = antara(r, 1, 5 - n);
       return { q: K.dariPuncak(l - s * e, -m, l, 0), t: K.dariPuncak(l + s * k, h, l, 0), wajib: [[c, 0], [l, 0], [l + s * k, h]], crystal: [c, 0], melayang: true, tinggi: h, arah: s, pijak: [c + s, -n], lawan: [l, 0], jangka: [l - s * 2 * e, c + s], rs: [l - 2 * s * e, l], rt: [c, l] }; },
-    /* Di bawah ini Ren adalah titik asal: ia bergerak bebas, jadi koordinat pendekar berubah walau pendekar diam. */
-    /* Ren (titik asal) bergeser k kotak. Lompatannya sama dan selalu lewat di atas Ren; b dan c berubah. q = persamaan sebelum Ren bergeser. */
-    geser(r, n) { const d = 4, q = 3, P = ambil(r, [-2, -1, 1, 2]), k = ambil(r, [-3, -2, -1, 1, 2, 3]), p = P + k, s = ambil(r, [1, -1]), x0 = P - s * d, x1 = P + s * d;
-      return { q: K.dariPuncak(p, q, p - s * d, -n), t: K.dariPuncak(P, q, x0, -n), wajib: [[x0, -n], [P, q], [x1, -n]], pijak: [x0, -n], darat: [x1, -n], lama: [1, 2], pindah: k, jangka: [x0, x1], rt: [x0, x1] }; },
-    /* Retakan di sayap: pijakan dan puncak lompatan diketahui. */
-    retak(r, n) { const s = ambil(r, [1, -1]), d = ambil(r, [1, 2, 2, 4]), p = s * antara(r, 1, 2), y0 = -n, q = antara(r, 1, 4), x0 = p + s * d;
-      return { t: K.dariPuncak(p, q, x0, y0), wajib: [[x0, y0], [p, q], [p - s * d, y0]], pijak: [x0, y0], darat: [p - s * d, y0], sasaran: [p, q], jangka: [x0, p - s * d], rt: [x0, p - s * d] }; },
+    /* Di bawah ini Ren adalah titik asal dan selalu di tengah layar. Ia bergerak bebas, jadi koordinat pendekar berubah walau pendekar diam. */
+    /* Ren (titik asal) bergeser k kotak. x = letak pendekar sebelum Ren bergeser. Lompatannya sama; b dan c berubah. q = persamaan sebelum Ren bergeser. */
+    geser(r, n, x) { const q = 3, d = ambil(r, [2, 4]), s = ambil(r, [1, -1]), k = ambil(r, [-3, -2, -1, 1, 2, 3]), x0 = (x ?? ambil(r, [-3, -2, 2, 3])) - k, P = x0 + s * d, p = P + k, x1 = P + s * d;
+      return { q: K.dariPuncak(p, q, p - s * d, -n), t: K.dariPuncak(P, q, x0, -n), wajib: [[x0, -n], [P, q], [x1, -n]], pijak: [x0, -n], darat: [x1, -n], lama: [1, 2], pindah: k, tengah: true, jangka: [x0, x1], rt: [x0, x1] }; },
+    /* Retakan di sayap: pijakan dan puncak lompatan diketahui. Letaknya harus berada di sayap sprite/berserk.png (RETAKAN, diukur dari batu di dada). */
+    retak(r, n) { const s = ambil(r, [1, -1]), d = ambil(r, [1, 2, 2]), [px, q] = ambil(r, RETAKAN), p = px * ambil(r, [1, -1]), y0 = -n, x0 = p + s * d;
+      return { t: K.dariPuncak(p, q, x0, y0), wajib: [[x0, y0], [p, q], [p - s * d, y0]], pijak: [x0, y0], darat: [p - s * d, y0], sasaran: [p, q], tengah: true, jangka: [x0, p - s * d], rt: [x0, p - s * d] }; },
     /* Serangan terakhir mengenai titik asal, jadi c = 0 di semua pilihan. */
-    akhir(r) { const s = ambil(r, [1, -1]), d = ambil(r, [2, 2, 4]), q = antara(r, 2, 4);
-      return { t: K.dariPuncak(s * d, q, 0, 0), wajib: [[2 * s * d, 0], [s * d, q], [0, 0]], pijak: [2 * s * d, 0], tinggi: q, nol: true, jangka: [2 * s * d, -s], rt: [2 * s * d, 0] }; },
+    akhir(r) { const s = ambil(r, [1, -1]), d = 2, q = antara(r, 2, 5);
+      return { t: K.dariPuncak(s * d, q, 0, 0), wajib: [[2 * s * d, 0], [s * d, q], [0, 0]], pijak: [2 * s * d, 0], tinggi: q, nol: true, tengah: true, jangka: [2 * s * d, -s], rt: [2 * s * d, 0] }; },
   };
   /* Gambar yang sama dari sisi seberang: dipakai bila pendekar sudah mendarat di ujung yang lain. */
   const seberang = g => { if (g.crystal) return g; const m = ([x, y]) => [2 * g.p - x, y]; return { ...g, wajib: g.wajib.map(m), pijak: g.darat, darat: g.pijak, lawan: m(g.lawan), jangka: g.jangka.map(x => 2 * g.p - x), rs: g.rs.map(x => 2 * g.p - x), rt: [...g.rt].reverse() }; };
   /* Jendela selebar layar yang memuat semua letak dan sumbu y (c dibaca di x = 0). */
-  function jendela(g) { const a = Math.min(0, ...g.jangka) - 0.9, b = Math.max(0, ...g.jangka) + 0.9; return b - a > LEBAR ? null : (a + b - LEBAR) / 2; }
+  function jendela(g) { if (g.tengah) return g.pijak[0] && Math.abs(g.pijak[0]) <= 4 && g.jangka.every(x => Math.abs(x) <= 5) ? -LEBAR / 2 : null; const a = Math.min(0, ...g.jangka) - 0.9, b = Math.max(0, ...g.jangka) + 0.9; return b - a > LEBAR ? null : (a + b - LEBAR) / 2; }
   const cocok = (k, wajib) => wajib.every(([x, y]) => K.nilai(k, x) === y);
   /* Empat pilihan = dua koefisien × dua nilai, supaya tiap nilai muncul sama sering. Nilai kedua berasal dari kesalahan yang umum. */
   function pilihan([a, b, c], sx, wajib, r, lama = []) {
@@ -79,9 +80,9 @@ const SoalKawah = (() => {
     return null;
   }
   function rangkaian(cp, r = Math.random) {
-    let kini = null, x = null, n = 0, babak = -1; const antre = [...cp.pembuka], bebas = cp.id === 'berserk';
+    let kini = null, x = null, n = 0, babak = -1; const antre = [...cp.pembuka];
     function berikut(sisa = 1, tepat = false, penutup = false) {
-      if (kini && !bebas) { const g = kini.gambar; x = tepat && !g.crystal ? g.darat[0] : g.pijak[0]; }
+      if (kini) { const g = kini.gambar; x = (tepat && !g.crystal && g.darat || g.pijak)[0]; }
       let aturan; if (penutup && cp.penutup) aturan = cp.penutup; else if (antre.length) aturan = antre.shift();
       else { let b = cp.babak.findIndex(q => sisa > q.sampai + 1e-9); if (b < 0) b = cp.babak.length - 1; if (b !== babak) { babak = b; n = 0; } const L = cp.babak[b].siklus; aturan = L[n++ % L.length]; }
       let s = buat(aturan, r, kini, x); if (!s && aturan.sama) s = buat({ ...aturan, sama: false }, r, null, x); if (!s) throw new Error(`tidak ada soal ${cp.id} ${aturan.jenis} dari x = ${x}`);

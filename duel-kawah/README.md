@@ -24,7 +24,7 @@ Pendekar hanya berpindah karena serangannya sendiri, dan soal berikutnya dimulai
 
 ## Sumbu yang pindah
 
-Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = tinggi sumbu x di atas pijakan (kotak). Fase 2: hanya c berubah. Fase 3: Ren adalah titik asal, jadi b dan c berubah saat ia bergeser.
+Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = tinggi sumbu x di atas pijakan (kotak). Fase 2: hanya c berubah. Fase 3: Ren adalah titik asal, jadi b dan c berubah saat ia bergeser. Ia selalu di tengah layar; pijakan, pendekar, dan latar yang bergeser. Batu di dadanya digambar tepat di (0, 0) (`BATU` di `index.html`), dan sasaran di sayapnya ada di `RETAKAN` (`soal.js`). Ubah keduanya bila gambarnya diganti.
 
 ## Berkas
 
@@ -35,4 +35,4 @@ Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = 
 - `angka-combat.js`: nyawa, damage, senjata, waktu, dan bantuan Nenek. USULAN, dipakai halaman coba.
 - `panduan.js`: pertanyaan panduan Nenek dan soal hitung cepat.
 - `uji-combat.js`: `node uji-combat.js` memeriksa angka itu dan memperkirakan seberapa sering siswa tumbang (peluang benarnya andaian).
-- `sprite/`: gema dan pijakan masih gambar pengganti dari Level 1–3. `ksatria`, `naga`, dan `naga-terjang` sudah memakai desain Ren yang baru; `berserk` masih gambar lama.
+- `sprite/`: gema dan pijakan masih gambar pengganti dari Level 1–3. `ksatria`, `naga`, `naga-terjang`, dan `berserk` sudah memakai desain Ren yang baru.
