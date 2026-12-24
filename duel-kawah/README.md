@@ -35,4 +35,4 @@ Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = 
 - `angka-combat.js`: nyawa, damage, senjata, waktu, dan bantuan Nenek. USULAN, dipakai halaman coba.
 - `panduan.js`: pertanyaan panduan Nenek dan soal hitung cepat.
 - `uji-combat.js`: `node uji-combat.js` memeriksa angka itu dan memperkirakan seberapa sering siswa tumbang (peluang benarnya andaian).
-- `sprite/`: gambar pengganti, diwarnai ulang dari Level 1–3.
+- `sprite/`: gema dan pijakan masih gambar pengganti dari Level 1–3. `ksatria`, `naga`, dan `naga-terjang` sudah memakai desain Ren yang baru; `berserk` masih gambar lama.
