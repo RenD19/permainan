@@ -5,7 +5,7 @@
      1. Musuh menahan sapuan. Siswa memilih persamaan.
      2. Pendekar melompat PERSIS mengikuti pilihannya. Benar: lewat celah,
         mendarat di kaki musuh, tebasan jatuh, lalu tiga hitung cepat.
-        Salah: akibatnya terlihat (gelombang, dahan, tidak terangkat,
+        Salah: akibatnya terlihat (gelombang, jebakan, tidak terangkat,
         mendarat pendek/jauh), terhempas ke tempat semula, soal SAMA diulang.
      3. Musuh membalas. Satu hitung cepat untuk menghindar. Tempat pendekar
         berhenti = titik awal soal berikutnya.
@@ -143,7 +143,7 @@ async function musuhMasuk() {
 
 /* ---------- Memilih persamaan sampai benar ---------- */
 function tanyaRencana(...a) {
-  G.pilih = -1; G.celahT = G.celahT || G.t; tampilRencana(...a);
+  G.pilih = -1; tampilRencana(...a);
   return new Promise(r => { G.jawabRencana = r; });
 }
 function lompat() {
@@ -154,7 +154,7 @@ function lompat() {
 }
 /* aksi(o, benar) memperlihatkan akibat pilihan; soal yang sama diulang sampai benar. */
 async function selesaikan(s, aksi) {
-  G.soal = s; G.salah = []; G.labelAkar = false; G.jejakLama = null; G.celahT = G.t; G.kotak = { a: '', p: '', q: '' }; G.aktif = 'a';
+  G.soal = s; G.salah = []; G.labelAkar = false; G.jejakLama = null; G.kotak = { a: '', p: '', q: '' }; G.aktif = 'a';
   let pesan = [];
   for (;;) {
     const { o, i } = await tanyaRencana(...pesan), benar = akibat(o, s).jenis === 'benar';
@@ -214,12 +214,12 @@ async function aksiLompat(o, benar) {
   let sebab = null;
   await terbang(o, Math.min(A.r, XMAKS - 0.4), vx, { benar, henti: (x, y) => {
     if (benar) return false;
-    if (A.jenis === 'dahan' && y > ty + 0.35) return (sebab = 'dahan');
+    if (A.jenis === 'jebakan' && (kenaJebakan(s, x, y) || x >= tx)) return (sebab = 'jebakan');   // selisih tipis tetap tersangkut di celah
     if (A.jenis === 'gelombang' && w.t0 != null && w.x - x < 0.4) return (sebab = 'gelombang');
     return false;
   } });
   if (benar) { await tunggu(620); h.paksa = null; main(h, 'diam'); G.jejak = null; return; }
-  if (sebab === 'dahan') { G.dahanT = G.t; G.goyang = G.t + 120; const ya = h.y; w.pecah = G.t; pose('terhempas', 0); await gerak(260, u => { h.y = lerp(ya, 0.2, u * u); }); }
+  if (sebab === 'jebakan') { G.jebakanT = G.t; efekJebakan(h.x + 0.1, h.y + TUBUH.tinggi); G.goyang = G.t + 120; const ya = h.y; w.pecah = G.t; pose('terhempas', 0); await gerak(260, u => { h.y = lerp(ya, 0.2, u * u); }); }
   else if (sebab !== 'gelombang') { await tunggu(260); h.hadap = h.x > go.x ? -1 : 1; go.hadap = h.x > go.x ? -1 : 1; main(go, G.musuh === 'shaman' ? 'g_telegraf' : 'g_bacok'); await tunggu(G.musuh === 'shaman' ? 750 : 320); }
   w.pecah = w.pecah || G.t;
   await jatuhSalah(COMBAT[petaMusuh()].gelombang);
@@ -302,7 +302,7 @@ async function lawanPetarung({ geser = false } = {}) {
   await tunggu(1500); G.mode = 'cerita'; G.soal = null;
 }
 function siapkanLawan() {   // awal tiap pertarungan
-  Object.assign(G, { kombo: 0, salah: [], pilih: -1, soal: null, jejak: null, jejakLama: null, gelombang: [], panah: [], efek: [], angka: [], ult: null, impact: null, bola: null, tebakan: null, tebakanLama: null, aura: null, riak: null, tele: null, rapal: null, kilat: null, dahanT: null, penutup: false, komboAktif: true, labelAkar: false, angkaBesar: false, bantu: { ekstra: 0, salah: 0, benar: 0 } });
+  Object.assign(G, { kombo: 0, salah: [], pilih: -1, soal: null, jejak: null, jejakLama: null, gelombang: [], panah: [], efek: [], angka: [], ult: null, impact: null, bola: null, tebakan: null, tebakanLama: null, aura: null, riak: null, tele: null, rapal: null, kilat: null, jebakanT: null, penutup: false, komboAktif: true, labelAkar: false, angkaBesar: false, bantu: { ekstra: 0, salah: 0, benar: 0 } });
   latar = null; G.animJalan = 'jalan'; G.animDiam = 'diam'; siagaHero(); G.gob.paksa = null; G.gob.alpha = 1; G.gob.dorong = 0;
   if (typeof pasangGear === 'function') pasangGear(true);
   hud(); perbaruiHp(); perbaruiKombo();

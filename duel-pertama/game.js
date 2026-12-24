@@ -97,7 +97,7 @@ const G = {
   gob: { x: 7, y: 0, anim: 'g_siaga', t0: 0, putih: 0, dorong: 0, tampil: true },
   gelombang: [], panah: [], fx: [], jejak: null, jejakLama: null, efek: [], angka: [], goyang: 0, tunggu: [],
   kombo: 0, komboAktif: true, ult: null, impact: null, crystal: null, tenang: false,
-  latarX: 0, batuX: 0, gridA: 0, gridR: 99, batu: 0, rune: null, celahT: 0, dahanT: null,
+  latarX: 0, batuX: 0, gridA: 0, gridR: 99, batu: 0, rune: null, jebakanT: null,
 };
 const S = () => G.soal;
 const main = (e, anim) => { e.anim = anim; e.t0 = G.t; };
@@ -162,7 +162,7 @@ function tampilRencana(teks, kelas, potret) {
   const musuh = { latihan: 'boneka', kombo: 'boneka', archer: 'archer', petarung: 'goblin' }[G.tahap] || 'shaman';
   const ket = G.tahap === 'latihan' ? `Lompat dari kakimu ke kaki boneka. Nilai a = ${angka(s.a)}.` : s.polos ? 'Pilih persamaan yang melewati titiknya. Meteormu mengikuti lengkung itu.'
     : s.jenis === 'akar' ? `Panah datang! Lompat dari kakimu dan mendaratlah di kaki archer. Nilai a = ${angka(s.a)}.`
-    : s.jenis === 'a' ? `Lewati celah di antara gelombang dan dahan, lalu mendarat di kaki ${musuh}.`
+    : s.jenis === 'a' ? `Lewati celah di antara gelombang dan jebakan, lalu mendarat di kaki ${musuh}.`
     : 'Bola arwah meluncur di lintasan ungu. Pilih persamaan lintasannya, lalu tangkis.';
   const titikDitulis = s.jenis === 'a' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · ${s.polos ? 'titik' : 'celah'} <b>${titikTeks(s.titik)}</b> · ${musuh} <b>${titikTeks([s.q, 0])}</b>`
     : s.jenis === 'baca' ? `puncak <b>${titikTeks(s.titik)}</b> · kedua akar baca di lantai` : G.giliran === 0 && G.tahap === 'archer' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · archer <b>${titikTeks([s.q, 0])}</b>` : 'kedua akar baca di lantai';
@@ -291,7 +291,7 @@ function buatLapis() {
   db.fillStyle = '#4a7cc0'; db.fillRect(0, 0, W, H);
   if (L.langit.naturalWidth) {   // langit menutup sampai garis tanah
     const s = Math.max(W / L.langit.naturalWidth, (y0 + 4) / L.langit.naturalHeight);
-    db.drawImage(L.langit, 0, 0, L.langit.naturalWidth, L.langit.naturalHeight, 0, 0, Math.ceil(L.langit.naturalWidth * s), Math.ceil(L.langit.naturalHeight * s));
+    db.drawImage(L.langit, 2, 2, L.langit.naturalWidth - 4, L.langit.naturalHeight - 2, 0, 0, Math.ceil(L.langit.naturalWidth * s), Math.ceil(L.langit.naturalHeight * s));
   }
   db.fillStyle = '#4a3a33'; db.fillRect(0, y0, W, H - y0);
   db.fillStyle = gelap; db.fillRect(0, 0, W, H);
@@ -306,6 +306,7 @@ function buatLapis() {
   const lp = [
     ubin(L['pohon-jauh'], y0 - L['pohon-dekat'].naturalHeight * bs * 0.72 - L['pohon-jauh'].naturalHeight * bs * 0.55, 0.3),
     ubin(L['pohon-dekat'], y0 - (L['pohon-dekat'].naturalHeight - 4) * bs, 0.6),
+    lapisHutan(gelap),
     ubin(L.tanah, y0 - PERMUKAAN * bs, 1),
   ].filter(Boolean);
   return { W, H, d, lp };
@@ -426,28 +427,13 @@ function kedip(s, f, warna = '#fff') {
 /* Gelombang Charge Sweep: tiga tinggi, puncaknya tepat di bawah celah. 4 frame: muncul, meluncur ×2, pecah. */
 const GEL = { 2: { src: 'gelombang-sedang', w: 104, h: 53, px: 40, py: 51 }, 3: { src: 'gelombang-tinggi', w: 108, h: 71, px: 48, py: 71 }, 4: { src: 'gelombang-sangat-tinggi', w: 118, h: 97, px: 57, py: 97 } };
 for (const k in GEL) { GEL[k].img = new Image(); GEL[k].img.src = 'sprite/' + GEL[k].src + '.png'; }
-const DAHAN = { img: new Image(), batang: new Image(), bawah: new Image(), w: 159, h: 84 };
-DAHAN.img.src = 'sprite/dahan.png'; DAHAN.batang.src = 'sprite/batang-tengah.png'; DAHAN.bawah.src = 'sprite/batang-bawah.png';
-const JARAK_CELAH = 0.3, TINGGI_BADAN = 1.45;   // puncak gelombang di bawah telapak, sisi bawah daun di atas kepala
+const JARAK_CELAH = 0.3, TINGGI_BADAN = 1.45;   // puncak gelombang di bawah telapak, sisi bawah jebakan di atas telapak
 function gelombang(w) {   // w.x = letak puncaknya
   const t = GEL[Math.max(2, Math.min(4, Math.round(w.tinggi)))]; if (!t.img.naturalWidth) return;
   const u = G.t - w.t0, f = w.pecah != null ? 3 : u < 160 ? 0 : 1 + Math.floor(u / 90) % 2, k = (w.tinggi - JARAK_CELAH) * sk / t.py;
   if (w.pecah != null) g.globalAlpha = Math.max(0, 1 - (G.t - w.pecah) / 320); else if (w.bayangan) g.globalAlpha = 0.34;
   g.drawImage(G.musuh === 'shaman' && typeof ungu === 'function' ? ungu(t) : t.img, f * t.w, 0, t.w, t.h, SX(w.x) - t.px * k, SY(0) - (t.h - 1) * k, t.w * k, t.h * k);
   g.globalAlpha = 1;
-}
-/* Pohon di belakang musuh dengan satu dahan sebagai batas atas lompatan. Daunnya tepat di atas celah. */
-function pohon(s, alfa = 1) {
-  const D = DAHAN; if (!D.img.naturalWidth) return;
-  const [tx, ty] = s.titik, k = px, a = Math.min(1, (G.t - G.celahT) / 350), kena = G.dahanT == null ? 9 : Math.floor((G.t - G.dahanT) / 110), f = kena < 3 ? 1 + kena : 0;
-  const xb = Math.round(SX(tx) + 128 * k), y = Math.round(SY(ty + TINGGI_BADAN) - 45 * k);   // xb = sisi kanan batang (gambar dicerminkan)
-  g.save(); g.globalAlpha = a * alfa; g.translate(xb, 0); g.scale(-1, 1);
-  const lb = 25 * k, tb = Math.round(D.batang.naturalHeight * lb / D.batang.naturalWidth) || 1, yDasar = Math.round(SY(0) + 2 * k), hb = 52 * k;
-  for (let yy = y + Math.round(16 * k) - tb; yy > -tb; yy -= tb) g.drawImage(D.batang, 0, yy, lb, tb + 1);
-  g.save(); g.beginPath(); g.rect(-60 * k, y + 57 * k, 200 * k, Math.max(0, yDasar - hb - y - 57 * k) + 1); g.clip(); for (let yy = y + 57 * k; yy < yDasar - hb; yy += tb) g.drawImage(D.batang, 0, yy, lb, tb + 1); g.restore();
-  g.drawImage(D.bawah, (25 - 64) / 2 * k, yDasar - hb, 64 * k, hb);
-  g.drawImage(D.img, f * D.w, 0, D.w, D.h, 0, y, D.w * k, D.h * k);
-  g.restore();
 }
 /* Efek sekali jalan dari strip: { s, f: [frame], d, x, y, arah, skala } atau { gambar(u), d } */
 function gambarFx(e) {
@@ -467,8 +453,7 @@ function gambar() {
   if (G.goyang > G.t) g.translate((Math.random() - 0.5) * sk * 0.08, (Math.random() - 0.5) * sk * 0.08);
   if (G.geser) tempelLatar(g); else g.drawImage(latar, 0, 0);   // berjalan antar pertarungan: tempel lapisan langsung
   const Sx = S(), soalTampil = Sx && (G.mode === 'rencana' || G.mode === 'aksi');
-  if (soalTampil && Sx.jenis === 'a' && !Sx.polos) { G.pohonAkhir = { s: Sx, t: G.t }; pohon(Sx); }
-  else if (G.pohonAkhir) { const u = (G.t - G.pohonAkhir.t) / 400; if (u >= 1) G.pohonAkhir = null; else pohon(G.pohonAkhir.s, 1 - u); }   // memudar setelah soal selesai
+  jebakan(soalTampil && Sx.jenis === 'a' && !Sx.polos ? Sx : null);
   if (typeof halamanBelakang === 'function') halamanBelakang();
   gambarBatu();
   if (typeof gambarGear === 'function') gambarGear();

@@ -112,6 +112,20 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-24 · Level 1: pohon tetap, jebakan gantung, dan kotak sentuh yang sesuai gambar
+
+Catatan j setelah satu playthrough: pohon tiba-tiba muncul, dan pendekar terpental sebelum menyentuhnya. Penyebab: pohon hanya digambar selama soal dan letaknya mengikuti celah; benturan dihitung dari ketinggian saja. Sekarang pohon besar bagian dari latar, dan batas atas lompatan = kayu berduri dengan jaring yang digantung goblin.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (nilai a) | Menguat: akibat a terlalu besar terlihat di tempat sentuhan. | Semua pola × semua tempat berdiri (1.080 soal): jawaban benar tidak pernah menyentuh jebakan, dan semua pengecoh terlalu tinggi menyentuh jebakan atau tajuk. Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Turun sedikit: latar tidak berganti. | Pohon ada sejak pertarungan dibuka; hanya jebakan yang bergerak (turun 0,5 detik). Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Tidak berubah. | Jebakan terangkat selama hitung cepat. | ✅ |
+| Motivasi | Naik: benturan terasa adil. | Belum diamati pada siswa. | ⏳ |
+| Perangkat | Risiko jaring atau pohon menutupi grid dan label. | Tangkapan layar 360×670, 800×360, 1180×740, 1366×768: label titik dan angka lantai terbaca. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Batas:** di mode ketik, jawaban yang hanya sedikit terlalu tinggi (selisih sekitar 0,15 satuan) dihentikan tepat di celah walau kepala belum benar-benar menyentuh duri.
+
 ### 2026-12-24 · Mini game Dive Puzzle (bermain sebagai musuh, a > 0)
 
 Permintaan j: belajar a > 0 sangat terbatas, jadi buat puzzle yang dimainkan sebagai musuh yang menyambar dari atas. Hitungan awal: jawaban dengan a > 0 ada 0 dari 31 pola di Level 1, 1 dari 20 di Level 2, dan 0 dari 6 serangan di Parabola Puzzle.

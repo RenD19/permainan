@@ -22,6 +22,7 @@ Kemajuan di localStorage: `permainan.duel.<bagian>` = `1`, dan `permainan.selesa
 | `angka-combat.js` | **Semua angka**: nyawa, damage, waktu, kombo, bantuan Nenek |
 | `soal.js` | Pola persamaan tiap tahap, pengecoh, akibat jawaban, petunjuk |
 | `game.js` | Mesin: sprite, panel, gambar, latar |
+| `hutan.js` | Pohon besar (tetap, bagian latar) dan jebakan gantung = batas atas lompatan, termasuk kotak sentuhnya |
 | `pertarungan.js` | Lompatan, tebasan, balasan, terhempas, Goblin Petarung |
 | `bos.js` | Goblin Shaman (melee, sihir, murka) |
 | `latihan.js` | Halaman Nenek, empat latihan boneka, Goblin Archer |
@@ -31,14 +32,14 @@ Kemajuan di localStorage: `permainan.duel.<bagian>` = `1`, dan `permainan.selesa
 ## Aturan
 
 - **Perpindahan beralasan.** Selama bertarung pendekar hanya berpindah karena menyerang, menghindar, atau terhempas. Tempat ia berhenti = titik awal soal berikutnya. Berjalan hanya di luar pertarungan. Origin Stone (0, 0) dan angka lantai tidak berganti selama satu pertarungan. Level 1 tidak memakai pijakan.
-- **Salah = ulangi soal yang sama.** Akibat pilihan terlihat (tersapu gelombang, menabrak dahan, tidak terangkat, mendarat pendek/jauh), lalu pilihan itu dicoret.
+- **Salah = ulangi soal yang sama.** Akibat pilihan terlihat (tersapu gelombang, menabrak jebakan, tidak terangkat, mendarat pendek/jauh), lalu pilihan itu dicoret.
 - **Kombo:** persamaan benar +2, salah −2; hitungan benar +1, salah −1; maks 8. Sebelum crystal didapat, kombo menambah damage. ULTIMATE belum ada saat melawan goblin dan shaman.
 - **Akhir shaman:** nyawanya berhenti di 10, crystal lepas dari tongkat dan memaksa ULTIMATE sebagai pukulan penutup. Nenek menstabilkannya, lalu tutorial kombo.
 - **Bantuan Nenek** turun tiap tahap, naik setelah 2 kali salah, dan tidak pernah memuat jawaban. Ia diam selama hitung cepat dan di fase murka hanya berbicara lewat tombol "Tanya Nenek" atau setelah jawaban salah.
 
 ## Mengubah soal
 
-Satu pola di `TAHAP` = jarak akar `D`, nilai `a`, dan titik `t: [jarak dari p, y]`. Permainan memilih sendiri `p`, pengecoh, dan urutan. Tiap pola soal lompatan perlu tepat satu pengecoh yang terlalu tinggi (menabrak dahan). Persamaan yang sudah muncul dihindari selama masih ada yang baru.
+Satu pola di `TAHAP` = jarak akar `D`, nilai `a`, dan titik `t: [jarak dari p, y]`. Permainan memilih sendiri `p`, pengecoh, dan urutan. Tiap pola soal lompatan perlu tepat satu pengecoh yang terlalu tinggi (menabrak jebakan). Persamaan yang sudah muncul dihindari selama masih ada yang baru.
 
 ## Sprite
 
