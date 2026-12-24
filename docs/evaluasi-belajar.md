@@ -27,6 +27,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Hukuman:** ritual pemulihan bos (pedang) **bertingkat**: tiap jawaban benar mengurangi pemulihan (Kepala Goblin 0/1/2 benar = +12/+8/+4, 3 benar patah). **Checkpoint bos** tiap level di 50% (Raja Kobold dan Griffin: awal amukan/mengudara; Kepala Goblin: 50% nyawa); tumbang sebelum checkpoint tetap reset penuh, musuh biasa reset penuh.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
 - **Penilaian tembakan kelas jauh** (2026-12-10): kena hanya bila lintasan melewati tangan dan sasaran (toleransi 0,05) **dan** a < 0, tidak menembus tanah, puncak ≤ 8. Gagal lepas karena pembulatan a = 1 soal hindar; koefisien ditampilkan sebagai pecahan.
+- **Level 1 baru** (2026-12-24, `duel-pertama/`): latihan Nenek Parabela (4 boneka jerami, bisa dilewati) → Goblin Archer (akar, a diketahui) → Goblin Petarung (mencari a) → Goblin Shaman (a dari lereng, lalu membaca grafik) → crystal dan tutorial kombo. Pilihan ganda bentuk akar tanpa batas waktu, salah = soal yang sama diulang. Kombo +2/−2 persamaan, +1/−1 hitungan. Semua angka di `duel-pertama/angka-combat.js`.
 - **Preview Werewolf King** (2026-12-23, kartu WIP, `duel-werewolf/`): calon pengganti Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Kombo 0–8 (persamaan ±2, hitung cepat ±1); kombo 8 membuka ULTIMATE di Crescent Claw dengan 3 soal dari persamaan yang dipilih (jarak akar, jumlah akar, sumbu simetri). Level 2 yang sekarang belum berubah.
 - **Werewolf King bersama** (2026-12-24, `multiplayer-werewolf/`): Co-op 2 sampai 4 pemain dan Time Attack 1 sampai 4 pemain di satu perangkat, untuk review. Di Time Attack siswa menyusun persamaan dari faktor, dan jam berhenti selama ia berpikir (60 detik per persamaan di Normal).
 
@@ -105,6 +106,25 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-24 · Level 1: gerak beralasan, latihan Nenek, Goblin Archer, crystal + tutorial kombo
+
+Rancangan disetujui j. Pendekar hanya berpindah karena menyerang, menghindar, atau terhempas; soal bervariasi tiap permainan; Nenek melatih dulu dengan boneka jerami dan bantuannya dilepas perlahan; crystal didapat di akhir shaman.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (akar) | Menguat: akar selalu terbaca di lantai, a dilatih setelah akar. | Urutan soal: akar (latihan, archer), a dari titik (petarung, shaman melee), akar dan a dari grafik (sihir, murka). 2.000 soal per uji diperiksa: tepat satu jawaban benar, akar selalu bulat dan sama dengan tempat berdiri. Pemahaman siswa belum diamati. | ⚠️ |
+| Beban kognitif | Turun: angka lantai tidak berganti di tengah pertarungan. | Origin Stone tetap di x = 0 selama satu pertarungan dan tidak ada langkah berjalan di antara giliran. | ⚠️ |
+| Hitung cepat | Tetap 4 per giliran (3 tebasan + 1 hindar). | Paling banyak 4. Giliran pertama petarung dan fase bola hanya 3, karena pendekar didorong tanpa soal. Main sempurna: petarung 3 persamaan + 9 hitungan, shaman 6 + 16. | ⚠️ |
+| Siswa lemah | Lebih ringan: salah hitung −1 kombo, bantuan muncul setelah 2 kali salah. | Pemain otomatis yang separuh jawabannya salah selesai dengan 0–2 kali tumbang di petarung dan 1–3 di shaman. Tiap fase shaman punya titik simpan, dan soal pasti selesai setelah 3 pilihan dicoret. Angka tumbangnya masih tinggi. | ⚠️ |
+| Siswa kuat | Latihan dan tutorial bisa dilewati, soal berganti. | Tombol Lewati tampil dari awal; persamaan yang sudah muncul dihindari. | ✅ |
+| Motivasi | Naik, tetapi risiko awal terasa panjang. | Jam permainan tanpa waktu berpikir: latihan 81–121 detik, seluruh cerita sekitar 3,5 menit. Lama sebenarnya di kelas belum diketahui. | ⏳ |
+| Perangkat | Risiko panel ponsel terlalu penuh. | Terbukti: di 360×670 dan 800×360 panel sempat terpotong. Pilihan dibuat 2 × 2 dan keterangan disembunyikan. Setelah itu lolos di 360×670, 360×800, 800×360, 1180×740. Belum di vivo Y21 dan Smartboard asli. | ✅ |
+
+**Angka sementara (belum diputuskan):** bonus damage kombo +2 dan +4, balasan 8 dan 10, panah 5, paling sedikit dua bola di fase murka.
+**Risiko yang perlu dipantau:** latihan terasa panjang; siswa menebak sampai tiga pilihan dicoret; jumlah tumbang siswa lemah di shaman.
+**Cara mengukur berikutnya:** catat lama latihan, berapa siswa menekan Lewati, berapa kali "Tanya Nenek", dan jumlah tumbang per fase.
+**Pelajaran untuk kerangka:** bonus damage bisa menghabiskan satu fase dalam satu giliran, sehingga soal fase itu hampir tidak terlihat. Tetapkan jumlah soal minimal per fase, bukan hanya nyawanya.
 
 ### 2026-12-24 · Werewolf King bersama: Co-op dan Time Attack
 
