@@ -275,42 +275,9 @@ function ukur() {
 }
 const SX = x => ox + x * sk, SY = y => oy - y * sk;
 addEventListener('resize', ukur);
-/* Latar hutan perbatasan (ChatGPT, dibedah jadi 4 lapisan, skala 1/2 dari gambar asli: 1 piksel seni ≈ 2,25 px).
-   Permukaan tanah lapisan "tanah" ada di baris 17 → disejajarkan dengan y = 0. */
-const LATAR = {};
-for (const n of ['langit', 'pohon-jauh', 'pohon-dekat', 'tanah']) { LATAR[n] = new Image(); LATAR[n].src = 'sprite/latar-' + n + '.png'; LATAR[n].onload = () => { latar = null; }; }
-const PERMUKAAN = 17;
-/* Latar dipecah jadi lapisan yang sudah diskalakan (sekali per ukuran layar): dasar (langit + tanah gelap) dan
-   tiga lapisan ubin selebar W + 1 ubin. Saat kamera bergeser, lapisan cukup ditempel dengan geser paralaks
-   (pohon jauh 0,3, pohon dekat 0,6, tanah 1 = sama dengan grid). Peredupan 18 % dipanggang ke tiap lapisan (hasilnya sama). */
+/* Latar dipecah jadi lapisan yang sudah diskalakan (sekali per ukuran layar): lihat buatLapis() di hutan.js dan
+   buatLapisHalaman() di latihan.js. Saat kamera bergeser, lapisan cukup ditempel dengan geser paralaks. */
 let lapis = null, latarC = null;
-function buatLapis() {
-  const y0 = Math.round(SY(0)), bs = Math.max(1, px) / 2.25, L = LATAR, gelap = 'rgba(16, 32, 36, 0.18)';
-  const kanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const b = c.getContext('2d'); b.imageSmoothingEnabled = false; return [c, b]; };
-  const [d, db] = kanvas(W, H);
-  db.fillStyle = '#4a7cc0'; db.fillRect(0, 0, W, H);
-  if (L.langit.naturalWidth) {   // langit menutup sampai garis tanah
-    const s = Math.max(W / L.langit.naturalWidth, (y0 + 4) / L.langit.naturalHeight);
-    db.drawImage(L.langit, 2, 2, L.langit.naturalWidth - 4, L.langit.naturalHeight - 2, 0, 0, Math.ceil(L.langit.naturalWidth * s), Math.ceil(L.langit.naturalHeight * s));
-  }
-  db.fillStyle = '#4a3a33'; db.fillRect(0, y0, W, H - y0);
-  db.fillStyle = gelap; db.fillRect(0, 0, W, H);
-  const ubin = (im, atas, paralaks) => {   // ulang mendatar; 2 kolom tepi dibuang (sisa halo kotak-kotak)
-    if (!im.complete || !im.naturalWidth) return null;
-    const sw = im.naturalWidth - 4, dw = Math.round(sw * bs), dh = Math.round(im.naturalHeight * bs);
-    const [c, b] = kanvas(W + dw, dh);
-    for (let x = 0; x < W + dw; x += dw) b.drawImage(im, 2, 0, sw, im.naturalHeight, x, 0, dw, dh);
-    b.globalCompositeOperation = 'source-atop'; b.fillStyle = gelap; b.fillRect(0, 0, c.width, dh);
-    return { c, dw, y: Math.round(atas), paralaks };
-  };
-  const lp = [
-    ubin(L['pohon-jauh'], y0 - L['pohon-dekat'].naturalHeight * bs * 0.72 - L['pohon-jauh'].naturalHeight * bs * 0.55, 0.3),
-    ubin(L['pohon-dekat'], y0 - (L['pohon-dekat'].naturalHeight - 4) * bs, 0.6),
-    lapisHutan(gelap),
-    ubin(L.tanah, y0 - PERMUKAAN * bs, 1),
-  ].filter(Boolean);
-  return { W, H, d, lp };
-}
 function tempelLatar(b) {
   const geserPx = G.latarX * sk;
   b.drawImage(lapis.d, 0, 0);
@@ -392,16 +359,20 @@ function tulisPotong(pot, cx, y, atas = true) {
   });
   g.font = besar;
 }
+/* Garis lintasan bertepi gelap supaya terbaca di atas batang pohon, langit senja, dan prop. */
+function garisTepi(warna) {
+  const l = g.lineWidth; g.lineCap = 'round'; g.strokeStyle = 'rgba(18,14,24,.75)'; g.lineWidth = l + 3 * DPR; g.stroke(); g.strokeStyle = warna; g.lineWidth = l; g.stroke();
+}
 function gambarJejak(j, warna) {
   if (j && j.bayang) {   // lengkung lembah pilihan siswa (tidak dilalui pendekar)
     g.save(); g.strokeStyle = warna; g.globalAlpha = 0.75; g.lineWidth = Math.max(2, sk * 0.05); g.setLineDash([sk * 0.12, sk * 0.1]);
     g.beginPath();
     for (let x = j.bayang[0], i = 0; x <= j.bayang[1] + 1e-9; x += 0.05, i++) (i ? g.lineTo : g.moveTo).call(g, SX(x), SY(Math.min(j.f(x), 7.5)));
-    g.stroke(); g.restore();
+    garisTepi(warna); g.restore();
   }
   if (!j || j.pts.length < 2) return;
   g.save(); g.strokeStyle = warna; g.lineWidth = Math.max(2, sk * 0.06); g.setLineDash([sk * 0.18, sk * 0.12]);
-  g.beginPath(); j.pts.forEach(([x, y], i) => (i ? g.lineTo : g.moveTo).call(g, SX(x), SY(y))); g.stroke(); g.restore();
+  g.beginPath(); j.pts.forEach(([x, y], i) => (i ? g.lineTo : g.moveTo).call(g, SX(x), SY(y))); garisTepi(warna); g.restore();
 }
 function sprite(e, sKey, frame, hadap) {
   const s = STRIP[sKey]; if (!s.img.complete || !s.img.naturalWidth) return;
@@ -431,7 +402,7 @@ const JARAK_CELAH = 0.3, TINGGI_BADAN = 1.45;   // puncak gelombang di bawah tel
 function gelombang(w) {   // w.x = letak puncaknya
   const t = GEL[Math.max(2, Math.min(4, Math.round(w.tinggi)))]; if (!t.img.naturalWidth) return;
   const u = G.t - w.t0, f = w.pecah != null ? 3 : u < 160 ? 0 : 1 + Math.floor(u / 90) % 2, k = (w.tinggi - JARAK_CELAH) * sk / t.py;
-  if (w.pecah != null) g.globalAlpha = Math.max(0, 1 - (G.t - w.pecah) / 320); else if (w.bayangan) g.globalAlpha = 0.34;
+  if (w.pecah != null) g.globalAlpha = Math.max(0, 1 - (G.t - w.pecah) / 320); else if (w.bayangan) g.globalAlpha = 0.46;
   g.drawImage(G.musuh === 'shaman' && typeof ungu === 'function' ? ungu(t) : t.img, f * t.w, 0, t.w, t.h, SX(w.x) - t.px * k, SY(0) - (t.h - 1) * k, t.w * k, t.h * k);
   g.globalAlpha = 1;
 }

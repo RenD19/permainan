@@ -126,6 +126,8 @@ Catatan j setelah satu playthrough: pohon tiba-tiba muncul, dan pendekar terpent
 
 **Tambahan permintaan j:** Goblin Trapper di pos jaga pohon besar memutar kerekan untuk mengangkat, menggeser, dan memasang jebakan tiap soal berganti. Prediksi: siswa melihat bahwa celahnya berubah, tanpa menambah waktu tunggu. Hasil uji otomatis: pemasangan pertama 0,4 detik dan perpindahan terpanjang yang terukur 1,1 detik, dimulai saat musuh berpindah dan selesai setelah soal tampil, jadi panel soal tidak tertunda ✅. Pertanyaan untuk kelas: apakah siswa mengira Goblin Trapper bisa diserang ⏳.
 
+**Latar baru (hutan jauh, kampung goblin, tanah):** prediksi: suasana lebih hidup tanpa mengurangi keterbacaan. Kontras latar terhadap warna garis di area grid (median): lintasan benar 5,3, angka 6,8, tetapi lintasan salah hanya 2,5, jadi semua lintasan diberi tepi gelap ⚠️. Prop diletakkan di antara angka bulat dan diredupkan. Belum dicek di vivo Y21 dan Smartboard asli ⏳.
+
 **Batas:** di mode ketik, jawaban yang hanya sedikit terlalu tinggi (selisih sekitar 0,15 satuan) dihentikan tepat di celah walau kepala belum benar-benar menyentuh duri.
 
 ### 2026-12-24 · Mini game Dive Puzzle (bermain sebagai musuh, a > 0)
