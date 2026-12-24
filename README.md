@@ -17,6 +17,8 @@ Permainan bersama satu perangkat: `multiplayer-werewolf/co-op.html` (kerja sama)
 
 Level 3 baru: `duel-gunung/index.html` (Mountain Hawk, Griffin, Mountain Wyvern; bentuk puncak). Level 3 lama tetap ada.
 
+Mini game mandiri: `puzzle-parabola/index.html` (Parabola Puzzle, kenai semua sasaran dalam 1–3 lompatan). Dibuka dari menu Mini Games.
+
 ## Evaluasi belajar
 
 Sebelum dan sesudah setiap perubahan game, ikuti `docs/evaluasi-belajar.md`: briefing prediksi efek terhadap siswa sebelum mulai, lalu catat apakah prediksinya terbukti.

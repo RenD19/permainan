@@ -1,4 +1,4 @@
-/* ===== Menu Mini Games: Replay + Jejak Parabola (mandiri), Co-op + Time Attack (bersama) =====
+/* ===== Menu Mini Games: Replay + Jejak Parabola + Parabola Puzzle (mandiri), Co-op + Time Attack (bersama) =====
    Isi menu ada di lobby/daftar-level.js. Bingkai, tombol, dan lambang: lobby/gambar/mg-*.png. */
 (function () {
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };

@@ -19,6 +19,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Alur:** Tutorial Jejak Parabola → L1 Hutan Perbatasan (Goblin Pemanah, Dukun, Pemburu, Kepala Goblin) → L2 Sarang Kobold (Prajurit, Pemanah, Raja Kobold) → L3 Puncak Griffin (Kelelawar, Gargoyle, Griffin). Final (Wyvern/Ren, bentuk umum) belum ada di game.
 - **Kelas pedang** (awal): fungsi kuadrat untuk **menghindar** (lompat parabola melewati titik-titik, atau gali terowongan untuk serangan area), lalu **QTE tebas** 4 soal hitung cepat untuk menyerang.
 - **Kelas jauh** (busur terbuka setelah Level 2, tongkat setelah Level 3; sejak 2026-12-16, sebelumnya keduanya setelah Griffin): **QTE hindar** 3 soal → **tulis fungsi** lintasan proyektil dari tangan (x₀, y₀ + 1) ke sasaran (akar di kaki musuh darat, atau titik indikator musuh terbang) → QTE tembak. Sejak 2026-12-12 tembakan dinilai dengan **kotak musuh** (hitbox) dan benda padat (tanah, tugu batu, tebing penghalang di 9 serangan): kena inti (±0,25 dari sasaran) = kritikal ×1,5, kena badan = pinggir; paling banyak 3 tembakan per soal, lalu contoh lintasan dan soal berikutnya; lintasan baru tampil setelah menembak (tanpa slider), tanpa batas tinggi (penanda puncak di tepi atas). Saat bos memakai skill area, kelas jauh menggali seperti pedang lalu serangan kejutan (PR #28). Saat terdesak cakar kobold (desakan), kelas jauh melompati musuh ke titik cerminan seperti pedang, lalu berbalik dan menembak punggungnya lewat 4 soal QTE. Saat amukan Raja Kobold, tembakan meleset dibalas cakar jarak dekat (2 soal mundur), dan serangan kejutan terakhir berupa tembakan ke leher.
+- **Parabola Puzzle** (2026-12-24, Mini Games → Mandiri): kenai semua sasaran diam dalam 1–3 lompatan katana; siswa mengisi titik mendarat dan a; tanpa waktu dan nyawa.
 - **QTE hitung cepat:** bilangan negatif, satu soal per operasi + − × :, angka naik per level (L1 × sampai 5, L2 sampai 9, L3 sampai 12). Sengaja bukan soal kuadrat.
 - **Kesulitan** (PR #32): Mudah = slider per bentuk soal (L1 hanya a) dengan bantuan memudar ke mengetik; Normal = lintasan tergambar saat mengetik; Sulit = lintasan hanya tampil setelah melompat/menembak + jejak percobaan terakhir, petunjuk 1. Kunci guru `?kesulitan=`.
 - **Bentuk soal Level 1** (2026-12-14): pilihan ganda. Siswa memilih fungsi lintasan dari 4 pilihan (Mudah 3, lintasan tergambar; Sulit diacak ulang setelah salah). Pengecoh dari kesalahan umum (tanda a selalu ada). Pilihan salah tetap dijalankan dan dicoret. `?soal=ketik` kembali mengetik. Level 2 dan 3 tetap mengetik.
@@ -109,6 +110,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-24 · Mini game Parabola Puzzle (katana, 1–3 serangan)
+
+Permintaan j: mini game puzzle berisi 1 sampai 3 serangan yang mengenai target saja; versi pertama katana dulu. Siswa mengisi titik mendarat dan a, tanpa musuh, nyawa, hitung cepat, atau waktu.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (sumbu simetri, akar, a) | Menguatkan: siswa harus memasangkan sasaran, bukan memilih dari empat pilihan. | Tiap puzzle terbukti punya tepat satu jawaban untuk a berapa pun dan tidak bisa selesai dengan serangan lebih sedikit (`uji-soal.js`). Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Ringan di 1 serangan, berat di 3 serangan. | Persamaan yang sudah dipakai dan pijakan tetap tertulis di layar. Efek ke siswa belum diamati. | ⏳ |
+| Hitung cepat | Tidak ada. | Sesuai rancangan. | ✅ |
+| Motivasi | Naik karena bebas mencoba; risiko kurang seru tanpa musuh. | Belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Lemah bisa buntu mencari a, jadi ada petunjuk bertahap. | Tiga petunjuk per serangan; susunan yang sudah keliru dikenali dan disarankan batal. Keduanya diuji otomatis. | ⚠️ |
+| Perangkat | Muat tanpa gulir di vivo Y21, terbaca di Smartboard. | Panel tidak menggulir di 8 ukuran (360×670 sampai 1920×1080). Awalnya meluap di 820×1080 dan sudah diperbaiki. Belum di perangkat asli. | ⚠️ |
+
+**Risiko yang perlu dipantau:** umpan balik meleset menyebut tinggi lompatan di sasaran, jadi a bisa dikoreksi dengan perbandingan tanpa substitusi. Itu penalaran yang sah, tetapi bintang ketiga hilang agar siswa terdorong menghitung dulu.
+**Cara mengukur berikutnya:** catat baris di layar akhir (meleset, dibatalkan, petunjuk, waktu), lalu minta siswa menjelaskan mengapa dua sasaran itu dipasangkan.
+**Pelajaran untuk kerangka:** untuk soal dengan isian bebas, periksa keunikan jawaban untuk a berapa pun, bukan dari daftar a yang disiapkan.
 
 ### 2026-12-24 · Penggabungan PR #62–#66 (Werewolf King, Co-op, Level 1, lobby, Level 3)
 
