@@ -7,6 +7,7 @@ Potret boss yang menutup arena selama 1,4 detik, tepat sebelum aturan pertarunga
 | Goblin Shaman (Level 1) | Soul Dive | masuk fase murka | lembah, a > 0 |
 | Werewolf King (Level 2) | Crimson Frenzy | crystal mengambil alih | dua akar di lantai |
 | Mountain Wyvern (Level 3) | Crumble | semua pijakan runtuh | puncak |
+| Ren (Level 4) | Origin Eclipse, 1,7 detik | menelan Origin Stone, sebelum fase kebal | sumbu x dan y, berpindah ke Ren |
 
 - Diputar sekali per pemuatan halaman, jadi tidak diulang setelah pendekar tumbang.
 - Ketuk layar, Enter, atau Spasi untuk melewatinya.
