@@ -24,31 +24,23 @@ function bonusKombo() {   // hanya sebelum crystal didapat (angka sementara, lih
   if (!G.komboAktif || G.tahap === 'archer') return 0;
   const b = COMBAT.kombo.bonus.find(b => G.kombo >= b.mulai); return b ? b.damage : 0;
 }
-function ubahKombo(n) {
-  if (!G.komboAktif) return;
-  const lama = G.kombo; G.kombo = Math.max(0, Math.min(COMBAT.kombo.maks, G.kombo + n)); perbaruiKombo();
-  if (G.kombo !== lama) { const el = $('komboT'); el.dataset.ubah = (n > 0 ? '+' : '−') + Math.abs(n); el.classList.remove('naik', 'turun'); void el.offsetWidth; el.classList.add(n > 0 ? 'naik' : 'turun'); }
-}
-function perbaruiKombo() {
-  const el = $('kombo'), M = COMBAT.kombo.maks;
-  if (!el.children.length) el.innerHTML = '<i></i>'.repeat(M);
-  [...el.children].forEach((c, i) => { c.className = i < G.kombo ? 'on' : ''; });
-  el.classList.toggle('penuh', G.kombo >= M); $('komboT').textContent = `Kombo ${G.kombo}/${M}`;
-}
-const angkaTerbang = (e, dy, teks, warna) => G.angka.push({ x: e.x, y: e.y + dy, t: G.t, teks, warna });
+function ubahKombo(n) { if (G.komboAktif) G.kombo = Math.max(0, Math.min(COMBAT.kombo.maks, G.kombo + n)); }   // digambar di atas kepala pendekar (gambarBar)
+/* Satu angka per sasaran, tanpa simbol. jenis: 'musuh' | 'pemain' | 'pulih' (bersama/bar-nyawa). */
+const angkaTerbang = (e, dy, n, jenis, id = jenis, besar = false) => BarNyawa.angka(G.angka, { id, x: e.x, y: e.y + dy, n, jenis, besar, t: G.t });
+function pulihkanPendekar() { const n = COMBAT.pendekar.nyawa - G.hpP; if (n > 0) { G.hpP += n; angkaTerbang(G.hero, 2.1, n, 'pulih', 'pemain'); } }
 /* Damage ke musuh. Goblin Shaman berhenti di batas tiap fase, dan di fase murka di sisa terakhir: ia dihabisi crystal (crystal.js). */
-function kenaMusuh(n, { dorong = 0.25, dy = 0.7, bonus = bonusKombo() } = {}) {
+function kenaMusuh(n, { dorong = 0.25, dy = 0.7, bonus = bonusKombo(), besar = false } = {}) {
   const go = G.gob, C = COMBAT.shaman, lantai = G.musuh !== 'shaman' || G.penutup ? 0 : G.tahap === 'melee' ? C.faseSihir : G.tahap === 'sihir' ? C.faseMurka : C.sisaTerakhir + (G.giliran + 1 < C.giliranMurka ? COMBAT.tangkis : 0);
   G.hpG = Math.max(lantai, G.hpG - n - bonus); perbaruiHp();
   main(go, G.hpG <= 0 ? 'g_tumbang' : 'g_kena'); go.putih = G.t + 100; go.dorong = dorong; G.goyang = G.t + 130;
   G.efek.push({ x: go.x - 0.15, y: go.y + dy, t: G.t, warna: G.musuh === 'shaman' ? '#e9c8ff' : '#ffe9a0' });
-  angkaTerbang(go, G.musuh === 'shaman' ? 2.2 : 1.5, '−' + n + (bonus ? ` +${bonus}` : ''), '#ffe45c');
+  angkaTerbang(go, G.musuh === 'shaman' ? 2.2 : 2.75, n + bonus, 'musuh', 'musuh', besar);
 }
 const musuhHabis = () => G.hpG <= (G.musuh === 'shaman' ? COMBAT.shaman.sisaTerakhir : 0);
 function kenaPendekar(n) {
   const d = Math.round(n * TINGKAT.damageMusuh), h = G.hero;
   G.hpP = Math.max(G.tahap === 'archer' ? COMBAT.pendekar.nyawaMinArcher : 0, G.hpP - d); perbaruiHp();
-  h.putih = G.t + 130; G.goyang = G.t + 200; angkaTerbang(h, 1.4, '−' + d, '#ff8a7a');
+  h.putih = G.t + 130; G.goyang = G.t + 200; angkaTerbang(h, 2.1, d, 'pemain');
   G.efek.push({ x: h.x + 0.1, y: h.y + 0.6, t: G.t, warna: '#f4f0d8' });
 }
 
@@ -305,5 +297,5 @@ function siapkanLawan() {   // awal tiap pertarungan
   Object.assign(G, { kombo: 0, salah: [], pilih: -1, soal: null, jejak: null, jejakLama: null, gelombang: [], panah: [], efek: [], angka: [], ult: null, impact: null, bola: null, tebakan: null, tebakanLama: null, aura: null, riak: null, tele: null, rapal: null, kilat: null, dahanT: null, penutup: false, komboAktif: true, labelAkar: false, angkaBesar: false, bantu: { ekstra: 0, salah: 0, benar: 0 } });
   latar = null; G.animJalan = 'jalan'; G.animDiam = 'diam'; siagaHero(); G.gob.paksa = null; G.gob.alpha = 1; G.gob.dorong = 0;
   if (typeof pasangGear === 'function') pasangGear(true);
-  hud(); perbaruiHp(); perbaruiKombo();
+  hud();
 }

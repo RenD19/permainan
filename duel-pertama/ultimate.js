@@ -39,12 +39,13 @@ function dunia(e, l) { return [e.x + e.hadap * (l[0] - 40) * U(), e.y + (57 - l[
 
 
 /* ---------- Meteor ---------- */
-const ultBaru = () => { G.ult = { aura: 0, jejak: [], pita: [], tinta: [], say: null, kilau: null, para: null, dmg: [], KJ: 1, mulai: G.t }; };
+const ultBaru = () => { G.ult = { aura: 0, jejak: [], pita: [], tinta: [], say: null, kilau: null, para: null, KJ: 1, mulai: G.t }; };
 const impact = (jenis, titik = null) => { const d = KILAT[jenis]; G.impact = { jenis, titik, d, mulai: G.t, sampai: G.t + d.reduce((a, b) => a + b, 0) }; };
-/* Damage satu pukulan. Hanya pukulan terakhir (akhir) yang boleh menumbangkan musuh. Angkanya dijumlahkan di atas layar. */
+/* Damage satu pukulan. Hanya pukulan terakhir (akhir) yang boleh menumbangkan musuh. Satu angka per pukulan; yang baru menggantikan yang lama. */
 function kenaUlt(n, akhir) {
-  const go = G.gob; G.ult.dmg.push(n); G.ult.dmgT = G.t;
-  kenaMusuh(akhir ? n : Math.min(n, Math.max(0, G.hpG - 1)), { dorong: 0, bonus: 0 }); G.angka.pop();
+  const go = G.gob;
+  kenaMusuh(akhir ? n : Math.min(n, Math.max(0, G.hpG - 1)), { dorong: 0, bonus: 0, besar: true });
+  const a = G.angka.find(a => a.id === 'musuh'); if (a) a.n = n;   // kekuatan pukulan, walau nyawa yang tersisa lebih sedikit
   if (G.musuh === 'boneka') main(go, 'g_kena');   // boneka jerami tidak punya nyawa: selalu bergoyang
 }
 /* ---------- Terjang: menembus musuh sampai xb. ke = 0 (terjang) atau 1 (terjang balik) ---------- */
@@ -141,7 +142,7 @@ function ultBelakang() {   // di belakang pendekar: aura, bekas terjangan, sayat
       g.strokeStyle = 'rgba(255,214,110,0.95)'; g.lineWidth = Math.max(2, sk * 0.06); g.setLineDash([sk * 0.16, sk * 0.1]);
       g.beginPath(); for (let i = 0; i <= 60; i++) { const x = x0 + (x1 - x0) * i / 60, y = Math.max(0, f(x)); i ? g.lineTo(SX(x), SY(y)) : g.moveTo(SX(x), SY(y)); } g.stroke(); g.setLineDash([]);
       g.font = `700 ${Math.round(Math.max(12 * DPR, sk * 0.3))}px "Atkinson Hyperlegible", system-ui, sans-serif`;
-      tulisPotong(potongRumus(o), SX((x0 + x1) / 2), SY(Math.max(0.5, f((x0 + x1) / 2) * 0.3)), true);   // di dalam lengkung: tidak tertutup pendekar maupun jumlah damage
+      tulisPotong(potongRumus(o), SX((x0 + x1) / 2), SY(Math.max(0.5, f((x0 + x1) / 2) * 0.3)), true);   // di dalam lengkung: tidak tertutup pendekar
       g.restore();
     } else {
       for (let i = 0; i <= 40; i++) { const v = i / 40, [x, y] = pxd(P.X0 + (P.X1 - P.X0) * v, P.y0 + 4 * P.TOP * v * (1 - v)); g.fillRect(x - px * 0.5, y - 16 * px, px, px); }
@@ -153,7 +154,7 @@ function ultBelakang() {   // di belakang pendekar: aura, bekas terjangan, sayat
   pita();
   if (U_.aura > 0) { const s = 'aura' + Math.min(3, U_.aura); sprite(G.hero, s, frameDari(STRIP[s], G.t), 1); }
 }
-function ultDepan() {   // di depan: jejak emas pucuk (terjang), kilau pucuk, jumlah damage
+function ultDepan() {   // di depan: jejak emas pucuk (terjang), kilau pucuk
   const U_ = G.ult; if (!U_) return;
   const umur = 170;
   U_.jejak = U_.jejak.filter(j => G.t - j.t <= umur);
@@ -169,15 +170,6 @@ function ultDepan() {   // di depan: jejak emas pucuk (terjang), kilau pucuk, ju
     g.restore();
   }
   if (U_.kilau && G.t - U_.kilau.t < 240 && G.hero.paksa && G.hero.paksa.kunci === 'u_meteor' && G.hero.paksa.f === 1) bintang(...pxd(...dunia(G.hero, U_.kilau.l)), Math.min(5, Math.floor((G.t - U_.kilau.t) / 40)));
-  if (U_.dmg.length) {   // angka kombo: penjumlahan bersusun (papan pintar / layar lebar) atau TOTAL (ponsel)
-    const lebar = W / DPR >= 700, tot = U_.dmg.reduce((a, b) => a + b, 0);
-    const teks = lebar ? U_.dmg.join(' + ') + (U_.dmg.length > 1 ? ' = ' + tot : '') : 'TOTAL ' + tot;
-    g.save(); g.font = `700 ${Math.round(sk * (lebar ? 0.4 : 0.46))}px "Atkinson Hyperlegible", system-ui, sans-serif`; g.textAlign = 'center';
-    const lt = g.measureText(teks).width * 0.63, x = lebar ? W / 2 : Math.max(lt, Math.min(W - lt, SX(G.gob.x))), y = lebar ? sk * 0.8 : SY(G.gob.y + 2.3);
-    const s = Math.min(1, (G.t - U_.dmgT) / 120), sc = 1 + 0.25 * (1 - s);
-    g.translate(x, y); g.scale(sc, sc);
-    g.lineWidth = 5 * DPR; g.strokeStyle = '#000'; g.strokeText(teks, 0, 0); g.fillStyle = '#ffd34a'; g.fillText(teks, 0, 0); g.restore();
-  }
 }
 /* Bekas tebasan terjangan (dua garis bersilang di badan musuh). polos = warna siluet saat impact frame. */
 function tinta(i, umur, gX, gY, isi_ = '#fffffa', tepi = '#ffc850', bayang = '#462814', tebal = 3.4, polos = null) {

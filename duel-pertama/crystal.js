@@ -95,12 +95,12 @@ function gambarGear() {   // sebelum grid, supaya angka lantai tidak tertutup; d
 
 /* ---------- Tutorial kombo ---------- */
 const KARTU_KOMBO = () => { const K = COMBAT.kombo; return `<ul class="ringkas"><li><b>+${K.persamaanBenar}</b> persamaan benar</li><li><b>+${K.hitungBenar}</b> hitungan benar</li><li><b>${neg(K.hitungSalah)}</b> hitungan salah</li><li><b>${neg(K.persamaanSalah)}</b> persamaan salah</li></ul>`; };
-const setKombo = n => { G.kombo = n; perbaruiKombo(); };
+const setKombo = n => { G.kombo = n; };
 async function tutorialKombo() {
   const K = COMBAT.kombo, h = G.hero;
   siapkanHalaman(true); pasangBoneka(6); hud({ tanpaMusuh: true }); Object.assign(G, { komboAktif: true, batu: 3, gridA: 1, tahap: 'kombo', crystal: null }); h.x = 2; pasangGear(true, ['ungu']); setKombo(0);
   G.tombolLewati = 'kombo'; segarLewati();
-  await dialog('Kombo dan ULTIMATE', 'Crystal itu terisi setiap kali kamu benar. Lihat meterannya.', { potret: 'menjelaskan', tombol: 'Tunjukkan' });
+  await dialog('Kombo dan ULTIMATE', 'Crystal itu terisi setiap kali kamu benar. Lihat garis kuning di atas kepalamu.', { potret: 'menjelaskan', tombol: 'Tunjukkan' });
   panel('Kombo mengisi crystal', KARTU_KOMBO() + nenekHtml('', 'menjelaskan')); setKombo(3);
   for (const [n, t] of [[K.persamaanBenar, 'Persamaan benar'], [K.hitungBenar, 'Hitungan benar'], [K.hitungSalah, 'Hitungan salah'], [K.persamaanSalah, 'Persamaan salah']]) { ubahKombo(n); ucap(`${t}: ${n > 0 ? '+' + n : neg(n)}.`, n > 0 ? 'bangga' : 'khawatir', n > 0 ? 'benar' : 'salah'); await tunggu(1700); }
   await dialog('Kombo mengisi crystal', 'Salah hanya mengurangi sedikit, tidak mengosongkan crystal.', { potret: 'tenang' });
@@ -128,11 +128,11 @@ function soalCharge({ p, q }) {
 async function ultimate(o) {
   const h = G.hero, C = COMBAT.ultimate, e = { a: o.a, p: Math.min(o.p, o.q), q: Math.max(o.p, o.q) }, hasil = []; ultBaru(); h.paksa = null; main(h, 'charge');
   for (const [i, q] of soalCharge(e).entries()) {
-    const { benar } = await tanyaHitung(q, { judul: `ULTIMATE · charge ${i + 1}/3`, atas: `<p class="rumusCharge">${rumus(e)}</p>${pips(3, hasil)}`, ket: `Benar = ${AKSI_CHARGE[i]}, +${C.charge[i]} damage.`, detik: COMBAT.waktu.charge });
+    const { benar } = await tanyaHitung(q, { judul: `ULTIMATE · charge ${i + 1}/3`, atas: `<p class="rumusCharge">${rumus(e)}</p>${pips(3, hasil)}`, ket: `Benar = ${AKSI_CHARGE[i]}.`, detik: COMBAT.waktu.charge });
     hasil.push(benar); if (benar) { G.ult.aura++; $('umpan').textContent = `Aura naik ke tingkat ${G.ult.aura}!`; G.goyang = G.t + 90; G.efek.push({ x: h.x, y: 0.7, t: G.t, warna: '#ffe9a0' }); }
     await tunggu(benar ? 800 : 2400);
   }
-  const d = C.charge.map((n, i) => hasil[i] ? n : 0), L = [d[0], d[1], C.dasar + d[2]].filter(Boolean);
-  panel('ULTIMATE!', `<p class="umpan" id="umpan">Damage ${L.join(' + ')}${L.length > 1 ? ' = ' + L.reduce((a, b) => a + b, 0) : ''}</p>`); setKombo(0);
+  const d = C.charge.map((n, i) => hasil[i] ? n : 0);
+  panel('ULTIMATE!', '<p class="umpan" id="umpan">Meteormu mengikuti persamaan pilihanmu.</p>'); setKombo(0);
   await tunggu(60); await duaTerjang(d, e.p); await meteor(e, C.dasar + d[2]); await tunggu(1500); G.ult = null; siagaHero();
 }

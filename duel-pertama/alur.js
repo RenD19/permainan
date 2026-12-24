@@ -65,6 +65,7 @@ async function mulaiCerita() {
       await terimaGear();
     }
     if (b === 'archer') { lanjut = false; await dialog('Nenek Parabela', 'Bagus. Pergilah ke hutan, dan suaraku akan menemanimu lewat Origin Stone.', { potret: 'bangga', tombol: 'Berangkat' }); await jalan(XMAKS + 0.8); }
+    if (b === 'petarung') pulihkanPendekar();
     if (b === 'petarung') await dialog('Goblin Petarung tumbang!', 'Kamu menemukan a dari titik yang dilewati. Di depan ada shaman, dan nyawamu sudah kupulihkan.', { potret: 'bangga', tombol: 'Lanjut berjalan' });
   }
   return layarAkhir('Level 1 selesai!', 'Kamu bisa membaca akar, menghitung a, dan menyimpan energi kombo di crystal. Level 2 menunggu.', [keLobby]);

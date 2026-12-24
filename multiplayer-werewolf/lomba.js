@@ -37,9 +37,9 @@ const majuSoal = () => { L.ke++; $('ke').textContent = `${L.ke}/${JUMLAH}`; kiri
 
 /* ---------- Tanpa nyawa ---------- */
 const kenaHeroSolo = kenaHero;
-kenaHero = (dasar, dorong) => { H.hp = 1e9; const n = G.angka.length, p = kenaHeroSolo(0, dorong); G.angka.splice(n, 1); return p; };
+kenaHero = (dasar, dorong) => { H.hp = 1e9; const p = kenaHeroSolo(0, dorong); G.angka = G.angka.filter(a => a.id !== 'pemain'); return p; };
 kenaRaja = () => { R.putih = G.t + 90; goyang(160, 4); };
-aturKombo = tambahKombo = perbaruiKombo = () => {}; G.kombo = 0;   // tanpa kombo dan ULTIMATE
+aturKombo = tambahKombo = () => {}; G.kombo = 0;   // tanpa kombo dan ULTIMATE
 huntersMark = async () => {};   // serangan crossbow langsung ke Crimson Volley
 
 /* ---------- Hitung cepat: waktu berjalan ---------- */
