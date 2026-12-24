@@ -130,11 +130,16 @@ function gambarMusuh() {
   const x = r.x + (r.getar ? Math.sin(G.t / 14) * 0.03 : 0), y = r.y + (r.melayang ? Math.sin(G.t / 230) * 0.05 : 0); tempel(r.s, f, x, y, o); if (r.putih > G.t) tempel(r.s, f, x, y, { ...o, warna: '#fff4e8' });
 }
 /* Bar nyawa di atas pendekar dan musuh biasa. Nyawa boss (boss: true di angka-combat.js) ada di tepi atas layar. */
-const barNyawa = BarNyawa.buat(), TINGGI_BAR = { hawk: 1.6, griffin: 2.4 };   // satuan di atas titik acuan musuh
+const barNyawa = BarNyawa.buat(), TINGGI_BAR = { hawk: { udara: 1.4, darat: 1.4 }, griffin: { udara: 1.55, darat: 2.4 } };   // satuan di atas titik acuan musuh
+const POSE_UDARA = new Set(['terbang-naik', 'terbang-turun', 'terbang-datar', 'kena-udara', 'lari-2', 'terkam-naik', 'terkam-turun'].map(n => POSE.griffin.pose[n][0]));   // titik acuannya di badan, bukan di telapak
+function tinggiBar(r) {   // bergeser halus saat Griffin hinggap atau terbang, supaya bar tidak melompat
+  const T = TINGGI_BAR[G.lawan], tuju = r.s === 'griffin' && POSE_UDARA.has(frame(r)) ? T.udara : T.darat, b = r.bar && r.bar.lawan === G.lawan && G.t >= r.bar.t ? r.bar : (r.bar = { lawan: G.lawan, t: G.t, v: tuju });
+  b.v += (tuju - b.v) * Math.min(1, (G.t - b.t) / 120); b.t = G.t; return b.v;
+}
 function gambarBar() {
   const h = G.hero, r = G.musuh, I = COMBAT.musuh[G.lawan]; if (!G.bar || !h.s) return;
   const L = [{ id: 'pemain', X: SX(h.x), Y: SY(h.y + 1.5), lebar: U, nyawa: h.hp, maks: COMBAT.pendekar.nyawa }];
-  if (!I.boss && !r.hilang) L.push({ id: 'musuh', X: SX(r.x), Y: SY(r.y + TINGGI_BAR[G.lawan]), lebar: U * 1.2, nyawa: r.hp, maks: I.nyawa, warna: BarNyawa.WARNA.musuh });
+  if (I.boss) r.bar = null; else if (!r.hilang) L.push({ id: 'musuh', X: SX(r.x), Y: SY(r.y + tinggiBar(r)), lebar: U * 1.2, nyawa: r.hp, maks: I.nyawa, warna: BarNyawa.WARNA.musuh });
   barNyawa.gambar(g, { t: G.t, K: KC, W: WR }, L);
 }
 function gambar() {
@@ -153,7 +158,7 @@ function gambar() {
   for (const p of G.pecah) { const a = GUNUNG[p.n]; g.save(); g.translate(Math.round(SX(p.x)), Math.round(SY(p.y))); g.rotate(p.putar); g.drawImage(a, -a.naturalWidth / 2, -a.naturalHeight / 2); g.restore(); }
   for (const e of G.fx) if (!e.belakang) gambarFx(e);
   gambarBar(); batuAsal.gambarDepan(g, oBatu()); gambarTitik(); batuAsal.panah(g, { ...oBatu(), alpha: G.gridA }, WR);
-  BarNyawa.gambarAngka(g, G.angka, { t: G.t, K: KC, W: WR, SX, SY });
+  BarNyawa.gambarAngka(g, G.angka, { t: G.t, K: KC, W: WR, SX, SY, atas: G.judul ? 33 * Math.max(1, KC) : 0 });
   if (G.judul) { const u = Math.min(1, (G.t - G.judul.t0) / 160, (G.judul.sampai - G.t) / 200); g.save(); g.globalAlpha = Math.max(0, u); label(G.judul.teks, WR / 2, 18 * Math.max(1, KC), '#b8742c', 19); g.restore(); }
   g.restore();
   if (G.gelap > 0.01) { g.fillStyle = `rgba(12,8,20,${G.gelap})`; g.fillRect(0, 0, WR, HR); }

@@ -158,6 +158,8 @@ Catatan j setelah playthrough penuh: angka damage cukup satu tanpa simbol operas
 | Siswa lemah vs kuat | Lemah lebih melihat pemulihan; kuat kehilangan rincian bonus kombo. | Belum diamati. | ⏳ |
 | Perangkat | Rawan di ponsel 360 px. | Playwright: semua pertarungan selesai tanpa galat dan tanpa panel terpotong di 360×670, 800×360, 820×1080, 1366×768. Di 1366 bar terlalu tipis, lalu dibuat ikut membesar. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
 
+**Perbandingan letak (permintaan j, 2026-12-24):** bar di bawah kaki membuat area lintasan bersih, tetapi menutup angka sumbu x tepat di posisi tokoh, padahal akar dibaca di sana. j memilih tetap di atas sprite. Bar Griffin yang terlalu jauh dari badan saat terbang didekatkan.
+
 **Cara mengukur berikutnya:** tanyakan "nyawamu berapa, kombomu berapa?" tanpa menunjuk layar, dan lihat apakah siswa memakai ULTIMATE saat kombo pertama kali penuh.
 
 ### 2026-12-24 · Mini game Dive Puzzle (bermain sebagai musuh, a > 0)

@@ -7,7 +7,7 @@
    bar.gambar(g, { t, K, W }, [{ id, X, Y, lebar, nyawa, maks, warna, kombo, komboMaks, tanda, alpha }]);
      K = piksel kanvas per piksel CSS; X = tengah, Y = tepi bawah bar; kombo/tanda boleh kosong
    BarNyawa.angka(daftar, { id, x, y, n, jenis: 'musuh' | 'pemain' | 'pulih', besar, t });
-   BarNyawa.gambarAngka(g, daftar, { t, K, W, SX, SY });
+   BarNyawa.gambarAngka(g, daftar, { t, K, W, SX, SY, atas });   // atas = tepi bawah judul serangan, supaya angka tidak tertutup judul
    BarNyawa.boss({ nama, nyawa, maks, batas: [nyawa di batas fase], catatan }) atau BarNyawa.boss(null) */
 'use strict';
 const BarNyawa = (() => {
@@ -53,14 +53,14 @@ const BarNyawa = (() => {
 
   /* ---------- Angka damage dan pemulihan ---------- */
   function angka(daftar, a) { for (let i = daftar.length - 1; i >= 0; i--) if (daftar[i].id === a.id) daftar.splice(i, 1); daftar.push(a); }
-  function gambarAngka(g, daftar, { t, K: Kd, W, SX, SY }) {
+  function gambarAngka(g, daftar, { t, K: Kd, W, SX, SY, atas = 0 }) {
     const K = Kd * besarnya(Math.abs(SX(1) - SX(0)) / Kd);
     for (let i = daftar.length - 1; i >= 0; i--) if (t - daftar[i].t > LAMA_ANGKA * (daftar[i].besar ? 1.6 : 1)) daftar.splice(i, 1);
     for (const a of daftar) {
       const u = (t - a.t) / (LAMA_ANGKA * (a.besar ? 1.6 : 1)), z = 1 + 0.35 * Math.max(0, 1 - (t - a.t) / 120), css = a.besar ? 36 : 24; if (u < 0) continue;
       g.save(); g.globalAlpha = 1 - Math.max(0, u - 0.6) / 0.4; g.font = `700 ${(css * K).toFixed(1)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
       const teks = String(a.n), lb = g.measureText(teks).width / 2 + 5 * K;
-      g.translate(Math.min(W - lb, Math.max(lb, SX(a.x))), Math.max(css * K * 1.25, SY(a.y) - 26 * K * u)); g.scale(z, z);
+      g.translate(Math.min(W - lb, Math.max(lb, SX(a.x))), Math.max(atas + css * K * (atas ? 0.85 : 1.25), SY(a.y) - 26 * K * u)); g.scale(z, z);
       g.lineWidth = 5 * K; g.strokeStyle = '#000'; g.strokeText(teks, 0, 0); g.fillStyle = WARNA_ANGKA[a.jenis] || a.jenis; g.fillText(teks, 0, 0); g.restore();
     }
   }
