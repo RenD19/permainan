@@ -54,6 +54,7 @@ const COMBAT = {
     retak:   { pakai: 'staff',    saat: 'charge' },
     akhir:   { pakai: 'ultimate', saat: 'ultimate', hitung: 3 },   // tiga crystal, satu soal per crystal
   },
+  imbalanKebal: 1,   // crystal ULTIMATE yang langsung terisi bila semua lompatan saat Ren kebal tepat; tiap crystal terisi = satu soal ULTIMATE berkurang
   hitungCepat: { waktu: 9, tambah: [2, 12], kali: [2, 9], operasi: ['+', '×'] },   // menjumlah dan mengalikan dua akar
 
   /* Bantuan Nenek Parabela */

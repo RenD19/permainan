@@ -124,6 +124,7 @@ Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset ·
 | Beban kognitif | Turun, karena tanpa hitung cepat. | Dibuat sebelum tinggi pijakan beragam. Dengan tinggi berbeda, puncak tidak lagi di tengah, jadi tiap soal lebih berat daripada soal Ren lain. | ❌ |
 | Menebak | Siswa bisa lolos dengan menebak. | Pasti lolos: paling banyak −30 dari 100. Biayanya baru terasa di soal berikutnya. | ✅ |
 | Pengulangan | Membosankan bila diulang setiap tumbang. | Dilewati saat mengulang setelah tumbang. | ✅ |
+| Imbalan | (saran, disetujui j) Tiga lompatan tepat mengisi satu crystal ULTIMATE, supaya menebak terasa rugi. | Terpasang: soal ULTIMATE 3 → 2. Pengaruhnya pada tebakan butuh siswa. | ⏳ |
 
 **Ukur nanti:** persamaan benar dari tiga lompatan, dan apakah soal pertama setelah Ren bergeser lebih sering benar.
 

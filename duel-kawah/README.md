@@ -28,7 +28,7 @@ Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = 
 
 ## Fase kebal
 
-Awal fase berserk. Ren tidak kehilangan nyawa dan pendekar hanya berpindah pijakan, tiga kali (`KEBAL` di `data-kawah.js`, paling banyak 3 karena pijakannya empat). Sebelum tiap lompatan Ren menaik-turunkan pijakan yang masih utuh, lalu Dragon Breath menghancurkan pijakan yang ditinggalkan. Lompatan ditentukan tiga titik: pijakan asal, celah api, dan pijakan tujuan. Jawaban salah = jatuh ke lava, kehilangan `lava` nyawa (`angka-combat.js`), lalu muncul di pijakan tujuan. Fase ini dilewati saat mengulang setelah tumbang.
+Awal fase berserk. Ren tidak kehilangan nyawa dan pendekar hanya berpindah pijakan, tiga kali (`KEBAL` di `data-kawah.js`, paling banyak 3 karena pijakannya empat). Sebelum tiap lompatan Ren menaik-turunkan pijakan yang masih utuh, lalu Dragon Breath menghancurkan pijakan yang ditinggalkan. Lompatan ditentukan tiga titik: pijakan asal, celah api, dan pijakan tujuan. Jawaban salah = jatuh ke lava, kehilangan `lava` nyawa (`angka-combat.js`), lalu muncul di pijakan tujuan. Fase ini dilewati saat mengulang setelah tumbang. Bila semua lompatan tepat, `imbalanKebal` crystal ULTIMATE langsung terisi, jadi soal ULTIMATE berkurang sebanyak itu; isinya tetap ada setelah tumbang.
 
 ## Berkas
 
