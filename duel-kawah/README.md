@@ -18,6 +18,8 @@ Gambar disusun dalam kotak: Y = AX² + BX + C. Bila 1 kotak = `sx` satuan mendat
 
 4-1 Gema Shaman, 4-2 Gema Werewolf, 4-3 Gema Wyvern, 4-4 Ren (tiga fase + Skyfall). Bagian terbuka setelah bagian sebelumnya tamat. Yang sudah tamat bisa diulang. Tombol "Buka semua" hanya ada di mode tinjau, dan tidak berlaku di luar mode itu. Mode pratinjau lobby (`../index.html?pratinjau=1`, `bersama/kemajuan.js`) juga membuka semua bagian dan tidak menulis kemajuan.
 
+Tombol "Jawaban benar" (atau `?tinjau=1&kunci=1`) menandai jawaban benar dengan garis teal dan centang, juga di petunjuk Nenek dan hitung cepat. Hanya ada di mode tinjau; di game tandanya tidak ditulis ke halaman sama sekali.
+
 ## Serangan berjalan terus
 
 Tiap gema mengikuti urutan jurus boss aslinya (`babak` dan `siklus` di `data-kawah.js`). Jawaban salah tidak diulang: serangan berikutnya datang dengan angka baru sampai salah satu nyawa habis.
