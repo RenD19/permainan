@@ -18,16 +18,31 @@ const COMBAT = {
   },
   pendekar: { nyawa: 100, nyawaUlangMin: 50 },              // nyawaUlangMin: nyawa minimal saat mulai lagi dari titik simpan
   raja: { nyawa: 350, nyawaFaseCakar: 200 },                // fase cakar mulai saat nyawa raja tinggal segini
+  // Musuh biasa sebelum raja (kawanan.js). Nyawanya tidak pulih saat pendekar tumbang.
+  kawanan: {
+    direwolf:  { nama: 'Dire Wolf',  nyawa: 90 },
+    moonguard: { nama: 'Moon Guard', nyawa: 90 },
+  },
   hitungCepat: { tambah: [2, 12], kali: [2, 9] },           // rentang bilangan (tanda bisa negatif)
 
   // Kombo: jawaban benar/salah menaikkan atau menurunkan meteran (0 sampai maks). Tidak dipakai di Crimson Frenzy.
-  kombo: { maks: 8, persamaanBenar: 2, persamaanSalah: -2, hitungBenar: 1, hitungSalah: -1,
+  kombo: { maks: 8, kawanan: 4,   // kawanan: isi kombo tertinggi melawan Dire Wolf dan Moon Guard, terbawa ke raja
+     persamaanBenar: 2, persamaanSalah: -2, hitungBenar: 1, hitungSalah: -1,
     ultimateGagal: 4,     // isi kombo setelah ULTIMATE dengan persamaan salah
     ulang: 4 },           // isi kombo saat mulai lagi dari titik simpan
   // ULTIMATE saat Crescent Claw: damage = dasar + tambahan tiap soal charge yang benar (terjang, terjang balik, meteor)
   ultimate: { dasar: 50, charge: [15, 15, 20], waktu: 12 },
 
   serangan: {
+    // --- Dire Wolf ---
+    moonlitPounce: { nama: 'Moonlit Pounce', damage: 12 },                                 // persamaan salah: terserempet
+    underSlash:    { nama: 'Under Slash',    damage: 20 },                                 // pendekar: persamaan benar
+    pursuitSlash:  { nama: 'Pursuit Slash',  damage: 10, waktu: 9,  operasi: ['+', '−'] }, // pendekar: tebasan kedua
+    // --- Moon Guard ---
+    halfMoon:      { nama: 'Half-Moon Barrier', damage: 12 },                              // persamaan salah: terpental, atau mendarat terlalu jauh
+    shieldBash:    { nama: 'Shield Bash',    damage: 8,  waktu: 9,  operasi: ['−'] },      // hindar, mulai giliran 2
+    backSlash:     { nama: 'Back Slash',     damage: 20 },                                 // pendekar: persamaan benar
+    twinSlash:     { nama: 'Twin Slash',     damage: 10, waktu: 9,  operasi: ['−', '×'] }, // pendekar: tebasan kedua
     // --- raja, fase crossbow ---
     huntersMark:   { nama: 'Hunter’s Mark',  damage: 8,  waktu: 9,  operasi: ['+', '−'] },
     crimsonVolley: { nama: 'Crimson Volley', damage: 6,  waktu: 8,  operasi: ['−', '×', ':'], jumlahBola: 3 },

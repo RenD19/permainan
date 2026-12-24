@@ -62,6 +62,24 @@ function susunLompat(P, p, s) {
   return { ...P, p, r, s, titik: [p + s * P.titik[0], P.titik[1]], kam: (p + r + s * 1.5) / 2 - 5.4,
     opsi: [[P.a, p, r], [P.rendah, p, r], [P.tinggi, p, r], [P.pendek[0], p, p + s * P.pendek[1]]] };
 }
+/* ---------- Musuh biasa sebelum raja. Nilai a sama di semua pilihan, jadi yang dilatih hanya akarnya. ---------- */
+/* Dire Wolf. D = jarak serigala ke pendekar, jatuh = ia mendarat sekian satuan di belakang pendekar. */
+const SERIGALA = [{ D: 3, jatuh: 2, a: -1/3 }, { D: 3, jatuh: 1, a: -1 }, { D: 4, jatuh: 2, a: -1/4 }, { D: 5, jatuh: 2, a: -1/4 }, { D: 4, jatuh: 1, a: -1/2 }];
+/* Moon Guard. D = lebar perisai (genap), penjaga tepat di tengahnya. */
+const PENJAGA = [{ D: 4, a: -3/4 }, { D: 4, a: -1 }, { D: 6, a: -1/3 }, { D: 6, a: -1/2 }];
+const TINGGI_PERISAI = 0.7;   // tinggi kubah dibanding puncak lompatan yang benar
+/* tahap 1: pilihan berbeda di tanda kedua akar. tahap 2: berbeda di tanda dan di jarak mendarat. */
+function susunSerigala(P, h, s, tahap) {
+  const { a, D, jatuh } = P, r = h + s * D, j = h - s * jatuh, l = tahap === 1 ? lawan(j) : h - s * (3 - jatuh);
+  return { ...P, h, r, j, tahap, kam: (r + j) / 2 - 5.4, opsi: tigaPengecoh([a, j, r], [[a, l, r], [a, j, lawan(r)], [a, l, lawan(r)]]) };
+}
+/* tahap 1: hanya tempat mendarat yang berbeda. tahap 2: salah hitung atau salah tanda. tahap 3: akar pendekar juga bisa salah tanda.
+   r = sumbu simetri (tempat penjaga). geser diacak, supaya jawaban benar tidak selalu di urutan yang sama. */
+function susunPenjaga(P, p, s, tahap, geser = Math.random()) {
+  const { a, D } = P, r = p + s * D / 2, q = p + s * D, g = s * (geser < 0.5 ? 1 : -1), [e, f] = [[-1, -2], [-1, 1], [1, 2]][Math.min(2, Math.floor(geser * 3))];
+  const lain = tahap === 1 ? [[a, p, q + s * e], [a, p, q + s * f], [a, p, r], [a, p, p + s]] : tahap === 2 ? [[a, p, lawan(q)], [a, p, q + g], [a, p, lawan(q + g)]] : [[a, lawan(p), q], [a, p, q + g], [a, lawan(p), q + g]];
+  return { ...P, p, r, q, tahap, kam: r - 5.4, opsi: tigaPengecoh([a, p, q], lain) };
+}
 /* Batas arena: tempat pendekar dan raja boleh berdiri. */
 const ARENA = { hero: [-7, 6], raja: [-10, 8.5] };
 /* Crimson Frenzy: pendekar berdiri di antara kiri..kanan, tiga terjangan mengapitnya, yang terakhir menabrak pilar. */

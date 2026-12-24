@@ -30,7 +30,8 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
 - **Penilaian tembakan kelas jauh** (2026-12-10): kena hanya bila lintasan melewati tangan dan sasaran (toleransi 0,05) **dan** a < 0, tidak menembus tanah, puncak ≤ 8. Gagal lepas karena pembulatan a = 1 soal hindar; koefisien ditampilkan sebagai pecahan.
 - **Level 1 baru** (2026-12-24, `duel-pertama/`): latihan Nenek Parabela (4 boneka jerami, bisa dilewati) → Goblin Archer (akar, a diketahui) → Goblin Petarung (mencari a) → Goblin Shaman (a dari lereng, lalu membaca grafik dari dua arah, lalu a > 0 saat ia terbang) → crystal dan tutorial kombo. Pilihan ganda bentuk akar tanpa batas waktu, salah = soal yang sama diulang. Kombo +2/−2 persamaan, +1/−1 hitungan. Satu giliran = 25 damage dari persamaan + 25 dari tiga tebasan; tiap tumbang menaikkan bantuan Nenek satu tingkat. Semua angka di `duel-pertama/angka-combat.js`.
-- **Werewolf King** (2026-12-24, isi Level 2, `duel-werewolf/`): menggantikan Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Kombo 0–8 (persamaan ±2, hitung cepat ±1); kombo 8 membuka ULTIMATE di Crescent Claw dengan 3 soal dari persamaan yang dipilih (jarak akar, jumlah akar, sumbu simetri).
+- **Dire Wolf dan Moon Guard** (2026-12-25, `duel-werewolf/kawanan.js`): dua musuh biasa Level 2 sebelum raja. Dire Wolf melatih tanda akar negatif, Moon Guard melatih sumbu simetri. Pilihan ganda bentuk akar, a selalu diberikan. Titik simpan per musuh, nyawa musuh tidak pulih saat tumbang.
+- **Werewolf King** (2026-12-24, boss Level 2, `duel-werewolf/`): menggantikan Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Kombo 0–8 (persamaan ±2, hitung cepat ±1); kombo 8 membuka ULTIMATE di Crescent Claw dengan 3 soal dari persamaan yang dipilih (jarak akar, jumlah akar, sumbu simetri).
 - **Werewolf King bersama** (2026-12-24, `multiplayer-werewolf/`): Co-op 2 sampai 4 pemain dan Time Attack 1 sampai 4 pemain di satu perangkat, untuk review. Di Time Attack siswa menyusun persamaan dari faktor, dan jam berhenti selama ia berpikir (60 detik per persamaan di Normal).
 - **Level 3 baru** (2026-12-24, `duel-gunung/`): Mountain Hawk (memilih persamaan), Griffin (mengisi a), Mountain Wyvern (a berubah bersama medan). Sasaran satu titik puncak untuk katana dan crossbow. Persamaan tanpa batas waktu; hitung cepat hanya di Feather Volley dan Talon Rush.
 
@@ -117,6 +118,21 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-25 · Dire Wolf dan Moon Guard sebelum Werewolf King
+
+Permintaan j: dua musuh biasa bertema kawanan raja. Cerita Level 2 menjadi Dire Wolf → Moon Guard → Werewolf King.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguat: tanda akar dan sumbu simetri dilatih satu per satu sebelum raja mencampurnya. | Semua soal dari tiap tempat berdiri punya 4 pilihan berbeda dan satu jawaban benar. Menebak pilihan "paling mirip" hanya benar 25%. Di giliran 1 Dire Wolf, persamaan dengan jarak akar terkecil benar 61%, tetapi siswa harus membaca akarnya dulu untuk tahu itu. Pemahaman belum diamati. | ⚠️ |
+| Beban kognitif | Awal level lebih ringan karena a selalu diberikan. | Satu hal baru per musuh. Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Bertambah sekitar 8 soal untuk siswa yang selalu benar. | Sesuai rancangan: 3 giliran per musuh, satu tebasan tiap giliran, dan 2 Shield Bash. | ✅ |
+| Motivasi | Naik: ada perjalanan menuju raja. | Belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Siswa lemah bisa lelah (simulasi 18 persamaan). Titik simpan dan nyawa musuh yang tidak pulih menjadi jalan keluar. | Main otomatis dengan 75–80% jawaban salah tetap menang setelah tumbang dua kali per musuh, dengan 18 sampai 20 persamaan untuk satu musuh. Lebih panjang dari simulasi karena robotnya lebih sering salah. | ⚠️ |
+| Perangkat | Dua musuh dengan bar kecil muat di ponsel tegak. | Tidak ada panel yang meluber di 360×670, 740×340, dan 1366×768. Belum di vivo Y21 dan Smartboard asli; warna badan kedua musuh dekat dengan latar dan mengandalkan garis tepi gelap. | ⚠️ |
+
+**Cara mengukur berikutnya:** catat jumlah persamaan tiap siswa sebelum bertemu raja. Bila banyak yang lebih dari 15, turunkan nyawa kedua musuh dari 90 ke 60 di `angka-combat.js`.
 
 ### 2026-12-25 · Level terkunci berurutan + mode pratinjau
 

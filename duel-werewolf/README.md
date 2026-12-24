@@ -1,8 +1,17 @@
-# Werewolf King (Level 2)
+# Dire Wolf, Moon Guard, dan Werewolf King (Level 2)
 
-Pertarungan melawan **Werewolf King**, isi Level 2 (bentuk akar y = a(x − x₁)(x − x₂)). Dibuka dari **Masuk** di Level 2 (`?cerita=1`, menang menulis `permainan.selesai.level2`) dan dari Replay (hanya bintang). Bintang: `localStorage` `permainan.bintang.werewolf` = 1, 2, atau 3 (menang di Mudah, Normal, atau Sulit), keduanya hanya bila pertarungan dimulai dari fase crossbow.
+Isi Level 2 (bentuk akar y = a(x − x₁)(x − x₂)): dua musuh biasa, lalu boss **Werewolf King**. Dibuka dari **Masuk** di Level 2 (`?cerita=1`, menang menulis `permainan.selesai.level2`) dan dari Replay (hanya bintang). Bintang: `localStorage` `permainan.bintang.werewolf` = 1, 2, atau 3 (menang di Mudah, Normal, atau Sulit), keduanya hanya bila raja dilawan sejak fase crossbow, dan Level 2 hanya selesai bila Dire Wolf dan Moon Guard juga sudah kalah.
 
-## Alur
+## Kawanan raja (`kawanan.js`)
+
+1. **Dire Wolf · Moonlit Pounce:** serigala melompati pendekar, siswa memilih persamaan lompatannya. Giliran 1 berbeda di tanda akar, berikutnya juga di jarak mendarat.
+2. **Moon Guard · Half-Moon Barrier:** pendekar melompati perisai yang simetris terhadap penjaga. Ujung satunya tertutup kabut: akar kedua = 2 · sumbu − akar pertama. Mulai giliran 2 ada **Shield Bash** (1 soal hindar).
+
+Persamaan benar 20 damage, lalu satu hitung cepat 10 damage. Nilai a selalu diberikan. Tiap musuh adalah titik simpan dan nyawanya tidak pulih saat pendekar tumbang. Nyawa pendekar penuh lagi sebelum musuh berikutnya. Kombo dibatasi 4 dan terbawa ke raja.
+
+Cerita dimulai dari musuh pertama yang belum kalah (`permainan.duel.direwolf`, `permainan.duel.moonguard`, hanya ditulis di cerita dan tidak di mode pratinjau). Replay memakai `?lawan=direwolf|moonguard` untuk satu musuh saja. Co-op dan Time Attack tidak memuat berkas ini.
+
+## Alur Werewolf King
 
 1. **Fase crossbow:** Hunter’s Mark (1 soal hindar) → pilih persamaan → 3 bola Crimson Volley (3 soal tangkis). Persamaan dan tangkisan benar = bola kembali mengenai raja (Arc Return).
 2. **Pergantian fase** saat nyawa raja tinggal 200 dari 350: crossbow dibuang ke x = 8, permata besar menancap di tangan.
@@ -33,7 +42,8 @@ Soal mengikuti pendekar: `soal.js` hanya menyimpan pola, lalu dipasang di bilang
 - `soal.js`: pola titik dan persamaan tiap serangan, dan cara memasangnya di posisi pendekar. Opsi pertama selalu yang benar.
 - `mesin.js`: sprite, kamera, latar, panel, soal hitung cepat.
 - `kombo.js`: aturan kombo (digambar di atas kepala pendekar, lihat `bersama/bar-nyawa`), soal charge, dan animasi ULTIMATE.
-- `pertarungan.js`: alur pertarungan. Semua fase memakai satu dunia (x −12..14) dan kamera yang bergeser halus.
+- `kawanan.js`: Dire Wolf dan Moon Guard.
+- `pertarungan.js`: alur pertarungan raja, titik simpan, dan menu. Semua fase memakai satu dunia (x −12..14) dan kamera yang bergeser halus.
 - `sprite/`: strip mendatar. Pendekar memakai `../duel-pertama/sprite/`.
 
 ## Tombol
@@ -42,7 +52,7 @@ Soal mengikuti pendekar: `soal.js` hanya menyimpan pola, lalu dipasang di bilang
 
 ## Uji
 
-`?fase=crossbow|cakar|frenzy|pemurnian`, `?kesulitan=mudah|normal|sulit`, `?variasi=0..4` (mengutamakan satu pola), `?cepat=1` (3× lebih cepat), `?uji=1` (jam dimajukan lewat `__w.langkah(ms)`).
+`?fase=direwolf|moonguard|crossbow|cakar|frenzy|pemurnian`, `?lawan=direwolf|moonguard`, `?kesulitan=mudah|normal|sulit`, `?variasi=0..4` (mengutamakan satu pola), `?cepat=1` (3× lebih cepat), `?uji=1` (jam dimajukan lewat `__w.langkah(ms)`).
 
 ## Origin Stone dan Busur Parabola
 

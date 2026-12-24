@@ -8,7 +8,7 @@ Game trigonometri Fase E **Ekspedisi Pengukur** ada di folder terpisah: buka `tr
 | --- | --- | --- | --- |
 | Tutorial | Jejak Parabola | Fungsi kuadrat (bentuk puncak, akar, umum) | `jejak-parabola/index.html` |
 | Level 1 | Hutan Perbatasan (Goblin Archer, Petarung, Shaman) | Koefisien a dan akar + bilangan negatif (QTE) | `duel-pertama/index.html?cerita=1` |
-| Level 2 | Reruntuhan di Tebing (Werewolf King) | Bentuk akar, sumbu simetri + bilangan negatif (QTE) | `duel-werewolf/index.html?cerita=1` |
+| Level 2 | Reruntuhan di Tebing (Dire Wolf, Moon Guard, Werewolf King) | Bentuk akar, sumbu simetri + bilangan negatif (QTE) | `duel-werewolf/index.html?cerita=1` |
 | Level 3 | Vertex Mount (Mountain Hawk, Griffin, Mountain Wyvern) | Bentuk puncak + bilangan negatif (QTE) | `duel-gunung/index.html?cerita=1` |
 | Level 4 | Kawah Mahkota (gema Shaman, Werewolf, Wyvern, lalu Ren) | Bentuk umum + kelipatan sumbu | `duel-kawah/index.html` |
 
