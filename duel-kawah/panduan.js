@@ -1,4 +1,5 @@
-/* Bantuan Nenek Parabela dan soal hitung cepat Level 4. Nenek hanya memandu cara membaca keadaan; persamaan balasan tetap dicari siswa.
+/* Bantuan Nenek Parabela dan soal hitung cepat Level 4. Nenek hanya memandu cara membaca keadaan; persamaan balasan tetap dipilih siswa.
+   susun(soal, acak) = seluruh langkah untuk serangan pertama 4-1.
    langkah(soal, acak) → [{ tanya, pilihan: [teks], benar: indeks, jawab }]   hitung(aturan, operasi, acak) → { tanya, pilihan, benar } */
 'use strict';
 const Panduan = (() => {
@@ -12,9 +13,21 @@ const Panduan = (() => {
     const D = Math.sqrt(b * b - 4 * a * c), L = [(-b - D) / (2 * a), (-b + D) / (2 * a)].sort((p, q) => p - q), [p, q] = L, dua = (u, v) => `${n(Math.min(u, v))} dan ${n(Math.max(u, v))}`;
     return soal(r, `${a === 1 ? '' : `Bagi semua dengan ${n(a)} dulu. `}Dua bilangan apa yang jumlahnya ${n(p + q)} dan hasil kalinya ${n(p * q)}?`, dua(p, q), [dua(-p, -q), dua(-p, q), dua(p - 1, q + 1), dua(p + 1, q + 1)], `Serangan melewati sumbu x di ${dua(p, q)}.`);
   }
+  /* (x − 3), atau (2 − 3) bila x sudah diisi. */
+  const kurung = (akar, x = 'x') => `(${n(x)} ${akar < 0 ? '+' : '−'} ${Math.abs(akar)})`;
+  const besarA = (r, o) => { const [a] = o.balasan, [[x0], , [px, py]] = o.wajib; return angka(r, `Balasanmu y = a${kurung(x0)}${kurung(o.wajib[1][0])} dengan puncak (${n(px)}, ${n(py)}). Berapa a?`, a, [-a, 2 * a, a - 1], `a = ${n(a)}. Kalikan a dengan hasil perkalian kedua kurung.`); };
+  /* Serangan pertama 4-1: seluruh cara menyusun balasan bentuk umum, dikerjakan bersama Nenek. Siswa sendiri yang mengalikan a di langkah terakhir. */
+  function susun(o, r = Math.random) {
+    const [a] = o.balasan, [[u], [v], [px, py]] = o.wajib, [p, q] = [Math.min(u, v), Math.max(u, v)], d = (px - p) * (px - q), S = -(p + q), P = p * q, tri = (s, t) => `x² ${s < 0 ? '−' : '+'} ${Math.abs(s) === 1 ? '' : Math.abs(s)}x ${t < 0 ? '−' : '+'} ${Math.abs(t)}`.replace(' + 0x', '');
+    return [akar(r, o.serangan),
+      angka(r, `Balasanmu melewati akar yang sama: y = a${kurung(p)}${kurung(q)}. Puncaknya (${n(px)}, ${n(py)}). Berapa ${kurung(p, px)}${kurung(q, px)}?`, d, [-d, 0, 2 * d], `${kurung(p, px)}${kurung(q, px)} = ${n(d)}.`),
+      angka(r, `Di puncak, y = ${n(py)}. Jadi ${n(py)} = a × (${n(d)}). Berapa a?`, a, [-a, a * d, d], `a = ${n(a)}.`),
+      soal(r, `Jabarkan ${kurung(p)}${kurung(q)}.`, tri(S, P), [tri(-S, P), tri(S, -P), tri(P, S), tri(S - 1, P)], `Sekarang kalikan ${tri(S, P)} dengan ${n(a)}, lalu pilih balasanmu.`)];
+  }
   function langkah(o, r = Math.random) {
     const a = o.gambar;
-    if (['akar', 'selam', 'jatuh', 'tembak', 'tolong'].includes(o.jenis)) return [akar(r, o.serangan)];
+    if (['akar', 'selam'].includes(o.jenis)) return [akar(r, o.serangan), besarA(r, o)];
+    if (['jatuh', 'tembak', 'tolong'].includes(o.jenis)) return [akar(r, o.serangan)];
     if (['puncak', 'tukik', 'terjang'].includes(o.jenis)) { const [x, y] = puncak(o.serangan), [p, b, c] = o.serangan, nama = p > 0 ? 'terendah' : 'puncak';
       return [angka(r, `Titik ${nama} ada di x = −b dibagi 2a. Berapa x-nya?`, x, [-x, -b / p, 2 * x], `x = ${n(x)}.`), angka(r, `Masukkan x = ${n(x)} ke persamaan serangan. Berapa y-nya?`, y, [c, -y, y + o.sy, y - o.sy], `Titik ${nama}nya (${n(x)}, ${n(y)}).`)]; }
     if (o.jenis === 'naik') return [soal(r, `Semua tinggi berkurang ${o.naik * o.sy}, tetapi bentuk dan letak kiri-kanannya tetap. Koefisien mana yang berubah?`, 'c saja', ['a saja', 'b saja', 'a, b, dan c'], 'Hanya c yang berubah.')];
@@ -29,6 +42,6 @@ const Panduan = (() => {
     if (op === '×') { const p = bil(kali), q = bil(kali); return angka(r, `${n(p)} × ${k(q)} = ?`, p * q, [-p * q, p * q + p, p * q - q]); }
     const p = bil(tambah), q = bil(tambah); return angka(r, `${n(p)} + ${k(q)} = ?`, p + q, [-(p + q), p - q, q - p]);
   }
-  return { langkah, hitung };
+  return { langkah, susun, hitung };
 })();
 if (typeof module !== 'undefined') module.exports = Panduan;

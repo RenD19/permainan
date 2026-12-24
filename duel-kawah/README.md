@@ -24,6 +24,14 @@ Tiap gema mengikuti urutan jurus boss aslinya (`babak` dan `siklus` di `data-kaw
 
 Pendekar hanya berpindah karena serangannya sendiri, dan soal berikutnya dimulai dari tempat ia mendarat. Menembak dengan crossbow atau menjawab salah = tetap di pijakan. Pijakan bisa naik turun (Rising Peak). Pada fase berserk Ren yang bergerak, jadi koordinat berubah walau pendekar diam. `uji-skala.js` memeriksa bahwa tidak ada perpindahan tanpa alasan.
 
+## Pilihan jawaban
+
+Semua pilihan melewati titik yang sudah tertulis di layar (pijakan atau crystal), jadi memasukkan titik itu tidak menjawab soal; tempat mendarat atau puncak harus dibaca dari persamaan serangan. Bila tugas menyebut tinggi puncak, dua pilihan setinggi itu. Pada `naik`, `geser`, dan `akhir` dua pilihan melewati pijakan, karena dua lainnya mewakili sumbu lama atau akar bertanda salah. `uji-skala.js` memeriksa ketiganya. `salah` pada tiap pilihan berisi akibatnya, sambungan dari "Lengkungmu …".
+
+## Serangan pertama 4-1
+
+Dikerjakan bersama Nenek (`Panduan.susun`): akar serangan, nilai kurung di puncak, a, lalu penjabaran; siswa mengalikan a dan memilih sendiri. Tanpa kehilangan nyawa, dan jawaban salah boleh diulang. Muncul sekali (`belajar` di `permainan.duelKawah`), tetapi selalu muncul di mode tinjau.
+
 ## Sumbu yang pindah
 
 Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = tinggi sumbu x di atas pijakan (kotak). Fase 2: hanya c berubah. Fase 3: Ren adalah titik asal, jadi b dan c berubah saat ia bergeser. Ia selalu di tengah layar; pijakan, pendekar, dan latar yang bergeser. Batu di dadanya digambar tepat di (0, 0) (`BATU` di `index.html`), dan sasaran di sayapnya ada di `RETAKAN` (`soal.js`). Ubah keduanya bila gambarnya diganti.
@@ -46,7 +54,7 @@ Cut-in Origin Eclipse memakai modul `bersama/cut-in`. Halaman coba memuat semua 
 
 - `skala.js`: mesin skala dengan pecahan eksak (`cari`, `syTerkecil`, `terapkan`, `dariPuncak`, `tulis`).
 - `data-kawah.js`: empat level kecil dan urutan wajibnya (`LEVEL_KECIL`), bagian, babak, dan siklus jurus (`CHECKPOINT`), kelipatan yang boleh, dan batas besar angka. Ganti di sini.
-- `soal.js`: menyusun rangkaian serangan (`rangkaian(cp).berikut(...)`): gambar, skala, dan empat pilihan (dua koefisien × dua nilai).
+- `soal.js`: menyusun rangkaian serangan (`rangkaian(cp).berikut(...)`): gambar, skala, dan empat pilihan (dua letak × dua nilai a).
 - `uji-skala.js`: `node uji-skala.js [jumlah]`. Jalankan setiap kali data atau soal diubah.
 - `angka-combat.js`: nyawa, damage, senjata, waktu, dan bantuan Nenek. USULAN, dipakai halaman coba.
 - `panduan.js`: pertanyaan panduan Nenek dan soal hitung cepat.

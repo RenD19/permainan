@@ -38,7 +38,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Cut-in skill boss** (2026-12-24, `bersama/cut-in/`): Soul Dive, Crimson Frenzy, Crumble, dan Origin Eclipse diputar sekali tepat sebelum aturan pertarungan berganti, bisa dilewati dengan ketukan. Co-op dan Time Attack tidak memakainya.
 
-- **Level 4** (2026-12-24, `duel-kawah/`, dibuka dari papan Gunung Api di lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Jawaban salah tidak diulang. Ren punya tiga fase, fase kebal, dan penutup Skyfall.
+- **Level 4** (2026-12-24, `duel-kawah/`, dibuka dari papan Gunung Api di lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Serangan pertama dikerjakan bersama Nenek. Jawaban salah tidak diulang. Ren punya tiga fase, fase kebal, dan penutup Skyfall.
 
 - **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss penuh di tepi atas layar. Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
 
@@ -117,6 +117,21 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-25 · Level 4: pengecoh baru dan soal terpandu di awal 4-1
+
+Sebelumnya memasukkan titik pijak ke empat pilihan menjawab 98% soal tanpa membaca serangan. Sekarang semua pilihan melewati titik itu. Serangan pertama 4-1 dikerjakan bersama Nenek: akar, a, penjabaran, lalu siswa memilih sendiri.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (bentuk umum) | Menguat: akar atau puncak serangan harus dibaca. | Memasukkan titik pijak: 98% → 27%. Mencari kelipatan serangan di soal akar dan selam: 100% → 50%. Pemahaman belum diamati pada siswa. | ⚠️ |
+| Beban kognitif | Naik di setiap soal, ditahan soal terpandu. | Soal terpandu menambah 4 langkah. Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Tetap. | Jumlah dan waktu tidak diubah. | ✅ |
+| Siswa lemah vs kuat | Lemah bisa lebih sering tumbang. | Simulasi memakai peluang benar andaian, jadi tidak bisa menunjukkan perubahan ini. | ⏳ |
+| Perangkat | Persamaan panjang dan langkah harus muat di 360 px. | Main penuh di 360×670, 740×340, dan 1366×768 tanpa luberan dan tanpa galat. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Jalan pintas yang tersisa:** siswa yang memasukkan titik pijak, memeriksa arah lawan, lalu menghitung puncak tiap pilihan masih benar 74–98% di soal akar dan selam. Cara itu lebih panjang daripada membaca akarnya. Di Axis Lift, Origin Drift, dan soal ULTIMATE, titik pijak masih menyisakan dua pilihan.
+**Cara mengukur berikutnya:** minta 2–3 siswa menjelaskan dari mana mereka tahu tempat mendaratnya, dan catat tumbang per bagian.
 
 ### 2026-12-25 · Level terkunci berurutan + mode pratinjau
 
@@ -1188,6 +1203,7 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 
 ## Pelajaran yang sudah terkumpul
 
+- Titik yang sudah tertulis di layar adalah petunjuk: bila hanya jawaban benar yang melewatinya, siswa cukup memasukkan titik itu. Buat semua pengecoh melewatinya. *(pilihan ganda Level 4)*
 - Pengecoh yang disusun dengan rumus tetap membuat jawaban benar punya ciri tetap. Uji selalu cara menebak tanpa menghitung (a tengah, terkecil, terbesar, paling mirip pilihan lain, besar a kembar); hasilnya harus mendekati tebakan acak. *(pilihan ganda Level 1)*
 - Bila teks menyuruh membaca sesuatu di gambar, periksa tangkapan layar bahwa hal itu benar-benar tergambar. *(akar di fase sihir)*
 - Benda patokan (batu titik asal, bayangan, tokoh) juga informasi: bila angka lantai disembunyikan, sembunyikan patokannya. *(Origin Stone di Mirror Volley)*
