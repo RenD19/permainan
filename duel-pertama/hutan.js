@@ -74,11 +74,14 @@ function lapisKampung(A, y0, lebih, redup) {
 const JEBAKAN = { panjang: 1.8, turun: 420, naik: 320 };
 const TUBUH = { lebar: 0.2, tinggi: 1.3 };   // kotak sentuh pendekar (satuan): setengah lebar badan dan tinggi kepala
 /* Letak jebakan untuk satu soal: sisi bawah duri tepat di atas kepala saat pendekar melewati celah. Bila lintasan
-   yang benar masih naik setelah celah, jebakan digeser ke kiri supaya jawaban benar tidak pernah menyentuhnya. */
+   yang benar masih naik setelah celah, jebakan digeser ke kiri (atau ke kanan bila celahnya setelah puncak) supaya
+   jawaban benar tidak pernah menyentuhnya. */
 function letakJebakan(s) {
   if (s.jebakan) return s.jebakan;
   const [tx, ty] = s.titik, bawah = ty + TINGGI_BADAN; let kanan = tx + JEBAKAN.panjang / 2;
   for (let x = tx; x < kanan + TUBUH.lebar; x += 0.02) if (nilai(s, x) + TUBUH.tinggi > bawah - 0.02) { kanan = Math.min(kanan, x - TUBUH.lebar); break; }
+  // celah setelah puncak (soal setelah shaman jatuh): lintasan benar lebih tinggi di sebelah kiri, jadi digeser ke kanan
+  if (tx > (s.p + s.q) / 2) for (let x = tx; x > kanan - JEBAKAN.panjang - TUBUH.lebar; x -= 0.02) if (nilai(s, x) + TUBUH.tinggi > bawah - 0.02) { kanan = x + TUBUH.lebar + JEBAKAN.panjang; break; }
   return (s.jebakan = { kiri: kanan - JEBAKAN.panjang, kanan, bawah });
 }
 /* Kayu dan jaring di atasnya sampai ke tajuk: tubuh menyentuh bila berada di lebarnya dan kepala mencapai sisi bawahnya. */

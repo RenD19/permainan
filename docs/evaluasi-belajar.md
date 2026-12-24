@@ -114,6 +114,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-24 · Penggabungan semua revisi playthrough
+
+Hutan goblin dan jebakan, bar nyawa, nama crystal, ULTIMATE tiga pukulan, dan boss Goblin Shaman baru dikerjakan terpisah lalu disatukan. Yang dinilai di sini hanya akibat penyatuannya; tiap revisi punya entri sendiri di bawah.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (nilai a, tanda a) | Menguat, asal jebakan adil juga di lompatan setelah shaman jatuh. | Awalnya tidak: pada satu pola (celah setelah puncak) lompatan yang benar menembus jebakan. Letak jebakan diperbaiki; 1.640 soal, tidak ada jawaban benar yang menyentuhnya. | ⚠️ |
+| Beban kognitif | Naik di murka: shaman terbang, lintasan bawah tanah, dan bar boss bersamaan. | Jebakan tidak tampil selama ia terbang. Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Tidak berubah. | Main sempurna melawan shaman tetap 7 persamaan dan 17 hitungan. | ✅ |
+| Siswa lemah vs kuat | Petunjuk Nenek di bola a > 0 pertama harus tetap muncul. | Tetap muncul. | ✅ |
+| Perangkat | Risiko terbesar: hutan bergeser atau menutupi lintasan saat kamera turun. | Lapisan hutan, tajuk, dan pos jaga ikut kamera tanpa celah. Diperiksa di 360×670, 800×360, 1366×768, 1920×1080. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Ditemukan saat menguji:** ketika posisi bertukar di fase sihir, lintasan ungu hanya tergambar beberapa piksel karena masih dihitung ke akar kiri, padahal siswa diminta membacanya. Sekarang digambar sampai kaki pendekar.
+
+**Pelajaran:** uji otomatis yang memilih jawaban dari data tidak tahu apakah siswa bisa melihat soalnya. Setiap jenis soal perlu dilihat di tangkapan layar pada kedua arah.
+
 ### 2026-12-24 · Boss Level 1: sihir bertukar posisi, murka terbang (a > 0)
 
 Catatan playthrough j: perlawanan boss terlalu hambar dan teleportnya tidak termanfaatkan. Rancangan disetujui j: fase melee tetap, fase sihir bertukar posisi dengan satu hitung cepat dalam bullet time, lalu shaman terbang dan melempar bola yang menembus tanah.

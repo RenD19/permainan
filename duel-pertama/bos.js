@@ -320,9 +320,9 @@ function magicBelakang() {
   if (G.retak && G.gob.alpha > 0.5) petirCrystal();
   if (!Sx || !Sx.magic || !['rencana', 'aksi'].includes(G.mode)) return;   // lintasan hanya tampil selama soal
   const f = fBola(Sx);
-  lintasanPutus(f, Sx.lepas, Sx.p, 'rgba(214,150,255,0.95)', Math.max(2, sk * 0.06), [sk * 0.16, sk * 0.1]);
-  if (G.tebakanLama) lintasanPutus(G.tebakanLama.f, Sx.lepas, Sx.p, 'rgba(255,110,90,0.8)', Math.max(2, sk * 0.045), [sk * 0.08, sk * 0.1]);
-  if (G.tebakan) lintasanPutus(G.tebakan.f, Sx.lepas, Sx.p, G.tebakan.benar ? 'rgba(255,228,92,0.9)' : 'rgba(255,110,90,0.9)', Math.max(2, sk * 0.045), [sk * 0.08, sk * 0.1]);
+  lintasanPutus(f, Sx.lepas, Sx.kaki, 'rgba(214,150,255,0.95)', Math.max(2, sk * 0.06), [sk * 0.16, sk * 0.1]);
+  if (G.tebakanLama) lintasanPutus(G.tebakanLama.f, Sx.lepas, Sx.kaki, 'rgba(255,110,90,0.8)', Math.max(2, sk * 0.045), [sk * 0.08, sk * 0.1]);
+  if (G.tebakan) lintasanPutus(G.tebakan.f, Sx.lepas, Sx.kaki, G.tebakan.benar ? 'rgba(255,228,92,0.9)' : 'rgba(255,110,90,0.9)', Math.max(2, sk * 0.045), [sk * 0.08, sk * 0.1]);
 }
 function magicDepan() {
   if (G.musuh !== 'shaman') return;
