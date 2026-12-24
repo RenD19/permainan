@@ -34,6 +34,8 @@ Awal fase berserk. Ren tidak kehilangan nyawa dan pendekar hanya berpindah pijak
 
 Death throes Ren, fase keempat level 4-4, dibuka setelah fase berserk. Ren diselamatkan, bukan dibunuh. Tiga serangan (`selam`, `akar`, `puncak`) masing-masing mengembalikan satu crystal; soal terakhir (`tolong`) meminta siswa mencari tempat Ren jatuh lalu melompat ke sana, tanpa damage dan tanpa waktu, dengan petunjuk dari Ren. Tumbang = mengulang tanpa pembuka, crystal yang sudah direbut tetap ada. Pose tiap kalimat dialog ditulis di sebelah kalimatnya (`menolong` di `index.html`).
 
+Cut-in Origin Eclipse memakai modul `bersama/cut-in`. Halaman coba memuatnya dari `bersama/cut-in/`, bukan `../bersama/cut-in/`.
+
 ## Berkas
 
 - `skala.js`: mesin skala dengan pecahan eksak (`cari`, `syTerkecil`, `terapkan`, `dariPuncak`, `tulis`).

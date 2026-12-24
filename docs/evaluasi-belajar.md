@@ -1067,6 +1067,8 @@ Keputusan j: Ren diselamatkan. Fase keempat level 4-4: rebut tiga crystal, lalu 
 
 **Cara mengukur:** jumlah pilihan salah di soal terakhir; minta siswa menjelaskan mengapa Ren jatuh di titik itu.
 
+**Tambahan 2026-12-24: cut-in Origin Eclipse dan Quadratic Codex.** Prediksi: beban tetap karena tidak ada soal baru; sumbu yang masuk ke tubuh Ren membantu siswa menerima titik asal yang baru; crystal di dua kaki dan puncak lengkung mengingatkan pada akar dan titik puncak. Hasil: cut-in 1,7 detik, muncul sekali, bisa dilewati; adegan buku 4,2 detik di akhir Skyfall. Diuji di 360 dan 1000 px tanpa galat, belum pada siswa (⏳). Cara mengukur: tanya di mana titik (0, 0) setelah cut-in.
+
 **Tambahan 2026-12-24: pose serangan Ren.** Prediksi: pemahaman tetap, siswa mengenali jenis serangan sebelum membaca persamaan, motivasi naik. Hasil: 14 pose terpasang tanpa mengubah soal; titik dan angka tetap terbaca di 360 dan 1000 px. Cakaran berserk bergantian dengan semburan api tanpa menambah hitung cepat; label titik tetap terbaca di 360 px. Pengaruhnya pada siswa belum diamati (⏳). Cara mengukur: tanya serangan apa yang akan datang sebelum siswa membaca soal.
 
 ## Pelajaran yang sudah terkumpul
