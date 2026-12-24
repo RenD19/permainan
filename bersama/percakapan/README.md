@@ -9,7 +9,7 @@ Terpasang di cerita Level 1 sampai 4 dengan tata letak **Kotak bawah**, dalam ba
 | `uji-naskah.js` | `node bersama/percakapan/uji-naskah.js`: jumlah giliran kedua bahasa sama dan tiap giliran pendek |
 | `percakapan.js`, `percakapan.css` | Penampil: `Percakapan.adegan(id, saat, pilihan)` untuk level, `Percakapan.putar(…)` untuk halaman coba |
 | `potret/` | Potret menghadap kanan; tokoh di sisi kanan dicerminkan |
-| `index.html`, `coba/` | Halaman coba empat tata letak. Latarnya foto, bukan pertarungan yang berjalan |
+| `index.html`, `coba/` | Halaman coba semua percakapan dalam dua bahasa (tata letak lain: `?gaya=balon`, `dua`, `film`). Latarnya foto, bukan pertarungan yang berjalan |
 
 ## Di mana dipasang
 
