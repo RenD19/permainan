@@ -114,6 +114,19 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-24 · Level 4 menjadi empat level kecil + sumbu yang pindah, halaman coba
+
+Permintaan j: empat level kecil dengan menu sendiri dan urutan wajib (goblin, werewolf, wyvern, Ren). Ren punya tiga fase: skala berubah, sumbu x naik, lalu Ren menjadi titik asal.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (bentuk umum) | Menguat: siswa melihat koefisien mana yang berubah saat sumbu pindah. | Soal uji: naik hanya mengubah c, geser mengubah b dan/atau c, a tetap. Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Sesi lebih pendek; skala dikunci saat sumbu pindah. | 4 soal per gema, 10 soal untuk Ren dalam tiga bagian. Belum diamati pada siswa. | ⏳ |
+| Siswa lemah vs kuat | Kunci urutan memberi latihan bertahap, tetapi siswa lemah bisa tertahan di satu level. | Kunci berjalan sesuai urutan. Bantuan saat tertahan belum dibuat. | ⚠️ |
+| Perangkat | Menu empat kartu muat sebagai daftar di ponsel. | Tidak ada luapan mendatar di 360×670 dan 1180×740. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Pelajaran:** serangan ke titik asal selalu punya c = 0, jadi hanya dipakai satu kali sebagai penutup dengan pengecoh pada a dan b.
+
 ### 2026-12-24 · Mesin skala Level 4 (Gema Ren), halaman coba
 
 Permintaan j: Ren mengubah skala Origin Stone, kelipatannya fleksibel, dan a, b, c selalu bulat. Mesin dan pembuat soal ada di `duel-kawah/`; belum menjadi pertarungan dan belum ditautkan dari lobby.

@@ -1,6 +1,6 @@
 # Level 4: Gema Ren (rancangan)
 
-Baru mesin skala, pembuat soal, dan halaman coba (`index.html`). Belum menjadi pertarungan dan belum ditautkan dari lobby.
+Baru mesin skala, pembuat soal, dan halaman coba dengan menu (`index.html`). Belum menjadi pertarungan dan belum ditautkan dari lobby.
 
 ## Rumus
 
@@ -12,10 +12,18 @@ Gambar disusun dalam kotak: Y = AX² + BX + C. Bila 1 kotak = `sx` satuan mendat
 
 `sx` bebas. `Skala.syTerkecil` menghitung `sy` terkecil yang membuat ketiganya bulat, untuk serangan dan balasan sekaligus. Kelipatannya juga bulat. Bila sy = sx², a dan bentuknya tetap, b dikali sx, dan c dikali sx².
 
+## Level kecil dan kunci
+
+4-1 Gema Shaman, 4-2 Gema Werewolf, 4-3 Gema Wyvern, 4-4 Ren (tiga fase). Bagian terbuka setelah bagian sebelumnya tamat. Yang sudah tamat bisa diulang. Tombol "Buka semua" hanya untuk meninjau dan tidak boleh ikut ke game.
+
+## Sumbu yang pindah
+
+Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = tinggi sumbu x di atas pijakan (kotak). Fase 2: hanya c berubah. Fase 3: Ren adalah titik asal, jadi b dan c berubah saat ia bergeser.
+
 ## Berkas
 
 - `skala.js`: mesin skala dengan pecahan eksak (`cari`, `syTerkecil`, `terapkan`, `dariPuncak`, `tulis`).
-- `data-kawah.js`: urutan checkpoint, jenis soal, kelipatan yang boleh, dan batas besar angka. Ganti di sini. Urutannya masih usulan.
+- `data-kawah.js`: empat level kecil dan urutan wajibnya (`LEVEL_KECIL`), bagian dan jenis soal (`CHECKPOINT`), kelipatan yang boleh, dan batas besar angka. Ganti di sini.
 - `soal.js`: menyusun gambar, skala, dan empat pilihan (dua koefisien × dua nilai).
 - `uji-skala.js`: `node uji-skala.js [jumlah]`. Jalankan setiap kali data atau soal diubah.
 - `sprite/`: gambar pengganti, diwarnai ulang dari Level 1–3.
