@@ -46,6 +46,9 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
 .tingkat button, .fase button { min-height: 42px; padding: 4px; background: var(--panel-2); border: 3px solid var(--line); font: 700 14px var(--f-display); cursor: pointer; }
 .tingkat button[aria-checked="true"] { border-color: var(--gold); background: #33402a; }
 .selesai { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.rekap { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 400 16px var(--f-angka); text-align: left; } .rekap li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 10px; background: var(--panel-2); border: 2px solid var(--line); } .rekap b { color: var(--gold); white-space: nowrap; }
+a.play { text-decoration: none; text-align: center; } .akhir { display: grid; gap: 8px; }
+.panel:has(.selesai) { overflow-y: auto; }   /* cadangan untuk layar yang sangat pendek */
 .selesai h2 { margin: 0; font: 700 24px var(--f-display); justify-content: center; }
 /* Angka & rumus: Atkinson Hyperlegible (5/S, 1/l, 0/O, 6/8 tidak tertukar). Pixelify Sans hanya untuk judul dan label. */
 :root { --f-angka: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; }
@@ -62,15 +65,19 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
   .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 8px; }
   .arena { aspect-ratio: 1.45; max-height: 52dvh; }
   .opsi button { padding: 4px 8px; min-height: 40px; }
+  .rekap { grid-template-columns: 1fr 1fr; } .rekap li { flex-direction: column; gap: 0; line-height: 1.3; }
+  .akhir { grid-template-columns: 1fr 1fr; } .akhir .play { grid-column: 1 / -1; }
 }
 @media (orientation: portrait) and (max-width: 560px) {
   .app { padding-left: 8px; padding-right: 8px; }
   header .back { font-size: 13px; padding: 3px 7px; }
   .panel { padding: 8px; gap: 6px; }
   .ket { font-size: 13px; } .titik { font-size: 13px; } .umpan { font-size: 13px; min-height: 2.6em; }
-  .opsi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .opsi button { font-size: 12px; padding: 4px 3px; gap: 4px; min-height: 44px; } .opsi .rm { font-size: 12px; letter-spacing: -.3px; } .opsi .h { min-width: 18px; }
+  .opsi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .opsi button { font-size: 12px; padding: 4px 3px; gap: 4px; min-height: 44px; } .opsi .rm { font-size: 12px; letter-spacing: -.4px; } .opsi .h { min-width: 18px; }
   .jawab button { min-height: 46px; font-size: 20px; }
   #isi:has(.cetak) .ket { display: none; }
+  .pc { font-size: 1em; }   /* pembilang dan penyebut setinggi hurufnya: 12px */
+  .selesai { gap: 7px; } .rekap { font-size: 14px; }
 }
 /* Ponsel mendatar (pendek): panel lebih sempit, huruf lebih kecil. */
 @media (orientation: landscape) and (max-height: 500px) {
@@ -84,6 +91,18 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
   .titik { font-size: 12.5px; }
   .judulS { font-size: 14px; } .panel { gap: 4px; } .titik { font-size: 12px; line-height: 1.35; } .umpan { min-height: 0; line-height: 1.3; }
   .opsi .rm { font-size: 11px; letter-spacing: -.4px; } .opsi .h { min-width: 18px; }
+  .pc { font-size: 1.05em; }
+  .akhir { grid-template-columns: 1fr 1fr; gap: 6px; } .akhir .play { grid-column: 1 / -1; } .selesai .play { min-height: 36px; font-size: 15px; } .selesai .ket { line-height: 1.25; }
+  .tingkat button, .fase button { min-height: 34px; padding: 2px; font-size: 12.5px; } .selesai .linkbtn { min-height: 34px; padding: 2px 6px; }
+  .selesai { gap: 4px; } .selesai h2 { font-size: 17px; } .rekap { grid-template-columns: 1fr 1fr; font-size: 12.5px; } .rekap li { flex-direction: column; gap: 0; padding: 2px 6px; line-height: 1.25; }
+}
+/* Papan pintar (kelas .papan dari bersama/papan-pintar.js): dibaca dari bangku belakang, dan panelnya masih punya ruang kosong. */
+@media (orientation: landscape) and (min-width: 1000px) and (min-height: 600px) {
+  .papan .app { grid-template-columns: minmax(0, 1fr) 420px; }
+  .papan .judulS { font-size: 22px; } .papan .ket, .papan .umpan { font-size: 18px; } .papan .titik, .papan .cerita { font-size: 20px; }
+  .papan .opsi button { font-size: 24px; min-height: 60px; } .papan .opsi { gap: 8px; } .papan .pc { font-size: .85em; }
+  .papan .soal { font-size: 44px; } .papan .jawab button { font-size: 30px; min-height: 72px; } .papan .play { font-size: 20px; min-height: 56px; }
+  .papan .tingkat button, .papan .fase button { font-size: 17px; min-height: 52px; } .papan .rekap { font-size: 20px; } .papan .linkbtn { font-size: 19px; min-height: 48px; }
 }
 </style>
 </head>

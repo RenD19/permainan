@@ -21,6 +21,8 @@ Cerita dimulai dari musuh pertama yang belum kalah (`permainan.duel.direwolf`, `
 
 Jawaban salah tidak diulang: pendekar tetap menjalankan pilihannya, lintasan yang benar ditampilkan, lalu serangan berikutnya dimulai dengan persamaan lain. Pengecualian: soal akhir Crimson Frenzy diganti soal akhir lain sampai kristal terkena. Titik simpan ada di awal tiap fase. Di fase crossbow dan fase cakar nyawa raja tidak pulih saat pendekar tumbang (`COMBAT.raja.pulihSaatTumbang`).
 
+Di cerita (`?cerita=1`) fase raja, sisa nyawanya, dan tingkat termudah disimpan di `permainan.duel.werewolf`, rekap belajar di `permainan.duel.rekap.werewolf`. Keduanya dihapus setelah menang. Level 2 selesai bila raja dilawan dari awal, dilanjutkan, atau diulang dari fase yang sudah dilewati; melompat ke fase berikutnya hanya latihan. Rekap (`KEMAMPUAN` di `pertarungan.js`) menghitung persamaan yang langsung benar.
+
 Pengecoh tidak boleh berpola: Crimson Volley memakai dua tanda a × dua tempat akar, dan di Crescent Claw serta Final Slam urutan a yang benar diacak (`lain` di `soal.js`).
 
 ## Kombo dan ULTIMATE

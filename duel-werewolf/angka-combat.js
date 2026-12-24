@@ -63,5 +63,6 @@ const COMBAT = {
     fallingSlash:  { nama: 'Falling Slash',  damage: 50 },   // melompati Crescent Claw lalu menebas
   },
   retakanKristal: 3,
+  rekapKuat: 0.8,           // layar akhir: bagian soal yang langsung benar supaya sebuah kemampuan disebut kuat
   bantuanSetelahSalah: 2,   // setelah salah sebanyak ini pada jenis soal yang sama, satu pengecoh dihilangkan
 };

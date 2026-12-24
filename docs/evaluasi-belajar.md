@@ -119,6 +119,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-25 · Level 2 tahap 3: rekap, simpanan fase raja, dan huruf lebih besar
+
+Soal dan angka combat tidak berubah. Diperiksa dengan main otomatis kode asli.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Naik sedikit: siswa tahu kemampuan mana yang perlu dilatih. | Rekap empat kemampuan cocok dengan jawaban (18 dari 21 soal) walau halaman ditutup lima kali. Pengaruhnya ke pemahaman belum diamati. | ⏳ |
+| Beban kognitif | Turun sedikit saat membaca pecahan. | Pecahan di ponsel 9,4 → 12 px, rumus di papan pintar 17 → 25 px. Kecepatan membaca belum diamati. | ⏳ |
+| Hitung cepat | Tidak berubah. | Aturan dan angkanya tidak disentuh. | ✅ |
+| Motivasi | Naik: kemajuan tidak hilang saat waktu pelajaran habis. | Fase dan sisa nyawa raja kembali sama setelah halaman ditutup di keempat fase. Perasaan siswa belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Siswa lemah paling terbantu. | Siswa lemah butuh perkiraan 31 menit dan kini bisa membaginya ke dua pertemuan. Belum diamati. | ⏳ |
+| Perangkat | Lebih mudah dibaca, tanpa meluber. | Semua soal, menu, dan layar akhir muat di 11 tampilan (360×670 sampai 1600×900). Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+| Risiko: selesai lewat latihan | Level 2 tidak boleh tercatat selesai dari jalur latihan. | Terbukti aman. Bila tingkat diganti di tengah, bintang mengikuti tingkat termudah. | ✅ |
+
+**Pelajaran untuk kerangka:** layar akhir ikut diperiksa di layar terpendek. Rekap empat baris pada awalnya meluber sampai 68 px, lalu muat setelah dibuat dua kolom.
+
 ### 2026-12-25 · Level 2: fase crossbow lebih adil dan pengecoh raja tidak berpola
 
 Hasil evaluasi Level 2, dipilih j: tahap 1 dan 2 bersama. Angka dari main otomatis kode asli, 6 profil siswa sebelum dan sesudah. "Lemah" = 40% persamaan dan 45% hitungan benar.

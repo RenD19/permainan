@@ -16,7 +16,7 @@ async function kenaHero(dasar, dorong = 0) {
   await tunggu(180); siagaHero();
 }
 function kenaRaja(n, batas = 0, besar = false) {   // batas = nyawa terendah di fase ini
-  n = Math.min(n, R.hp - batas); if (n > 0) { R.hp -= n; angkaTerbang(R.x, melawanKawanan() ? R.y + R.tinggi : 2.9, n, 'musuh', 'musuh', besar); perbaruiHp(); } R.putih = G.t + 90; goyang(160, 4);
+  n = Math.min(n, R.hp - batas); if (n > 0) { R.hp -= n; angkaTerbang(R.x, melawanKawanan() ? R.y + R.tinggi : 2.9, n, 'musuh', 'musuh', besar); perbaruiHp(); if (G.lanjutan && RAJA_BERTAHAN.includes(G.simpan) && !COMBAT.raja.pulihSaatTumbang) simpanRaja(); } R.putih = G.t + 90; goyang(160, 4);
 }
 /* ---------- Gerak dasar ---------- */
 const siagaHero = () => pose(H, 'diam', [0, 1, 2, 3], 230, true);
@@ -143,7 +143,7 @@ async function tanya(jenis, V, o) {
   if ((salahJenis[jenis] || 0) >= COMBAT.bantuanSetelahSalah) batuAsal.hitung(V.r, G.t);   // langkah dari 0 ke titik yang memang sudah terlihat
   const i = urut[await pilihan({ ...o, daftar: urut.map(i => ({ html: rumus(...V.opsi[i]), benar: i === 0 })) })]; batuAsal.hitung(null);
   if (o.dipakai && o.dipakai.ult) { if (i) aturKombo(KB.ultimateGagal); } else tambahKombo(i ? KB.persamaanSalah : KB.persamaanBenar);
-  DATA[i ? 'pilihSalah' : 'pilihBenar']++; salahJenis[jenis] = i ? (salahJenis[jenis] || 0) + 1 : 0; return i;
+  DATA[i ? 'pilihSalah' : 'pilihBenar']++; catatRekap(jenis, !i); salahJenis[jenis] = i ? (salahJenis[jenis] || 0) + 1 : 0; return i;
 }
 async function lukisKurva(o, dari, ke, warna = '#ffe296') { const k = { fn: fungsi(o), dari, ke, warna, u: 0 }; G.kurva.push(k); await gerak(450, u => { k.u = u; }, halus); return k; }
 /* Jawaban salah tidak diulang: jalur yang benar ditampilkan sampai siswa menekan Lanjut, lalu serangan berikutnya. */
@@ -447,7 +447,7 @@ async function pemurnian() {
     (async () => { while (jalan) { fx('efm', [0, 1, 2, 3], 130, kx, ky - 0.04); await tunggu(520); } })();
     for (;;) {
       const j = await pilihan({ judul: `Pemurnian ${i + 1}/2: ${nama[i]}`, ket: 'Pilih persamaan yang akarnya sesuai. Tidak ada batas waktu.', titik: `Akar: <b>x = ${T(M.akar[0])}</b> dan <b>x = ${T(M.akar[1])}</b>`, daftar: urut.map(q => ({ html: `<span class="rm">${faktor(M.opsi[q][0])}${faktor(M.opsi[q][1])} = 0</span>`, benar: q === 0, mati: mati.has(q) })), tombol: 'Murnikan', umpan, kelas });
-      const q = urut[j], o = M.opsi[q]; DATA[q ? 'pilihSalah' : 'pilihBenar']++; if (!q) break; mati.add(q); kelas = 'salah'; umpan = `${faktor(o[0])}${faktor(o[1])} = 0 berakar x = ${T(o[0])} dan x = ${T(o[1])}, bukan ${T(M.akar[0])} dan ${T(M.akar[1])}.`;
+      const q = urut[j], o = M.opsi[q]; DATA[q ? 'pilihSalah' : 'pilihBenar']++; if (!mati.size) catatRekap('murni', !q); if (!q) break; mati.add(q); kelas = 'salah'; umpan = `${faktor(o[0])}${faktor(o[1])} = 0 berakar x = ${T(o[0])} dan x = ${T(o[1])}, bukan ${T(M.akar[0])} dan ${T(M.akar[1])}.`;
     }
     setUmpan('✓ Tepat! Cahaya Origin Stone mengalir ke crystal.', 'benar'); await cahayaBatu(kx, ky, !i, cx - 5.1);
     jalan = false; setUmpan('✓ Tepat! Kutukan merah terkelupas.', 'benar'); fx('efm', [4, 5, 6, 7], 130, kx, ky); await tunggu(130); X.f = i + 1; await tunggu(1100);
@@ -465,6 +465,42 @@ ST.santai = { ...lepas('pendekar-santai', 128, 96, 64, 90), kunci: 'santai' }; S
 const RAJA_BERTAHAN = ['crossbow', 'cakar'];   // fase yang nyawa rajanya tidak pulih saat pendekar tumbang
 const FASE_RAJA = ['crossbow', 'cakar', 'frenzy', 'pemurnian'], KW = typeof Kawanan === 'undefined' ? null : Kawanan;   // Time Attack tidak memuat kawanan.js
 const URUT = [...(KW ? KW.URUT : []), ...FASE_RAJA], CERITA = Q.get('cerita') === '1', SENDIRI = KW && KW.URUT.includes(Q.get('lawan')) ? Q.get('lawan') : null;   // ?lawan= : satu musuh saja (Replay)
+/* Kemajuan cerita melawan raja: fase, sisa nyawa raja, dan tingkat termudah yang pernah dipakai, supaya bisa dilanjutkan setelah halaman
+   ditutup. Rekap ikut disimpan. Hanya jalur utama cerita (G.lanjutan) yang menulis; Mini Games, latihan, dan mode pratinjau tidak. */
+const K_RAJA = 'permainan.duel.werewolf', K_REKAP = 'permainan.duel.rekap.werewolf', NILAI_TINGKAT = Object.values(COMBAT.tingkat);
+const simpanan = {
+  baca(k) { if (!CERITA || Kemajuan.pratinjau) return null; try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  tulis(k, v) { if (!CERITA || Kemajuan.pratinjau) return; try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* penyimpanan dimatikan */ } },
+};
+function rajaTersimpan() {   // { fase, hp, tingkat } atau null
+  const s = simpanan.baca(K_RAJA), C = COMBAT.raja; if (!s || !FASE_RAJA.includes(s.fase)) return null;
+  const [a, b] = s.fase === 'crossbow' ? [C.nyawaFaseCakar, C.nyawa] : s.fase === 'cakar' ? [0, C.nyawaFaseCakar] : [0, 0];
+  return { fase: s.fase, hp: Math.min(b, Math.max(a, Number.isFinite(s.hp) ? s.hp : b)), tingkat: NILAI_TINGKAT[s.tingkat] ? s.tingkat : 0 };
+}
+function simpanRaja() { simpanan.tulis(K_RAJA, { fase: G.simpan, hp: R.hp, tingkat: G.tingkatMin }); simpanRekap(); }
+const faseAwal = () => SENDIRI || CERITA && ((KW ? KW.URUT : []).find(f => !KW.tamat(f)) || (rajaTersimpan() || {}).fase) || 'crossbow';
+
+/* Rekap belajar: soal yang langsung benar, per kemampuan. jenis = nama soal di tanya() dan pemurnian. */
+const KEMAMPUAN = {
+  tanda:    { nama: 'Tanda akar',       jenis: ['serigala', 'murni'],    saran: 'Dire Wolf',     tautan: 'lawan=direwolf' },
+  sumbu:    { nama: 'Sumbu simetri',    jenis: ['penjaga'],              saran: 'Moon Guard',    tautan: 'lawan=moonguard' },
+  lintasan: { nama: 'Membaca lintasan', jenis: ['volley', 'terjang'],    saran: 'fase crossbow', tautan: 'fase=crossbow' },
+  a:        { nama: 'Menghitung a',     jenis: ['gelombang', 'akhir'],   saran: 'fase cakar',    tautan: 'fase=cakar' },
+};
+let rekap = {};
+const simpanRekap = () => { if (G.lanjutan) simpanan.tulis(K_REKAP, { rekap, data: DATA }); };
+function catatRekap(jenis, benar) {
+  const k = Object.keys(KEMAMPUAN).find(n => KEMAMPUAN[n].jenis.includes(jenis)); if (!k) return;
+  const r = rekap[k] || (rekap[k] = { benar: 0, soal: 0 }); r.soal++; if (benar) r.benar++; simpanRekap();
+}
+function mulaiRekap() {   // jalur utama cerita meneruskan rekap yang tersimpan, selain itu mulai dari kosong
+  const s = G.lanjutan && simpanan.baca(K_REKAP) || {}; rekap = s.rekap || {}; for (const k in DATA) DATA[k] = s.data && s.data[k] || 0;
+}
+function layarRekap() {   // { html, saran, lemah }: lemah = kemampuan yang paling perlu dilatih, atau null
+  const L = Object.keys(KEMAMPUAN).filter(k => rekap[k] && rekap[k].soal), bagian = k => rekap[k].benar / rekap[k].soal; if (!L.length) return { html: '', saran: '', lemah: null };
+  const rendah = L.reduce((x, y) => bagian(y) < bagian(x) ? y : x), lemah = bagian(rendah) < COMBAT.rekapKuat ? KEMAMPUAN[rendah] : null;
+  return { lemah, html: `<p class="ket">Persamaan yang langsung benar:</p><ul class="rekap">${L.map(k => `<li><span>${KEMAMPUAN[k].nama}</span><b>${rekap[k].benar} dari ${rekap[k].soal}</b></li>`).join('')}</ul>`, saran: `${lemah ? `Latihan berikutnya: ${lemah.saran}.` : 'Hampir semuanya langsung benar. Hebat!'}` };
+}
 /* Keadaan awal tiap titik simpan. */
 function siapkan(fase, hp) {
   G.tw = []; G.jam = null; G.tekan = null; G.kilat = null; G.fx = []; G.bola = []; G.bekas = []; G.titik = []; G.kurva = []; G.lorong = []; G.baut = null; G.rune = null; G.nenek = null; G.retak = null; G.judul = null; G.pilarPatah = false; G.api = false; G.kecil = []; G.kristal = null; G.xbow = null; G.gridT = 1; G.y0T = -0.9;
@@ -483,16 +519,24 @@ async function bangunkanBatu() {
   await tunggu(batuAsal.bangunkan(G.t) * 0.7); pose(H, 'bangunkan', 3); goyang(200, 2); G.gridA = G.gridT = 1; await tunggu(batuAsal.sebarkan(G.t)); pose(H, 'bangunkan', [4, 5], 200); await tunggu(380); await jalanHero(x, 1);
 }
 async function mulai(fase, ulang = false) {
-  if (!ulang) { G.mulaiDari = fase; for (const k in salahJenis) delete salahJenis[k]; terpakai.clear(); soalTerpakai.clear(); }
+  const lanjut = ulang ? null : rajaTersimpan();
+  if (!ulang) {
+    const awal = CERITA ? faseAwal() : 'crossbow', dari = URUT.indexOf(fase), xb = URUT.indexOf('crossbow');
+    G.lanjutan = CERITA && fase === awal; G.sah = dari <= Math.max(xb, URUT.indexOf(awal));   // sah: raja dilawan dari awal, dilanjutkan, atau diulang dari fase yang sudah dilewati
+    G.tingkatMin = NILAI_TINGKAT.indexOf(G.tingkat); if (lanjut && (G.lanjutan || dari > xb)) G.tingkatMin = Math.min(G.tingkatMin, lanjut.tingkat); mulaiRekap();
+    for (const k in salahJenis) delete salahJenis[k]; terpakai.clear(); soalTerpakai.clear();
+  }
   const kecil = f => !!KW && KW.URUT.includes(f); if (!ulang && KW) KW.baru();
   G.kombo = ulang || !kecil(fase) && fase !== 'crossbow' ? KB.ulang : 0; G.bar = true;
   const giliran = G.sesi = (G.sesi || 0) + 1, penuh = COMBAT.pendekar.nyawa; siapkan(fase, ulang ? Math.max(COMBAT.pendekar.nyawaUlangMin, G.hpSimpan || penuh) : penuh);
   if (ulang && RAJA_BERTAHAN.includes(fase) && !COMBAT.raja.pulihSaatTumbang) { R.hp = G.sisaRaja; perbaruiHp(); }
+  if (G.lanjutan && lanjut && lanjut.fase === fase) { R.hp = lanjut.hp; perbaruiHp(); }
   G.kam = G.kamT; G.merah = G.merahT; G.gelapT = 0;
   try {
     for (let i = URUT.indexOf(fase); i < URUT.length; i++) {
       const sambung = i > URUT.indexOf(fase), pembuka = !ulang && !sambung; if (sambung && SENDIRI) break; if (sambung && kecil(URUT[i - 1]) && !kecil(URUT[i])) await rajaDatang();
       const f = G.simpan = URUT[i]; G.hpSimpan = Math.max(H.hp, f === 'frenzy' ? COMBAT.pendekar.nyawaUlangMin : 0); if (f === 'frenzy' && H.hp < COMBAT.pendekar.nyawaUlangMin) pulihkanHero(COMBAT.pendekar.nyawaUlangMin);
+      if (G.lanjutan && FASE_RAJA.includes(f)) simpanRaja();
       if (kecil(f)) { if (pembuka) await bangunkanBatu(); await KW.lawan(f, sambung); }
       else if (f === 'crossbow') { if (pembuka) await bangunkanBatu(); await faseCrossbow(); }
       else if (f === 'cakar') { if (G.fase === 'crossbow') await pergantianFase(); G.hpSimpan = H.hp; await faseCakar(); }
@@ -512,23 +556,30 @@ const NAMA_FASE = { direwolf: 'Dire Wolf', moonguard: 'Moon Guard', crossbow: 'F
 const kartu = html => { isi.innerHTML = `<div class="selesai">${html}</div>`; };
 const judulHalaman = t => { const h = document.querySelector('header h1'); if (h) h.textContent = t; };
 function layarAwal() {
-  /* Cerita mulai dari musuh pertama yang belum kalah. Raja baru bisa dituju langsung setelah Dire Wolf dan Moon Guard kalah, atau di mode pratinjau. */
-  const kecil = KW ? KW.URUT : [], awal = SENDIRI || CERITA && kecil.find(f => !KW.tamat(f)) || 'crossbow', bebas = !CERITA || Kemajuan.pratinjau || awal === 'crossbow';
-  const lain = SENDIRI ? [] : CERITA ? URUT.filter(f => f !== awal && (bebas || kecil.includes(f) && URUT.indexOf(f) < URUT.indexOf(awal))) : FASE_RAJA.slice(1), nama = CERITA ? 'Reruntuhan di Tebing' : SENDIRI ? NAMA_FASE[SENDIRI] : 'Werewolf King';
-  G.simpan = null; G.kombo = 0; G.bar = false; siapkan(awal, COMBAT.pendekar.nyawa); if (kecil.includes(awal)) KW.pajang(); batuAsal.tidur(); G.gridA = G.gridT = 0; judulHalaman(nama);
-  kartu(`<h2>${awal === 'crossbow' ? 'Werewolf King' : NAMA_FASE[awal]}</h2><p class="ket">${awal === 'crossbow' ? `Baca dua akar dari lantai, pilih persamaan lintasannya, lalu tangkis dengan hitung cepat. Jawaban benar mengisi kombo, dan kombo ${KB.maks} membuka ULTIMATE.` : KW.KET[awal]}</p>
+  /* Cerita mulai dari musuh pertama yang belum kalah, atau dari fase raja yang tersimpan. Raja baru bisa dituju langsung setelah Dire Wolf dan Moon Guard kalah, atau di mode pratinjau. */
+  const kecil = KW ? KW.URUT : [], awal = faseAwal(), bebas = !CERITA || Kemajuan.pratinjau || !kecil.includes(awal), raja = FASE_RAJA.includes(awal), tersimpan = raja && rajaTersimpan();
+  const lain = SENDIRI ? [] : CERITA ? URUT.filter(f => f !== awal && (bebas || kecil.includes(f) && URUT.indexOf(f) < URUT.indexOf(awal))) : FASE_RAJA.slice(1), ke = URUT.indexOf(awal), kelompok = CERITA ? [['Ulangi dari:', lain.filter(f => URUT.indexOf(f) < ke)], ['Latihan saja, tidak menyelesaikan Level 2:', lain.filter(f => URUT.indexOf(f) > ke)]] : [['Langsung ke:', lain]], nama = CERITA ? 'Reruntuhan di Tebing' : SENDIRI ? NAMA_FASE[SENDIRI] : 'Werewolf King';
+  G.simpan = null; G.kombo = 0; G.bar = false; siapkan(awal, COMBAT.pendekar.nyawa); if (tersimpan) R.hp = tersimpan.hp; if (kecil.includes(awal)) KW.pajang(); batuAsal.tidur(); G.gridA = G.gridT = 0; judulHalaman(nama);
+  kartu(`<h2>${raja ? 'Werewolf King' : NAMA_FASE[awal]}</h2><p class="ket">${tersimpan ? `Kemajuanmu tersimpan di ${NAMA_FASE[awal]}${tersimpan.hp ? `. Nyawa raja tinggal ${tersimpan.hp} dari ${COMBAT.raja.nyawa}` : ''}.` : raja ? `Baca dua akar dari lantai, pilih persamaan lintasannya, lalu tangkis dengan hitung cepat. Jawaban benar mengisi kombo, dan kombo ${KB.maks} membuka ULTIMATE.` : KW.KET[awal]}</p>
     <div class="tingkat" role="radiogroup" aria-label="Tingkat kesulitan">${Object.entries(COMBAT.tingkat).map(([k, v]) => `<button type="button" role="radio" data-k="${k}" aria-checked="${v === G.tingkat}">${v.nama}</button>`).join('')}</div>
-    <button class="play" id="mulai" type="button">Mulai pertarungan</button>${lain.length ? `<p class="ket">Langsung ke:</p><div class="fase">${lain.map(f => `<button type="button" data-f="${f}">${NAMA_FASE[f]}</button>`).join('')}</div>` : ''}`);
+    <button class="play" id="mulai" type="button">${tersimpan ? 'Lanjutkan' : 'Mulai'} pertarungan</button>${kelompok.map(([t, L]) => L.length ? `<p class="ket">${t}</p><div class="fase">${L.map(f => `<button type="button" data-f="${f}">${NAMA_FASE[f]}</button>`).join('')}</div>` : '').join('')}`);
   isi.querySelector('.tingkat').onclick = e => { const b = e.target.closest('button'); if (b) { G.tingkat = COMBAT.tingkat[b.dataset.k]; isi.querySelectorAll('.tingkat button').forEach(q => q.setAttribute('aria-checked', q === b)); } };
-  $('mulai').onclick = () => { G.pengantar = awal; mulai(awal); }; if (lain.length) isi.querySelector('.fase').onclick = e => { const b = e.target.closest('button'); if (b) ulangi(b.dataset.f); };
+  $('mulai').onclick = () => { G.pengantar = awal; mulai(awal); }; isi.querySelectorAll('.fase').forEach(d => { d.onclick = e => { const b = e.target.closest('button'); if (b) ulangi(b.dataset.f); }; });
 }
 function layarKalah() { DATA.ulang++; kartu(`<h2>Pendekar tumbang</h2><p class="ket">Kamu mulai lagi dari ${NAMA_FASE[G.simpan]}, bukan dari awal.${KW && KW.URUT.includes(G.simpan) || RAJA_BERTAHAN.includes(G.simpan) && !COMBAT.raja.pulihSaatTumbang ? ' Nyawa musuh tidak pulih.' : ''}</p><button class="play" id="lagi" type="button">Coba lagi</button><button class="linkbtn" id="awal" type="button">Kembali ke menu</button>`); $('lagi').onclick = () => ulangi(G.simpan, true); $('awal').onclick = layarAwal; }
-/* Bintang untuk menu Replay di lobby: 1 Mudah, 2 Normal, 3 Sulit. Di cerita (?cerita=1) Level 2 juga selesai. Hanya bila raja dilawan dari awal. */
+/* Bintang untuk menu Replay di lobby: 1 Mudah, 2 Normal, 3 Sulit. Di cerita (?cerita=1) Level 2 juga selesai. Hanya bila raja dilawan dari awal, langsung atau dilanjutkan dari simpanan.
+   Bila tingkatnya berganti di tengah, yang dihitung tingkat termudah. */
 function simpanBintang() {
-  if (URUT.indexOf(G.mulaiDari) > URUT.indexOf('crossbow')) return; const n = Object.values(COMBAT.tingkat).indexOf(G.tingkat) + 1, k = 'permainan.bintang.werewolf';
+  if (!G.sah) return; const n = G.tingkatMin + 1; simpanan.tulis(K_RAJA, null); simpanan.tulis(K_REKAP, null); const k = 'permainan.bintang.werewolf';
   try { if (CERITA && (!KW || KW.URUT.every(KW.tamat))) Kemajuan.selesai('level2'); if (n > (+localStorage.getItem(k) || 0)) localStorage.setItem(k, n); } catch (e) { /* penyimpanan dimatikan */ }
 }
-function layarMenang() { if (!SENDIRI) simpanBintang(); G.bar = false; perbaruiHp(); kartu(`<h2>${SENDIRI ? NAMA_FASE[SENDIRI] + ' tenang kembali!' : 'Raja terbebas!'}</h2><p class="ket">Persamaan tepat ${DATA.pilihBenar}, keliru ${DATA.pilihSalah}. Hitung cepat benar ${DATA.qteBenar} dari ${DATA.qteBenar + DATA.qteSalah}.${DATA.ultimate ? ` ULTIMATE ${DATA.ultimate} kali, charge benar ${DATA.charge} dari ${DATA.ultimate * 3}.` : ''}</p><button class="play" id="lagi" type="button">Main lagi</button><a class="linkbtn" href="../index.html">Kembali ke lobby</a>`); $('lagi').onclick = () => { for (const k in DATA) DATA[k] = 0; layarAwal(); }; }
+function layarMenang() {
+  if (!SENDIRI) simpanBintang(); G.bar = false; perbaruiHp(); const L = layarRekap(), n = DATA.qteBenar + DATA.qteSalah, tingkat = Object.keys(COMBAT.tingkat)[NILAI_TINGKAT.indexOf(G.tingkat)];
+  const latihan = CERITA && !G.sah && !Kemajuan.pratinjau && !Kemajuan.tamat('level2');
+  kartu(`<h2>${SENDIRI ? NAMA_FASE[SENDIRI] + ' tenang kembali!' : 'Raja terbebas!'}</h2>${latihan ? '<p class="ket"><b>Ini latihan, jadi Level 2 belum selesai.</b> Lanjutkan pertarunganmu dari menu.</p>' : ''}${L.html}<p class="ket">${L.saran}${n ? ` Hitung cepat benar ${DATA.qteBenar} dari ${n}.${DATA.ultimate ? ` ULTIMATE ${DATA.ultimate} kali.` : ''}` : ''}</p>
+    <div class="akhir">${L.lemah ? `<a class="play" id="latih" href="?${L.lemah.tautan}&kesulitan=${tingkat}">Latih ${L.lemah.nama.toLowerCase()}</a>` : ''}<button class="${L.lemah ? 'linkbtn' : 'play'}" id="lagi" type="button">${latihan ? 'Kembali ke menu' : 'Main lagi'}</button><a class="linkbtn" href="../index.html">Kembali ke lobby</a></div>`);
+  $('lagi').onclick = layarAwal;
+}
 
 let lalu = null;
 function putar(n) { if (lalu != null) langkah(Math.min(50, n - lalu) * LAJU); lalu = n; gambar(); requestAnimationFrame(putar); }
