@@ -114,6 +114,19 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-24 · Ren berserk di tengah layar + fase kebal di HP 30%, halaman coba
+
+**Perubahan:** Ren selalu di titik asal, di tengah layar. Awal fase berserk: Ren kebal, tiga lompatan antar pijakan yang tingginya diubah Ren, lewat satu celah api. Salah = jatuh ke lava, −10, muncul di pijakan tujuan.
+
+| Dimensi | Prediksi | Hasil | Nilai |
+|---|---|---|---|
+| Konsep | Siswa mengenal titik asal baru sebelum titik itu bergeser. | Butuh siswa. Tiga titik = bentuk umum yang sesungguhnya; jawaban dapat diperiksa dengan memasukkan titik. | ⏳ |
+| Beban kognitif | Turun, karena tanpa hitung cepat. | Dibuat sebelum tinggi pijakan beragam. Dengan tinggi berbeda, puncak tidak lagi di tengah, jadi tiap soal lebih berat daripada soal Ren lain. | ❌ |
+| Menebak | Siswa bisa lolos dengan menebak. | Pasti lolos: paling banyak −30 dari 100. Biayanya baru terasa di soal berikutnya. | ✅ |
+| Pengulangan | Membosankan bila diulang setiap tumbang. | Dilewati saat mengulang setelah tumbang. | ✅ |
+
+**Ukur nanti:** persamaan benar dari tiga lompatan, dan apakah soal pertama setelah Ren bergeser lebih sering benar.
+
 ### 2026-12-24 · Level 4: gema mengikuti boss aslinya, serangan berjalan terus, halaman coba
 
 Permintaan j: tiap gema mirip pertarungan boss di level sebelumnya, serangan berjalan terus, dan setiap gerakan pendekar beralasan. Nyawa, damage, hitung cepat, dan bantuan Nenek ikut dipasang sebagai usulan.

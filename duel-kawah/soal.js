@@ -1,6 +1,6 @@
 /* Pembuat soal Gema Ren. Gambar dibuat dalam kotak, lalu skala.js mencari nilai kotak yang membuat serangan dan balasan bulat.
    buat(aturan, acak, sebelum, x) → { jurus, jenis, sx, sy, naik, serangan (null bila tidak ada), balasan, pilihan[4], wajib, gambar }. Titik di wajib sudah berskala.
-   rangkaian(checkpoint, acak) → { berikut(sisaNyawa, tepat, penutup) }: serangan berikutnya selalu dimulai dari tempat pendekar berdiri.
+   rangkaian(checkpoint, acak, lewatiKebal) → { berikut(sisaNyawa, tepat, penutup) }: serangan berikutnya selalu dimulai dari tempat pendekar berdiri.
    Pendekar hanya pindah karena melompat menyerang atau dibawa pijakannya; bila keliru ia terlempar kembali ke pijakannya. */
 'use strict';
 const SoalKawah = (() => {
@@ -38,6 +38,15 @@ const SoalKawah = (() => {
     tembak(r, n, x) { const s = ambil(r, [1, -1]), k = antara(r, 1, 2), l = (x ?? ambil(r, GANJIL)) - s * (2 * k + 1), e = antara(r, 1, 2), m = antara(r, 1, n - 1), c = l + s * 2 * k, h = antara(r, 1, 5 - n);
       return { q: K.dariPuncak(l - s * e, -m, l, 0), t: K.dariPuncak(l + s * k, h, l, 0), wajib: [[c, 0], [l, 0], [l + s * k, h]], crystal: [c, 0], melayang: true, tinggi: h, arah: s, pijak: [c + s, -n], lawan: [l, 0], jangka: [l - s * 2 * e, c + s], rs: [l - 2 * s * e, l], rt: [c, l] }; },
     /* Di bawah ini Ren adalah titik asal dan selalu di tengah layar. Ia bergerak bebas, jadi koordinat pendekar berubah walau pendekar diam. */
+    /* Fase kebal: sebelum tiap lompatan Ren menaik-turunkan pijakan yang masih utuh, lalu menghancurkan pijakan pendekar. Tiga titik diketahui:
+       pijakan asal, celah api yang harus dilewati, dan pijakan tujuan. Tingginya berbeda, jadi puncaknya tidak di tengah kedua pijakan. */
+    lompat(r, n, x, { hancur, sy: [sy] }) {
+      for (;;) { const x0 = x ?? ambil(r, GANJIL), utuh = GANJIL.filter(v => !hancur.includes(v)), pijakan = Object.fromEntries(utuh.map(v => [v, antara(r, -n, 2)])), x1 = ambil(r, utuh), m = antara(r, Math.min(x0, x1) + 1, Math.max(x0, x1) - 1), h = antara(r, 1, 4), y0 = pijakan[x0], y1 = pijakan[x1];
+        if (![2, 4].includes(Math.abs(x1 - x0)) || !m || y0 === y1 || h <= Math.max(y0, y1)) continue;   // celah di x = 0 langsung memberi c
+        const L = [[x0, y0 * sy], [m, h * sy], [x1, y1 * sy]], k1 = (L[1][1] - L[0][1]) / (m - x0), k2 = (L[2][1] - L[1][1]) / (x1 - m), a = (k2 - k1) / (x1 - x0), b = k1 - a * (x0 + m), c = L[0][1] - a * x0 * x0 - b * x0, p = -b / (2 * a), f = v => (a * v * v + b * v + c) / sy;
+        if (a >= 0 || ![a, b, c].every(Number.isInteger) || (p - x0) * (p - x1) >= 0 || f(p) > 5) continue;   // naik dulu, turun di pijakan tujuan, tetap di layar
+        if (utuh.some(v => (v - x0) * (v - x1) < 0 && [v - .7, v + .7].some(u => f(u) < pijakan[v] + .3))) continue;   // tidak menabrak pijakan di antaranya
+        return { t: [a, b, c].map(v => [v, sy]), wajib: [[x0, y0], [m, h], [x1, y1]], pijak: [x0, y0], darat: [x1, y1], celah: [m, h], pijakan, tengah: true, jangka: [x0, x1], rt: [x0, x1] }; } },
     /* Ren (titik asal) bergeser k kotak. x = letak pendekar sebelum Ren bergeser. Lompatannya sama; b dan c berubah. q = persamaan sebelum Ren bergeser. */
     geser(r, n, x) { const q = 3, d = ambil(r, [2, 4]), s = ambil(r, [1, -1]), k = ambil(r, [-3, -2, -1, 1, 2, 3]), x0 = (x ?? ambil(r, [-3, -2, 2, 3])) - k, P = x0 + s * d, p = P + k, x1 = P + s * d;
       return { q: K.dariPuncak(p, q, p - s * d, -n), t: K.dariPuncak(P, q, x0, -n), wajib: [[x0, -n], [P, q], [x1, -n]], pijak: [x0, -n], darat: [x1, -n], lama: [1, 2], pindah: k, tengah: true, jangka: [x0, x1], rt: [x0, x1] }; },
@@ -69,22 +78,23 @@ const SoalKawah = (() => {
   }
   function buat(aturan, r = Math.random, sebelum = null, x = null) {
     for (let n = 0; n < 5000; n++) {
-      const jenis = Array.isArray(aturan.jenis) ? ambil(r, aturan.jenis) : aturan.jenis, naik = aturan.naik || 0, g = aturan.sama && sebelum ? (x === null || sebelum.gambar.pijak[0] === x ? sebelum.gambar : seberang(sebelum.gambar)) : GAMBAR[jenis](r, naik, x), kam = jendela(g), dua = g.q ? [g.q, g.t] : [g.t];
+      const jenis = Array.isArray(aturan.jenis) ? ambil(r, aturan.jenis) : aturan.jenis, naik = aturan.naik || 0, g = aturan.sama && sebelum ? (x === null || sebelum.gambar.pijak[0] === x ? sebelum.gambar : seberang(sebelum.gambar)) : GAMBAR[jenis](r, naik, x, aturan), kam = jendela(g), dua = g.q ? [g.q, g.t] : [g.t];
       if (naik !== 1 && !g.crystal && Math.abs(g.darat[0]) > 3) continue;   // tetap di sekitar titik asal supaya serangan berikutnya selalu punya soal
       if (kam === null || g.q && g.q.join() === g.t.join() || dua.some(k => !k[1][0] || !g.nol && !k[2][0])) continue;   // b dan c tidak boleh 0, kecuali serangan terakhir
       const S = K.cari(dua, { sx: aturan.sx, sy: aturan.sy ?? SKALA_Y, maks: aturan.maks }); if (!S.length) { if (aturan.sama && sebelum) return null; continue; }
       const per = aturan.sx.map(x => S.filter(s => s.sx === x)).filter(L => L.length), s = ambil(r, ambil(r, per).slice(0, 2)), wajib = g.wajib.map(([x, y]) => [x * s.sx, y * s.sy]), balasan = s.persamaan[dua.length - 1], serangan = g.q ? s.persamaan[0] : null;
       const lama = (g.lama || []).filter(i => serangan[i] !== balasan[i]).map(i => [i, serangan[i], naik && jenis === 'naik' ? 'sumbu x sudah naik' : 'titik asal sudah bergeser']), P = pilihan(balasan, s.sx, wajib, r, lama); if (!P) continue;
-      return { jurus: aturan.jurus, sama: !!aturan.sama, jenis, sx: s.sx, sy: s.sy, naik, serangan, balasan, pilihan: P, wajib, gambar: g, kam };
+      return { jurus: aturan.jurus, sama: !!aturan.sama, jenis, sx: s.sx, sy: s.sy, naik, serangan, balasan, pilihan: P, wajib, gambar: g, kam, ...(aturan.kebal && { kebal: true, hancur: aturan.hancur }) };
     }
     return null;
   }
-  function rangkaian(cp, r = Math.random) {
-    let kini = null, x = null, n = 0, babak = -1; const antre = [...cp.pembuka];
+  function rangkaian(cp, r = Math.random, lewatiKebal = false) {
+    let kini = null, x = null, n = 0, babak = -1; const antre = cp.pembuka.filter(q => !lewatiKebal || !q.kebal), hancur = [];
     function berikut(sisa = 1, tepat = false, penutup = false) {
-      if (kini) { const g = kini.gambar; x = (tepat && !g.crystal && g.darat || g.pijak)[0]; }
+      if (kini) { const g = kini.gambar; x = ((tepat || kini.kebal) && !g.crystal && g.darat || g.pijak)[0]; if (kini.kebal) hancur.push(g.pijak[0]); }   // fase kebal: yang jatuh ke lava pun muncul di pijakan tujuan
       let aturan; if (penutup && cp.penutup) aturan = cp.penutup; else if (antre.length) aturan = antre.shift();
       else { let b = cp.babak.findIndex(q => sisa > q.sampai + 1e-9); if (b < 0) b = cp.babak.length - 1; if (b !== babak) { babak = b; n = 0; } const L = cp.babak[b].siklus; aturan = L[n++ % L.length]; }
+      if (aturan.kebal) aturan = { ...aturan, hancur: [...hancur] };
       let s = buat(aturan, r, kini, x); if (!s && aturan.sama) s = buat({ ...aturan, sama: false }, r, null, x); if (!s) throw new Error(`tidak ada soal ${cp.id} ${aturan.jenis} dari x = ${x}`);
       s.babak = cp.babak[babak]?.nama || ''; return kini = s;
     }
@@ -92,6 +102,6 @@ const SoalKawah = (() => {
     if (antre[1]?.sama) { const [A, B] = antre; for (;;) { const a = buat(A, r); if (a && [a.gambar.pijak[0], (a.gambar.crystal ? a.gambar.pijak : a.gambar.darat)[0]].every(q => buat(B, r, a, q))) { antre.shift(); return { berikut(...v) { this.berikut = berikut; kini = a; a.babak = ''; return a; } }; } } }
     return { berikut };
   }
-  return { buat, rangkaian, cocok, LEBAR, TINGGI };
+  return { buat, rangkaian, cocok, LEBAR, TINGGI, PIJAKAN: GANJIL };
 })();
 if (typeof module !== 'undefined') module.exports = SoalKawah;

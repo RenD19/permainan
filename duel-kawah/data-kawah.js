@@ -14,8 +14,10 @@ const LEVEL_KECIL = [
    penutup: serangan terakhir, diulang dengan angka baru sampai benar.
    jurus = nama serangan. jenis = jenis soal di soal.js (boleh daftar, dipilih acak). sx = kelipatan mendatar yang boleh.
    sama: gambar serangan sebelumnya dipakai lagi. sy = kelipatan tegak yang boleh (kosong = semua SKALA_Y). maks = batas |a|, |b|, |c|.
+   kebal: Ren tidak bisa diserang dan pendekar hanya berpindah pijakan; dilewati saat mengulang setelah tumbang.
    naik = tinggi sumbu x di atas pijakan, dalam kotak. susulan = serangan balik lawan yang dihindari dengan hitung cepat. */
 const KUNCI = { sx: [1], sy: [4], maks: [8, 80, 200] };   // skala Ren wujud naga tidak berubah
+const KEBAL = 3;   // jumlah lompatan saat Ren kebal; paling banyak 3 karena pijakannya empat dan tiap lompatan menghancurkan satu
 const AWAL = { sx: [1], sy: [1, 2, 3, 4], maks: [5, 40, 100] };
 const CHECKPOINT = [
   /* Boss Level 1: bola arwah dan teleport, lalu terbang dan melempar bola selam (a > 0). */
@@ -34,7 +36,7 @@ const CHECKPOINT = [
     babak: [{ sampai: 0, siklus: [{ jurus: 'Ember Slash', jenis: 'akar', sx: [2, 3, 5], maks: [5, 60, 300] }, { jurus: 'Crater Leap', jenis: 'jatuh', sx: [2, 3, 5], maks: [5, 60, 400] }, { jurus: 'Flame Burst', jenis: 'puncak', sx: [5, 10], maks: [5, 80, 800] }] }] },
   { id: 'naga', nama: 'Naga', susulan: 'Hindari kibasan ekor', pembuka: [{ jurus: 'Axis Lift', jenis: 'naik', naik: 2, ...KUNCI }],
     babak: [{ sampai: 0, siklus: [{ jurus: 'Dragon Rush', jenis: 'terjang', naik: 3, ...KUNCI }, { jurus: 'Dragon Rush', jenis: 'tembak', naik: 3, ...KUNCI }, { jurus: 'Dragon Rush', jenis: ['terjang', 'tembak'], naik: 3, ...KUNCI }] }] },
-  { id: 'berserk', nama: 'Naga berserk', susulan: 'Hindari semburan api', pembuka: [{ jurus: 'Origin Drift', jenis: 'geser', naik: 1, ...KUNCI }],
+  { id: 'berserk', nama: 'Naga berserk', susulan: 'Hindari semburan api', pembuka: [...Array(KEBAL).fill({ jurus: 'Dragon Breath', jenis: 'lompat', kebal: true, naik: 1, ...KUNCI }), { jurus: 'Origin Drift', jenis: 'geser', naik: 1, ...KUNCI }],
     babak: [{ sampai: 0, siklus: [{ jurus: 'Retakan di sayap', jenis: 'retak', naik: 1, ...KUNCI }, { jurus: 'Origin Drift', jenis: 'geser', naik: 1, ...KUNCI }] }], penutup: { jurus: 'Serangan terakhir', jenis: 'akhir', naik: 1, ...KUNCI } },
 ];
 if (typeof module !== 'undefined') module.exports = { SKALA_Y, LEVEL_KECIL, CHECKPOINT }; else window.DATA_KAWAH = { SKALA_Y, LEVEL_KECIL, CHECKPOINT };

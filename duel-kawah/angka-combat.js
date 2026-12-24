@@ -35,7 +35,7 @@ const COMBAT = {
     wyvern:  { musuh: 'wyvern', mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
     ksatria: { musuh: 'ren',    mulai: 1,   sampai: 0.7, salah: 14, balas: 5 },
     naga:    { musuh: 'ren',    mulai: 0.7, sampai: 0.3, salah: 14, balas: 5 },
-    berserk: { musuh: 'ren',    mulai: 0.3, sampai: 0,   salah: 14, balas: 5 },
+    berserk: { musuh: 'ren',    mulai: 0.3, sampai: 0,   salah: 14, balas: 5, lava: 10 },   // lava: jatuh ke lava saat Ren kebal
   },
 
   /* Senjata menurut jenis soal. saat: hitung cepat milik pendekar, sebelum (hindar) atau sesudah persamaannya tepat. Sesudah itu lawan
@@ -49,6 +49,7 @@ const COMBAT = {
     naik:    { pakai: 'katana',   saat: 'tebas' },
     terjang: { pakai: 'katana',   saat: 'tebas' },
     tembak:  { pakai: 'crossbow', saat: 'hindar' },
+    lompat:  { pakai: 'katana' },   // fase kebal: hanya melompat, tanpa hitung cepat dan tanpa damage ke Ren
     geser:   { pakai: 'katana',   saat: 'tebas' },
     retak:   { pakai: 'staff',    saat: 'charge' },
     akhir:   { pakai: 'ultimate', saat: 'ultimate', hitung: 3 },   // tiga crystal, satu soal per crystal
