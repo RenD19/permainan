@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesin skala Gema Ren</title>
+<meta name="claude:search" content="Halaman coba mesin skala untuk Level 4 game persamaan kuadrat. Pemain membaca persamaan serangan dalam bentuk umum, lalu memilih persamaan balasan dari empat pilihan di arena gunung api. Nilai satu kotak berubah tiap soal supaya a, b, dan c selalu bulat.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+:root { color-scheme: dark; --latar: #1a0f1c; --panel: #2c1b30; --garis: #6a4a6c; --teks: #f8eef2; --redup: #cdb6c6; --emas: #ffe296; --teal: #6fe0d2; --lava: #ff9a3c; --judul: "Pixelify Sans", system-ui, sans-serif; --isi: "Atkinson Hyperlegible", system-ui, sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--latar); color: var(--teks); font: 16px/1.45 var(--isi); }
+main { max-width: 1180px; margin: 0 auto; padding: 10px 14px 28px; display: grid; gap: 10px; }
+h1 { margin: 0; font: 700 26px/1.1 var(--judul); color: var(--emas); }
+h2 { margin: 14px 0 4px; font: 700 20px/1.2 var(--judul); color: var(--emas); }
+.tab { display: flex; gap: 6px; overflow-x: auto; }
+button { font: 700 16px var(--isi); color: var(--teks); background: var(--panel); border: 2px solid var(--garis); min-height: 44px; padding: 6px 12px; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--teal); outline-offset: 1px; }
+.tab button { flex: none; font: 700 15px var(--judul); } .tab button[aria-pressed="true"] { border-color: var(--emas); background: #55331c; }
+.main { display: grid; gap: 10px; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
+canvas { display: block; width: 100%; aspect-ratio: 562 / 432; border: 3px solid #000; outline: 2px solid var(--garis); image-rendering: pixelated; }
+.soal { display: grid; gap: 8px; }
+.soal p { margin: 0; } .serang { font: 700 21px/1.2 var(--isi); } .serang b { color: #ff9c8c; white-space: nowrap; }
+.pilih { display: grid; gap: 7px; } .pilih button { text-align: left; font-size: 19px; min-height: 48px; }
+.pilih .ya { border-color: var(--emas); background: #55331c; } .pilih .bukan { opacity: .55; text-decoration: line-through; }
+#umpan { min-height: 3em; color: var(--redup); } .aksi { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--garis); } th { color: var(--redup); font-weight: 400; } tr.kini td { color: var(--emas); font-weight: 700; }
+td:last-child { white-space: nowrap; } .ket { color: var(--redup); margin: 0; max-width: 70ch; }
+@media (max-width: 760px) { .main { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 21px; } .pilih { grid-template-columns: 1fr 1fr; } .pilih button { font-size: 15px; padding: 4px 8px; } .serang { font-size: 18px; } table { font-size: 14px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mesin skala Gema Ren</h1>
+  <div class="tab" id="tab" role="group" aria-label="Checkpoint"></div>
+  <div class="main">
+    <canvas id="cv" role="img" aria-label="Arena gunung api dengan sumbu x dan y"></canvas>
+    <div class="soal">
+      <p class="serang" id="serang"></p><p id="tugas"></p>
+      <div class="pilih" id="pilih"></div>
+      <p id="umpan" aria-live="polite"></p>
+      <div class="aksi"><button id="baru">Soal lain</button><button id="lanjut">Soal berikutnya</button></div>
+    </div>
+  </div>
+  <section>
+    <h2>Gambar ini dengan kelipatan lain</h2>
+    <p class="ket">Mesin mencari kelipatan tegak terkecil yang membuat serangan dan balasan bulat. Kelipatan tegak yang lebih besar dari itu juga bulat bila habis dibagi angka terkecilnya.</p>
+    <table><thead><tr><th>Mendatar</th><th>Tegak terkecil</th><th>Balasan</th></tr></thead><tbody id="tabel"></tbody></table>
+  </section>
+</main>
+<script src="skala.js"></script><script src="data-kawah.js"></script><script src="soal.js"></script>
+<script>
+{
+  const $ = i => document.getElementById(i), cv = $('cv'), g = cv.getContext('2d'), U = 52, W = 562, H = 432, GY = 341, M = 2; cv.width = W * M; cv.height = H * M;
+  const D = window.DATA_KAWAH, NAMA = ['latar', 'pijakan-S', 'pijakan-M', 'pendekar', 'pendekar-crossbow', 'pendekar-staff', 'shaman', 'raja', 'wyvern', 'ksatria', 'naga'], IMG = {}; for (const n of NAMA) { IMG[n] = new Image(); IMG[n].onload = () => gambar(); IMG[n].src = `sprite/${n}.png`; }
+  const PUSAT = { 'pijakan-S': 34, 'pijakan-M': 55 }, neg = v => String(v).replace('-', '−'), tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const G = { cp: 0, j: 0, L: [], coret: new Set(), selesai: false, u: 1, lihat: null };
+  const TUGAS = { akar: o => `Lompat dari pijakanmu ke tempat serangan itu mendarat. Puncak lompatan harus setinggi y\u00a0=\u00a0${o.gambar.tinggi * o.sy}.`, jatuh: o => `Tembak dari crystal ke tempat lawan mendarat, di antara crystal dan pijakanmu. Puncak bola harus setinggi y\u00a0=\u00a0${o.gambar.tinggi * o.sy}.`, puncak: () => 'Lompat dari pijakanmu dan tebas lawan tepat di titik puncak serangannya.', terendah: () => 'Lompat dari pijakanmu dan tebas naga tepat di titik terendah tukikannya. Puncak lompatanmu ada di sana.' };
+  const soal = () => G.L[G.j];
+  function gambar() {
+    const o = soal(); if (!o || !IMG.latar.complete) return; const a = o.gambar, kam = o.kam, X = x => (x - kam) * U, Y = y => GY - y * U, usai = G.selesai; g.setTransform(M, 0, 0, M, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(IMG.latar, 0, 0);
+    const pij = (n, x, y) => g.drawImage(IMG[n], Math.round(X(x) - PUSAT[n]), Math.round(Y(y))), tokoh = (n, x, y, udara, balik) => { const i = IMG[n]; g.save(); g.translate(Math.round(X(x)), Math.round(Y(y))); if (balik) g.scale(-1, 1); g.drawImage(i, -i.width / 2, udara ? -i.height / 2 : 2 - i.height); g.restore(); };
+    pij('pijakan-S', ...a.pijak); if (a.crystal) pij('pijakan-S', ...a.crystal); if (usai) pij('pijakan-S', ...a.darat);
+    const kanan = a.wajib[1][0] > a.pijak[0], id = D.CHECKPOINT[G.cp].id; tokoh(o.jenis === 'jatuh' ? 'pendekar-crossbow' : id === 'naga' ? 'pendekar-staff' : 'pendekar', ...a.pijak, false, !kanan);
+    /* Sebelum dijawab, lawan menunggu di tepi supaya letaknya tidak membocorkan jawaban. */
+    const tepi = a.pijak[0] - kam < 5.4 ? kam + 9 : kam + 1.8; if (usai) tokoh(id, ...a.lawan, true, a.lawan[0] < a.pijak[0]); else { g.globalAlpha = .8; tokoh(id, tepi, 4.6, true, tepi < a.pijak[0]); g.globalAlpha = 1; }
+    g.lineWidth = 1; for (let x = Math.ceil(kam); x <= kam + W / U; x++) { g.strokeStyle = x ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), H); g.stroke(); } for (let y = -1; y <= 6; y++) { g.strokeStyle = y ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(0, Y(y)); g.lineTo(W, Y(y)); g.stroke(); }
+    const F = q => { const [A, B, C] = q.map(([n, d]) => n / d); return x => A * x * x + B * x + C; };
+    const garis = (f, [p, q], w, u = 1) => { for (const [c, l] of [['#1a0c18', 6], [w, 3]]) { g.strokeStyle = c; g.lineWidth = l; g.setLineDash([9, 6]); g.beginPath(); for (let i = 0; i <= 80 * u; i++) { const x = p + (q - p) * i / 80; g[i ? 'lineTo' : 'moveTo'](X(x), Y(f(x))); } g.stroke(); } g.setLineDash([]); };
+    if (a.tinggi) garis(() => a.tinggi, [kam, kam + W / U], '#6fe0d2');
+    if (usai) garis(F(a.q), a.rs, '#ff8a7a'); if (usai) garis(F(a.t), a.rt, '#ffe296', G.u); else if (G.lihat) { const k = G.lihat; garis(x => (k[0] * (x * o.sx) ** 2 + k[1] * x * o.sx + k[2]) / o.sy, [kam, kam + W / U], '#ff8a7a', G.u); }
+    const k = Math.max(15, Math.min(24, 11.5 * W / (cv.clientWidth || W))), teks = (t, x, y, s, w = '#fff', kotak) => { g.font = `700 ${s}px "Atkinson Hyperlegible", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const l = g.measureText(t).width / 2 + 5; if (kotak) { x = Math.max(l + 2, Math.min(W - l - 2, x)); g.fillStyle = '#160c14'; g.fillRect(x - l, y - s * .7, 2 * l, s * 1.4); g.strokeStyle = kotak; g.lineWidth = 1.5; g.strokeRect(x - l, y - s * .7, 2 * l, s * 1.4); } else { g.lineWidth = 4; g.strokeStyle = '#1a0c18'; g.strokeText(t, x, y); } g.fillStyle = w; g.fillText(t, x, y); };
+    for (let x = Math.ceil(kam + .3); x <= kam + W / U - .3; x++) teks(neg(x * o.sx), X(x) + (x ? 0 : 8), Y(0) + k * .75, k); const ky = X(0) > 40 ? -1 : 1; for (let y = 1; y <= 6; y++) { g.font = `700 ${k}px "Atkinson Hyperlegible", sans-serif`; const t = String(y * o.sy); teks(t, X(0) + ky * (g.measureText(t).width / 2 + 5), Y(y), k); }
+    const titik = ([x, y], w, dy) => { g.fillStyle = w; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(X(x), Y(y), 5, 0, 7); g.fill(); g.stroke(); teks(`(${neg(x * o.sx)}, ${neg(y * o.sy)})`, X(x), Y(y) + dy, k * 1.05, '#ffe14a', '#e8c040'); };
+    titik(a.pijak, '#e8c040', 2.6 * k); if (a.crystal) titik(a.crystal, '#7fd0ff', 2.6 * k); if (usai) { a.wajib.forEach((t, i) => { if (!(i === 0 && o.jenis !== 'jatuh') && !(a.crystal && i === 0)) titik(t, t[1] > 1 && i !== 2 || o.jenis === 'akar' && i === 2 ? '#ff5a4a' : '#e8c040', 2.6 * k); }); }
+    teks(`1 kotak: mendatar ${o.sx}, tegak ${o.sy}`, W / 2, k, k * 1.05, '#d8fff8', '#5fd3c8');
+  }
+  function jalan() { if (tenang) { G.u = 1; return gambar(); } const t0 = performance.now(); const f = t => { G.u = Math.min(1, (t - t0) / 700); gambar(); if (G.u < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  function tampil() {
+    const o = soal(), cp = D.CHECKPOINT[G.cp]; $('tab').innerHTML = D.CHECKPOINT.map((c, i) => `<button data-i="${i}" aria-pressed="${i === G.cp}">${i + 1}. ${c.nama}</button>`).join('');
+    $('serang').innerHTML = `${o.jenis === 'terendah' ? 'Tukikan' : 'Serangan'} <b>${Skala.tulis(o.serangan)}</b>`; $('tugas').textContent = TUGAS[o.jenis](o);
+    $('pilih').innerHTML = o.pilihan.map((p, i) => `<button data-i="${i}" class="${G.coret.has(i) ? 'bukan' : G.selesai && !p.salah.length ? 'ya' : ''}" ${G.coret.has(i) || G.selesai ? 'disabled' : ''}>${Skala.tulis(p.k)}</button>`).join('');
+    $('lanjut').textContent = G.j + 1 < G.L.length ? `Soal ${G.j + 2} dari ${G.L.length}` : 'Ulangi dari soal 1';
+    const sx = [...new Set([1, 2, 3, 5, 10, o.sx])].sort((a, b) => a - b), L = [o.gambar.q, o.gambar.t]; $('tabel').innerHTML = sx.map(x => { const y = Skala.syTerkecil(L, x); return `<tr class="${x === o.sx ? 'kini' : ''}"><td>${x}</td><td>${y}${x === o.sx && y !== o.sy ? ` (dipakai ${o.sy})` : ''}</td><td>${Skala.tulis(x === o.sx ? o.balasan : Skala.terapkan(o.gambar.t, x, y))}</td></tr>`; }).join('');
+    gambar();
+  }
+  function mulai(j = 0) { G.j = j; G.coret = new Set(); G.selesai = false; G.lihat = null; $('umpan').textContent = G.j && D.CHECKPOINT[G.cp].soal[G.j].sama ? 'Ren memutar skala. Gambarnya sama dengan soal 1, tetapi angkanya berubah.' : ''; tampil(); }
+  function baru() { G.L = SoalKawah.buatCheckpoint(D.CHECKPOINT[G.cp]); mulai(0); }
+  $('tab').onclick = e => { const b = e.target.closest('button'); if (b) { G.cp = +b.dataset.i; baru(); } }; $('baru').onclick = baru; $('lanjut').onclick = () => mulai((G.j + 1) % G.L.length);
+  $('pilih').onclick = e => { const b = e.target.closest('button'); if (!b || G.selesai) return; const i = +b.dataset.i, p = soal().pilihan[i];
+    if (!p.salah.length) { G.selesai = true; $('umpan').textContent = 'Tepat! Garis merah serangan, garis krem balasanmu.'; } else { G.coret.add(i); G.lihat = p.k; $('umpan').textContent = `Belum tepat. Periksa: ${p.salah.join(' dan ')}.`; }
+    tampil(); jalan(); };
+  document.fonts?.ready.then(gambar); addEventListener('resize', gambar); baru();
+}
+</script>
+</body>
+</html>

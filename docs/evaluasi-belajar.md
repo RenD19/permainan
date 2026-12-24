@@ -114,6 +114,19 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-24 · Mesin skala Level 4 (Gema Ren), halaman coba
+
+Permintaan j: Ren mengubah skala Origin Stone, kelipatannya fleksibel, dan a, b, c selalu bulat. Mesin dan pembuat soal ada di `duel-kawah/`; belum menjadi pertarungan dan belum ditautkan dari lobby.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (bentuk umum) | Menguat: siswa bebas dari pecahan. | 44.000 soal acak: a, b, c, dan semua titik bulat, tepat satu pilihan benar, tiap nilai koefisien muncul sama sering. Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Hitungan turun, tetapi dua skala harus dibaca. | \|a\| paling besar 5, \|c\| sampai 600 di soal terakhir. Belum diamati pada siswa. | ⏳ |
+| Siswa lemah vs kuat | Lemah rawan memakai skala mendatar untuk sumbu y. | Pilihan salah menyebut jenis kesalahannya (tanda, lupa skala x, lupa dikali a). Kesalahan skala tegak belum punya pengecoh sendiri. | ⚠️ |
+| Perangkat | Angka tiga digit sempit di 360 px. | Tidak ada teks terpotong di 360×670 dan 1180×740. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Pelajaran:** satu kelipatan untuk kedua sumbu hampir selalu menghasilkan a pecahan. Kelipatan tegak harus dihitung sendiri dari kelipatan mendatar.
+
 ### 2026-12-24 · Penggabungan semua revisi playthrough
 
 Hutan goblin dan jebakan, bar nyawa, nama crystal, ULTIMATE tiga pukulan, dan boss Goblin Shaman baru dikerjakan terpisah lalu disatukan. Yang dinilai di sini hanya akibat penyatuannya; tiap revisi punya entri sendiri di bawah.
