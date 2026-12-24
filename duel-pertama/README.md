@@ -22,7 +22,7 @@ Kemajuan di localStorage: `permainan.duel.<bagian>` = `1`, dan `permainan.selesa
 | `angka-combat.js` | **Semua angka**: nyawa, damage, waktu, kombo, bantuan Nenek |
 | `soal.js` | Pola persamaan tiap tahap, pengecoh, akibat jawaban, petunjuk |
 | `game.js` | Mesin: sprite, panel, gambar, latar |
-| `hutan.js` | Latar hutan (`sprite/hutan-*`, 1 satuan = 52 piksel, letak prop di `SUSUNAN`), pohon besar yang tetap, Goblin Trapper di pos jaga (memindahkan jebakan), dan jebakan gantung = batas atas lompatan, termasuk kotak sentuhnya |
+| `hutan.js` | Latar hutan (`sprite/hutan-*`, 1 satuan = 52 piksel, letak prop di `SUSUNAN`), pohon besar dan tajuk yang tetap, obor, Goblin Trapper di pos jaga (memindahkan jebakan), dan jebakan gantung = batas atas lompatan, termasuk kotak sentuhnya |
 | `pertarungan.js` | Lompatan, tebasan, balasan, terhempas, Goblin Petarung |
 | `bos.js` | Goblin Shaman (melee, sihir, murka) |
 | `latihan.js` | Halaman Nenek, empat latihan boneka, Goblin Archer |

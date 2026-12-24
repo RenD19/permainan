@@ -128,6 +128,8 @@ Catatan j setelah satu playthrough: pohon tiba-tiba muncul, dan pendekar terpent
 
 **Latar baru (hutan jauh, kampung goblin, tanah):** prediksi: suasana lebih hidup tanpa mengurangi keterbacaan. Kontras latar terhadap warna garis di area grid (median): lintasan benar 5,3, angka 6,8, tetapi lintasan salah hanya 2,5, jadi semua lintasan diberi tepi gelap ⚠️. Prop diletakkan di antara angka bulat dan diredupkan. Belum dicek di vivo Y21 dan Smartboard asli ⏳.
 
+**Tajuk, jebakan berduri, obor, dan gambar Goblin Trapper:** prediksi: batas tinggi lompatan lebih mudah dikenali tanpa mengubah aturan sentuhnya. Hasil uji otomatis: 1.080 pola soal, tidak ada jawaban benar yang menyentuh jebakan ✅; pertarungan petarung, shaman, kombo, dan archer selesai tanpa galat ✅. Trapper tertawa 0,9 detik saat jebakan kena dan kaget saat goblin tumbang. Risiko: siswa yang sering salah merasa diejek ⏳ (tanyakan setelah playthrough; bila ya, hapus frame tertawa di `frameTrapper`).
+
 **Batas:** di mode ketik, jawaban yang hanya sedikit terlalu tinggi (selisih sekitar 0,15 satuan) dihentikan tepat di celah walau kepala belum benar-benar menyentuh duri.
 
 ### 2026-12-24 · Mini game Dive Puzzle (bermain sebagai musuh, a > 0)
