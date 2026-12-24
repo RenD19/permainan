@@ -500,7 +500,7 @@ function layarKalah() { DATA.ulang++; kartu(`<h2>Pendekar tumbang</h2><p class="
 /* Bintang untuk menu Replay di lobby: 1 Mudah, 2 Normal, 3 Sulit. Di cerita (?cerita=1) Level 2 juga selesai. Hanya bila pertarungan dimulai dari awal. */
 function simpanBintang() {
   if (G.mulaiDari !== 'crossbow') return; const n = Object.values(COMBAT.tingkat).indexOf(G.tingkat) + 1, k = 'permainan.bintang.werewolf';
-  try { if (Q.get('cerita') === '1') localStorage.setItem('permainan.selesai.level2', '1'); if (n > (+localStorage.getItem(k) || 0)) localStorage.setItem(k, n); } catch (e) { /* penyimpanan dimatikan */ }
+  try { if (Q.get('cerita') === '1') Kemajuan.selesai('level2'); if (n > (+localStorage.getItem(k) || 0)) localStorage.setItem(k, n); } catch (e) { /* penyimpanan dimatikan */ }
 }
 function layarMenang() { simpanBintang(); G.bar = false; perbaruiHp(); kartu(`<h2>Raja terbebas!</h2><p class="ket">Persamaan tepat ${DATA.pilihBenar}, keliru ${DATA.pilihSalah}. Hitung cepat benar ${DATA.qteBenar} dari ${DATA.qteBenar + DATA.qteSalah}.${DATA.ultimate ? ` ULTIMATE ${DATA.ultimate} kali, charge benar ${DATA.charge} dari ${DATA.ultimate * 3}.` : ''}</p><button class="play" id="lagi" type="button">Main lagi</button><a class="linkbtn" href="../index.html">Kembali ke lobby</a>`); $('lagi').onclick = () => { for (const k in DATA) DATA[k] = 0; layarAwal(); }; }
 

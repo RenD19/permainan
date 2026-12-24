@@ -16,7 +16,7 @@ Gambar disusun dalam kotak: Y = AX² + BX + C. Bila 1 kotak = `sx` satuan mendat
 
 ## Level kecil dan kunci
 
-4-1 Gema Shaman, 4-2 Gema Werewolf, 4-3 Gema Wyvern, 4-4 Ren (tiga fase + Skyfall). Bagian terbuka setelah bagian sebelumnya tamat. Yang sudah tamat bisa diulang. Tombol "Buka semua" hanya ada di mode tinjau, dan tidak berlaku di luar mode itu.
+4-1 Gema Shaman, 4-2 Gema Werewolf, 4-3 Gema Wyvern, 4-4 Ren (tiga fase + Skyfall). Bagian terbuka setelah bagian sebelumnya tamat. Yang sudah tamat bisa diulang. Tombol "Buka semua" hanya ada di mode tinjau, dan tidak berlaku di luar mode itu. Mode pratinjau lobby (`../index.html?pratinjau=1`, `bersama/kemajuan.js`) juga membuka semua bagian dan tidak menulis kemajuan.
 
 ## Serangan berjalan terus
 

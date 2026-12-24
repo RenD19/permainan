@@ -14,7 +14,8 @@
 <body>
 <!-- LOBBY PETA: rumah Nenek Parabela di depan, empat level bersambung di belakangnya.
      Peta: lobby/peta.js · isi level dan musuh: lobby/daftar-level.js · menu: lobby/mini-games.js
-     Uji tampilan: ?selesai=0..3 (simulasi level selesai), ?menu=mini | replay (langsung membuka menu). -->
+     Uji tampilan: ?selesai=0..4 (simulasi level selesai), ?menu=mini | replay (langsung membuka menu).
+     Mode pratinjau: ?pratinjau=1 membuka semua level, ?pratinjau=0 mengunci lagi (bersama/kemajuan.js). -->
 <main class="app">
   <section class="scene" id="scene" aria-label="Peta level">
     <canvas id="cv" aria-hidden="true"></canvas>
@@ -39,6 +40,7 @@
     <button class="linkbtn" id="reset" type="button">Hapus kemajuan</button></div>
   <button class="play tutup" type="button">Tutup</button></div></div></div>
 
+<script src="bersama/kemajuan.js"></script>
 <script src="lobby/daftar-level.js"></script>
 <script src="bersama/gear/gear.js"></script>
 <script src="lobby/lobby-bersama.js"></script>
@@ -52,14 +54,15 @@ const bisaHover = matchMedia("(hover: hover)").matches;
 
 /* ---------- Status level ---------- */
 const berikut = () => LEVEL.find(l => l.tautan && !Lobby.tamat(l.id)) || null;
-const status = n => { const l = LEVEL[n - 1]; return !l.tautan ? "segera" : Lobby.tamat(l.id) ? "selesai" : l === berikut() ? "berikut" : "terbuka"; };
-const KET = { segera: "Segera", selesai: "✓ Selesai", berikut: "▶ Mulai di sini", terbuka: "Belum selesai" };
+const status = n => { const l = LEVEL[n - 1]; return !l.tautan ? "segera" : Lobby.tamat(l.id) ? "selesai" : l === berikut() ? "berikut" : Lobby.terbuka(n) ? "terbuka" : "terkunci"; };
+const KET = { segera: "Segera", selesai: "✓ Selesai", berikut: "▶ Mulai di sini", terbuka: "Belum selesai", terkunci: "Terkunci" };
+if (Kemajuan.pratinjau) document.querySelector(".judul").append(el("small", null, "Pratinjau: semua level terbuka"));
 
 /* ---------- Peta ---------- */
 let terpilih = 0, dekat = 0, kataK = -1;   // terpilih: diketuk · dekat: di bawah kursor
 const peta = buatPeta(cv, { status, kata, setelahUkur: letakkan, jeda: () => MiniGames.terbuka });
 const papan = LEVEL.map(l => {
-  const b = el("button", "papan"); b.type = "button"; b.append(el("span", null, l.nama)); $("papanLevel").append(b);
+  const b = el("button", "papan"); b.type = "button"; const gb = el("img", "gembok"); gb.src = "lobby/gambar/gembok.png"; gb.alt = ""; b.append(el("span", null, l.nama), gb); $("papanLevel").append(b);
   b.addEventListener("click", e => { e.stopPropagation(); pilih(l.n); });
   if (bisaHover) { b.addEventListener("mouseenter", () => lewat(l.n)); b.addEventListener("mouseleave", () => lewat(0)); }
   return b;
@@ -72,14 +75,14 @@ function letakkan() {
 function segarkan() {
   const s = dekat || terpilih; peta.sorot(s);
   LEVEL.forEach((l, i) => {
-    papan[i].className = "papan " + (l.n === s ? "emas" : l.tautan ? "kayu" : "batu"); papan[i].setAttribute("aria-pressed", l.n === terpilih);
+    papan[i].className = "papan " + (l.n === s ? "emas" : ["segera", "terkunci"].includes(status(l.n)) ? "batu" : "kayu") + (status(l.n) === "terkunci" ? " terkunci" : ""); papan[i].setAttribute("aria-pressed", l.n === terpilih);
     papan[i].setAttribute("aria-label", `${l.label}: ${l.nama}. ${KET[status(l.n)].replace(/^\W+/, "")}`);
   });
 }
 function lewat(n) { if (n !== dekat) { dekat = n; segarkan(); } }
 /* Ketukan pertama menyorot dan membuka kartu; ketukan kedua pada level yang sama masuk ke level. */
 function pilih(n) {
-  if (n && n === terpilih && LEVEL[n - 1].tautan) { location.href = LEVEL[n - 1].tautan; return; }
+  if (n && n === terpilih && LEVEL[n - 1].tautan && Lobby.terbuka(n)) { location.href = LEVEL[n - 1].tautan; return; }
   terpilih = n; segarkan(); kartu();
 }
 const titik = e => { const r = cv.getBoundingClientRect(); return peta.di(e.clientX - r.left, e.clientY - r.top); };
@@ -101,7 +104,8 @@ function kartu() {
   const tx = el("div"); tx.append(el("span", "badge", l.label), el("h2", null, l.judul), el("span", "st " + st, KET[st])); kp.append(im, tx);
   const p = el("p", "ide"); p.append(el("b", null, l.topik + ". "), l.ide);
   k.append(tutup, kp, p);
-  if (l.tautan) { const a = el("a", "play", st === "selesai" ? "Main lagi" : "Masuk"); a.href = l.tautan; k.append(a); }
+  if (st === "terkunci") k.append(el("p", "syarat", `Selesaikan ${LEVEL[l.n - 2].label} dulu untuk membuka level ini.`));
+  else if (l.tautan) { const a = el("a", "play", st === "selesai" ? "Main lagi" : "Masuk"); a.href = l.tautan; k.append(a); }
 }
 
 /* ---------- Nenek Parabela ---------- */

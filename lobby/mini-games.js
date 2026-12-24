@@ -53,9 +53,10 @@
     const tab = el("div", "mg-tab"); tab.setAttribute("aria-label", "Level");
     for (const L of DAFTAR.LEVEL) {
       const b = el("button"); b.type = "button"; b.setAttribute("aria-pressed", L.n === lv); const im = el("img"); im.src = `lobby/gambar/lambang-${L.n}.png`; im.alt = "";
-      b.append(im, el("span", null, L.label)); b.addEventListener("click", () => { replay(L.n).then(() => isi.querySelector('.mg-tab [aria-pressed="true"]').focus()); }); tab.append(b);
+      b.append(im, el("span", null, L.label)); if (!Lobby.terbuka(L.n)) { b.classList.add("terkunci"); b.setAttribute("aria-label", L.label + ", terkunci"); } b.addEventListener("click", () => { replay(L.n).then(() => isi.querySelector('.mg-tab [aria-pressed="true"]').focus()); }); tab.append(b);
     }
     const badan = el("div", "mg-badan"); isi.append(tab, badan);
+    if (!Lobby.terbuka(lv)) { const im = kunci(); badan.append(im, el("p", "mg-kosong", `Selesaikan Level ${lv - 1} dulu untuk membuka musuh Level ${lv}.`)); return; }
     if (!M.length) {   // level dengan menu lawannya sendiri
       const L = DAFTAR.LEVEL[lv - 1]; badan.append(el("p", "mg-kosong", L.tautan ? `Lawan ${L.label} diulang dari menu ${L.judul}.` : `Musuh ${L.label} belum tersedia.`));
       if (L.tautan) { const a = el("a", "mg-lawan", "Buka " + L.label); a.href = L.tautan; badan.append(a); }

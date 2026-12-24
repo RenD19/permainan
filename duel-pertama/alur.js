@@ -16,7 +16,7 @@ const simpanan = { baca: k => { try { return localStorage.getItem(k) === '1'; } 
 const kunciBagian = b => 'permainan.duel.' + b;
 const LAWAN = BAGIAN.includes(Q.get('lawan')) ? Q.get('lawan') : null, CERITA = !LAWAN;
 const LOBBY = '../index.html';
-function selesaiBagian(b) { if (!CERITA) return; simpanan.tulis(kunciBagian(b)); if (b === 'shaman') simpanan.tulis('permainan.selesai.level1'); }
+function selesaiBagian(b) { if (!CERITA) return; simpanan.tulis(kunciBagian(b)); if (b === 'shaman') Kemajuan.selesai('level1'); }
 
 /* Rekap belajar: soal yang benar pada percobaan pertama, per kemampuan (jenis soal di soal.js). Cerita menyimpannya di perangkat
    ini supaya tetap utuh bila siswa berhenti di tengah; Mini Games hanya menghitung satu kali main. */

@@ -104,7 +104,7 @@ body:not(.tinjau) .soal { max-height: 100%; overflow-y: auto; }
   </details>
   </div>
 </main>
-<script src="../bersama/cut-in/cut-in.js"></script><script src="skala.js"></script><script src="data-kawah.js"></script><script src="soal.js"></script><script src="angka-combat.js"></script><script src="panduan.js"></script><script src="gema.js"></script>
+<script src="../bersama/kemajuan.js"></script><script src="../bersama/cut-in/cut-in.js"></script><script src="skala.js"></script><script src="data-kawah.js"></script><script src="soal.js"></script><script src="angka-combat.js"></script><script src="panduan.js"></script><script src="gema.js"></script>
 <script>
 {
   const $ = i => document.getElementById(i), cv = $('cv'), g = cv.getContext('2d'), U = 52, W = 562, H = 432, GY = 341, M = 2; cv.width = W * M; cv.height = H * M;
@@ -138,7 +138,8 @@ body:not(.tinjau) .soal { max-height: 100%; overflow-y: auto; }
   const TUGAS_LANGIT = { selam: o => `Ren menukik ke dalam lava dan muncul di kakimu. Lompat ke tempat ia masuk. Puncak lompatan ${tinggi(o)}`, akar: o => `Ren menerjang ke kakimu. Lompati dan mendarat di tempat asalnya. Puncak lompatan ${tinggi(o)}`, puncak: () => 'Lompat dan rebut crystal tepat di titik puncak lintasan Ren.' };
   const MERAH = { tolong: 1, akar: 2, selam: 2, puncak: 1, tukik: 1, terjang: 1, tembak: 1, retak: 1, akhir: 2 }, KEPALA = { naik: 'Lompatan sebelum sumbu naik', geser: 'Lompatan sebelum Ren bergeser' };
   /* Tanda selesai yang dibaca lobby (id 'final' di lobby/daftar-level.js). Tidak ditulis bila kuncinya dibuka lewat mode tinjau. */
-  const tamatLevel = () => { if (!simpan.baca().semua) try { localStorage.setItem('permainan.selesai.final', '1'); } catch { /* sama seperti simpan */ } };
+  const catatTamat = () => { if (!Kemajuan.pratinjau) simpan.tulis({ ...simpan.baca(), [cp().id]: 1 }); };
+  const tamatLevel = () => { if (!simpan.baca().semua) Kemajuan.selesai('final'); };
   const KUNCI = 'permainan.duelKawah', simpan = { baca() { try { return JSON.parse(localStorage.getItem(KUNCI)) || {}; } catch { return this.isi || {}; } }, tulis(v) { this.isi = v; try { localStorage.setItem(KUNCI, JSON.stringify(v)); } catch { /* penyimpanan ditolak: kemajuan hanya berlaku sampai halaman ditutup */ } } };
   const bagian = i => D.LEVEL_KECIL[i].bagian.map(id => D.CHECKPOINT.findIndex(c => c.id === id));
   const soal = () => G.o;
@@ -219,7 +220,7 @@ body:not(.tinjau) .soal { max-height: 100%; overflow-y: auto; }
     await gerak(2200, u => { const v = Math.min(1, u / .6), w = u * u, x = lerp(x0, l, v), r = lerp(p0, l, w); G.u = v; G.hero = { x, y: f(x) }; G.ren = [r, q(r)]; }); G.gerak = false; G.hero = { x: l, y: 0 };
     await adegan('mendarat', 4400, [['Pendekar', 'Kau memang jatuh, Ren. Tapi kali ini aku sudah menghitung tempat mendaratmu.', ['bangun', 'ulur']], ['Ren', 'Dulu satu tanda minus membuat temanku cedera. Sejak itu aku berhenti menghitung.', ['lutut', 'ulur']], ['Nenek Parabela', 'Kesalahan hitung bukan alasan berhenti menghitung. Pulanglah, Ren.', ['terima', 'tarik']]]);
     await adegan('codex', 4200, [['Ren', 'Codex utuh lagi. Izinkan aku mengajar di Menara Puncak, supaya tidak ada yang berhenti menghitung.']]);
-    simpan.tulis({ ...simpan.baca(), [cp().id]: 1 }); tamatLevel(); G.mode = 'menang'; tampil(); $('serang').textContent = 'Ren selamat'; $('tugas').textContent = 'Pakta naga hancur dan Quadratic Codex utuh kembali. Level 4 selesai!'; }
+    catatTamat(); tamatLevel(); G.mode = 'menang'; tampil(); $('serang').textContent = 'Ren selamat'; $('tugas').textContent = 'Pakta naga hancur dan Quadratic Codex utuh kembali. Level 4 selesai!'; }
   function tampil() {
     const o = soal(), B = bagian(G.lv), L4 = D.LEVEL_KECIL[G.lv]; $('judul').textContent = `${L4.kode} ${L4.nama}`; $('tab').hidden = B.length < 2;
     $('tab').innerHTML = B.map((c, i) => `<button data-i="${c}" aria-pressed="${c === G.cp}" aria-label="Fase ${i + 1}: ${D.CHECKPOINT[c].nama}" ${terbuka(c) ? '' : 'disabled'}>${i + 1}<span class="nm">. ${D.CHECKPOINT[c].nama}</span></button>`).join('');
@@ -293,7 +294,7 @@ body:not(.tinjau) .soal { max-height: 100%; overflow-y: auto; }
     main(async () => { let lepas = ''; G.keliru = 0; if (++G.runtun >= N.benarLepas && G.pandu) { G.pandu = false; lepas = ' Mulai sekarang kamu membaca sendiri.'; }
       if (cp().id === 'skyfall') return rebut(lepas); G.mode = 'gerak'; kata('Persamaanmu tepat!' + lepas); tampil(); await jalankan(); if (S.saat === 'ultimate') { for (; G.crystal < S.hitung; G.crystal++) if (!await hitungCepat(JURUS.ultimate, 1)) return; } else if (S.saat !== 'hindar' && !await hitungCepat(JURUS[S.saat], S.hitung || 1)) return;
       const batas = Math.round(M.nyawa * b.sampai), pukul = () => { G.lawan = Math.max(batas, G.lawan - COMBAT.pukulan); G.angka = [['lawan', COMBAT.pukulan]]; }; G.mode = 'gerak'; if (gema.aktif()) { tampil(); await gema.hantam(pukul); if (G.lawan === batas) await gema.tumbang(); } else pukul();
-      if (G.lawan === batas) { G.mode = 'menang'; simpan.tulis({ ...simpan.baca(), [cp().id]: 1 }); kata(b.sampai ? `${cp().nama} terkalahkan. Ren berubah wujud.` : M.boss ? 'Origin Stone retak, tetapi Ren menolak jatuh.' : `${M.nama} kalah!`); return tampil(); }
+      if (G.lawan === batas) { G.mode = 'menang'; catatTamat(); kata(b.sampai ? `${cp().nama} terkalahkan. Ren berubah wujud.` : M.boss ? 'Origin Stone retak, tetapi Ren menolak jatuh.' : `${M.nama} kalah!`); return tampil(); }
       kata(`${M.nama} kehilangan ${COMBAT.pukulan} nyawa.`); tampil(); if (gema.aktif()) { await gema.ancam(); G.angka = []; const n0 = G.nyawa; if (!await hitungCepat(namaSusulan(), 1)) return; G.mode = 'gerak'; tampil(); await gema.balas(G.nyawa === n0); return berikutnya(true); } await gerak(900, () => {}); if (!await hitungCepat(namaSusulan(), 1)) return; await susulan(); await berikutnya(true); }); }
   /* Serangan susulan Ren: ekor dan cakar selalu terlihat; semburan hanya bila hitungannya keliru. */
   async function susulan() { const id = cp().id; if (id === 'naga' || id === 'berserk' && (mencakar() || G.angka.length)) { G.mode = 'gerak'; tampil(); await gerak(id === 'naga' ? 400 : mencakar() ? 500 : 700, u => { G.sapu = u || .01; }); G.sapu = 0; } G.urutSusulan++; }
@@ -303,7 +304,7 @@ body:not(.tinjau) .soal { max-height: 100%; overflow-y: auto; }
   function baru(ulang = false) { henti(); if (!ulang) G.isi = 0; G.crystal = G.isi; G.tepatKebal = G.petunjuk = 0; G.adegan = ''; G.sapu = 0; G.ren = G.dialog = null; G.sesi++; const b = angkaBagian(); G.nyawa = COMBAT.pendekar.nyawa; G.lawan = Math.round(musuh().nyawa * b.mulai); G.runtun = G.keliru = G.urutHitung = G.urutSusulan = 0; G.gerak = false; G.pandu = tumbangKe() >= COMBAT.nenek.tumbang; G.o = null; G.rangkai = SoalKawah.rangkaian(cp(), Math.random, ulang); gema.mulai(cp().id); if (gema.aktif() && !tenang && !putaran) putaran = requestAnimationFrame(putar); main(async () => { if (cp().id === 'skyfall' && !ulang) await pembukaLangit(); await berikutnya(false); }); }
   /* Satu urutan untuk semua bagian: bagian terbuka bila bagian sebelumnya tamat. */
   const TINJAU = new URLSearchParams(location.search).get('tinjau') === '1' || document.documentElement.dataset.tinjau === '1'; document.body.classList.toggle('tinjau', TINJAU);
-  const terbuka = c => { const U = D.LEVEL_KECIL.flatMap((_, i) => bagian(i)), n = U.indexOf(c), T = simpan.baca(); return TINJAU && !!T.semua || n < 1 || !!T[D.CHECKPOINT[U[n - 1]].id] || !!T[D.CHECKPOINT[c].id]; };
+  const terbuka = c => { const U = D.LEVEL_KECIL.flatMap((_, i) => bagian(i)), n = U.indexOf(c), T = simpan.baca(); return Kemajuan.pratinjau || TINJAU && !!T.semua || n < 1 || !!T[D.CHECKPOINT[U[n - 1]].id] || !!T[D.CHECKPOINT[c].id]; };
   function menu() {
     henti(); G.sesi++; $('tingkat').innerHTML = Object.entries(COMBAT.tingkat).map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === G.tingkat}">${t.nama}</button>`).join('');
     $('main').hidden = true; $('menu').hidden = false; const T = simpan.baca();

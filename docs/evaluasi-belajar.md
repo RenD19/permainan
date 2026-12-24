@@ -24,7 +24,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **QTE hitung cepat:** bilangan negatif, satu soal per operasi + − × :, angka naik per level (L1 × sampai 5, L2 sampai 9, L3 sampai 12). Sengaja bukan soal kuadrat.
 - **Kesulitan** (PR #32): Mudah = slider per bentuk soal (L1 hanya a) dengan bantuan memudar ke mengetik; Normal = lintasan tergambar saat mengetik; Sulit = lintasan hanya tampil setelah melompat/menembak + jejak percobaan terakhir, petunjuk 1. Kunci guru `?kesulitan=`.
 - **Bentuk soal Level 1** (2026-12-14): pilihan ganda. Siswa memilih fungsi lintasan dari 4 pilihan (Mudah 3, lintasan tergambar; Sulit diacak ulang setelah salah). Pengecoh dari kesalahan umum (tanda a selalu ada). Pilihan salah tetap dijalankan dan dicoret. `?soal=ketik` kembali mengetik. Level 2 dan 3 tetap mengetik.
-- **Lobby** (2026-12-24, `index.html`): peta dengan rumah Nenek Parabela di depan dan empat level bersambung satu jalan. Ketuk level = ide kunci + tombol masuk. Pendekar berlatih, Nenek mengoreksi. Semua fitur selain cerita ada di Mini Games: Replay, Jejak Parabola, Parabola Puzzle, Dive Puzzle, Co-op, Time Attack. Level tidak dikunci berurutan. Level 1, 2, dan 3 di peta hanya membuka versi baru (`duel-pertama/`, `duel-werewolf/`, `duel-gunung/`); butir lain di daftar ini menjelaskan versi lama `serangan-goblin/`, yang tidak lagi ditampilkan.
+- **Lobby** (2026-12-24, `index.html`): peta dengan rumah Nenek Parabela di depan dan empat level bersambung satu jalan. Ketuk level = ide kunci + tombol masuk. Pendekar berlatih, Nenek mengoreksi. Semua fitur selain cerita ada di Mini Games: Replay, Jejak Parabola, Parabola Puzzle, Dive Puzzle, Co-op, Time Attack. Level terbuka berurutan: Level N terkunci sampai Level N−1 selesai, termasuk di Replay. Guru membuka semuanya lewat `index.html?pratinjau=1`. Level 1, 2, dan 3 di peta hanya membuka versi baru (`duel-pertama/`, `duel-werewolf/`, `duel-gunung/`); butir lain di daftar ini menjelaskan versi lama `serangan-goblin/`, yang tidak lagi ditampilkan.
 - **Dukungan:** 3 petunjuk bertahap per serangan (petunjuk 1 memuat kalimat ide kunci), kartu "Ide kunci level ini", umpan balik meleset (nilai fungsi di x sasaran, arah musuh menghindar), mode santai, pratinjau guru `?pratinjau=1`.
 - **Hukuman:** ritual pemulihan bos (pedang) **bertingkat**: tiap jawaban benar mengurangi pemulihan (Kepala Goblin 0/1/2 benar = +12/+8/+4, 3 benar patah). **Checkpoint bos** tiap level di 50% (Raja Kobold dan Griffin: awal amukan/mengudara; Kepala Goblin: 50% nyawa); tumbang sebelum checkpoint tetap reset penuh, musuh biasa reset penuh.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
@@ -118,6 +118,21 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-25 · Level terkunci berurutan + mode pratinjau
+
+Permintaan j: Level 2 terkunci sebelum Level 1 selesai, dan seterusnya; mode pratinjau membuka semua level tanpa menu khusus. Mini Games selain Replay tidak dikunci.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguat: nilai a, akar, dan puncak dipelajari sebelum bentuk umum. | Peta dan Replay hanya membuka level yang gilirannya. Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif | Turun sedikit: hanya satu level baru yang bisa dipilih. | Papan terkunci bergembok, dan kartunya menulis level mana yang harus diselesaikan dulu. Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Tetap. | Soal dan waktu tidak diubah. | ✅ |
+| Motivasi | Naik karena ada yang dibuka. | Belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Risiko: siswa lemah tertahan di satu level, siswa kuat tidak bisa melompat. | Titik simpan dan bantuan tiap level tetap ada, Mini Games tetap terbuka, dan guru bisa memakai pratinjau. Lama tertahan belum diukur. | ⏳ |
+| Perangkat | Risiko: kemajuan tersimpan per perangkat, jadi siswa yang berganti perangkat mulai lagi dari Level 1. | Benar, belum ada pemindahan kemajuan. Kunci dan pratinjau diuji di 360×670, 740×340, 820×1080, dan 1366×768. | ⚠️ |
+
+**Cara mengukur berikutnya:** catat level terakhir yang terbuka per siswa dan berapa kali tumbang sebelum level berikutnya terbuka.
+
 ### 2026-12-25 · Level 4 dibuka dari lobby
 
 Papan Gunung Api membuka menu Level 4, dan Skyfall yang tamat memberi tanda selesai di peta. Menu dan arena muat tanpa menggulir; "Buka semua" hanya di mode tinjau.
@@ -128,10 +143,10 @@ Papan Gunung Api membuka menu Level 4, dan Skyfall yang tamat memberi tanda sele
 | Beban kognitif | Turun sedikit di ponsel: arena, soal, dan pilihan terlihat bersamaan. | Sebelumnya di 360×670 arena menggulir sampai 139 piksel dan menu 551 piksel, sekarang 0. Pengaruhnya pada siswa belum diamati. | ⚠️ |
 | Hitung cepat | Tetap. | Waktu tidak diubah. | ✅ |
 | Motivasi | Naik: petualangan punya akhir. | Belum diamati. | ⏳ |
-| Siswa lemah vs kuat | Lobby tidak mengunci level, jadi siswa bisa masuk Level 4 sebelum siap. | Benar, masih bisa. Di dalam Level 4 lawan tetap terkunci berurutan. | ⏳ |
+| Siswa lemah vs kuat | Lobby tidak mengunci level, jadi siswa bisa masuk Level 4 sebelum siap. | Benar saat dipasang; diatasi oleh kunci level di entri di atas. | ✅ |
 | Perangkat | Risiko arena mengecil. | Tinggi arena paling kecil 261 piksel di 360×670 dan 273 di 740×340. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
 
-**Cara mengukur berikutnya:** catat berapa siswa yang membuka Level 4 sebelum Level 3 selesai, dan berapa yang tamat.
+**Cara mengukur berikutnya:** catat berapa siswa yang tamat.
 
 ### 2026-12-24 · Penggabungan Level 1 tahap 1–4, cut-in boss, dan Level 4
 

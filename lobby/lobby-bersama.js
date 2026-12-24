@@ -1,14 +1,16 @@
 /* ===== Bagian bersama lobby: kemajuan dan koleksi crystal =====
    - Kemajuan: localStorage 'permainan.selesai.<id>'. Crystal didapat = level selesai, jadi tidak ada kunci baru.
      Namanya diumumkan di pertarungan; lobby hanya menyimpan koleksinya (tanpa pop up).
-   - Uji tampilan: ?selesai=0..3 mensimulasikan jumlah level selesai berurutan (tidak menulis apa pun). */
+   - Uji tampilan: ?selesai=0..4 mensimulasikan jumlah level selesai berurutan (tidak menulis apa pun). */
 (function () {
   const Q = new URLSearchParams(location.search), LEVELS = DAFTAR.LEVEL;
-  const SIM = Q.has("selesai") ? Math.max(0, Math.min(3, +Q.get("selesai") || 0)) : null;
+  const SIM = Q.has("selesai") ? Math.max(0, Math.min(4, +Q.get("selesai") || 0)) : null;
   function tamat(id) {
     if (SIM != null) return LEVELS.findIndex(l => l.id === id) < SIM;
-    try { return localStorage.getItem("permainan.selesai." + id) != null; } catch (e) { return false; }
+    return Kemajuan.tamat(id);
   }
+  /* Level n terbuka setelah level sebelumnya selesai. Level yang sudah pernah selesai tetap terbuka. */
+  const terbuka = n => Kemajuan.pratinjau || n < 2 || tamat(LEVELS[n - 1].id) || tamat(LEVELS[n - 2].id);
 
   /* ---------- Koleksi: Busur Parabola + daftar crystal ---------- */
   const SEL = 48, muat = src => new Promise(ok => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = src; });
@@ -47,5 +49,5 @@
     });
   }
 
-  window.Lobby = { tamat, koleksi, hapusKemajuan };
+  window.Lobby = { tamat, terbuka, koleksi, hapusKemajuan };
 })();

@@ -61,11 +61,13 @@ Menu Replay membaca `permainan.duel.<musuh>` = `1` (sudah dikalahkan di cerita; 
 
 1. Taruh game di foldernya sendiri (misalnya `nama-game/index.html`), atau pakai mesin Serangan Goblin dengan berkas `serangan-goblin/musuh-levelN.js` (lihat README di folder itu).
 2. Isi `lobby/daftar-level.js`: `LEVEL` (kartu dan papan di peta), `MUSUH` (menu Replay), atau `MODE` (menu Mini Games). Selama `tautan` masih `null`, isinya tampil sebagai "Segera". Beri `cek: true` bila halamannya menyusul: lobby memeriksa sendiri apakah berkasnya sudah ada.
-3. Saat level selesai, panggil `localStorage.setItem('permainan.selesai.<id>', '1')` di dalam `try/catch`.
+3. Muat `bersama/kemajuan.js`, lalu panggil `Kemajuan.selesai('<id>')` saat level selesai. Level berikutnya di `LEVEL` terbuka setelah itu.
 4. Beri tombol kembali ke `../index.html` di header game.
 
 ## Lobby
 
 Peta di `lobby/peta.js`: rumah Nenek Parabela di depan, empat level bersambung di belakangnya. Tiap level adalah satu gambar tersendiri, `lobby/gambar/level-N-mendatar.png` (384 px) dan `level-N-tegak.png` (180 px, ponsel), jadi satu level bisa diganti tanpa menyentuh yang lain. Jalan digambar di lapisan sendiri (`jalan-*.png`) di atas semua level supaya selalu menyambung. Letak lambang, papan nama, dan tokoh ada di `TATA`. Bingkai dan ikon menu: `lobby/gambar/mg-*.png`. Potret musuh Replay: `lobby/gambar/musuh-<id>.png` (68 × 58).
 
-Ketuk level sekali untuk menyorot dan melihat ide kuncinya, ketuk lagi (atau **Masuk**) untuk mulai. Pendekar atau Nenek = ide kunci berikutnya, mimbar = Mini Games. Uji tampilan: `?selesai=0..3`, `?menu=mini`, `?menu=replay`.
+Ketuk level sekali untuk menyorot dan melihat ide kuncinya, ketuk lagi (atau **Masuk**) untuk mulai. Pendekar atau Nenek = ide kunci berikutnya, mimbar = Mini Games. Uji tampilan: `?selesai=0..4`, `?menu=mini`, `?menu=replay`.
+
+Level terbuka berurutan: Level N terkunci sampai Level N−1 selesai, dan tab Replay-nya ikut terkunci. Mini Games lain selalu terbuka. **Mode pratinjau** untuk guru: buka `index.html?pratinjau=1`, semua level dan semua lawan Level 4 terbuka sampai tab ditutup atau `?pratinjau=0` dibuka. Selama pratinjau, tanda selesai tidak ditulis.

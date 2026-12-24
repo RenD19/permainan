@@ -12,6 +12,9 @@
 .papan { position: absolute; display: grid; place-items: center; padding: 0; background: #2a2438 padding-box; color: #fff; cursor: pointer;
   border-style: solid; border-width: calc(4px * var(--s, 2)); border-image: url(gambar/papan-kayu.png) 4 fill / 1 stretch; image-rendering: pixelated; -webkit-tap-highlight-color: transparent; }
 .papan.emas { border-image-source: url(gambar/papan-emas.png); z-index: 1; } .papan.batu { border-image-source: url(gambar/papan-batu.png); }
+.papan .gembok { display: none; position: absolute; right: calc(-9px * var(--s, 2)); top: calc(-7px * var(--s, 2)); width: calc(12px * var(--s, 2)); image-rendering: pixelated; } .papan.terkunci .gembok { display: block; } .papan.terkunci span { opacity: .75; }
+.judul small { display: block; font: 700 13px/1.3 var(--f-display); color: var(--gold); } .syarat { margin: 0; padding: 10px 12px; border: 2px dashed var(--line); color: var(--sand, inherit); }
+.mg-tab .terkunci { opacity: .5; } .mg-badan > .mg-kunci { width: 48px; margin: 16px auto 0; image-rendering: pixelated; }
 .papan span { position: absolute; font: 700 clamp(13px, calc(8px * var(--s, 2)), 30px)/1 var(--f-display); white-space: nowrap; }
 .papan::after { content: ""; position: absolute; left: 50%; top: 50%; width: 100%; min-width: 44px; height: 100%; min-height: 44px; transform: translate(-50%, -50%); }
 .papan:focus-visible, .tb:focus-visible, .play:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

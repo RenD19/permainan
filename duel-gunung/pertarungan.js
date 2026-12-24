@@ -309,7 +309,7 @@ async function ulangi(lawan, b, dariSimpan) { isi.querySelectorAll('button').for
 /* ---------- Kemajuan ---------- */
 const baca = k => { try { return localStorage.getItem(k); } catch { return null; } }, tulis = (k, v) => { try { localStorage.setItem(k, v); } catch { /* mode pribadi */ } };
 function kemajuan() { try { return JSON.parse(baca('permainan.duelGunung')) || {}; } catch { return {}; } }
-function simpanMenang(l) { tulis('permainan.duelGunung', JSON.stringify({ ...kemajuan(), [l]: true })); tulis('permainan.duel.' + l, '1'); if (l === 'wyvern') tulis('permainan.selesai.level3', '1'); }
+function simpanMenang(l) { tulis('permainan.duelGunung', JSON.stringify({ ...kemajuan(), [l]: true })); tulis('permainan.duel.' + l, '1'); if (l === 'wyvern') Kemajuan.selesai('level3'); }
 
 /* ---------- Layar ---------- */
 const kartu = html => { isi.innerHTML = `<div class="selesai">${html}</div>`; };
