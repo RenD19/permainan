@@ -26,6 +26,7 @@ Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = 
 - `data-kawah.js`: empat level kecil dan urutan wajibnya (`LEVEL_KECIL`), bagian dan jenis soal (`CHECKPOINT`), kelipatan yang boleh, dan batas besar angka. Ganti di sini.
 - `soal.js`: menyusun gambar, skala, dan empat pilihan (dua koefisien × dua nilai).
 - `uji-skala.js`: `node uji-skala.js [jumlah]`. Jalankan setiap kali data atau soal diubah.
-- `angka-combat.js`: nyawa, damage, senjata, waktu, dan bantuan Nenek. USULAN, belum dipakai halaman coba.
+- `angka-combat.js`: nyawa, damage, senjata, waktu, dan bantuan Nenek. USULAN, dipakai halaman coba.
+- `panduan.js`: pertanyaan panduan Nenek dan soal hitung cepat.
 - `uji-combat.js`: `node uji-combat.js` memeriksa angka itu dan memperkirakan seberapa sering siswa tumbang (peluang benarnya andaian).
 - `sprite/`: gambar pengganti, diwarnai ulang dari Level 1–3.

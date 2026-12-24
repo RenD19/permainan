@@ -1,0 +1,31 @@
+/* Bantuan Nenek Parabela dan soal hitung cepat Level 4. Nenek hanya memandu cara membaca keadaan; persamaan balasan tetap dicari siswa.
+   langkah(soal, acak) → [{ tanya, pilihan: [teks], benar: indeks, jawab }]   hitung(aturan, operasi, acak) → { tanya, pilihan, benar } */
+'use strict';
+const Panduan = (() => {
+  const n = v => String(v).replace('-', '−'), aduk = (r, L) => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+  /* Satu jawaban benar dan paling banyak tiga pengecoh yang berbeda. */
+  const soal = (r, tanya, benar, umpan, jawab = '') => { const L = aduk(r, [benar, ...[...new Set(umpan)].filter(u => u !== benar).slice(0, 3)]); return { tanya, pilihan: L, benar: L.indexOf(benar), jawab }; };
+  const angka = (r, tanya, v, umpan, jawab) => soal(r, tanya, n(v), [...umpan, v + 1, v - 1, v + 2, v - 2].map(n), jawab);
+  const puncak = ([a, b, c]) => { const x = -b / (2 * a); return [x, a * x * x + b * x + c]; };
+  function akar(r, [a, b, c]) {
+    const D = Math.sqrt(b * b - 4 * a * c), L = [(-b - D) / (2 * a), (-b + D) / (2 * a)].sort((p, q) => p - q), [p, q] = L, dua = (u, v) => `${n(Math.min(u, v))} dan ${n(Math.max(u, v))}`;
+    return soal(r, `${a === 1 ? '' : `Bagi semua dengan ${n(a)} dulu. `}Dua bilangan apa yang jumlahnya ${n(p + q)} dan hasil kalinya ${n(p * q)}?`, dua(p, q), [dua(-p, -q), dua(-p, q), dua(p - 1, q + 1), dua(p + 1, q + 1)], `Serangan melewati sumbu x di ${dua(p, q)}.`);
+  }
+  function langkah(o, r = Math.random) {
+    const a = o.gambar;
+    if (['akar', 'jatuh', 'tembak'].includes(o.jenis)) return [akar(r, o.serangan)];
+    if (o.jenis === 'puncak' || o.jenis === 'terjang') { const [x, y] = puncak(o.serangan), [p, b, c] = o.serangan, nama = p > 0 ? 'terendah' : 'puncak';
+      return [angka(r, `Titik ${nama} ada di x = −b dibagi 2a. Berapa x-nya?`, x, [-x, -b / p, 2 * x], `x = ${n(x)}.`), angka(r, `Masukkan x = ${n(x)} ke persamaan serangan. Berapa y-nya?`, y, [c, -y, y + o.sy, y - o.sy], `Titik ${nama}nya (${n(x)}, ${n(y)}).`)]; }
+    if (o.jenis === 'naik') return [soal(r, `Semua tinggi berkurang ${o.naik * o.sy}, tetapi bentuk dan letak kiri-kanannya tetap. Koefisien mana yang berubah?`, 'c saja', ['a saja', 'b saja', 'a, b, dan c'], 'Hanya c yang berubah.')];
+    if (o.jenis === 'geser') { const k = a.pindah * o.sx, [x] = puncak(o.serangan); return [angka(r, `Puncak lompatan lama di x = ${n(x)}. Setelah titik asal bergeser ${Math.abs(k)} ke ${k > 0 ? 'kanan' : 'kiri'}, sekarang di x berapa?`, x - k, [x + k, x, -x], `Puncaknya sekarang di x = ${n(x - k)}.`)]; }
+    if (o.jenis === 'retak') { const [[x0], [p]] = o.wajib; return [angka(r, `Berapa langkah mendatar dari pijakan di x = ${n(x0)} ke retakan di x = ${n(p)}?`, Math.abs(x0 - p), [Math.abs(x0 + p), Math.abs(x0)], `Jaraknya ${Math.abs(x0 - p)} langkah.`)]; }
+    const x = o.wajib[0][0]; return [angka(r, `Lompatan ini berawal di y = 0 dan berakhir di (0, 0). Akarnya 0 dan berapa?`, x, [-x, x / 2, 2 * x], `Akarnya 0 dan ${n(x)}.`)];
+  }
+  function hitung({ tambah, kali }, op, r = Math.random) {
+    const bil = ([a, b]) => (a + Math.floor(r() * (b - a + 1))) * (r() < .5 ? -1 : 1), k = v => v < 0 ? `(${n(v)})` : n(v);
+    if (op === '×') { const p = bil(kali), q = bil(kali); return angka(r, `${n(p)} × ${k(q)} = ?`, p * q, [-p * q, p * q + p, p * q - q]); }
+    const p = bil(tambah), q = bil(tambah); return angka(r, `${n(p)} + ${k(q)} = ?`, p + q, [-(p + q), p - q, q - p]);
+  }
+  return { langkah, hitung };
+})();
+if (typeof module !== 'undefined') module.exports = Panduan;

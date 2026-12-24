@@ -35,6 +35,9 @@ canvas { display: block; width: 100%; aspect-ratio: 562 / 432; border: 3px solid
 button:disabled { cursor: default; } .kunci .muka img { filter: brightness(0); opacity: .55; } .kunci .muka { background: #241722; } .muka { position: relative; } .kartu .muka .gembok { position: absolute; height: 40px; filter: none; opacity: 1; } .ket.coba { margin-top: 12px; }
 .kartu button:disabled { background: var(--latar); border-color: var(--garis); color: var(--redup); }
 .kartu button { width: 100%; background: #55331c; border-color: var(--emas); } .kartu .fase { display: grid; gap: 6px; } .kartu .fase button { background: var(--latar); border-color: var(--garis); font-size: 15px; text-align: left; } .kartu .hasil { color: var(--redup); }
+.nenek { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: center; } .nenek img { width: 48px; image-rendering: pixelated; }
+.waktu { height: 8px; background: #000; } .waktu i { display: block; height: 100%; background: var(--teal); transform-origin: left; } button:disabled { opacity: .6; } .pilih button:disabled { opacity: 1; } .pilih .bukan:disabled { opacity: .55; }
+.tingkat { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .tingkat [aria-pressed="true"] { border-color: var(--emas); background: #55331c; }
 summary { cursor: pointer; min-height: 44px; padding: 10px 0; font: 700 18px var(--judul); color: var(--emas); }
 table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--garis); } th { color: var(--redup); font-weight: 400; } tr.kini td { color: var(--emas); font-weight: 700; }
 td:last-child { white-space: nowrap; } .ket { color: var(--redup); margin: 0; max-width: 70ch; }
@@ -48,8 +51,9 @@ td:last-child { white-space: nowrap; } .ket { color: var(--redup); margin: 0; ma
     <h1>Kawah Mahkota</h1>
     <p class="ket">Kalahkan satu lawan untuk membuka lawan berikutnya. Yang sudah tamat bisa diulang kapan saja.</p>
     <img class="gunung" src="sprite/menu-gunung.png" alt="Gunung api Level 4">
+    <div class="tingkat" id="tingkat" role="group" aria-label="Tingkat"></div>
     <div class="kartu" id="kartu" style="margin-top:10px"></div>
-    <p class="ket coba"><button id="buka"></button> Hanya untuk meninjau, tidak ada di game.</p>
+    <p class="ket coba"><button id="buka"></button> Hanya untuk meninjau, tidak ada di game. Nyawa, damage, dan bantuan Nenek masih usulan.</p>
   </section>
   <div id="main" hidden>
   <div class="atas"><button id="kembali">Kembali</button><h1 id="judul"></h1></div>
@@ -58,9 +62,11 @@ td:last-child { white-space: nowrap; } .ket { color: var(--redup); margin: 0; ma
     <canvas id="cv" role="img" aria-label="Arena gunung api dengan sumbu x dan y"></canvas>
     <div class="soal">
       <p class="serang" id="serang"></p><p id="tugas"></p>
+      <div class="nenek" id="nenek" hidden><img src="sprite/nenek.png" alt="Nenek Parabela"><p id="kata"></p></div>
+      <div class="waktu" id="waktu" hidden><i></i></div>
       <div class="pilih" id="pilih"></div>
       <p id="umpan" aria-live="polite"></p>
-      <div class="aksi"><button id="baru">Soal lain</button><button id="lanjut">Soal berikutnya</button></div>
+      <div class="aksi"><button id="baru">Ulangi bagian</button><button id="lanjut">Soal berikutnya</button></div>
     </div>
   </div>
   <details id="rinci">
@@ -70,13 +76,13 @@ td:last-child { white-space: nowrap; } .ket { color: var(--redup); margin: 0; ma
   </details>
   </div>
 </main>
-<script src="skala.js"></script><script src="data-kawah.js"></script><script src="soal.js"></script>
+<script src="skala.js"></script><script src="data-kawah.js"></script><script src="soal.js"></script><script src="angka-combat.js"></script><script src="panduan.js"></script>
 <script>
 {
   const $ = i => document.getElementById(i), cv = $('cv'), g = cv.getContext('2d'), U = 52, W = 562, H = 432, GY = 341, M = 2; cv.width = W * M; cv.height = H * M;
   const D = window.DATA_KAWAH, NAMA = ['latar', 'pijakan-S', 'pijakan-M', 'pendekar', 'pendekar-crossbow', 'pendekar-staff', 'shaman', 'raja', 'wyvern', 'ksatria', 'naga'], IMG = {}; for (const n of NAMA) { IMG[n] = new Image(); IMG[n].onload = () => gambar(); IMG[n].src = `sprite/${n}.png`; }
   const PUSAT = { 'pijakan-S': 34, 'pijakan-M': 55 }, neg = v => String(v).replace('-', '−'), tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const G = { lv: 0, cp: 0, j: 0, L: [], coret: new Set(), selesai: false, u: 1, lihat: null };
+  const G = { lv: 0, cp: 0, j: 0, L: [], coret: new Set(), selesai: false, u: 1, lihat: null, mode: 'pilih', nyawa: 100, lawan: 0, tumbang: {}, pandu: false, runtun: 0, tingkat: 'normal', angka: [] };
   const TUGAS = { akar: o => `Lompat dari pijakanmu ke tempat serangan itu mendarat. Puncak lompatan harus setinggi y\u00a0=\u00a0${o.gambar.tinggi * o.sy}.`, jatuh: o => `Tembak dari crystal ke tempat lawan mendarat, di antara crystal dan pijakanmu. Puncak bola harus setinggi y\u00a0=\u00a0${o.gambar.tinggi * o.sy}.`, puncak: () => 'Lompat dari pijakanmu dan tebas lawan tepat di titik puncak serangannya.', 
     naik: o => `Ren mengangkat Origin Stone. Sumbu x naik ${o.naik * o.sy}, jadi pijakanmu sekarang di y\u00a0=\u00a0${neg(o.wajib[0][1])}. Buat lompatan yang sama dengan sumbu baru.`,
     terjang: () => 'Lompat dari pijakanmu dan tebas naga tepat di titik terendah terjangannya. Puncak lompatanmu ada di sana.',
@@ -102,28 +108,56 @@ td:last-child { white-space: nowrap; } .ket { color: var(--redup); margin: 0; ma
     const garis = (f, [p, q], w, u = 1) => { for (const [c, l] of [['#1a0c18', 6], [w, 3]]) { g.strokeStyle = c; g.lineWidth = l; g.setLineDash([9, 6]); g.beginPath(); for (let i = 0; i <= 80 * u; i++) { const x = p + (q - p) * i / 80; g[i ? 'lineTo' : 'moveTo'](X(x), Y(f(x))); } g.stroke(); } g.setLineDash([]); };
     if (a.tinggi) garis(() => a.tinggi, [kam, kam + W / U], '#6fe0d2');
     if (usai && a.rs) garis(F(a.q), a.rs, '#ff8a7a'); if (usai) garis(F(a.t), a.rt, '#ffe296', G.u); else if (G.lihat) { const k = G.lihat; garis(x => (k[0] * (x * o.sx) ** 2 + k[1] * x * o.sx + k[2]) / o.sy, [kam, kam + W / U], '#ff8a7a', G.u); }
+    /* Bar nyawa: pendekar dan gema di atas tokoh, Ren di tepi atas layar. Koordinat digambar sesudahnya. */
+    const C = COMBAT.bagian[id], mL = COMBAT.musuh[C.musuh], bar = (x, y, l, t, v, w) => { g.fillStyle = '#120a12'; g.fillRect(x, y, l, t); g.fillStyle = w; g.fillRect(x + 2, y + 2, Math.max(0, (l - 4) * v), t - 4); }, jepit = x => Math.max(2, Math.min(W - 66, x - 32));
+    const yP = Y(a.pijak[1]) - 88, xP = X(a.pijak[0]), xL = usai && a.lawan ? X(a.lawan[0]) : X(tepi), yL = Math.max(30, (usai && a.lawan ? Y(a.lawan[1]) : Y(4.6 - n0)) - 78); bar(jepit(xP), yP, 64, 10, G.nyawa / COMBAT.pendekar.nyawa, '#7ddc6a');
+    if (mL.boss) { bar(0, 0, W, 14, G.lawan / mL.nyawa, '#ff5a4a'); g.fillStyle = '#fff'; for (const p of [.3, .7]) g.fillRect(W * p - 1, 0, 2, 14); } else bar(jepit(xL), yL, 64, 10, G.lawan / mL.nyawa, '#ff5a4a');
     const k = Math.max(15, Math.min(24, 11.5 * W / (cv.clientWidth || W))), teks = (t, x, y, s, w = '#fff', kotak) => { g.font = `700 ${s}px "Atkinson Hyperlegible", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const l = g.measureText(t).width / 2 + 5; if (kotak) { x = Math.max(l + 2, Math.min(W - l - 2, x)); g.fillStyle = '#160c14'; g.fillRect(x - l, y - s * .7, 2 * l, s * 1.4); g.strokeStyle = kotak; g.lineWidth = 1.5; g.strokeRect(x - l, y - s * .7, 2 * l, s * 1.4); } else { g.lineWidth = 4; g.strokeStyle = '#1a0c18'; g.strokeText(t, x, y); } g.fillStyle = w; g.fillText(t, x, y); };
     for (let x = Math.ceil(kam + .3); x <= kam + W / U - .3; x++) if (x || !n0) teks(neg(x * o.sx), X(x) + (x ? 0 : 8), Y(0) + k * .75, k); const ky = X(0) > 40 ? -1 : 1; for (let y = -n0; y <= 5 - n0; y++) { if (!y) continue; g.font = `700 ${k}px "Atkinson Hyperlegible", sans-serif`; const t = neg(y * o.sy); teks(t, X(0) + ky * (g.measureText(t).width / 2 + 5), Y(y), k); }
     const titik = ([x, y], w, dy) => { g.fillStyle = w; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(X(x), Y(y), 5, 0, 7); g.fill(); g.stroke(); teks(`(${neg(x * o.sx)}, ${neg(y * o.sy)})`, X(x), Y(y) + dy, k * 1.05, '#ffe14a', '#e8c040'); };
     titik(a.pijak, '#e8c040', 2.6 * k); if (a.crystal) titik(a.crystal, '#7fd0ff', 2.6 * k); if (a.sasaran && !usai) titik(a.sasaran, '#ff5a4a', -1.6 * k); if (usai) a.wajib.forEach((t, i) => { if (i && !(a.sasaran && i > 1)) titik(t, MERAH[o.jenis] === i ? '#ff5a4a' : '#e8c040', a.sasaran || ren && i === 1 ? -1.6 * k : 2.6 * k); });
-    teks(`1 kotak: mendatar ${o.sx}, tegak ${o.sy}`, W / 2, k, k * 1.05, '#d8fff8', '#5fd3c8');
+    teks(`1 kotak: mendatar ${o.sx}, tegak ${o.sy}`, W / 2, k + (mL.boss ? 14 : 0), k * 1.05, '#d8fff8', '#5fd3c8');
+    for (const [siapa, n] of G.angka) siapa === 'pendekar' ? teks(String(n), jepit(xP) + 32, yP - k * .8, k * 1.4, '#ff8a7a') : teks(String(n), mL.boss ? W * .85 : jepit(xL) + 32, mL.boss ? 14 + k * 2.4 : yL + 10 + k, k * 1.4, '#ffe296');
   }
   function jalan() { if (tenang) { G.u = 1; return gambar(); } const t0 = performance.now(); const f = t => { G.u = Math.min(1, (t - t0) / 700); gambar(); if (G.u < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
   function tampil() {
     const o = soal(), B = bagian(G.lv), L4 = D.LEVEL_KECIL[G.lv]; $('judul').textContent = `${L4.kode} ${L4.nama}`; $('tab').hidden = B.length < 2;
     $('tab').innerHTML = B.map((c, i) => `<button data-i="${c}" aria-pressed="${c === G.cp}" ${terbuka(c) ? '' : 'disabled'}>${i + 1}. ${D.CHECKPOINT[c].nama}</button>`).join('');
-    $('serang').innerHTML = o.serangan ? `${KEPALA[o.jenis] || 'Serangan'} <b>${Skala.tulis(o.serangan)}</b>` : o.jenis === 'akhir' ? 'Serangan terakhir' : 'Retakan di sayap'; $('tugas').textContent = TUGAS[o.jenis](o);
-    $('pilih').innerHTML = o.pilihan.map((p, i) => `<button data-i="${i}" class="${G.coret.has(i) ? 'bukan' : G.selesai && !p.salah.length ? 'ya' : ''}" ${G.coret.has(i) || G.selesai ? 'disabled' : ''}>${Skala.tulis(p.k)}</button>`).join('');
-    const akhir = G.j + 1 === G.L.length, n = B.indexOf(G.cp); $('lanjut').textContent = !akhir ? `Soal ${G.j + 2} dari ${G.L.length}` : n + 1 < B.length ? `Fase ${n + 2}` : 'Selesai';
+    $('serang').innerHTML = o.serangan ? `${KEPALA[o.jenis] || 'Serangan'} <b>${Skala.tulis(o.serangan)}</b>` : o.jenis === 'akhir' ? 'Serangan terakhir' : 'Retakan di sayap'; $('tugas').textContent = TUGAS[o.jenis](o); $('tugas').hidden = G.mode === 'hitung' || G.mode === 'pandu';
+    const kecil = G.mode === 'pandu' || G.mode === 'hitung' ? G.tanya : null; $('nenek').hidden = G.mode !== 'pandu'; $('kata').textContent = G.mode === 'pandu' ? kecil.tanya : ''; $('waktu').hidden = G.mode !== 'hitung'; if (G.mode === 'hitung') $('serang').textContent = `${JURUS[COMBAT.senjata[o.jenis].saat]}: ${kecil.tanya}`;
+    $('pilih').innerHTML = kecil ? kecil.pilihan.map((t, i) => `<button data-i="${i}" class="${G.coretKecil.has(i) ? 'bukan' : ''}" ${G.coretKecil.has(i) ? 'disabled' : ''}>${t}</button>`).join('') : o.pilihan.map((p, i) => `<button data-i="${i}" class="${G.coret.has(i) ? 'bukan' : G.selesai && !p.salah.length ? 'ya' : ''}" ${G.coret.has(i) || G.mode !== 'pilih' ? 'disabled' : ''}>${Skala.tulis(p.k)}</button>`).join('');
+    const akhir = G.j + 1 === G.L.length, n = B.indexOf(G.cp); $('lanjut').textContent = G.mode === 'ganti' ? 'Angka baru' : G.mode === 'tumbang' ? 'Coba lagi' : !akhir ? `Soal ${G.j + 2} dari ${G.L.length}` : n + 1 < B.length ? `Fase ${n + 2}` : 'Selesai'; $('lanjut').disabled = !['ganti', 'tumbang', 'selesai'].includes(G.mode);
     $('rinci').hidden = o.naik > 0; if (!o.naik) {
     const sx = [...new Set([1, 2, 3, 5, 10, o.sx])].sort((a, b) => a - b), L = [o.gambar.q, o.gambar.t]; $('tabel').innerHTML = sx.map(x => { const y = Skala.syTerkecil(L, x); return `<tr class="${x === o.sx ? 'kini' : ''}"><td>${x}</td><td>${y}${x === o.sx && y !== o.sy ? ` (dipakai ${o.sy})` : ''}</td><td>${Skala.tulis(x === o.sx ? o.balasan : Skala.terapkan(o.gambar.t, x, y))}</td></tr>`; }).join(''); }
     gambar();
   }
-  function mulai(j = 0) { G.j = j; G.coret = new Set(); G.selesai = false; G.lihat = null; $('umpan').textContent = G.j && D.CHECKPOINT[G.cp].soal[G.j].sama ? 'Ren memutar skala. Gambarnya sama dengan soal 1, tetapi angkanya berubah.' : ''; tampil(); }
-  function baru() { G.L = SoalKawah.buatCheckpoint(D.CHECKPOINT[G.cp]); mulai(0); }
+  /* ===== Alur satu soal: (hindar) → (dipandu Nenek) → pilih balasan → hitung cepat → selesai ===== */
+  const JURUS = { tebas: 'Tebasan', isi: 'Isi crossbow', charge: 'Charge', hindar: 'Hindari terjangan' }, cp = () => D.CHECKPOINT[G.cp], angkaBagian = () => COMBAT.bagian[cp().id], kali = () => COMBAT.tingkat[G.tingkat], tumbangKe = () => G.tumbang[cp().id] || 0;
+  let jam = 0; const henti = () => { cancelAnimationFrame(jam); jam = 0; };
+  function luka(n) { const d = Math.round(n * kali().damageMusuh); G.nyawa = Math.max(0, G.nyawa - d); G.angka = [['pendekar', d]]; if (G.nyawa) return false;
+    G.tumbang[cp().id] = tumbangKe() + 1; G.mode = 'tumbang'; $('umpan').textContent = `Kamu tumbang. Bagian ini diulang dengan nyawa penuh dan angka baru.${tumbangKe() >= COMBAT.nenek.tumbang ? ' Nenek akan memandu cara membacanya.' : ''}`; return true; }
+  function mulai(j = 0, pesan = '') { henti(); G.j = j; G.coret = new Set(); G.salahSoal = 0; G.selesai = false; G.lihat = null; G.angka = []; $('umpan').textContent = pesan || (j && cp().soal[j].sama ? 'Ren memutar skala. Gambarnya sama dengan soal 1, tetapi angkanya berubah.' : '');
+    if (tumbangKe() >= COMBAT.nenek.tumbangLagi) { const i = soal().pilihan.findIndex(p => p.salah.length); G.coret.add(i); }
+    if (COMBAT.senjata[soal().jenis].saat === 'hindar') hitungCepat(baca); else baca(); }
+  /* Nenek memandu langkah membaca. Salah di sini tidak mengurangi nyawa. */
+  function baca() { if (!G.pandu) { G.mode = 'pilih'; return tampil(); } const L = Panduan.langkah(soal()); let i = 0; const tanya = () => { G.mode = 'pandu'; G.tanya = L[i]; G.coretKecil = new Set(); tampil(); };
+    G.jawab = b => { if (b !== L[i].benar) { G.coretKecil.add(b); return tampil(); } $('umpan').textContent = L[i].jawab; if (++i < L.length) tanya(); else { G.mode = 'pilih'; tampil(); } }; tanya(); }
+  function hitungCepat(lanjut) { const s = COMBAT.senjata[soal().jenis], H = COMBAT.hitungCepat; let i = 0;
+    const tanya = () => { G.mode = 'hitung'; G.tanya = Panduan.hitung(H, H.operasi[i % H.operasi.length]); G.coretKecil = new Set(); tampil(); henti(); let t0 = performance.now(), kini = t0; const lama = H.waktu * kali().waktu * 1000, pita = $('waktu').firstElementChild; const f = t => { if (t - kini > 500) t0 += t - kini; kini = t; /* halaman disembunyikan: waktu berhenti */ const u = Math.max(0, 1 - (t - t0) / lama); pita.style.transform = `scaleX(${u})`; if (u) jam = requestAnimationFrame(f); else G.jawab(-1); }; jam = requestAnimationFrame(f); };
+    G.jawab = b => { henti(); const q = G.tanya; if (b !== q.benar) { $('umpan').textContent = `${b < 0 ? 'Waktu habis' : 'Belum tepat'}: ${q.tanya.replace('?', q.pilihan[q.benar])}`; if (luka(angkaBagian().balas)) return tampil(); } else { G.angka = []; $('umpan').textContent = 'Tepat.'; } if (++i < s.hitung) tanya(); else lanjut(); }; tanya(); }
+  function pukul() { const b = angkaBagian(), m = COMBAT.musuh[b.musuh], d = Math.round(m.nyawa * (b.mulai - b.sampai) / G.L.length); G.lawan = Math.max(0, G.lawan - d); G.angka = [['lawan', d]]; G.mode = 'selesai'; const akhir = G.j + 1 === G.L.length;
+    if (akhir) simpan.tulis({ ...simpan.baca(), [cp().id]: 1 }); $('umpan').textContent = !akhir ? `${m.nama} kehilangan ${d} nyawa.` : b.sampai ? `${cp().nama} terkalahkan. Ren berubah wujud.` : `${m.nama} kalah!`; tampil(); }
+  function pilih(i) { const p = soal().pilihan[i], N = COMBAT.nenek; G.angka = [];
+    if (!p.salah.length) { G.selesai = true; if (G.salahSoal || G.baruGanti) G.runtun = 0; else if (++G.runtun >= N.benarLepas && G.pandu) { G.pandu = false; G.lepas = true; } G.baruGanti = false; $('umpan').textContent = 'Persamaanmu tepat!' + (G.lepas ? ' Mulai sekarang kamu membaca sendiri.' : ''); G.lepas = false; if (COMBAT.senjata[soal().jenis].saat === 'hindar') pukul(); else hitungCepat(pukul); return jalan(); }
+    G.coret.add(i); G.lihat = p.k; G.runtun = 0; $('umpan').textContent = `Belum tepat. Periksa: ${p.salah.join(' dan ')}.`;
+    if (!luka(angkaBagian().salah) && ++G.salahSoal >= N.salahSoal) { G.mode = 'ganti'; $('umpan').textContent += ' Coba lagi dengan angka baru, dipandu Nenek.'; } tampil(); jalan(); }
+  /* Soal yang sama dengan angka baru. Soal berikutnya ikut dibuat ulang bila memakai gambar yang sama. */
+  function ganti() { const A = cp().soal, j = G.j; for (;;) { const s = SoalKawah.buat({ ...A[j], sama: false }), t = A[j + 1]?.sama ? SoalKawah.buat(A[j + 1], Math.random, s) : null; if (!s || A[j + 1]?.sama && !t) continue; G.L[j] = s; if (t) G.L[j + 1] = t; break; } G.pandu = true; G.baruGanti = true; mulai(j, 'Angkanya baru. Baca serangannya bersama Nenek dulu.'); }
+  function baru() { const b = angkaBagian(); G.nyawa = COMBAT.pendekar.nyawa; G.lawan = COMBAT.musuh[b.musuh].nyawa * b.mulai; G.runtun = 0; G.baruGanti = false; G.pandu = tumbangKe() >= COMBAT.nenek.tumbang; G.L = SoalKawah.buatCheckpoint(cp()); mulai(0); }
   /* Satu urutan untuk semua bagian: bagian terbuka bila bagian sebelumnya tamat. */
   const terbuka = c => { const U = D.LEVEL_KECIL.flatMap((_, i) => bagian(i)), n = U.indexOf(c), T = simpan.baca(); return !!T.semua || n < 1 || !!T[D.CHECKPOINT[U[n - 1]].id] || !!T[D.CHECKPOINT[c].id]; };
   function menu() {
+    henti(); $('tingkat').innerHTML = Object.entries(COMBAT.tingkat).map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === G.tingkat}">${t.nama}</button>`).join('');
     $('main').hidden = true; $('menu').hidden = false; const T = simpan.baca();
     $('kartu').innerHTML = D.LEVEL_KECIL.map((l, i) => { const B = bagian(i), n = B.filter(c => T[D.CHECKPOINT[c].id]).length, buka = terbuka(B[0]), mati = c => terbuka(c) ? '' : ' disabled';
       return `<article class="${n === B.length ? 'tamat' : buka ? '' : 'kunci'}"><div class="muka"><img src="sprite/${l.id === 'ren' ? 'naga' : l.id}.png" alt="">${buka ? '' : '<img class="gembok" src="sprite/gembok.png" alt="Terkunci">'}</div><div class="isi"><h2><span class="kode">${l.kode}</span> ${l.nama}</h2><p>${l.belajar}</p><p class="hasil">${n === B.length ? 'Selesai' : !buka ? `Kalahkan ${D.LEVEL_KECIL[i - 1].nama} dulu` : B.length > 1 ? `${n} dari ${B.length} fase selesai` : `${D.CHECKPOINT[B[0]].soal.length} soal`}</p>`
@@ -131,11 +165,11 @@ td:last-child { white-space: nowrap; } .ket { color: var(--redup); margin: 0; ma
   }
   function masuk(l, c) { G.lv = l; G.cp = c; $('menu').hidden = true; $('main').hidden = false; scrollTo(0, 0); baru(); }
   $('kartu').onclick = e => { const b = e.target.closest('button'); if (b) masuk(+b.dataset.l, +b.dataset.c); }; $('kembali').onclick = menu; $('buka').onclick = () => { const T = simpan.baca(); simpan.tulis({ ...T, semua: !T.semua }); menu(); };
+  $('tingkat').onclick = e => { const b = e.target.closest('button'); if (b) { G.tingkat = b.dataset.t; menu(); } };
   $('tab').onclick = e => { const b = e.target.closest('button'); if (b) masuk(G.lv, +b.dataset.i); }; $('baru').onclick = baru;
-  $('lanjut').onclick = () => { if (G.j + 1 < G.L.length) return mulai(G.j + 1); const B = bagian(G.lv), n = B.indexOf(G.cp) + 1; if (n < B.length) masuk(G.lv, B[n]); else menu(); };
-  $('pilih').onclick = e => { const b = e.target.closest('button'); if (!b || G.selesai) return; const i = +b.dataset.i, p = soal().pilihan[i];
-    if (!p.salah.length) { G.selesai = true; G.benar = (G.j ? G.benar : 0) + 1; if (G.benar === G.L.length) simpan.tulis({ ...simpan.baca(), [D.CHECKPOINT[G.cp].id]: 1 }); $('umpan').textContent = soal().gambar.rs ? 'Tepat! Garis merah serangan, garis krem balasanmu.' : 'Tepat! Garis krem adalah lompatanmu.'; } else { G.coret.add(i); G.lihat = p.k; $('umpan').textContent = `Belum tepat. Periksa: ${p.salah.join(' dan ')}.`; }
-    tampil(); jalan(); };
+  $('lanjut').onclick = () => { if (G.mode === 'ganti') return ganti(); if (G.mode === 'tumbang') return baru(); if (G.j + 1 < G.L.length) return mulai(G.j + 1); const B = bagian(G.lv), n = B.indexOf(G.cp) + 1; if (n < B.length) masuk(G.lv, B[n]); else menu(); };
+  $('pilih').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const i = +b.dataset.i; if (G.mode === 'pilih') pilih(i); else if (G.mode === 'pandu' || G.mode === 'hitung') G.jawab(i); };
+  window.UJI_KAWAH = G;   // dipakai skrip uji
   document.fonts?.ready.then(gambar); addEventListener('resize', gambar); menu();
 }
 </script>

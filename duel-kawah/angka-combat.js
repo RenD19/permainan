@@ -1,7 +1,7 @@
 /* =====================================================================
    ANGKA COMBAT · Level 4 (Gema Shaman, Gema Werewolf, Gema Wyvern, Ren)
    ---------------------------------------------------------------------
-   USULAN, belum diputuskan dan belum dipakai halaman coba.
+   USULAN, belum diputuskan. Dipakai halaman coba.
    Semua angka pertarungan ada di berkas ini. Ubah di sini, tidak perlu
    menyentuh kode lain. Urutan level, jumlah soal, dan skala ada di
    data-kawah.js.
