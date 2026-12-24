@@ -1,25 +1,33 @@
 # Percakapan sebelum dan sesudah pertarungan
 
-Status: naskah dan empat tata letak siap dicoba. **Belum dipasang ke level mana pun**; menunggu satu tata letak dipilih.
+Terpasang di cerita Level 1 sampai 4 dengan tata letak **Kotak bawah**, dalam bahasa Indonesia dan Inggris.
 
 | Berkas | Isi |
 |---|---|
-| `naskah.js` | Semua percakapan, 13 pertarungan, masing-masing sebelum dan sesudah. Hanya data |
-| `percakapan.js`, `percakapan.css` | Penampil: `Percakapan.putar(wadah, baris, pilihan)`, menimpa arena |
-| `potret/` | Potret menghadap kanan; tokoh di sisi kanan dicerminkan. Boss dan pendekar dari gambar cut-in, musuh biasa dipotong dari sprite |
-| `index.html`, `coba/` | Halaman coba. Latarnya foto dari pertarungan sebenarnya, bukan pertarungan yang berjalan |
+| `naskah.js` | Naskah bahasa Indonesia: 13 pertarungan, sebelum dan sesudah, dengan pembicara dan wajahnya |
+| `naskah-en.js` | Naskah bahasa Inggris: hanya teksnya, urutannya sama dengan `naskah.js` |
+| `uji-naskah.js` | `node bersama/percakapan/uji-naskah.js`: jumlah giliran kedua bahasa sama dan tiap giliran pendek |
+| `percakapan.js`, `percakapan.css` | Penampil: `Percakapan.adegan(id, saat, pilihan)` untuk level, `Percakapan.putar(…)` untuk halaman coba |
+| `potret/` | Potret menghadap kanan; tokoh di sisi kanan dicerminkan |
+| `index.html`, `coba/` | Halaman coba empat tata letak. Latarnya foto, bukan pertarungan yang berjalan |
 
-| Gaya | Tampilan |
+## Di mana dipasang
+
+| Level | Berkas |
 |---|---|
-| `balon` | Gelembung di atas kepala pembicara, potret kecil di dalamnya |
-| `kotak` | Kotak selebar layar di bawah, potret di ujung kotak |
-| `dua` | Dua potret besar berhadapan, arena diredupkan |
-| `film` | Pita tipis di atas dan bawah, seperti takarir |
+| 1 | `duel-pertama/`: `latihan.js`, `pertarungan.js`, `bos.js`, `crystal.js`, `alur.js` (fungsi `percakapan`) |
+| 2 | `duel-werewolf/`: `kawanan.js`, `pertarungan.js` (`percakapan`, `rajaSiuman`) |
+| 3 | `duel-gunung/pertarungan.js` (`percakapan`) |
+| 4 | `duel-kawah/`: `index.html` (`percakapan`), `percakapan-kawah.js` (kanvas berukuran tetap disalin ke layar penuh) |
 
-Aturan:
+Percakapan sesudah Ren sudah ada sebagai adegan Skyfall, jadi `ren.sesudah` tidak ditampilkan. Naskahnya disimpan supaya cerita terbaca utuh.
+
+## Aturan
 
 - Tidak ada soal, waktu, atau damage selama percakapan.
 - Ketuk, Enter, atau Spasi: teks langsung penuh, lalu giliran berikutnya. Tombol Lewati atau Esc: langsung selesai.
-- Kalimat Nenek sebelum bertarung menggantikan kalimat pengantar yang sekarang, bukan menambahnya.
-- Tampilkan sekali saja. Setelah tumbang atau di Replay, percakapan tidak diulang.
-- Percakapan sesudah Ren sudah ada di game sebagai adegan Skyfall (`duel-kawah/index.html`).
+- Tampil sekali saja (`localStorage` `permainan.duel.percakapan`). Tidak diulang setelah tumbang, dan tidak ada di Replay. "Ulangi cerita Level 1" menampilkannya lagi.
+- Bila percakapan sudah pernah tampil, pengantar pendek yang lama dipakai.
+- Bahasa dibaca dari `localStorage` `permainan.bahasa`: `id` (bawaan) atau `en`.
+- `?uji=1` melewati percakapan supaya uji otomatis tidak berhenti; tambahkan `&percakapan=1` untuk mengujinya. `?percakapan=0` mematikannya, untuk Level 4 yang tidak punya `?uji=1`.
+- Mengubah kalimat: ubah kedua naskah, lalu jalankan `uji-naskah.js`.

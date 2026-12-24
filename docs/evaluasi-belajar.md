@@ -119,6 +119,20 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-25 · Percakapan dipasang di Level 1–4 (Kotak bawah), bahasa Indonesia dan Inggris
+
+j memilih tata letak Kotak bawah, lalu meminta versi bahasa Inggris. Prediksinya sama dengan entri di bawah ini; di sini hasil setelah dipasang. Diperiksa dengan memainkan cerita tiap level secara otomatis dari awal sampai akhir.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Kalimat terakhir sebelum bertarung menunjuk ide kunci. | Tampil tepat sebelum soal pertama di 13 pertarungan. Pengaruh ke siswa belum diamati. | ⏳ |
+| Beban kognitif | Tidak bersaing dengan hitungan. | Soal, waktu, dan damage baru mulai setelah percakapan ditutup. Bahasa Inggris menambah beban baca bagi sebagian siswa, jadi bawaannya bahasa Indonesia. | ⚠️ |
+| Hitung cepat | Tidak berubah. | Tidak ada waktu yang berjalan selama percakapan, termasuk hindar pertama di Level 4. | ✅ |
+| Siswa lemah vs kuat | Tidak perlu membaca ulang setelah tumbang. | Terbukti: saat tumbang di Level 1, percakapan tidak muncul lagi. Di Level 4, pertarungan yang diulang juga langsung mulai. Lewati menutup seluruh percakapan. | ✅ |
+| Perangkat | Risiko teks menutupi musuh. | Teks muat di 360×670, 800×360, dan 1366×768 dalam bahasa yang diuji. Tiga masalah letak ditemukan dari tangkapan layar dan diperbaiki: Goblin Petarung lenyap sebelum bicara, Griffin di luar layar, dan kepala Mountain Wyvern terpotong di ponsel mendatar. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Pelajaran:** animasi tumbang bisa menghapus musuh yang masih harus bicara. Periksa gambar tiap percakapan sesudah bertarung, bukan hanya teksnya. Kanvas yang sedang dibesarkan dengan CSS tidak boleh diukur ulang; lepaskan pembesarannya dulu.
+
 ### 2026-12-25 · Percakapan sebelum dan sesudah pertarungan, 4 opsi tata letak (halaman coba)
 
 Permintaan j: lore dirapikan, percakapan tiap musuh, dan beberapa opsi teks yang menimpa arena. Belum dipasang ke level; menunggu pilihan tata letak. Berkas: `bersama/percakapan/`.
