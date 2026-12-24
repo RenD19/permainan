@@ -494,6 +494,7 @@ function gambar() {
     s1(go, kg, fg, go.hadap || 1); s1(he, kunci, fh, he.hadap);
   });
   g.restore();
+  if (typeof cutIn !== 'undefined') cutIn.gambar();
 }
 
 /* ---------- Putaran ---------- */

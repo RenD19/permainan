@@ -336,7 +336,7 @@ async function termakanKristal() {
   fokus(H.x, R.x); pose(R, 'kena', [0, 1], 200); goyang(200, 3); await tunggu(450); pose(R, 'termakan', 0, 200, false, true); debu(R.x); goyang(90, 2); await tunggu(1200);
   pose(R, 'termakan', 1); R.getar = true; const xk = R.x + R.arah * -1.1, t0 = G.t; G.fx.push({ t0, d: 1500, gambar: u => { for (let c = 0; c < 4; c++) { const r = ((u * 4 - c) * 34); if (r > 2 && r < 60) { g.globalAlpha = 1 - r / 60; g.strokeStyle = '#ff7846'; g.lineWidth = 2; g.beginPath(); g.arc(SX(xk), SY(0.75), r, 0, 7); g.stroke(); g.globalAlpha = 1; } } } });
   banner('Crystal mengambil alih…', 1400); await tunggu(1500); R.getar = false; pose(R, 'termakan', 2, 200, false, true); debu(R.x); for (const n of [2, 4]) { R.api = n; await tunggu(420); }
-  R.api = 5; perbaruiHp('Dikuasai crystal'); G.retak = 0; banner('Crimson Frenzy', 2200); pose(R, 'termakan', 3, 200, false, true); G.gridT = 1; batuAsal.goyahkan(G.t, 1500); await raung(2.3, pijakanFrenzy());
+  R.api = 5; perbaruiHp('Dikuasai crystal'); G.retak = 0; if (cutIn) await cutIn.putar(); banner('Crimson Frenzy', 2200); pose(R, 'termakan', 3, 200, false, true); G.gridT = 1; batuAsal.goyahkan(G.t, 1500); await raung(2.3, pijakanFrenzy());
   siagaRaja(); await tunggu(400);
 }
 /* Satu terjangan menembus pendekar. henti = titik berhenti; pilar = terjangan terakhir. */

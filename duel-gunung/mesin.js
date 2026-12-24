@@ -161,9 +161,12 @@ function gambar() {
   BarNyawa.gambarAngka(g, G.angka, { t: G.t, K: KC, W: WR, SX, SY, atas: G.judul ? 33 * Math.max(1, KC) : 0 });
   if (G.judul) { const u = Math.min(1, (G.t - G.judul.t0) / 160, (G.judul.sampai - G.t) / 200); g.save(); g.globalAlpha = Math.max(0, u); label(G.judul.teks, WR / 2, 18 * Math.max(1, KC), '#b8742c', 19); g.restore(); }
   g.restore();
+  cutIn.gambar();
   if (G.gelap > 0.01) { g.fillStyle = `rgba(12,8,20,${G.gelap})`; g.fillRect(0, 0, WR, HR); }
 }
 function gambarFx(e) { const i = Math.floor((G.t - e.t0) / e.d); if (e.gambar) return e.gambar((G.t - e.t0) / e.d); if (i < e.f.length) tempel(e.s, e.f[i], e.x + (e.vx || 0) * (G.t - e.t0) / 1000, e.y, e); }
+
+const cutIn = CutIn.buat('mountain-wyvern', { cv, g, jam: () => G.t, tunggu });   // Crumble
 
 /* ---------- Jam ---------- */
 const dekati = (a, b, dt, tau) => b + (a - b) * Math.exp(-dt / tau);
