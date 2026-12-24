@@ -27,7 +27,7 @@ const SoalKawah = (() => {
   /* Empat pilihan = dua koefisien × dua nilai, supaya tiap nilai muncul sama sering. Nilai kedua berasal dari kesalahan yang umum. */
   function pilihan([a, b, c], sx, wajib, r) {
     const beda = [];   // [indeks, nilai keliru, nama kesalahan]
-    beda.push([1, -b, 'tanda b'], [2, -c, 'tanda c']); if (sx > 1) beda.push([1, b * sx, 'lupa skala x']); if (sx === 2 || sx === 3) beda.push([0, a * sx * sx, 'lupa skala x']);   // mulai sx = 4, a yang keliru terlalu besar dan mudah dicoret
+    beda.push([1, -b, 'tanda b'], [2, -c, 'tanda c']); if (sx > 1 && sx <= 5) beda.push([1, b * sx, 'lupa skala x']); if (sx === 2 || sx === 3) beda.push([0, a * sx * sx, 'lupa skala x']);   // pada sx besar, angka yang keliru terlalu besar dan mudah dicoret
     if (Math.abs(a) > 1) { if (b % a === 0) beda.push([1, Math.sign(b) * Math.abs(b / a), 'b lupa dikali a']); if (c % a === 0) beda.push([2, Math.sign(c) * Math.abs(c / a), 'c lupa dikali a']); }
     if (b % 2 === 0) beda.push([1, b / 2, 'b setengah']);
     const pasang = []; for (const p of beda) for (const q of beda) if (p[0] < q[0] && p[1] && q[1]) pasang.push([p, q]);
