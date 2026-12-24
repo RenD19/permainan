@@ -15,6 +15,8 @@ Level 1 baru: `duel-pertama/index.html?cerita=1` (latihan Nenek Parabela, Goblin
 
 Permainan bersama satu perangkat: `multiplayer-werewolf/co-op.html` (kerja sama) dan `multiplayer-werewolf/time-attack.html` (berlomba), keduanya melawan Werewolf King.
 
+Level 3 baru: `duel-gunung/index.html` (Mountain Hawk, Griffin, Mountain Wyvern; bentuk puncak). Level 3 lama tetap ada.
+
 ## Evaluasi belajar
 
 Sebelum dan sesudah setiap perubahan game, ikuti `docs/evaluasi-belajar.md`: briefing prediksi efek terhadap siswa sebelum mulai, lalu catat apakah prediksinya terbukti.
