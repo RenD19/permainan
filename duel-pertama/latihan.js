@@ -3,7 +3,8 @@
    ---------------------------------------------------------------------
    Satu hal baru per tahap:
      1 lantai angka + Origin Stone   2 lompatan = dua akar
-     3 menggeser a                   4 katana + hitung cepat
+     3 menggeser a, lalu menghitungnya dari satu titik
+     4 katana + hitung cepat
    Lalu Nenek MENYARANKAN Goblin Archer (tidak pernah terkunci). Latihan
    bisa dilewati dari awal. Tidak ada damage saat latihan; panah archer
    kecil dan tidak bisa menumbangkan pendekar.
@@ -145,7 +146,8 @@ async function latihan2() {
   G.soal = null; G.mode = 'cerita';
 }
 async function latihan3() {
-  const L = [-1/4, -1/2, -3/4, -1, -5/4, -3/2], p = 1, q = 5, x = 3, sasaran = acak([-1/2, -3/4, -1]).slice(0, 2);
+  const L = [-1/4, -1/2, -3/4, -1, -5/4, -3/2], p = 1, q = 5, x = 3, sasaran = acak([-3/4, -1]);   // a = −1/2 disimpan untuk hitungA()
+ 
   G.tahap = null; await loncat(p); pasangBoneka(q); let i = 0, teks = 'Kedua akar tetap 1 dan 5. Ubah a supaya lompatanmu mengenai sasaran gantung.', potret = 'menjelaskan';
   for (const [n, target] of sasaran.entries()) {
     G.sasaran = { x, y: nilai({ a: target, p, q }, x) }; if (n) i = L.indexOf(target) > 2 ? 0 : 5;
@@ -167,6 +169,33 @@ async function latihan3() {
   }
   G.sasaran = null; G.jejakLama = null;
   await dialog(judulLatihan(3), 'Makin jauh a dari 0, makin tinggi dan sempit lompatanmu. Akarnya tidak berubah.', { potret: 'bangga' });
+  await hitungA();
+}
+/* Soal terpandu sebelum Goblin Petarung: a dihitung dari satu titik, langkah demi langkah, tanpa damage dan tanpa waktu.
+   Tiap langkah: persamaan yang sudah jadi, pertanyaan, lalu pilihan [teks, penjelasan bila salah] (yang benar tanpa penjelasan). */
+const LANGKAH_A = [
+  { soal: 'y = a(x − 1)(x − 5)', tanya: 'Sasarannya di (3, 2). Masukkan x = 3 dan y = 2 ke persamaan.', benar: 'Betul, x diganti 3 dan y diganti 2.', opsi: [
+    ['2 = a(3 − 1)(3 − 5)'], ['3 = a(2 − 1)(2 − 5)', 'Itu tertukar. Di titik (3, 2), angka pertama x dan angka kedua y.'], ['0 = a(3 − 1)(3 − 5)', 'y = 0 hanya di lantai, padahal sasarannya setinggi 2.']] },
+  { soal: '2 = a(3 − 1)(3 − 5)', tanya: 'Hitung isi tiap kurung, lalu kalikan.', benar: 'Betul, 2 × (−2) = −4.', opsi: [
+    ['2 = −4a'], ['2 = 4a', '3 − 5 = −2, jadi hasil kalinya negatif.'], ['2 = 0a', 'Kedua kurung dikalikan, bukan dijumlahkan.']] },
+  { soal: '2 = −4a', tanya: 'Berapa a? Bagi kedua ruas dengan −4.', benar: `Betul, a = ${angka(-1/2)}. Sekarang buktikan!`, opsi: [
+    [angka(-1/2)], [angka(-2), 'Coba periksa: −4 × (−2) = 8, bukan 2.'], [angka(1/2), `Coba periksa: −4 × ${angka(1/2)} = −2, bukan 2.`]] },
+];
+async function hitungA() {
+  const o = { a: -1/2, p: 1, q: 5 }, x = 3, y = nilai(o, x), judul = 'Latihan 3 · menghitung a';
+  G.sasaran = { x, y }; G.labelTitik = [x, y]; G.labelLantai = [o.p, o.q]; await loncat(o.p);
+  await dialog(judul, 'Tidak perlu menebak a. Satu titik yang kamu lewati sudah cukup untuk menghitungnya.', { potret: 'menjelaskan', tombol: 'Tunjukkan' });
+  for (const [n, k] of LANGKAH_A.entries()) {
+    let L = acak(k.opsi), teks = k.tanya, potret = 'menjelaskan';
+    for (;;) {
+      const j = await pilihan(`${judul} ${n + 1}/${LANGKAH_A.length}`, `<p class="soal kecil">${k.soal}</p>`, L.map(c => c[0]), 'jawab langkah', teks, potret), alasan = L[j][1];
+      if (!alasan) { ucap(k.benar, 'bangga', 'benar'); await tunggu(1400); break; }
+      teks = alasan; potret = 'petunjuk'; L = L.filter((_, i) => i !== j);
+    }
+  }
+  await lompatLatihan(o, o.q, { lewat: [x, y] });
+  await dialog(judul, `Kena! Akar dan satu titik memberimu ${rumus(o)}.`, { potret: 'bangga' });
+  G.sasaran = G.labelTitik = G.labelLantai = G.jejak = null;
 }
 async function latihan4() {
   G.rakX = 3.4; G.rak = 1; const h = G.hero; pasangBoneka(5.2);

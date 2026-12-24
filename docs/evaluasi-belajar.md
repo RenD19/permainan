@@ -114,6 +114,19 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-24 · Level 1 tahap 3: siswa menghitung a sebelum bertarung
+
+Latihan 3 ditutup satu soal terpandu tanpa damage dan tanpa waktu. Sasaran di (3, 2), akar 1 dan 5: masukkan titik → 2 = −4a → a = −1/2, lalu pendekar melompat mengenainya. Pilihan salah mewakili kesalahan umum (x dan y tertukar, memakai y = 0, tanda hasil kali, menjumlahkan kurung, pembagian terbalik) dan dijawab dengan alasannya. Sasaran geser sekarang hanya a = −3/4 dan −1, supaya −1/2 belum pernah jadi jawaban.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (titik menentukan a) | Menguat: caranya dikenal sebelum Goblin Petarung. | Urutannya sudah benar di game. Pemahaman belum diamati pada siswa. | ⏳ |
+| Beban kognitif | Turun di Goblin Petarung, latihan bertambah tiga ketukan. | Bertambah 5 ketukan bila semua benar: 3 jawaban + 2 ucapan Nenek. Prediksi lupa menghitung ucapannya. | ⚠️ |
+| Hitung cepat | Tetap. | Tidak ada batas waktu di soal ini. | ✅ |
+| Motivasi | Latihan sedikit lebih panjang. | Bertambah ±9 detik animasi, di luar waktu berpikir. Belum diamati pada siswa. | ⏳ |
+| Siswa lemah vs kuat | Lemah paling terbantu, kuat bisa melewati. | Setelah dua kali salah hanya jawaban benar yang tersisa, jadi siswa bisa lolos tanpa paham; yang membantu adalah penjelasannya. | ⚠️ |
+| Perangkat | Persamaan satu baris di 360 piksel. | Semua jawaban muat tanpa menggulir di 360×670, 740×340, 820×1080, 1366×768. | ✅ |
+
 ### 2026-12-24 · Level 1 tahap 2: persamaan senilai hitung cepat, bantuan setelah tumbang
 
 Satu giliran tetap 50 damage, tetapi 25 dari persamaan dan 25 dari tiga tebasan (sebelumnya 10 dan 40). Tangkisan fase sihir 35. Setiap kali tumbang, bantuan Nenek mulai satu tingkat lebih tinggi, dan Goblin Petarung punya titik simpan di 75 nyawa. Simulasi: 20 kali main per profil, dibandingkan dengan sebelum tahap 1.

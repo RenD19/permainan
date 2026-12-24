@@ -25,7 +25,7 @@ Kemajuan di localStorage: `permainan.duel.<bagian>` = `1`, dan `permainan.selesa
 | `hutan.js` | Latar hutan (`sprite/hutan-*`, 1 satuan = 52 piksel, letak prop di `SUSUNAN`), pohon besar dan tajuk yang tetap, obor, Goblin Trapper di pos jaga (memindahkan jebakan), dan jebakan gantung = batas atas lompatan, termasuk kotak sentuhnya |
 | `pertarungan.js` | Lompatan, tebasan, balasan, terhempas, Goblin Petarung |
 | `bos.js` | Goblin Shaman (melee, sihir, murka) |
-| `latihan.js` | Halaman Nenek, empat latihan boneka, Goblin Archer |
+| `latihan.js` | Halaman Nenek, empat latihan boneka (latihan 3 ditutup soal terpandu menghitung a, langkahnya di `LANGKAH_A`), Goblin Archer |
 | `ultimate.js`, `crystal.js` | ULTIMATE (dua terjangan + meteor); crystal lepas kendali dan tutorial kombo |
 | `alur.js` | Urutan cerita, layar akhir, kemajuan |
 

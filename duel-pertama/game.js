@@ -447,7 +447,12 @@ function gambar() {
   for (const e of G.fx) if (e.belakang) gambarFx(e);
   if (G.mode === 'rencana' && Sx.jenis === 'a' && !Sx.polos && !Sx.api) gelombang({ x: Sx.titik[0], tinggi: Sx.titik[1], t0: -1e6, bayangan: true });
   if (soalTampil) titik(Sx);
-  if (G.labelLantai) { g.save(); g.font = `700 ${Math.round(Math.max(12 * DPR, sk * 0.3))}px "Atkinson Hyperlegible", system-ui, sans-serif`; for (const x of G.labelLantai) tulisPotong(potongTitik([x, 0]), SX(x), SY(0) + sk * 0.34, false); g.restore(); }
+  if (G.labelLantai || G.labelTitik) {
+    g.save(); g.font = `700 ${Math.round(Math.max(12 * DPR, sk * 0.3))}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+    for (const x of G.labelLantai || []) tulisPotong(potongTitik([x, 0]), SX(x), SY(0) + sk * 0.34, false);
+    if (G.labelTitik) tulisPotong(potongTitik(G.labelTitik), SX(G.labelTitik[0]), SY(G.labelTitik[1]) + sk * 0.5, false);   // di bawah sasaran gantung
+    g.restore();
+  }
   if (G.jejakLama) gambarJejak(G.jejakLama, 'rgba(255,110,90,0.8)');
   if (G.jejak) gambarJejak(G.jejak, G.jejak.benar ? 'rgba(255,228,92,0.9)' : 'rgba(255,110,90,0.9)');
   // goblin

@@ -45,6 +45,7 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
 /* Nenek Parabela: potret + satu kalimat */
 .nenek { display: flex; gap: 8px; align-items: center; } .nenek .umpan { flex: 1; }
 .potret { flex: none; width: 56px; height: 56px; border: 3px solid var(--line); background: #33524a url(sprite/potret-nenek.png) calc(var(--p, 0) * -56px) 0 / 336px 56px no-repeat; background-clip: padding-box; background-origin: padding-box; image-rendering: pixelated; box-sizing: content-box; }
+.jawab.langkah { grid-template-columns: 1fr; gap: 6px; } .jawab.langkah button { min-height: 42px; padding: 2px 8px; font-size: 19px; }
 .jawab.angka { grid-template-columns: repeat(9, 1fr); gap: 4px; } .jawab.angka button { padding: 2px 0; font-size: 19px; }
 .soal.kecil { font-size: 22px; } .kosongAkar { display: inline-block; min-width: 1.6em; border: 2px dashed var(--gold); color: var(--gold); }
 .geserA { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .geserA button { min-height: 44px; font: 700 15px var(--f-display); background: var(--panel-2); border: 3px solid var(--line); color: var(--sand); cursor: pointer; } .geserA button:disabled { opacity: .4; }
