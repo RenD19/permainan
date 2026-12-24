@@ -22,20 +22,6 @@ button { font: inherit; color: inherit; }
 .badge { font-family: var(--f-display); font-weight: 700; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink); background: var(--teal); border: 2px solid #000; padding: 0 7px; display: inline-block; }
 .tag { font-family: var(--f-display); font-size: 13px; padding: 0 7px; border: 2px solid var(--teal); color: var(--teal); background: var(--ink); display: inline-block; }
 
-/* Pemilih senjata */
-.senjata { display: flex; gap: 8px; min-width: 0; }
-.senj { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 8px; min-height: 48px; background: var(--panel-2); border: 3px solid var(--line); cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
-.senj.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--panel-2)); }
-.senj.kunci { border-style: dashed; cursor: not-allowed; }
-.senj.kunci .senj-tx b { color: var(--muted); }
-.nm-pdk { display: none; }
-@media (max-width: 560px) { .nm-pjg { display: none; } .nm-pdk { display: inline; } .senj { flex-direction: column; gap: 2px !important; justify-content: center; text-align: center; } .senj-tx b { overflow: visible; } .senj.gender { flex: 0 0 36px; padding: 2px !important; } }
-.senj.gender { flex: 0 0 auto; justify-content: center; text-align: center; }
-.senj-ikon { width: 32px; height: 32px; flex: none; }
-.senj-tx { display: flex; flex-direction: column; min-width: 0; }
-.senj-tx b { font-family: var(--f-display); font-size: 16px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.senj-tx small { font-size: 12px; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.senj.on .senj-tx small { color: var(--gold); }
 .goyang { animation: goyang .35s; }
 @keyframes goyang { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 

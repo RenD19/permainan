@@ -1,6 +1,6 @@
-# Werewolf King (WIP)
+# Werewolf King (Level 2)
 
-Preview pertarungan melawan **Werewolf King**, calon boss Level 2 (bentuk akar y = a(x − x₁)(x − x₂)). Dibuka dari kartu WIP di lobby. Tidak memberi rune dan tidak mengubah Level 2 yang sekarang. Yang disimpan hanya bintang: `localStorage` `permainan.bintang.werewolf` = 1, 2, atau 3 (menang di Mudah, Normal, atau Sulit), hanya bila pertarungan dimulai dari fase crossbow.
+Pertarungan melawan **Werewolf King**, isi Level 2 (bentuk akar y = a(x − x₁)(x − x₂)). Dibuka dari **Masuk** di Level 2 (`?cerita=1`, menang menulis `permainan.selesai.level2`) dan dari Replay (hanya bintang). Bintang: `localStorage` `permainan.bintang.werewolf` = 1, 2, atau 3 (menang di Mudah, Normal, atau Sulit), keduanya hanya bila pertarungan dimulai dari fase crossbow.
 
 ## Alur
 

@@ -27,27 +27,20 @@
     <section class="kartu-level" id="kartu" aria-live="polite"></section>
     <nav class="menu" aria-label="Menu">
       <button class="tb utama" id="bMini" type="button">Mini Games</button>
-      <button class="tb" id="bSenjata" type="button">Senjata</button>
       <button class="tb" id="bLain" type="button">Lainnya</button>
     </nav>
   </aside>
 </main>
 
-<div class="rune-pop" id="dSenjata" role="dialog" aria-label="Pilih senjata" hidden><div class="rune-pop-box senjata-box">
-  <div class="pajang"><canvas id="pajang" width="32" height="32"></canvas></div>
-  <div class="isi"><b class="nm">Pilih senjata</b><div class="senjata" id="senjata"></div><p class="catatan" id="catatan"></p><button class="play tutup" type="button">Tutup</button></div>
-</div></div>
 <div class="rune-pop" id="dLain" role="dialog" aria-label="Lainnya" hidden><div class="rune-pop-box lain-box"><div class="isi">
   <b class="nm">Rune</b><div class="rune-baris" id="rune"></div>
   <b class="nm">Pengaturan</b>
-  <a class="linkbtn" href="serangan-goblin/index.html?pratinjau=1">Pratinjau musuh (untuk guru)</a>
   <span id="papanSetelan"></span>
   <button class="linkbtn" id="reset" type="button">Hapus kemajuan</button>
   <button class="play tutup" type="button">Tutup</button></div></div></div>
 
 <script src="lobby/daftar-level.js"></script>
 <script src="lobby/rune.js"></script>
-<script src="lobby/sprite-senjata.js"></script>
 <script src="lobby/lobby-bersama.js"></script>
 <script src="lobby/peta.js"></script>
 <script src="lobby/mini-games.js"></script>
@@ -93,7 +86,7 @@ const titik = e => { const r = cv.getBoundingClientRect(); return peta.di(e.clie
 scene.addEventListener("click", e => {
   if (e.target.closest("button")) return;
   const d = titik(e);
-  if (d === "mimbar") MiniGames.buka(); else if (d === "hero") bukaSenjata(); else if (d === "nenek") nasihat(); else pilih(typeof d === "number" ? d : 0);
+  if (d === "mimbar") MiniGames.buka(); else if (d === "hero" || d === "nenek") nasihat(); else pilih(typeof d === "number" ? d : 0);
 });
 if (bisaHover) {
   scene.addEventListener("mousemove", e => { if (e.target !== cv) return; const d = titik(e); lewat(typeof d === "number" ? d : 0); cv.style.cursor = d ? "pointer" : ""; });
@@ -109,7 +102,6 @@ function kartu() {
   const p = el("p", "ide"); p.append(el("b", null, l.topik + ". "), l.ide);
   k.append(tutup, kp, p);
   if (l.tautan) { const a = el("a", "play", st === "selesai" ? "Main lagi" : "Masuk"); a.href = l.tautan; k.append(a); }
-  if (l.lain) { const a = el("a", "lain", l.lain.nama); a.href = l.lain.tautan; k.append(a); }
 }
 
 /* ---------- Nenek Parabela ---------- */
@@ -121,26 +113,16 @@ function kata(jenis, k) {
 }
 function nasihat() { const l = berikut() || LEVEL[0], g = $("gelembung"); g.textContent = l.ide; g.hidden = false; kataK = -1; nasihatSampai = performance.now() + 5000; }
 
-/* ---------- Senjata + lainnya ---------- */
-let serang = -9;
+/* ---------- Lainnya ---------- */
 function tampil(d, on) { d.hidden = !on; if (on) d.querySelector("button, a").focus(); }
-for (const d of [$("dSenjata"), $("dLain")]) d.addEventListener("click", e => { if (e.target === d || e.target.closest(".tutup")) d.hidden = true; });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { $("dSenjata").hidden = $("dLain").hidden = true; } });
-Lobby.pemilihSenjata($("senjata"), { pesan: t => $("catatan").textContent = "🔒 " + t });
-const catat = p => { $("catatan").textContent = Lobby.SENJATA.find(s => s.id === p.senjata).info; };
-Lobby.dengar.push(p => { catat(p); serang = performance.now() / 1000; });
-function bukaSenjata() { catat(Lobby.pilihan); tampil($("dSenjata"), true); pajang(); }
-function pajang() {
-  if ($("dSenjata").hidden) return;
-  const c = $("pajang").getContext("2d"), t = performance.now() / 1000, d = t - serang, s = d < 0.6, fr = Lobby.sprite(s ? "serang" : "idle"), f = fr[s ? Math.min(2, Math.floor(d / 0.2)) : Math.floor(t * 2) % fr.length];
-  c.clearRect(0, 0, 32, 32); if (f && f.complete) c.drawImage(f, 0, 0); setTimeout(pajang, 90);
-}
+$("dLain").addEventListener("click", e => { if (e.target === $("dLain") || e.target.closest(".tutup")) $("dLain").hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("dLain").hidden = true; });
 function bukaLain() {
   const r = $("rune"); r.innerHTML = "";
   for (const l of Lobby.LEVELS) { const b = el("button"); b.type = "button"; b.setAttribute("aria-label", (Lobby.punyaRune(l.id) ? "Rune " : "Rune belum ditemukan, ") + l.label); b.append(Lobby.kanvasRune(l.id, "b", { kilau: null })); b.onclick = () => Lobby.detailRune(l.id, "b"); r.append(b); }
   tampil($("dLain"), true);
 }
-$("bMini").onclick = () => MiniGames.buka(); $("bSenjata").onclick = bukaSenjata; $("bLain").onclick = bukaLain;
+$("bMini").onclick = () => MiniGames.buka(); $("bLain").onclick = bukaLain;
 
 /* ---------- Rune baru: tampilkan sekali setelah level selesai ---------- */
 const KUNCI_LIHAT = "permainan.runeDilihat";
@@ -156,7 +138,6 @@ Lobby.hapusKemajuan($("reset"), () => { try { localStorage.removeItem(KUNCI_LIHA
 
 function muatUlang() { terpilih = dekat = 0; segarkan(); kartu(); runeBaru(); }
 addEventListener("pageshow", muatUlang);
-for (const l of LEVEL) if (l.cek && l.lain) DAFTAR.siap(l).then(ada => { if (!ada) { l.tautan = l.lain.tautan; l.lain = null; segarkan(); kartu(); } });
 new ResizeObserver(() => peta.ukur()).observe(scene);
 peta.jalankan();
 if (Q.get("menu")) MiniGames.buka(Q.get("menu"));

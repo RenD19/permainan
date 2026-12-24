@@ -23,15 +23,15 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **QTE hitung cepat:** bilangan negatif, satu soal per operasi + − × :, angka naik per level (L1 × sampai 5, L2 sampai 9, L3 sampai 12). Sengaja bukan soal kuadrat.
 - **Kesulitan** (PR #32): Mudah = slider per bentuk soal (L1 hanya a) dengan bantuan memudar ke mengetik; Normal = lintasan tergambar saat mengetik; Sulit = lintasan hanya tampil setelah melompat/menembak + jejak percobaan terakhir, petunjuk 1. Kunci guru `?kesulitan=`.
 - **Bentuk soal Level 1** (2026-12-14): pilihan ganda. Siswa memilih fungsi lintasan dari 4 pilihan (Mudah 3, lintasan tergambar; Sulit diacak ulang setelah salah). Pengecoh dari kesalahan umum (tanda a selalu ada). Pilihan salah tetap dijalankan dan dicoret. `?soal=ketik` kembali mengetik. Level 2 dan 3 tetap mengetik.
-- **Lobby** (2026-12-24, `index.html`): peta dengan rumah Nenek Parabela di depan dan empat level bersambung satu jalan. Ketuk level = ide kunci + tombol masuk. Pendekar berlatih, Nenek mengoreksi. Semua fitur selain cerita ada di Mini Games: Replay, Jejak Parabola, Co-op, Time Attack. Level tidak dikunci berurutan.
+- **Lobby** (2026-12-24, `index.html`): peta dengan rumah Nenek Parabela di depan dan empat level bersambung satu jalan. Ketuk level = ide kunci + tombol masuk. Pendekar berlatih, Nenek mengoreksi. Semua fitur selain cerita ada di Mini Games: Replay, Jejak Parabola, Parabola Puzzle, Co-op, Time Attack. Level tidak dikunci berurutan. Level 1, 2, dan 3 di peta hanya membuka versi baru (`duel-pertama/`, `duel-werewolf/`, `duel-gunung/`); butir lain di daftar ini menjelaskan versi lama `serangan-goblin/`, yang tidak lagi ditampilkan.
 - **Dukungan:** 3 petunjuk bertahap per serangan (petunjuk 1 memuat kalimat ide kunci), kartu "Ide kunci level ini", umpan balik meleset (nilai fungsi di x sasaran, arah musuh menghindar), mode santai, pratinjau guru `?pratinjau=1`.
 - **Hukuman:** ritual pemulihan bos (pedang) **bertingkat**: tiap jawaban benar mengurangi pemulihan (Kepala Goblin 0/1/2 benar = +12/+8/+4, 3 benar patah). **Checkpoint bos** tiap level di 50% (Raja Kobold dan Griffin: awal amukan/mengudara; Kepala Goblin: 50% nyawa); tumbang sebelum checkpoint tetap reset penuh, musuh biasa reset penuh.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
 - **Penilaian tembakan kelas jauh** (2026-12-10): kena hanya bila lintasan melewati tangan dan sasaran (toleransi 0,05) **dan** a < 0, tidak menembus tanah, puncak ≤ 8. Gagal lepas karena pembulatan a = 1 soal hindar; koefisien ditampilkan sebagai pecahan.
 - **Level 1 baru** (2026-12-24, `duel-pertama/`): latihan Nenek Parabela (4 boneka jerami, bisa dilewati) → Goblin Archer (akar, a diketahui) → Goblin Petarung (mencari a) → Goblin Shaman (a dari lereng, lalu membaca grafik) → crystal dan tutorial kombo. Pilihan ganda bentuk akar tanpa batas waktu, salah = soal yang sama diulang. Kombo +2/−2 persamaan, +1/−1 hitungan. Semua angka di `duel-pertama/angka-combat.js`.
-- **Preview Werewolf King** (2026-12-23, kartu WIP, `duel-werewolf/`): calon pengganti Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Kombo 0–8 (persamaan ±2, hitung cepat ±1); kombo 8 membuka ULTIMATE di Crescent Claw dengan 3 soal dari persamaan yang dipilih (jarak akar, jumlah akar, sumbu simetri). Level 2 yang sekarang belum berubah.
+- **Werewolf King** (2026-12-24, isi Level 2, `duel-werewolf/`): menggantikan Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Kombo 0–8 (persamaan ±2, hitung cepat ±1); kombo 8 membuka ULTIMATE di Crescent Claw dengan 3 soal dari persamaan yang dipilih (jarak akar, jumlah akar, sumbu simetri).
 - **Werewolf King bersama** (2026-12-24, `multiplayer-werewolf/`): Co-op 2 sampai 4 pemain dan Time Attack 1 sampai 4 pemain di satu perangkat, untuk review. Di Time Attack siswa menyusun persamaan dari faktor, dan jam berhenti selama ia berpikir (60 detik per persamaan di Normal).
-- **Level 3 baru** (2026-12-24, `duel-gunung/`): Mountain Hawk (memilih persamaan), Griffin (mengisi a), Mountain Wyvern (a berubah bersama medan). Sasaran satu titik puncak untuk katana dan crossbow. Persamaan tanpa batas waktu; hitung cepat hanya di Feather Volley dan Talon Rush. Level 3 lama belum berubah.
+- **Level 3 baru** (2026-12-24, `duel-gunung/`): Mountain Hawk (memilih persamaan), Griffin (mengisi a), Mountain Wyvern (a berubah bersama medan). Sasaran satu titik puncak untuk katana dan crossbow. Persamaan tanpa batas waktu; hitung cepat hanya di Feather Volley dan Talon Rush.
 
 - **Origin Stone dan Busur Parabola** (2026-12-24, `bersama/`): ada di semua pertarungan baru. Batu tetap di (0, 0); setelah 2 kali salah langkah dihitung dari 0 (Werewolf King dan Level 3; Level 1 memakai bantuan Nenek). Gear selalu di belakang pendekar dan diam saat hitung cepat.
 
@@ -111,6 +111,21 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-24 · Level lama tidak lagi ditampilkan, Level 2 = Werewolf King
+
+**Perubahan:** permintaan j: lobby baru saja, tanpa Level 1, 2, dan 3 yang lama. Masuk Level 2 membuka Werewolf King dan kemenangannya menyelesaikan Level 2. Tombol versi lama, tombol Senjata, dan Pratinjau musuh dihapus dari lobby karena hanya berlaku untuk `serangan-goblin/`. Berkas lamanya tetap ada.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Pemahaman | Level 2 langsung berlatih bentuk akar, tetapi tanpa musuh pemanasan. | Belum diamati pada siswa. | ⏳ |
+| Beban kognitif | Turun: satu tombol masuk per level. | Playwright di 360×670 dan 1366×768: tiap kartu level punya tepat satu tautan, dan tidak ada tautan ke `serangan-goblin/` di lobby. | ✅ |
+| QTE | Tidak berubah di dalam pertarungan. | Hanya penyimpanan kemajuan yang ditambah. | ✅ |
+| Motivasi | Naik: menang melawan raja memberi rune Level 2. | Rune hanya diberikan bila pertarungan dimulai dari awal di cerita; Replay tidak mengubahnya. Belum diamati pada siswa. | ⏳ |
+| Siswa lemah vs kuat | Risiko: siswa lemah tertahan di fase crossbow. Titik simpan dan tingkat Mudah menolong. | Belum diamati pada siswa. | ⏳ |
+| Perangkat | Tidak berubah. | 9 ukuran layar tanpa gulir; menu ponsel kini dua tombol, jadi lebih lebar. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Cara mengukur berikutnya:** jumlah tumbang per fase dan berapa siswa yang menyelesaikan Level 2 dalam satu pertemuan. Kemajuan Level 2 dari Sarang Kobold tetap dihitung selesai.
+
 ### 2026-12-24 · Mini game Parabola Puzzle (katana, 1–3 serangan)
 
 Permintaan j: mini game puzzle berisi 1 sampai 3 serangan yang mengenai target saja; versi pertama katana dulu. Siswa mengisi titik mendarat dan a, tanpa musuh, nyawa, hitung cepat, atau waktu.
@@ -127,6 +142,23 @@ Permintaan j: mini game puzzle berisi 1 sampai 3 serangan yang mengenai target s
 **Risiko yang perlu dipantau:** umpan balik meleset menyebut tinggi lompatan di sasaran, jadi a bisa dikoreksi dengan perbandingan tanpa substitusi. Itu penalaran yang sah, tetapi bintang ketiga hilang agar siswa terdorong menghitung dulu.
 **Cara mengukur berikutnya:** catat baris di layar akhir (meleset, dibatalkan, petunjuk, waktu), lalu minta siswa menjelaskan mengapa dua sasaran itu dipasangkan.
 **Pelajaran untuk kerangka:** untuk soal dengan isian bebas, periksa keunikan jawaban untuk a berapa pun, bukan dari daftar a yang disiapkan.
+
+### 2026-12-24 · Origin Stone dan Busur Parabola di semua pertarungan baru
+
+Batu titik (0, 0) dipasang di Werewolf King, Co-op, Time Attack, dan Level 3 (Level 1 memakai modul yang sama). Busur Parabola mengikuti di belakang pendekar di setiap pertempuran, dan di Level 1 diberikan Nenek sebelum Goblin Archer.
+
+| Dimensi | Prediksi | Hasil | Status |
+| --- | --- | --- | --- |
+| Pemahaman konsep | Tanda akar lebih jelas: −3 terlihat sebagai 3 langkah ke kiri dari batu | Hitungan langkah muncul setelah 2 kali salah, hanya ke titik yang sudah terlihat. Efek ke siswa belum diukur | ⏳ |
+| Beban kognitif | Turun, asal angka lantai tidak tertutup | Angka 0 di dalam batu dan angka lantai lain terbaca di tangkapan layar 360 px. Gear kusam semula tenggelam di latar hutan, lalu dicerahkan | ✅ |
+| Hitung cepat | Waktu dan soal tidak berubah | Soal, waktu, dan damage tidak diubah; gear diam selama soal berwaktu | ✅ |
+| Motivasi | Naik sedikit, pembuka sekitar 5 detik | Pembuka 3,4 detik di Werewolf King, sekitar 2 detik di Co-op dan Level 3, tidak diputar saat mengulang. Motivasi belum diukur | ⏳ |
+| Siswa lemah dan kuat | Lemah terbantu hitungan langkah, kuat jarang melihatnya | Pemain otomatis yang selalu benar tidak pernah melihatnya. Siswa asli belum diuji | ⏳ |
+| Perangkat | Ponsel paling berisiko | Main otomatis 360×670, 360×800, 800×360, 1180×740, 1366×768 (tidak semua pertempuran di semua ukuran): selesai tanpa error dan tanpa gulir. Letak gear diperiksa di setiap frame, tidak pernah di depan pendekar di luar saat berbalik. vivo Y21 dan Smartboard asli belum | ⚠️ |
+
+**Risiko yang perlu dipantau:** hitungan langkah membuat siswa menghitung dari 0 tanpa membaca angka; pembuka terasa lama bila pertarungan sering dimulai dari awal; batu yang hilang di Mirror Volley membingungkan.
+**Cara mengukur berikutnya:** bandingkan salah jenis "tanda akar" sebelum dan sesudah hitungan langkah muncul; tanya siswa "di mana x = −3?" tanpa melihat lantai.
+**Pelajaran untuk kerangka:** patokan baru di layar diperiksa seperti petunjuk: batu di (0, 0) bisa membocorkan jawaban soal yang sengaja menyembunyikan angka lantai.
 
 ### 2026-12-24 · Penggabungan PR #62–#66 (Werewolf King, Co-op, Level 1, lobby, Level 3)
 
@@ -166,7 +198,7 @@ Permintaan j: lobby modular dengan rumah Nenek Parabela dan empat level yang ter
 | Beban kognitif | Turun: empat tempat dan satu jalan, bukan tujuh kartu. Perlu satu ketukan tambahan. | Ponsel: 2 ketukan sampai masuk level (dulu 1). Layar lebar: level berikutnya sudah terbuka di kartu samping, jadi tetap 1. | ⚠️ |
 | QTE | Tidak berubah. | Kode pertarungan tidak disentuh. | ✅ |
 | Motivasi | Naik: jalan menunjukkan tujuan berikutnya. | Cincin emas menandai level berikutnya, kristal menandai yang selesai. Belum diamati pada siswa. | ⏳ |
-| Siswa lemah vs kuat | Lemah bisa mengulang satu musuh, kuat bisa langsung ke boss. | Replay: 4 ketukan dari lobby ke pertarungan. Musuh Level 1 dan 3 mengikuti PR masing-masing. | ⚠️ |
+| Siswa lemah vs kuat | Lemah bisa mengulang satu musuh, kuat bisa langsung ke boss. | Replay: 4 ketukan dari lobby ke pertarungan. Semua musuh Level 1, Werewolf King, Co-op, dan Time Attack terbuka dari menu; Level 3 menyusul. Apakah siswa memakainya belum diamati. | ⚠️ |
 | Perangkat | Risiko: nama level kecil di ponsel, animasi berat. | 9 ukuran layar tanpa gulir. Papan nama terkecil 97×26 px, bidang sentuhnya 44 px. Gambar ulang ≤1,3 ms (p95, CPU 6× lambat, tanpa GPU). Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
 
 **Risiko yang perlu dipantau:** siswa terus bermain Mini Games dan tidak maju di cerita; siswa tidak tahu bahwa level bisa diketuk.
@@ -848,23 +880,6 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 **Revisi 2026-12-18 (j):** setelah charge pendekar langsung menerjang dari pose charge (aura padam saat terjangan dimulai), tanpa kembali ke pose diam. Efek ke belajar: tidak ada; hanya kesinambungan gerak. Diuji pola 111, 011, 001 tanpa error.
 **Revisi 2 (j):** jeda charge → dash dipersingkat lagi: soal charge terakhir benar 350 ms (sebelumnya 900 + 250), frame dash 0–1 (kuda-kuda) dilewati karena pose charge sudah menjadi ancang-ancang. Diuji pola 111, 100, 011 tanpa error.
 **Pelajaran untuk kerangka:** aturan hadiah beruntun ("salah → 0") perlu dihitung dari sisi peluang siswa lemah mencapainya, dan HP musuh harus disetel ulang setiap kali sumber kerusakan baru ditambahkan.
-
-### 2026-12-24 · Origin Stone dan Busur Parabola di semua pertarungan baru
-
-Batu titik (0, 0) dipasang di Werewolf King, Co-op, Time Attack, dan Level 3 (Level 1 memakai modul yang sama). Busur Parabola mengikuti di belakang pendekar di setiap pertempuran, dan di Level 1 diberikan Nenek sebelum Goblin Archer.
-
-| Dimensi | Prediksi | Hasil | Status |
-| --- | --- | --- | --- |
-| Pemahaman konsep | Tanda akar lebih jelas: −3 terlihat sebagai 3 langkah ke kiri dari batu | Hitungan langkah muncul setelah 2 kali salah, hanya ke titik yang sudah terlihat. Efek ke siswa belum diukur | ⏳ |
-| Beban kognitif | Turun, asal angka lantai tidak tertutup | Angka 0 di dalam batu dan angka lantai lain terbaca di tangkapan layar 360 px. Gear kusam semula tenggelam di latar hutan, lalu dicerahkan | ✅ |
-| Hitung cepat | Waktu dan soal tidak berubah | Soal, waktu, dan damage tidak diubah; gear diam selama soal berwaktu | ✅ |
-| Motivasi | Naik sedikit, pembuka sekitar 5 detik | Pembuka 3,4 detik di Werewolf King, sekitar 2 detik di Co-op dan Level 3, tidak diputar saat mengulang. Motivasi belum diukur | ⏳ |
-| Siswa lemah dan kuat | Lemah terbantu hitungan langkah, kuat jarang melihatnya | Pemain otomatis yang selalu benar tidak pernah melihatnya. Siswa asli belum diuji | ⏳ |
-| Perangkat | Ponsel paling berisiko | Main otomatis 360×670, 360×800, 800×360, 1180×740, 1366×768 (tidak semua pertempuran di semua ukuran): selesai tanpa error dan tanpa gulir. Letak gear diperiksa di setiap frame, tidak pernah di depan pendekar di luar saat berbalik. vivo Y21 dan Smartboard asli belum | ⚠️ |
-
-**Risiko yang perlu dipantau:** hitungan langkah membuat siswa menghitung dari 0 tanpa membaca angka; pembuka terasa lama bila pertarungan sering dimulai dari awal; batu yang hilang di Mirror Volley membingungkan.
-**Cara mengukur berikutnya:** bandingkan salah jenis "tanda akar" sebelum dan sesudah hitungan langkah muncul; tanya siswa "di mana x = −3?" tanpa melihat lantai.
-**Pelajaran untuk kerangka:** patokan baru di layar diperiksa seperti petunjuk: batu di (0, 0) bisa membocorkan jawaban soal yang sengaja menyembunyikan angka lantai.
 
 ## Pelajaran yang sudah terkumpul
 
