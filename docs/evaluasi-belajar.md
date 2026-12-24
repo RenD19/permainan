@@ -114,6 +114,20 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-24 · Level 4: gema mengikuti boss aslinya, serangan berjalan terus, halaman coba
+
+Permintaan j: tiap gema mirip pertarungan boss di level sebelumnya, serangan berjalan terus, dan setiap gerakan pendekar beralasan. Nyawa, damage, hitung cepat, dan bantuan Nenek ikut dipasang sebagai usulan.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (bentuk umum) | Menguat: siswa menang karena membaca, bukan mencoret pilihan. | Serangan baru setiap kali menurunkan peluang penebak lolos satu gema di Normal dari 53% (pilihan dicoret) menjadi sekitar 9% (simulasi). Belum diamati pada siswa. | ⚠️ |
+| Beban kognitif | Jurus sudah dikenal dari Level 1–3; yang baru hanya bentuk umumnya. | Nama jurus sama. Gema memakai 2 jurus, bukan seluruh pertarungan boss. Belum diamati. | ⏳ |
+| Hitung cepat | Dua soal per serangan tidak mendominasi. | 25 persamaan dan 46 hitungan untuk seluruh Level 4 bila selalu benar. | ⚠️ |
+| Siswa lemah vs kuat | Siswa lemah lebih sering tumbang karena soal tidak diulang. | Simulasi dengan peluang benar andaian: lemah tumbang 12–35% per bagian di Normal, 0–2% di Mudah. Nenek memandu setelah 2 salah berturut-turut. | ⏳ |
+| Perangkat | Halaman lebih panjang di ponsel. | Tanpa luapan mendatar; tinggi sampai 746 px di layar 360×670, jadi perlu menggulir sedikit. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Pelajaran:** mengulang soal yang sama sambil mencoret pilihan memberi jalan menang kepada penebak. Angka baru pada setiap serangan menutupnya.
+
 ### 2026-12-24 · Level 4 menjadi empat level kecil + sumbu yang pindah, halaman coba
 
 Permintaan j: empat level kecil dengan menu sendiri dan urutan wajib (goblin, werewolf, wyvern, Ren). Ren punya tiga fase: skala berubah, sumbu x naik, lalu Ren menjadi titik asal.

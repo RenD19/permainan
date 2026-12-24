@@ -13,8 +13,8 @@ const Panduan = (() => {
   }
   function langkah(o, r = Math.random) {
     const a = o.gambar;
-    if (['akar', 'jatuh', 'tembak'].includes(o.jenis)) return [akar(r, o.serangan)];
-    if (o.jenis === 'puncak' || o.jenis === 'terjang') { const [x, y] = puncak(o.serangan), [p, b, c] = o.serangan, nama = p > 0 ? 'terendah' : 'puncak';
+    if (['akar', 'selam', 'jatuh', 'tembak'].includes(o.jenis)) return [akar(r, o.serangan)];
+    if (['puncak', 'tukik', 'terjang'].includes(o.jenis)) { const [x, y] = puncak(o.serangan), [p, b, c] = o.serangan, nama = p > 0 ? 'terendah' : 'puncak';
       return [angka(r, `Titik ${nama} ada di x = −b dibagi 2a. Berapa x-nya?`, x, [-x, -b / p, 2 * x], `x = ${n(x)}.`), angka(r, `Masukkan x = ${n(x)} ke persamaan serangan. Berapa y-nya?`, y, [c, -y, y + o.sy, y - o.sy], `Titik ${nama}nya (${n(x)}, ${n(y)}).`)]; }
     if (o.jenis === 'naik') return [soal(r, `Semua tinggi berkurang ${o.naik * o.sy}, tetapi bentuk dan letak kiri-kanannya tetap. Koefisien mana yang berubah?`, 'c saja', ['a saja', 'b saja', 'a, b, dan c'], 'Hanya c yang berubah.')];
     if (o.jenis === 'geser') { const k = a.pindah * o.sx, [x] = puncak(o.serangan); return [angka(r, `Puncak lompatan lama di x = ${n(x)}. Setelah titik asal bergeser ${Math.abs(k)} ke ${k > 0 ? 'kanan' : 'kiri'}, sekarang di x berapa?`, x - k, [x + k, x, -x], `Puncaknya sekarang di x = ${n(x - k)}.`)]; }

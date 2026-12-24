@@ -1,6 +1,6 @@
 # Level 4: Gema Ren (rancangan)
 
-Baru mesin skala, pembuat soal, dan halaman coba dengan menu (`index.html`). Belum menjadi pertarungan dan belum ditautkan dari lobby.
+Baru mesin skala, pembuat soal, dan halaman coba dengan menu (`index.html`). Belum memakai mesin boss Level 1–3 dan belum ditautkan dari lobby.
 
 ## Rumus
 
@@ -16,6 +16,12 @@ Gambar disusun dalam kotak: Y = AX² + BX + C. Bila 1 kotak = `sx` satuan mendat
 
 4-1 Gema Shaman, 4-2 Gema Werewolf, 4-3 Gema Wyvern, 4-4 Ren (tiga fase). Bagian terbuka setelah bagian sebelumnya tamat. Yang sudah tamat bisa diulang. Tombol "Buka semua" hanya untuk meninjau dan tidak boleh ikut ke game.
 
+## Serangan berjalan terus
+
+Tiap gema mengikuti urutan jurus boss aslinya (`babak` dan `siklus` di `data-kawah.js`). Jawaban salah tidak diulang: serangan berikutnya datang dengan angka baru sampai salah satu nyawa habis.
+
+Pendekar hanya berpindah karena serangannya sendiri, dan soal berikutnya dimulai dari tempat ia mendarat. Menembak dengan crossbow atau menjawab salah = tetap di pijakan. Pijakan bisa naik turun (Rising Peak). Pada fase berserk Ren yang bergerak, jadi koordinat berubah walau pendekar diam. `uji-skala.js` memeriksa bahwa tidak ada perpindahan tanpa alasan.
+
 ## Sumbu yang pindah
 
 Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = tinggi sumbu x di atas pijakan (kotak). Fase 2: hanya c berubah. Fase 3: Ren adalah titik asal, jadi b dan c berubah saat ia bergeser.
@@ -23,8 +29,8 @@ Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = 
 ## Berkas
 
 - `skala.js`: mesin skala dengan pecahan eksak (`cari`, `syTerkecil`, `terapkan`, `dariPuncak`, `tulis`).
-- `data-kawah.js`: empat level kecil dan urutan wajibnya (`LEVEL_KECIL`), bagian dan jenis soal (`CHECKPOINT`), kelipatan yang boleh, dan batas besar angka. Ganti di sini.
-- `soal.js`: menyusun gambar, skala, dan empat pilihan (dua koefisien × dua nilai).
+- `data-kawah.js`: empat level kecil dan urutan wajibnya (`LEVEL_KECIL`), bagian, babak, dan siklus jurus (`CHECKPOINT`), kelipatan yang boleh, dan batas besar angka. Ganti di sini.
+- `soal.js`: menyusun rangkaian serangan (`rangkaian(cp).berikut(...)`): gambar, skala, dan empat pilihan (dua koefisien × dua nilai).
 - `uji-skala.js`: `node uji-skala.js [jumlah]`. Jalankan setiap kali data atau soal diubah.
 - `angka-combat.js`: nyawa, damage, senjata, waktu, dan bantuan Nenek. USULAN, dipakai halaman coba.
 - `panduan.js`: pertanyaan panduan Nenek dan soal hitung cepat.

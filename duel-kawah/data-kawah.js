@@ -9,16 +9,32 @@ const LEVEL_KECIL = [
   { id: 'wyvern', kode: '4-3', nama: 'Gema Wyvern', belajar: 'Membaca titik puncak', bagian: ['wyvern'] },
   { id: 'ren', kode: '4-4', nama: 'Ren', belajar: 'Titik asal yang berubah', bagian: ['ksatria', 'naga', 'berserk'] },
 ];
-/* CHECKPOINT: satu entri per bagian. soal: satu entri per persamaan. jenis = jenis soal di soal.js (boleh daftar, dipilih acak).
-   sx = kelipatan mendatar yang boleh. sama: gambar soal sebelumnya dipakai lagi. sy = kelipatan tegak yang boleh (kosong = semua SKALA_Y).
-   maks = batas |a|, |b|, |c|. naik = tinggi sumbu x di atas pijakan, dalam kotak. Tiap gema mulai dari skala 1 supaya perubahan skalanya terlihat. */
+/* CHECKPOINT: satu entri per bagian. Serangan berjalan terus sampai nyawa lawan habis; jawaban salah tidak diulang.
+   pembuka: serangan yang dimainkan sekali, berurutan. babak: siklus serangan yang berputar selama nyawa lawan di atas `sampai` (bagian dari nyawa penuh).
+   penutup: serangan terakhir, diulang dengan angka baru sampai benar.
+   jurus = nama serangan. jenis = jenis soal di soal.js (boleh daftar, dipilih acak). sx = kelipatan mendatar yang boleh.
+   sama: gambar serangan sebelumnya dipakai lagi. sy = kelipatan tegak yang boleh (kosong = semua SKALA_Y). maks = batas |a|, |b|, |c|.
+   naik = tinggi sumbu x di atas pijakan, dalam kotak. susulan = serangan balik lawan yang dihindari dengan hitung cepat. */
 const KUNCI = { sx: [1], sy: [4], maks: [8, 80, 200] };   // skala Ren wujud naga tidak berubah
+const AWAL = { sx: [1], sy: [1, 2, 3, 4], maks: [5, 40, 100] };
 const CHECKPOINT = [
-  { id: 'shaman', nama: 'Gema Shaman', soal: [{ jenis: 'akar', sx: [1], sy: [1, 2, 3, 4], maks: [5, 24, 45] }, { jenis: 'akar', sx: [2], sama: true, maks: [5, 48, 180] }, { jenis: 'akar', sx: [2, 3], maks: [5, 60, 250] }, { jenis: 'akar', sx: [3, 5], maks: [5, 60, 300] }] },
-  { id: 'raja', nama: 'Gema Werewolf', soal: [{ jenis: 'jatuh', sx: [1], sy: [1, 2, 3, 4], maks: [5, 24, 60] }, { jenis: 'jatuh', sx: [2], sama: true, maks: [5, 48, 240] }, { jenis: 'jatuh', sx: [2, 3], maks: [5, 40, 200] }, { jenis: 'jatuh', sx: [3, 5], maks: [5, 60, 300] }] },
-  { id: 'wyvern', nama: 'Gema Wyvern', soal: [{ jenis: 'puncak', sx: [1], sy: [1, 2, 3, 4], maks: [5, 24, 60] }, { jenis: 'puncak', sx: [5], sama: true, maks: [5, 80, 400] }, { jenis: 'puncak', sx: [2, 3, 5], maks: [5, 60, 250] }, { jenis: 'puncak', sx: [5, 10], maks: [5, 80, 500] }] },
-  { id: 'ksatria', nama: 'Ksatria naga', nyawa: '100–70%', soal: [{ jenis: 'akar', sx: [2, 3, 5], maks: [5, 60, 250] }, { jenis: 'jatuh', sx: [2, 3, 5], maks: [5, 60, 300] }, { jenis: 'puncak', sx: [5, 10], maks: [3, 80, 500] }] },
-  { id: 'naga', nama: 'Naga', nyawa: '70–30%', soal: [{ jenis: 'naik', naik: 2, ...KUNCI }, { jenis: 'terjang', naik: 3, ...KUNCI }, { jenis: 'tembak', naik: 3, ...KUNCI }, { jenis: ['terjang', 'tembak'], naik: 3, ...KUNCI }] },
-  { id: 'berserk', nama: 'Naga berserk', nyawa: '30–0%', soal: [{ jenis: 'geser', naik: 1, ...KUNCI }, { jenis: 'retak', naik: 1, ...KUNCI }, { jenis: 'akhir', naik: 1, ...KUNCI }] },
+  /* Boss Level 1: bola arwah dan teleport, lalu terbang dan melempar bola selam (a > 0). */
+  { id: 'shaman', nama: 'Gema Shaman', susulan: 'Hindari tebasan dari belakang', pembuka: [{ jurus: 'Spirit Orb', jenis: 'akar', ...AWAL }, { jurus: 'Spirit Orb', jenis: 'akar', sx: [2], sama: true, maks: [5, 80, 400] }],
+    babak: [{ sampai: 0.4, siklus: [{ jurus: 'Spirit Orb', jenis: 'akar', sx: [2, 3], maks: [5, 60, 250] }, { jurus: 'Spirit Orb', jenis: 'akar', sx: [3, 5], maks: [5, 60, 300] }] },
+      { sampai: 0, nama: 'Shaman terbang', siklus: [{ jurus: 'Diving Orb', jenis: 'selam', sx: [2, 3], maks: [5, 60, 250] }, { jurus: 'Diving Orb', jenis: 'selam', sx: [3, 5], maks: [5, 60, 300] }] }] },
+  /* Boss Level 2: fase crossbow, lalu fase cakar. */
+  { id: 'raja', nama: 'Gema Werewolf', susulan: 'Hindari Rending Claw', pembuka: [{ jurus: 'Savage Lunge', jenis: 'jatuh', ...AWAL }, { jurus: 'Savage Lunge', jenis: 'jatuh', sx: [2], sama: true, maks: [5, 80, 400] }],
+    babak: [{ sampai: 0.4, siklus: [{ jurus: 'Savage Lunge', jenis: 'jatuh', sx: [2, 3], maks: [5, 60, 250] }] },
+      { sampai: 0, nama: 'Fase cakar', siklus: [{ jurus: 'Crescent Claw', jenis: 'akar', sx: [2, 3, 5], maks: [5, 60, 300] }, { jurus: 'Savage Lunge', jenis: 'jatuh', sx: [3, 5], maks: [5, 60, 400] }] }] },
+  /* Boss Level 3: melempar batu dari bukitnya, lalu terbang dan menukik. Rising Peak mengubah tinggi pijakan. */
+  { id: 'wyvern', nama: 'Gema Wyvern', susulan: 'Hindari kibasan ekor', pembuka: [{ jurus: 'Boulder Toss', jenis: 'puncak', ...AWAL }, { jurus: 'Boulder Toss', jenis: 'puncak', sx: [5], sama: true, maks: [5, 120, 900] }],
+    babak: [{ sampai: 0.4, siklus: [{ jurus: 'Boulder Toss', jenis: 'puncak', sx: [2, 3, 5], maks: [5, 80, 400] }] },
+      { sampai: 0, nama: 'Wyvern mengudara', siklus: [{ jurus: 'Summit Dive', jenis: 'tukik', sx: [2, 3, 5], maks: [5, 80, 400] }, { jurus: 'Boulder Toss', jenis: 'puncak', sx: [5, 10], maks: [5, 80, 800] }] }] },
+  { id: 'ksatria', nama: 'Ksatria naga', susulan: 'Hindari tebasan Ren', pembuka: [],
+    babak: [{ sampai: 0, siklus: [{ jurus: 'Ember Slash', jenis: 'akar', sx: [2, 3, 5], maks: [5, 60, 300] }, { jurus: 'Crater Leap', jenis: 'jatuh', sx: [2, 3, 5], maks: [5, 60, 400] }, { jurus: 'Flame Burst', jenis: 'puncak', sx: [5, 10], maks: [5, 80, 800] }] }] },
+  { id: 'naga', nama: 'Naga', susulan: 'Hindari kibasan ekor', pembuka: [{ jurus: 'Axis Lift', jenis: 'naik', naik: 2, ...KUNCI }],
+    babak: [{ sampai: 0, siklus: [{ jurus: 'Dragon Rush', jenis: 'terjang', naik: 3, ...KUNCI }, { jurus: 'Dragon Rush', jenis: 'tembak', naik: 3, ...KUNCI }, { jurus: 'Dragon Rush', jenis: ['terjang', 'tembak'], naik: 3, ...KUNCI }] }] },
+  { id: 'berserk', nama: 'Naga berserk', susulan: 'Hindari semburan api', pembuka: [{ jurus: 'Origin Drift', jenis: 'geser', naik: 1, ...KUNCI }],
+    babak: [{ sampai: 0, siklus: [{ jurus: 'Retakan di sayap', jenis: 'retak', naik: 1, ...KUNCI }, { jurus: 'Origin Drift', jenis: 'geser', naik: 1, ...KUNCI }] }], penutup: { jurus: 'Serangan terakhir', jenis: 'akhir', naik: 1, ...KUNCI } },
 ];
 if (typeof module !== 'undefined') module.exports = { SKALA_Y, LEVEL_KECIL, CHECKPOINT }; else window.DATA_KAWAH = { SKALA_Y, LEVEL_KECIL, CHECKPOINT };
