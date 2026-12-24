@@ -42,13 +42,17 @@ Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-c
 
 `bersama/gear/` berisi gear legendaris yang melayang di dekat pendekar (penyimpan crystal dan senjata) dan animasi ganti senjata katana ↔ crossbow, dipakai bersama semua level. Cara memasangnya ada di `bersama/gear/README.md`, dan `bersama/gear/index.html` adalah halaman cobanya.
 
+## Nama batu dan crystal
+
+"Stone" hanya dipakai untuk Origin Stone, titik (0, 0). Hadiah level adalah crystal, dan namanya menunjuk ide kunci level: **Curve Crystal** (Level 1, nilai a), **Root Crystal** (Level 2, dua akar), **Vertex Crystal** (Level 3, puncak). Namanya diumumkan lewat dialog saat didapat di pertarungan. Lobby tidak menampilkan pop up; koleksinya ada di **Lainnya → Busur Parabola** (`CRYSTAL` di `lobby/daftar-level.js`). Tulis "crystal", bukan "kristal", di semua teks game.
+
 ## Origin Stone
 
 `bersama/origin-stone/` berisi batu titik (0, 0) yang dipakai semua pertarungan baru: grid menyebar darinya, batu berdenyut saat pendekar melewati 0, dan langkah dihitung dari sana sebagai bantuan. Cara memasangnya ada di `bersama/origin-stone/README.md`.
 
 ## Kemajuan
 
-Saat level selesai, game menyimpan `localStorage['permainan.selesai.<id>']` (misalnya `tutorial`, `level1`). Lobby menandai level itu dengan kristal dan ✓ Selesai. Kemajuan tersimpan per perangkat dan bisa dihapus lewat **Lainnya → Hapus kemajuan** (menghapus `permainan.selesai.*`, `permainan.duel*`, dan `permainan.bintang.*`).
+Saat level selesai, game menyimpan `localStorage['permainan.selesai.<id>']` (misalnya `tutorial`, `level1`). Lobby menandai level itu dengan crystal-nya dan ✓ Selesai. Kemajuan tersimpan per perangkat dan bisa dihapus lewat **Lainnya → Hapus kemajuan** (menghapus `permainan.selesai.*`, `permainan.duel*`, dan `permainan.bintang.*`).
 
 Menu Replay membaca `permainan.duel.<musuh>` = `1` (sudah dikalahkan di cerita; replay tidak menulisnya) dan `permainan.bintang.<musuh>` = `1`–`3` (menang di Mudah, Normal, atau Sulit). Halaman pertarungan yang menulisnya, lobby hanya membaca.
 
@@ -63,4 +67,4 @@ Menu Replay membaca `permainan.duel.<musuh>` = `1` (sudah dikalahkan di cerita; 
 
 Peta di `lobby/peta.js`: rumah Nenek Parabela di depan, empat level bersambung di belakangnya. Tiap level adalah satu gambar tersendiri, `lobby/gambar/level-N-mendatar.png` (384 px) dan `level-N-tegak.png` (180 px, ponsel), jadi satu level bisa diganti tanpa menyentuh yang lain. Jalan digambar di lapisan sendiri (`jalan-*.png`) di atas semua level supaya selalu menyambung. Letak lambang, papan nama, dan tokoh ada di `TATA`. Bingkai dan ikon menu: `lobby/gambar/mg-*.png`. Potret musuh Replay: `lobby/gambar/musuh-<id>.png` (68 × 58).
 
-Ketuk level sekali untuk menyorot dan melihat ide kuncinya, ketuk lagi (atau **Masuk**) untuk mulai. Pendekar atau Nenek = ide kunci berikutnya, mimbar = Mini Games. Uji tampilan: `?rune=0..5`, `?menu=mini`, `?menu=replay`.
+Ketuk level sekali untuk menyorot dan melihat ide kuncinya, ketuk lagi (atau **Masuk**) untuk mulai. Pendekar atau Nenek = ide kunci berikutnya, mimbar = Mini Games. Uji tampilan: `?selesai=0..3`, `?menu=mini`, `?menu=replay`.

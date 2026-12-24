@@ -47,7 +47,7 @@ async function terbangKe(x, y, rendah = false) {
 async function terpental(s, d = 1.1) { const x = R.x, y = R.y; R.melayang = false; pm('kena-udara'); await gerak(460, u => { R.x = x + s * d * u; R.y = y + 0.35 * Math.sin(Math.PI * u); }, keluar); if (R.hp > G.batas) kepak(terlindung(M(), Math.round(R.x), Math.round(R.y))); }
 
 /* ---------- Panel soal ---------- */
-const AKHIR_LANGKAH = { katana: 'pijakanmu', crossbow: 'kristal' };
+const AKHIR_LANGKAH = { katana: 'pijakanmu', crossbow: 'crystal' };
 const langkahA = ([a, p, q], [x, y]) => `Masukkan ${ttk(x, y)}: ${T(y)} = a(${T(x)} ${p < 0 ? '+' : '−'} ${Math.abs(p)})² + ${q}, jadi ${T(y - q)} = ${(x - p) ** 2}a.`;
 function alasan(o, benar, [x, y], nama) {
   const [a, p, q] = o, [, P, K] = benar, v = puncakF(o)(x);
@@ -81,7 +81,7 @@ function pilihGiliran(L) {
 function pilihSenjata(V) {
   const TOLAK = { rendah: 'Musuh lebih rendah daripada pijakanmu', mendarat: 'Tidak ada pijakan di seberang', jarak: 'Jarak ke sasaran tidak pas', batu: 'Lintasan bolanya tertutup batu' }, alasanK = TOLAK[V.tolakK], alasanX = TOLAK[V.tolakX];
   return new Promise(res => {
-    isi.innerHTML = `<p class="judulS">Pilih senjata</p><p class="titik">Pijakan <b>${ttk(...F())}</b> · sasaran <b>${ttk(V.p, V.q)}</b></p><div class="senjata"><button type="button" data-s="katana" ${V.katana ? '' : 'disabled'}>Katana<small>${V.katana ? 'Lompat dari pijakan lewat puncak' : alasanK}</small></button><button type="button" data-s="crossbow" ${V.crossbow ? '' : 'disabled'}>Crossbow<small>${V.crossbow ? 'Bola dari kristal lewat puncak' : alasanX}</small></button></div><p class="umpan" id="umpan">Sasarannya sama. Yang berbeda hanya titik awal lengkungnya.</p>`;
+    isi.innerHTML = `<p class="judulS">Pilih senjata</p><p class="titik">Pijakan <b>${ttk(...F())}</b> · sasaran <b>${ttk(V.p, V.q)}</b></p><div class="senjata"><button type="button" data-s="katana" ${V.katana ? '' : 'disabled'}>Katana<small>${V.katana ? 'Lompat dari pijakan lewat puncak' : alasanK}</small></button><button type="button" data-s="crossbow" ${V.crossbow ? '' : 'disabled'}>Crossbow<small>${V.crossbow ? 'Bola dari crystal lewat puncak' : alasanX}</small></button></div><p class="umpan" id="umpan">Sasarannya sama. Yang berbeda hanya titik awal lengkungnya.</p>`;
     const ok = s => { if (!V[s]) return; G.tekan = null; isi.querySelectorAll('button').forEach(b => { b.disabled = true; }); DATA[s]++; res(s); };
     isi.querySelector('.senjata').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) ok(b.dataset.s); }; G.tekan = k => { if (k === '1') ok('katana'); if (k === '2') ok('crossbow'); };
   });
@@ -124,24 +124,24 @@ function tempatAman([x, y]) {
   return h;
 }
 async function serangCrossbow(V) {
-  const K = pilih(V.crossbow), { soal, r1, r2 } = K, ingat = {}, C = SR.crossbow, awal = [r1, 0]; G.kristal = [{ x: r1, y: 0, f: 0 }]; G.titik = [{ x: r1, warna: BIRU, teks: `kristal ${ttk(r1, 0)}` }]; kilau(r1, 0.4); H.arah = arahKe(H.x, r2);
-  // panah penanda: cerminan kristal terhadap sumbu simetri
+  const K = pilih(V.crossbow), { soal, r1, r2 } = K, ingat = {}, C = SR.crossbow, awal = [r1, 0]; G.kristal = [{ x: r1, y: 0, f: 0 }]; G.titik = [{ x: r1, warna: BIRU, teks: `crystal ${ttk(r1, 0)}` }]; kilau(r1, 0.4); H.arah = arahKe(H.x, r2);
+  // panah penanda: cerminan crystal terhadap sumbu simetri
   const kand = [r2]; for (const v of [-r1, -r2, V.p, 2 * V.p, r2 + 1, r2 - 1, r2 + 2]) if (kand.length < 4 && !kand.includes(v) && v !== r1) kand.push(v); const D = acak(kand), mati = new Set(); let umpan = '', pertama = true;
   for (;;) {
-    const i = await pilihan({ judul: 'Crossbow: penanda', ket: 'Bola mendarat di titik penanda. Jarak kristal dan penanda ke sumbu simetri harus sama.', titik: `kristal <b>${ttk(r1, 0)}</b> · puncak <b>${ttk(V.p, V.q)}</b>`, daftar: D.map((x, k) => ({ html: `<span class="rm">${ttk(x, 0)}</span>`, benar: x === r2, mati: mati.has(k) })), tombol: 'Tembak penanda', umpan, kelas: umpan ? 'salah' : '' });
-    if (D[i] === r2) { DATA.pilihBenar++; break; } DATA.pilihSalah++; mati.add(i); pertama = false; umpan = `Puncak di x = ${T(V.p)}, kristal berjarak ${Math.abs(V.p - r1)} satuan. Penanda harus sejauh itu di sisi lain.`;
+    const i = await pilihan({ judul: 'Crossbow: penanda', ket: 'Bola mendarat di titik penanda. Jarak crystal dan penanda ke sumbu simetri harus sama.', titik: `crystal <b>${ttk(r1, 0)}</b> · puncak <b>${ttk(V.p, V.q)}</b>`, daftar: D.map((x, k) => ({ html: `<span class="rm">${ttk(x, 0)}</span>`, benar: x === r2, mati: mati.has(k) })), tombol: 'Tembak penanda', umpan, kelas: umpan ? 'salah' : '' });
+    if (D[i] === r2) { DATA.pilihBenar++; break; } DATA.pilihSalah++; mati.add(i); pertama = false; umpan = `Puncak di x = ${T(V.p)}, crystal berjarak ${Math.abs(V.p - r1)} satuan. Penanda harus sejauh itu di sisi lain.`;
   }
-  teksPanel('Crossbow: penanda', '✓ Kristal dan penanda sama jauh dari puncak.', 'benar'); await panahKe(r2); if (pertama) kenaMusuh(C.penanda);
+  teksPanel('Crossbow: penanda', '✓ Crystal dan penanda sama jauh dari puncak.', 'benar'); await panahKe(r2); if (pertama) kenaMusuh(C.penanda);
   G.titik.push({ x: r2, warna: '#e8c040', teks: `penanda ${ttk(r2, 0)}` });
   for (;;) {
-    G.kurva = []; const { o, tepat } = await tanya(soal, awal, ingat, { judul: 'Crossbow: lengkung bola', ket: G.lawan === 'hawk' ? 'Pilih persamaan yang berpuncak di sasaran.' : 'Isi a supaya bola mulai dari kristal dan berpuncak di sasaran.', titik: `kristal <b>${ttk(r1, 0)}</b> · penanda <b>${ttk(r2, 0)}</b> · puncak <b>${ttk(V.p, V.q)}</b>`, tombol: 'Tembak!' });
+    G.kurva = []; const { o, tepat } = await tanya(soal, awal, ingat, { judul: 'Crossbow: lengkung bola', ket: G.lawan === 'hawk' ? 'Pilih persamaan yang berpuncak di sasaran.' : 'Isi a supaya bola mulai dari crystal dan berpuncak di sasaran.', titik: `crystal <b>${ttk(r1, 0)}</b> · penanda <b>${ttk(r2, 0)}</b> · puncak <b>${ttk(V.p, V.q)}</b>`, tombol: 'Tembak!' });
     teksPanel(tepat ? C.nama : 'Belum tepat', ''); const f = puncakF(o), lewat = Math.abs(f(r1)) < 1e-9 && o[0] < 0;
     pose(H, 'pxbow', [1, 2, 0], 160); if (tepat || lewat) await lukis(o, r1, 2 * o[1] - r1, tepat ? HIJAU : MERAH); else await lukis(o, ...rentang(o), MERAH);
     if (tepat) {
-      setUmpan('✓ Bola mulai dari kristal dan berpuncak di sasaran.', 'benar'); banner(C.nama); G.sasaran = null; const s = arahKe(r1, r2); let balik;
+      setUmpan('✓ Bola mulai dari crystal dan berpuncak di sasaran.', 'benar'); banner(C.nama); G.sasaran = null; const s = arahKe(r1, r2); let balik;
       await Promise.all(C.damage.map(async (n, i) => { await tunggu(i * 240); await bola(o, r1, V.p); kenaMusuh(n); fx('efx', [8, 9, 10, 11], 60, V.p, V.q, { skala: 1.1 }); if (i === C.damage.length - 1) balik = R.melayang ? terpental(s, 0.5) : goyah(); else if (R.melayang) pm('kena-udara'); })); await balik; return 'kena';
     }
-    const pesan = alasan(o, soal, awal, `kristal ${ttk(r1, 0)}`); if (lewat) await bola(o, r1, Math.max(kiriArena(M()), Math.min(kananArena(M()), 2 * o[1] - r1))); else fx('efx', [4, 5, 4], 90, r1, 0.4);
+    const pesan = alasan(o, soal, awal, `crystal ${ttk(r1, 0)}`); if (lewat) await bola(o, r1, Math.max(kiriArena(M()), Math.min(kananArena(M()), 2 * o[1] - r1))); else fx('efx', [4, 5, 4], 90, r1, 0.4);
     ingat.umpan = pesan; await balasan(pesan); H.arah = arahKe(H.x, r2);
   }
 }
@@ -258,7 +258,8 @@ async function penutup() {
   pose(H, 'pstaff', 0); H.jejak = true; await gerak(1000, u => { H.x = lerp(xs, c - s * 0.9, u); H.y = f(H.x) + 0.05 * Math.abs(Math.sin(u * 25)); }); H.jejak = false; H.y = f(H.x); pose(H, 'pstaff', 2); await tunggu(280); pose(H, 'pstaff', 4); banner('Apex Critical!', 2000); fx('efx', [8, 9, 10, 11], 90, c, 4.4, { skala: 2.4 }); goyang(600, 6); kenaMusuh(R.hp, true); R.melayang = false; pm('kena-udara'); await tunggu(350);
   pm('jatuh'); const ry = R.y; await gerak(700, u => { R.y = lerp(ry, 1.6, u * u); }); R.y = 0; pm('kalah'); goyang(400, 6); debuDi(c - 1, 0, { skala: 1.5 }); debuDi(c + 1, 0, { skala: 1.5 });
   const a = H.x, b = H.y, xk = c - 3 * s; pose(H, 'pstaff', 0); await gerak(560, u => { H.x = lerp(a, xk, u); H.y = b * (1 - u * u); }); H.x = xk; H.y = 0; pose(H, 'pstaff', 0); debuDi(xk, 0);
-  const K = { x: c, y: 1.2, f: 1 }; G.kristal = [K]; teksPanel('Crystal putih', 'Crystal terlepas dan retakan di tubuh wyvern padam. Ia tenang kembali.', 'benar'); await gerak(1100, u => { K.y = 1.2 + 1.6 * u; }, halus); G.kristal = []; const ms = gear.isi('putih', G.t, { x: K.x, y: K.y }); await tunggu(ms + 700);
+  const K = { x: c, y: 1.2, f: 1 }; G.kristal = [K]; teksPanel('Mountain Wyvern', 'Crystal terlepas dan retakan di tubuhnya padam. Ia tenang kembali.', 'benar'); await gerak(1100, u => { K.y = 1.2 + 1.6 * u; }, halus); G.kristal = []; const ms = gear.isi('putih', G.t, { x: K.x, y: K.y }); await tunggu(ms + 300);
+  await dialog('Vertex Crystal didapat!', 'Crystal puncak: dari y = a(x − h)² + k, titik puncak (h, k) langsung terbaca.');
 }
 
 /* =====================================================================  JALANNYA PERTARUNGAN + TITIK SIMPAN  ===================================================================== */

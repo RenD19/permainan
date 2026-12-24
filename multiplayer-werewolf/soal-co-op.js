@@ -26,7 +26,7 @@ const SABIT = []; for (const g_ of [2, 3]) for (let r = 5; r <= 8; r++) for (con
   const jauh = y / (t * (r - t)), dekat = y / ((t - g_) * (r - t)), ada = v => NILAI_A.find(n => sama(n, v));
   if (ada(jauh) && ada(dekat) && puncakL(jauh, r) <= 5.5 && puncakL(dekat, r - g_) <= 5.5) SABIT.push({ g: g_, r, t, y, jauh: -ada(jauh), dekat: -ada(dekat) });
 }
-/* 4. Crossed Finish: kristal (c, y); mulai u satuan sebelumnya, mendarat v satuan sesudahnya. */
+/* 4. Crossed Finish: crystal (c, y); mulai u satuan sebelumnya, mendarat v satuan sesudahnya. */
 const SILANG = []; for (const y of [3, 4]) for (let u = 3; u <= 6; u++) for (let v = 1; v < u; v++) { const a = NILAI_A.find(n => sama(n, y / (u * v))); if (a && puncakL(a, u + v) <= 5.5) SILANG.push({ y, u, v, a: -a }); }
 /* Lompatan lewat satu titik. aLain = nilai a teman, pengecoh yang paling menggoda. */
 function susunTitik(p, titik, r, a, aLain) {
