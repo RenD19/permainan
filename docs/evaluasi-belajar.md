@@ -43,6 +43,8 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss penuh di tepi atas layar. Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
 
+- **Pilihan bahasa** (2026-12-25, `bersama/bahasa/`): Indonesia (bawaan) atau Inggris, dipilih di lobby dan diingat di perangkat. Berlaku untuk lobby, Level 1–4, percakapan, dan Mini Games. Soal, angka, dan waktu sama di kedua bahasa.
+
 ## Dimensi yang dinilai
 
 Setiap briefing menyentuh dimensi yang relevan saja. Dimensi yang tidak tersentuh boleh ditulis "tidak berubah".
@@ -118,6 +120,21 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-25 · Pilihan bahasa Indonesia / Inggris di lobby
+
+Diperiksa dengan memainkan Level 1–4, Co-op, Time Attack, dan Jejak Parabola secara otomatis dalam bahasa Inggris sampai selesai.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral: soal dan pengecoh tidak berubah. | Teks diterjemahkan saat tampil, pembuat soal tidak disentuh. Pemahaman istilah (roots, vertex, axis of symmetry) belum diamati. | ⏳ |
+| Beban kognitif | Mode Indonesia sama; mode Inggris lebih berat bagi yang belum terbiasa. | Mode Indonesia tidak memuat kamus dan teksnya tetap. Beban mode Inggris belum diamati. | ⏳ |
+| Hitung cepat | Waktu tetap; desimal 0.5 di mode Inggris. | Waktu tidak diubah. Desimal, pasangan titik, dan tanda bagi (÷) mengikuti penulisan Inggris. | ✅ |
+| Siswa lemah vs kuat | Risiko bahasa terganti tanpa sengaja. | Kedua pilihan selalu tertulis dengan nama bahasanya sendiri, jadi bisa dikembalikan tanpa membaca bahasa lain. | ✅ |
+| Perangkat | Risiko kalimat Inggris lebih panjang dan melebar. | Tidak ada panel melebar di 360×670 (Level 1–4), 800×360 dan 1366×768 (Co-op). Satu masalah ditemukan di Time Attack: tombol "Ready" mendorong baris persamaan 3–6 px, diganti "OK". Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Cara mengukur berikutnya:** di kelas bilingual, bandingkan jumlah percobaan per soal di kedua bahasa, dan tanya siswa arti roots dan vertex.
+**Pelajaran:** teks yang disusun dari potongan kode hanya terlihat saat dimainkan. Setiap teks baru perlu entri di kamus, lalu dimainkan sekali dalam bahasa Inggris.
 
 ### 2026-12-25 · Percakapan dipasang di Level 1–4 (Kotak bawah), bahasa Indonesia dan Inggris
 
