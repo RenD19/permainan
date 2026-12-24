@@ -9,9 +9,6 @@
   const tingkat = kunci => ({ kunci, nama: "Tingkat", awal: "normal", isi: [["mudah", "Mudah"], ["normal", "Normal"], ["sulit", "Sulit"]] });
 
   window.DAFTAR = {
-    // Tutorial tidak ada di peta (dibuka dari Mini Games), tetapi tetap memberi rune.
-    TUTORIAL: { id: "tutorial", label: "Tutorial", judul: "Jejak Parabola", tempat: "Desa Lembah Lengkung", tautan: "jejak-parabola/index.html" },
-
     /* nama: papan di peta. tautan + judul: tombol Masuk di kartu level. */
     LEVEL: [
       { id: "level1", n: 1, label: "Level 1", nama: "Hutan", judul: "Hutan Perbatasan", tempat: "Hutan Perbatasan", topik: "Koefisien a",
@@ -22,6 +19,13 @@
         ide: "Bentuk puncak langsung menunjukkan titik tertinggi lintasan.", tautan: "duel-gunung/index.html?cerita=1" },
       { id: "final", n: 4, label: "Level 4", nama: "Gunung Api", judul: "Kawah Mahkota", tempat: "Kawah Mahkota", topik: "Bentuk umum",
         ide: "Bentuk umum menyatukan arah buka, akar, dan puncak.", tautan: null }
+    ],
+
+    /* Crystal hadiah level: koleksi di menu Lainnya dan tanda selesai di peta. gear = nama crystal di bersama/gear. */
+    CRYSTAL: [
+      { id: "level1", nama: "Curve Crystal", gear: "ungu", dari: "Goblin Shaman", guna: "tenaga kombo dan ULTIMATE", ide: "Nilai a: arah buka dan lebar lengkung", rumus: "y = <u>a</u>(x − p)(x − q)" },
+      { id: "level2", nama: "Root Crystal", gear: "biru", dari: "Werewolf King", guna: "tenaga Magic Crossbow", ide: "Dua akar p dan q", rumus: "y = a(x − <u>p</u>)(x − <u>q</u>)" },
+      { id: "level3", nama: "Vertex Crystal", gear: "putih", dari: "Mountain Wyvern", guna: "tenaga Staff of Vertex", ide: "Titik puncak (h, k)", rumus: "y = a(x − <u>h</u>)² + <u>k</u>" }
     ],
 
     /* Replay: musuh per level. pilihan: kelompok tombol, nilainya ditambahkan ke alamat.

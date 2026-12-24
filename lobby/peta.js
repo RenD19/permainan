@@ -16,8 +16,8 @@
   };
   const LEBAR_PAPAN = 72, G = "lobby/gambar/", D = "duel-pertama/sprite/";
   const gbr = {}, muat = (n, src) => new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = src; gbr[n] = i; });
-  const umum = ["rumah", "boneka", "langit", "pagar", "halaman", "asap-kecil", "cincin", "awan", "asap", "nenek-duduk", "rak", "gerbang", "mimbar", "gembok", "kristal", "lambang-1", "lambang-2", "lambang-3", "lambang-4"];
-  const siapUmum = Promise.all([...umum.map(n => muat(n, G + n + ".png")), muat("diam", D + "diam.png"), muat("tebas", D + "tebas_diagonal.png")]);
+  const umum = ["rumah", "boneka", "langit", "pagar", "halaman", "asap-kecil", "cincin", "awan", "asap", "nenek-duduk", "rak", "gerbang", "mimbar", "gembok", "lambang-1", "lambang-2", "lambang-3", "lambang-4"];
+  const siapUmum = Promise.all([...umum.map(n => muat(n, G + n + ".png")), muat("crystal", "bersama/gear/crystal.png"), muat("diam", D + "diam.png"), muat("tebas", D + "tebas_diagonal.png")]);
   const siapBentuk = {};
   const muatBentuk = b => siapBentuk[b] || (siapBentuk[b] = Promise.all(["jalan", "level-1", "level-2", "level-3", "level-4"].map(n => muat(`${n}-${b}`, `${G}${n}-${b}.png`))));
 
@@ -128,7 +128,7 @@
         if (st === "berikut" || n === sorot) sel(gbr.cincin, tenang ? 1 : Math.floor(t * 4) % 4, 4, X(x) - 22, Y(y) + 2);
         if (st === "segera") { g.filter = "grayscale(.8) brightness(.6)"; } g.drawImage(gbr["lambang-" + n], X(x) - 12, Y(y) - 12); g.filter = "none";
         if (st === "segera") g.drawImage(gbr.gembok, X(x) - 7, Y(y) - 9);
-        if (st === "selesai") g.drawImage(gbr.kristal, X(x) + 6, Y(y) - 17);
+        if (st === "selesai") { const c = DAFTAR.CRYSTAL[n - 1]; if (c) g.drawImage(gbr.crystal, GearParabola.CRYSTAL[c.gear].f * 16, 0, 16, 24, X(x) + 3, Y(y) - 27, 16, 24); }
       }
       sel(gbr.rumah, 0, 2, X(T.rumah[0]), Y(T.rumah[1]));
       g.drawImage(gbr.mimbar, X(T.mimbar[0]), Y(T.mimbar[1]));

@@ -206,7 +206,7 @@ function magicDepan() {
   if (G.musuh !== 'shaman') return;
   const aa = alfaAura(); if (aa > 0) { const [x, y] = pusatAura(); efek('auraD', Math.floor(G.t / 100) % 4, x, y, false, aa); }
   if (G.rapal) { const [cx, cy] = titikShaman(49, 13); efek('cincin', Math.floor((G.t - G.rapal) / 70) % 16, cx, cy, false); }
-  if (G.kilat) {   // kilatan di ujung kristal saat melepas
+  if (G.kilat) {   // kilatan di ujung crystal saat melepas
     const fk = Math.floor((G.t - G.kilat.t) / 90);
     if (fk < 4) { const [cx, cy] = G.kilat.murka ? titikShaman(22, 102, 108) : titikShaman(17, 68, 108); efek('kilat', fk, cx, cy, true); }
     else G.kilat = null;

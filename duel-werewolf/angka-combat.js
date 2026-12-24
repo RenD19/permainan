@@ -39,7 +39,7 @@ const COMBAT = {
     jatuh:         { nama: 'Jatuh',          damage: 6 },                                  // lompatan terlalu tinggi
     // --- raja, Crimson Frenzy ---
     frenzyLunge:   { nama: 'Crimson Frenzy', damage: 12, waktu: 9,  operasi: ['−', '−', '+'] },   // 3 terjangan, operasi berurutan
-    lastSlam:      { nama: 'Final Slam',     damage: 10 },   // lintasan terakhir lewat di bawah kristal (di atas kristal = jatuh)
+    lastSlam:      { nama: 'Final Slam',     damage: 10 },   // lintasan terakhir lewat di bawah crystal (di atas kristal = jatuh)
     // --- pendekar ---
     arcReturn:     { nama: 'Arc Return',     damage: 15, bonusSemua: 5 },   // per bola; bonus bila semua bola kembali
     skyParry:      { nama: 'Sky Parry',      damage: 50 },   // Savage Lunge tertangkis

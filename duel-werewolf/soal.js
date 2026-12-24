@@ -4,7 +4,7 @@
    opsi: [a, p, q, alasan]; pilihan pertama selalu yang benar (urutan di layar diacak).
    alasan → kalimat umpan balik ALASAN di pertarungan.js. */
 'use strict';
-/* Fase crossbow. D = jarak penanda (kaki pendekar) ke kristal di kaki raja. */
+/* Fase crossbow. D = jarak penanda (kaki pendekar) ke crystal di kaki raja. */
 const VOLLEY = [
   { nama: 'melambung', D: 6, a: -1/2, jeda: [300, 500, 500] },
   { nama: 'sedang', D: 6, a: -1/3, jeda: [300, 150, 900] },
@@ -28,7 +28,7 @@ const GELOMBANG = [
   { D: 5, titik: [2, 3], a: -1/2, rendah: -1/4, tinggi: -3/4, pendek: [-3/2, 3] },
   { D: 6, titik: [3, 3], a: -1/3, rendah: -1/6, tinggi: -1/2, pendek: [-1/2, 5] },
 ];
-/* Crimson Frenzy, soal akhir: titik = kristal di tangan raja yang sedang melompat. */
+/* Crimson Frenzy, soal akhir: titik = crystal di tangan raja yang sedang melompat. */
 const AKHIR = [
   { D: 8, titik: [6, 4], a: -1/3, rendah: -1/4, tinggi: -1/2, pendek: [-1/3, 6] },
   { D: 6, titik: [4, 4], a: -1/2, rendah: -1/4, tinggi: -3/4, pendek: [-1/2, 4] },
@@ -66,7 +66,7 @@ function susunLompat(P, p, s) {
 const ARENA = { hero: [-7, 6], raja: [-10, 8.5] };
 /* Crimson Frenzy: pendekar berdiri di antara kiri..kanan, tiga terjangan mengapitnya, yang terakhir menabrak pilar. */
 const FRENZY = { hero: [-2, 3], jarakKanan: 3.8, jarakKiri: 3.5, pilar: -6.0, xPilar: -7.5 };
-/* Pemurnian: dua kristal, satu soal akar untuk masing-masing. */
+/* Pemurnian: dua crystal, satu soal akar untuk masing-masing. */
 const MURNI = [
   { akar: [-3, 2], opsi: [[-3, 2], [3, -2], [3, 2], [-3, -2]] },
   { akar: [-1, 4], opsi: [[-1, 4], [1, -4], [-1, -4], [1, 4]] },

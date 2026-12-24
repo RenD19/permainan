@@ -112,6 +112,21 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-24 · Nama crystal menggantikan rune, pop up lobby dihapus
+
+Catatan playthrough j: pop up Direction Stone (desain lama) muncul setelah Level 1. Rune lama dan crystal baru adalah dua hadiah untuk level yang sama, dengan nama dan warna berbeda. Sekarang hanya ada Curve Crystal (a), Root Crystal (akar), dan Vertex Crystal (puncak); "Stone" hanya untuk Origin Stone.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Nama crystal mengingatkan materi levelnya. | Kalimat materi tampil saat crystal didapat di Level 1 (cerita), 2, dan 3, dan tetap ada di koleksi lobby. Pemahaman siswa belum diukur. | ⏳ |
+| Beban kognitif | Turun: satu koleksi, bukan dua. | Lima rune hilang dari lobby dan ejaan disamakan menjadi "crystal". Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Tidak berubah. | Soal, waktu, dan damage tidak diubah. | ✅ |
+| Motivasi | Naik sedikit: hadiah diumumkan saat didapat. | Level 2 dan 3 bertambah satu dialog. Belum diamati. | ⏳ |
+| Perangkat | Koleksi bisa terlalu tinggi di ponsel rebah. | Terbukti di 800×360 (tinggi 516 px), lalu dibuat dua kolom (316 px). Muat di 360×670, 800×360, dan 1920×1080. vivo Y21 dan Smartboard asli belum diuji. | ⚠️ |
+
+**Cara mengukur berikutnya:** setelah Level 1, tanya siswa apa yang diatur oleh Curve Crystal.
+**Pelajaran untuk kerangka:** saat hadiah atau istilah baru masuk, cari hadiah lama untuk level yang sama dan hapus di perubahan yang sama.
+
 ### 2026-12-24 · Mini game Dive Puzzle (bermain sebagai musuh, a > 0)
 
 Permintaan j: belajar a > 0 sangat terbatas, jadi buat puzzle yang dimainkan sebagai musuh yang menyambar dari atas. Hitungan awal: jawaban dengan a > 0 ada 0 dari 31 pola di Level 1, 1 dari 20 di Level 2, dan 0 dari 6 serangan di Parabola Puzzle.
