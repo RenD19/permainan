@@ -145,7 +145,7 @@ function pilihan(judul, badan, tombol, kelas = 'jawab', teks = '', potret = 'pet
 const NAMA_TAHAP = { latihan: 'Latihan 2 dari 4', kombo: 'ULTIMATE', archer: 'Goblin Archer', petarung: 'Goblin Petarung', melee: 'Shaman · fase melee', sihir: 'Shaman · fase sihir', murka: 'Shaman · fase murka' };
 /* Tingkat bantuan 0–3: dasar tahap ini, lalu naik setelah 2 kali salah dan turun setelah 2 kali benar. */
 function tingkatBantuan() {
-  const dasar = { latihan: [1], archer: [1, 0, 0], petarung: [3, 0, 0], melee: [0], sihir: [1, 0], murka: [1, 0] }[G.tahap] || [0];
+  const dasar = { latihan: [1], archer: [1, 0, 0], petarung: [3, 0, 0], melee: [0], sihir: [1, 1], murka: [1, 0] }[G.tahap] || [0];
   const paling = G.tahap === 'murka' && G.giliran === 0 ? 1 : 0;   // bola a > 0 pertama selalu diberi petunjuk, sebaik apa pun jawaban sebelumnya
   return Math.max(paling, Math.min(3, (dasar[G.giliran] || 0) + G.bantu.ekstra));
 }
@@ -169,7 +169,7 @@ function tampilRencana(teks, kelas, potret) {
     : s.jenis === 'a' ? `Lewati celah di antara gelombang dan jebakan, lalu mendarat di kaki ${musuh}.`
     : 'Bola arwah meluncur di lintasan ungu. Pilih persamaan lintasannya, lalu tangkis.';
   const titikDitulis = s.jenis === 'a' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · ${s.polos ? 'titik' : 'celah'} <b>${titikTeks(s.titik)}</b> · ${musuh} <b>${titikTeks([s.q, 0])}</b>`
-    : s.jenis === 'baca' ? `${s.selam ? 'tangan shaman' : 'puncak'} <b>${titikTeks(s.titik)}</b> · kedua akar baca di lantai` : G.giliran === 0 && G.tahap === 'archer' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · archer <b>${titikTeks([s.q, 0])}</b>` : 'kedua akar baca di lantai';
+    : s.jenis === 'baca' ? `${s.selam ? 'tangan shaman' : 'puncak'} <b>${titikTeks(s.titik)}</b> · ${s.selam || G.giliran === 0 ? 'kedua akar baca di lantai' : 'satu akar di kakimu, cari yang lain'}` : G.giliran === 0 && G.tahap === 'archer' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · archer <b>${titikTeks([s.q, 0])}</b>` : 'kedua akar baca di lantai';
   const kepala = `<p class="judulS">${NAMA_TAHAP[G.tahap]}${s.polos ? '' : ` · ${G.tahap === 'latihan' ? 'lompatan' : 'giliran'} ${G.giliran + 1}`}</p><p class="ket">${ket}</p><p class="titik">${titikDitulis}</p>`;
   const tombol = s.polos ? 'ULTIMATE!' : s.magic ? 'Tangkis!' : 'Lompat!';
   const aksi = mati => `<div class="aksi"><button class="play" id="lompat" type="button" ${mati ? 'disabled' : ''}>${tombol}</button><button class="ganti" id="tanya" type="button">Tanya Nenek</button><button class="ganti" id="ganti" type="button" aria-label="${G.ketik ? 'Pilihan ganda' : 'Ketik sendiri'}" title="${G.ketik ? 'Pilihan ganda' : 'Ketik sendiri'}">${G.ketik ? '☰' : '✎'}</button></div>`;

@@ -3,7 +3,8 @@
    ---------------------------------------------------------------------
    Tiga fase (batas nyawa di angka-combat.js; fase sihir dan murka = titik simpan):
      Fase melee : sama dengan Goblin Petarung, gelombangnya ungu.
-     Fase sihir : lintasan bola arwah TERGAMBAR, hanya puncaknya berlabel.
+     Fase sihir : lintasan bola arwah TERGAMBAR, hanya puncaknya berlabel. Giliran pertama
+       garisnya sampai ke lantai; sesudahnya berhenti di bola (akar dicari dengan simetri).
        Kedua akar dibaca dari lantai (label muncul setelah salah). Benar:
        bola ditangkis balik, lalu tebas. Salah: bola tiba lebih dulu dan
        pendekar terhempas; soal yang sama diulang. Setelah tebasan, shaman
@@ -311,6 +312,8 @@ function alfaAura() {   // aura murka menyala 600 ms, padam saat tumbang
   return a * (G.gob.alpha == null ? 1 : G.gob.alpha);
 }
 const pusatAura = () => [Math.round(SX(G.gob.x)), Math.round(SY(G.gob.y))];
+const akarMusuh = s => s.kaki === s.p ? s.q : s.p;   // akar di sisi shaman
+const sampaiLantai = s => s.tahap === FASE_SIHIR && G.giliran === 0;   // giliran pertama fase sihir: lintasan tersambung sampai lantai
 function magicBelakang() {
   if (G.musuh !== 'shaman') return;
   const Sx = S(); if (G.bt) bulletTime();
@@ -321,11 +324,16 @@ function magicBelakang() {
   if (!Sx || !Sx.magic || !['rencana', 'aksi'].includes(G.mode)) return;   // lintasan hanya tampil selama soal
   const f = fBola(Sx);
   lintasanPutus(f, Sx.lepas, Sx.kaki, 'rgba(214,150,255,0.95)', Math.max(2, sk * 0.06), [sk * 0.16, sk * 0.1]);
+  if (sampaiLantai(Sx)) lintasanPutus(f, Sx.lepas, akarMusuh(Sx), 'rgba(214,150,255,0.95)', Math.max(2, sk * 0.05), [sk * 0.1, sk * 0.07]);
   if (G.tebakanLama) lintasanPutus(G.tebakanLama.f, Sx.lepas, Sx.kaki, 'rgba(255,110,90,0.8)', Math.max(2, sk * 0.045), [sk * 0.08, sk * 0.1]);
   if (G.tebakan) lintasanPutus(G.tebakan.f, Sx.lepas, Sx.kaki, G.tebakan.benar ? 'rgba(255,228,92,0.9)' : 'rgba(255,110,90,0.9)', Math.max(2, sk * 0.045), [sk * 0.08, sk * 0.1]);
 }
 function magicDepan() {
   if (G.musuh !== 'shaman') return;
+  const Sx = S();
+  if (Sx && Sx.magic && G.mode === 'rencana' && sampaiLantai(Sx)) for (const x of [Sx.p, Sx.q]) {   // tempat lintasan menyentuh lantai, tanpa angka
+    g.save(); g.lineWidth = Math.max(2, sk * 0.05); g.fillStyle = 'rgba(18,14,24,.75)'; g.strokeStyle = '#e3b4ff'; g.beginPath(); g.arc(SX(x), SY(0), sk * 0.12, 0, 7); g.fill(); g.stroke(); g.restore();
+  }
   const aa = G.gob.y > 0.3 ? 0 : alfaAura(); if (aa > 0) { const [x, y] = pusatAura(); efek('auraD', Math.floor(G.t / 100) % 4, x, y, false, aa); }
   if (G.rapal) { const [cx, cy] = titikShaman(49, 13); efek('cincin', Math.floor((G.t - G.rapal) / 70) % 16, cx, cy, false); }
   if (G.kilat) {   // kilatan di ujung crystal saat melepas

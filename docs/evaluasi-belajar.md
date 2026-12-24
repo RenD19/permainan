@@ -114,6 +114,18 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-24 · Level 1 tahap 1: pengecoh tidak bisa ditebak, kedua akar terlihat di fase sihir
+
+Sebelumnya jawaban benar punya ciri tetap: selalu a yang di tengah (Goblin Petarung, shaman melee, lompatan setelah ia jatuh) atau pilihan yang paling mirip pilihan lain (sihir, murka). Sekarang urutan a diacak, dan soal membaca lintasan memakai dua nilai a × dua pasang akar.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (nilai a, akar) | Menguat: menebak pola tidak cukup lagi. | Lima cara menebak diuji di 30.200 soal: yang terbaik turun dari 100% ke 33–38% (setelah tanda a yang salah dibuang). Belum diamati pada siswa. | ⚠️ |
+| Beban kognitif | Naik di sihir dan murka, ditahan garis penuh di giliran 1. | Garis dan lingkaran di kedua akar terbaca di 360×670 dan 1366×768. Giliran 2 memakai petunjuk simetri. | ⏳ |
+| Hitung cepat | Tidak berubah. | Main sempurna tetap 10 persamaan dan 26 hitungan untuk kedua goblin. | ✅ |
+| Siswa lemah vs kuat | Penebak lebih sering tumbang; siswa lemah sedikit lebih sering. | Penebak a tengah: tumbang 0 → 0,7 (Petarung) dan 0 → 3,6 (Shaman). Siswa lemah (40%/45%) tidak memburuk: 6,3 → 4,4 dan 9,0 → 7,0, tetapi peluang benarnya tetap di simulasi, jadi selisih ini sebagian besar kebetulan. | ⚠️ |
+| Perangkat | Panel tetap muat di ponsel. | Cerita penuh tanpa layar yang meluber di 360×670 dan 1366×768. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
 ### 2026-12-24 · Penggabungan semua revisi playthrough
 
 Hutan goblin dan jebakan, bar nyawa, nama crystal, ULTIMATE tiga pukulan, dan boss Goblin Shaman baru dikerjakan terpisah lalu disatukan. Yang dinilai di sini hanya akibat penyatuannya; tiap revisi punya entri sendiri di bawah.
@@ -1000,6 +1012,8 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 
 ## Pelajaran yang sudah terkumpul
 
+- Pengecoh yang disusun dengan rumus tetap membuat jawaban benar punya ciri tetap. Uji selalu cara menebak tanpa menghitung (a tengah, terkecil, terbesar, paling mirip pilihan lain, besar a kembar); hasilnya harus mendekati tebakan acak. *(pilihan ganda Level 1)*
+- Bila teks menyuruh membaca sesuatu di gambar, periksa tangkapan layar bahwa hal itu benar-benar tergambar. *(akar di fase sihir)*
 - Benda patokan (batu titik asal, bayangan, tokoh) juga informasi: bila angka lantai disembunyikan, sembunyikan patokannya. *(Origin Stone di Mirror Volley)*
 - Bila beberapa siswa mengerjakan soal di satu layar, periksa apakah gambar milik satu pemain membocorkan jawaban pemain lain, dan apakah dua sentuhan bersamaan diterima. *(Co-op Werewolf King)*
 - Bila jawaban salah tidak diulang tetapi langsung lanjut, hitung jumlah soal untuk siswa yang sering salah: fase yang hanya bisa dimajukan lewat persamaan benar menumpuk hitung cepat. *(Werewolf King)*
