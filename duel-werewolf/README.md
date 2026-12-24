@@ -13,13 +13,15 @@ Cerita dimulai dari musuh pertama yang belum kalah (`permainan.duel.direwolf`, `
 
 ## Alur Werewolf King
 
-1. **Fase crossbow:** Hunter’s Mark (1 soal hindar) → pilih persamaan → 3 bola Crimson Volley (3 soal tangkis). Persamaan dan tangkisan benar = bola kembali mengenai raja (Arc Return).
+1. **Fase crossbow:** Hunter’s Mark (1 soal hindar) → pilih persamaan → 3 bola Crimson Volley (3 soal tangkis). Persamaan benar langsung memberi 20 damage (Arc Return), lalu tiap bola yang tertangkis kembali memberi 10. Persamaan salah hanya memainkan 1 bola tanpa damage ke raja, lalu penjelasan muncul.
 2. **Pergantian fase** saat nyawa raja tinggal 200 dari 350: crossbow dibuang ke x = 8, permata besar menancap di tangan.
 3. **Fase cakar**, siklus tetap sampai nyawa raja habis: Savage Lunge (pilih persamaan lompatan raja) → Rending Claw + Gem Crusher (hindar 2×) dan Rising Slash (serang 2×) → Crescent Claw (lompati gelombang lewat satu titik, atau ULTIMATE bila kombo penuh).
 4. **Crimson Frenzy:** 3 terjangan, raja menabrak pilar, lalu satu soal akhir yang mengenai kristal.
 5. **Permata kembali ke crossbow** dan **pemurnian** bersama Nenek Parabela (2 soal akar).
 
-Jawaban salah tidak diulang: pendekar tetap menjalankan pilihannya, lintasan yang benar ditampilkan, lalu serangan berikutnya dimulai dengan persamaan lain. Pengecualian: soal akhir Crimson Frenzy diganti soal akhir lain sampai kristal terkena. Titik simpan ada di awal tiap fase.
+Jawaban salah tidak diulang: pendekar tetap menjalankan pilihannya, lintasan yang benar ditampilkan, lalu serangan berikutnya dimulai dengan persamaan lain. Pengecualian: soal akhir Crimson Frenzy diganti soal akhir lain sampai kristal terkena. Titik simpan ada di awal tiap fase. Di fase crossbow dan fase cakar nyawa raja tidak pulih saat pendekar tumbang (`COMBAT.raja.pulihSaatTumbang`).
+
+Pengecoh tidak boleh berpola: Crimson Volley memakai dua tanda a × dua tempat akar, dan di Crescent Claw serta Final Slam urutan a yang benar diacak (`lain` di `soal.js`).
 
 ## Kombo dan ULTIMATE
 

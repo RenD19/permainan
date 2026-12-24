@@ -17,7 +17,8 @@ const COMBAT = {
     sulit:  { nama: 'Sulit',  damageRaja: 1.3, waktu: 0.75 },
   },
   pendekar: { nyawa: 100, nyawaUlangMin: 50 },              // nyawaUlangMin: nyawa minimal saat mulai lagi dari titik simpan
-  raja: { nyawa: 350, nyawaFaseCakar: 200 },                // fase cakar mulai saat nyawa raja tinggal segini
+  raja: { nyawa: 350, nyawaFaseCakar: 200,                  // fase cakar mulai saat nyawa raja tinggal segini
+    pulihSaatTumbang: false },                              // true: nyawa raja kembali ke awal fase setiap kali pendekar tumbang
   // Musuh biasa sebelum raja (kawanan.js). Nyawanya tidak pulih saat pendekar tumbang.
   kawanan: {
     direwolf:  { nama: 'Dire Wolf',  nyawa: 90 },
@@ -45,7 +46,7 @@ const COMBAT = {
     twinSlash:     { nama: 'Twin Slash',     damage: 10, waktu: 9,  operasi: ['−', '×'] }, // pendekar: tebasan kedua
     // --- raja, fase crossbow ---
     huntersMark:   { nama: 'Hunter’s Mark',  damage: 8,  waktu: 9,  operasi: ['+', '−'] },
-    crimsonVolley: { nama: 'Crimson Volley', damage: 6,  waktu: 8,  operasi: ['−', '×', ':'], jumlahBola: 3 },
+    crimsonVolley: { nama: 'Crimson Volley', damage: 6,  waktu: 8,  operasi: ['−', '×', ':'], jumlahBola: 3, bolaSaatSalah: 1 },   // bolaSaatSalah: jumlah bola bila persamaannya salah
     // --- raja, fase cakar (siklus: terjang → cakar + hantam → gelombang → terjang …) ---
     savageLunge:   { nama: 'Savage Lunge',   damage: 10 },                                 // persamaan salah: tidak tertangkis
     rendingClaw:   { nama: 'Rending Claw',   damage: 8,  waktu: 9,  operasi: ['−'] },      // hindar 1
@@ -56,7 +57,7 @@ const COMBAT = {
     frenzyLunge:   { nama: 'Crimson Frenzy', damage: 12, waktu: 9,  operasi: ['−', '−', '+'] },   // 3 terjangan, operasi berurutan
     lastSlam:      { nama: 'Final Slam',     damage: 10 },   // lintasan terakhir lewat di bawah crystal (di atas crystal = jatuh)
     // --- pendekar ---
-    arcReturn:     { nama: 'Arc Return',     damage: 15, bonusSemua: 5 },   // per bola; bonus bila semua bola kembali
+    arcReturn:     { nama: 'Arc Return',     persamaan: 20, damage: 10 },   // persamaan: begitu persamaannya benar; damage: per bola yang kembali
     skyParry:      { nama: 'Sky Parry',      damage: 50 },   // Savage Lunge tertangkis
     risingSlash:   { nama: 'Rising Slash',   damage: [25, 25], waktu: 9, operasi: ['×', '×'] },   // satu tebasan per soal
     fallingSlash:  { nama: 'Falling Slash',  damage: 50 },   // melompati Crescent Claw lalu menebas
