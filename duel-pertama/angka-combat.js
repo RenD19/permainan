@@ -27,7 +27,8 @@ const COMBAT = {
   tebasanJatuh: 10,          // mendarat di kaki musuh
   tebas: [13, 13, 14],       // tiga soal hitung cepat
   tangkis: 20,               // bola arwah berbalik
-  ultimate: { dasar: 50, charge: [15, 15, 20] },
+  ultimate: { dasar: 50, charge: [15, 15, 20] },   // meteor = dasar + charge 3; charge 1 dan 2 = terjang dan terjang balik
+  ultimateLiar: [30, 30, 40],   // crystal lepas kendali: terjang, terjang balik, meteor (selalu menghabisi shaman)
 
   /* Kombo (sama di Level 1 dan Level 2) */
   kombo: {

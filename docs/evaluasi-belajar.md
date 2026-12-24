@@ -112,6 +112,20 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-24 · ULTIMATE Level 1 kembali tiga pukulan
+
+Catatan playthrough j: ULTIMATE di akhir Level 1 terlalu cepat, bukan dua terjangan + satu meteor, dan impact frame tidak terasa. Penyebabnya: penulisan ulang Level 1 menyisakan satu meteor (kena 0,8 detik setelah mulai) dengan impact frame 0,07–0,08 detik.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (akar dan a) | Netral sampai menguatkan: meteor tutorial mengikuti persamaan siswa dan lengkungnya lebih lama terlihat. | Meteor menggantung 0,42 detik di puncak, rumusnya tampil di dalam lengkung, dan bilah kini benar-benar sampai ke sasaran (sebelumnya berhenti di atasnya). Pemahaman siswa belum diamati. | ⏳ |
+| Beban kognitif dan hitung cepat | Sama: jumlah soal dan total damage 50–100 tidak berubah. | Tiga charge, damage 15 + 15 + 70. | ✅ |
+| Motivasi | Naik: penutup Level 1 terasa sebagai hadiah. | Belum diamati pada siswa. | ⏳ |
+| Siswa lemah vs kuat | Adegan crystal sama untuk semua; di tutorial charge salah melewatkan satu terjangan. | Diuji otomatis dengan charge benar semua, salah satu, dan salah dua. | ✅ |
+| Perangkat | Risiko: kilatan menyilaukan di Smartboard, adegan lebih panjang. | Dari 1,6 menjadi sekitar 6 detik. Paling banyak dua kilatan dalam satu detik. Tanpa gulir di 360×670, 800×360, 1366×768. Belum di perangkat asli. | ⚠️ |
+
+**Pelajaran:** perubahan yang menghapus sesuatu yang sudah disetujui harus ditulis sebagai pilihan tersendiri di kartu persetujuan, bukan hanya di dokumen.
+
 ### 2026-12-24 · Mini game Dive Puzzle (bermain sebagai musuh, a > 0)
 
 Permintaan j: belajar a > 0 sangat terbatas, jadi buat puzzle yang dimainkan sebagai musuh yang menyambar dari atas. Hitungan awal: jawaban dengan a > 0 ada 0 dari 31 pola di Level 1, 1 dari 20 di Level 2, dan 0 dari 6 serangan di Parabola Puzzle.

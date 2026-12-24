@@ -2,8 +2,8 @@
    CRYSTAL LEVEL 1 + TUTORIAL KOMBO
    ---------------------------------------------------------------------
    Akhir pertarungan shaman: crystal lepas dari tongkatnya, belum stabil,
-   dan memaksa pendekar mengeluarkan ULTIMATE sebagai pukulan penutup
-   (tanpa soal, tidak bisa gagal). Nenek datang dan menstabilkannya.
+   dan memaksa pendekar mengeluarkan ULTIMATE sebagai penutup: terjang,
+   terjang balik, meteor parabola (tanpa soal, tidak bisa gagal). Nenek datang dan menstabilkannya.
    Lalu tutorial kombo di halaman Nenek (bisa dilewati dari awal).
    ===================================================================== */
 'use strict';
@@ -60,8 +60,9 @@ async function adeganCrystal({ nenek = true } = {}) {
   C.x = h.x + 26 * U1; C.y = 43 * U1; pose('p_crystal', 1); ucap('Crystalnya belum stabil, dan energinya memaksa keluar!');
   await gerak(1500, u => { C.gelap = 0.1 + 0.35 * u; C.kuat = 0.3 + 0.5 * u; G.goyang = G.t + 40; });
   $('isi').querySelector('.judulS').textContent = 'ULTIMATE tak terkendali!'; pose('p_crystal', 2); C.x = h.x + 24 * U1; C.y = 96 * U1; await gerak(900, u => { C.kuat = 0.8 + 0.5 * u; });
-  C.x = null; C.gelap = 0.3; ultBaru(); G.penutup = true; G.ult.aura = 0; go.paksa = null; main(go, 's_kena_m');
-  await meteor(null, [COMBAT.shaman.sisaTerakhir]);
+  C.x = null; C.gelap = 0.3; ultBaru(); G.penutup = true; go.paksa = null; main(go, 'g_siaga');
+  G.ult.aura = 3; h.paksa = null; main(h, 'charge'); G.goyang = G.t + 700; await tunggu(700);   // energi meledak keluar
+  const D = COMBAT.ultimateLiar; await duaTerjang(D.slice(0, 2), Math.max(h.x, go.x - 4.6)); await meteor(null, D[2]);
   G.aura = null; await tunggu(1100); G.ult = null; C.gelap = 0; await dashMundur(Math.max(2, go.x - 3.4));
   Object.assign(C, { x: h.x + 8 * U1 + 0.35, y: 78 * U1, kuat: 0.25, melayang: true }); pose('p_crystal', 3); ucap('Goblin Shaman tumbang, tetapi crystalnya masih bergejolak.'); await tunggu(1300); pose('p_crystal', 4);
   if (!nenek) { C.kuat = 0; C.tenang = true; pose('p_crystal', 5); await tunggu(600); isiGear(C); C.x = null; await tunggu(900); G.crystal = null; pasangCrystal(); siagaHero(); return; }
@@ -114,6 +115,7 @@ async function tutorialKombo() {
   await selesaikan(s, async (o, benar) => { if (!benar) { setKombo(K.maks); G.jejak = { f: x => nilai(o, x), benar: false, pts: [], bayang: [s.p, s.q] }; await tunggu(900); G.jejakBaru = G.jejak; G.jejak = null; return; } setKombo(K.maks); await ultimate(o); });
   G.soal = null; G.mode = 'cerita'; G.jejak = null; G.tombolLewati = null; segarLewati();
 }
+const AKSI_CHARGE = ['terjang', 'terjang balik', 'meteor lebih kuat'];
 /* Tiga soal charge dari persamaan yang dipilih: jarak akar, jumlah akar, sumbu simetri. */
 function soalCharge({ p, q }) {
   const buat = (teks, ans, salah, why) => { const o = [ans]; for (const c of [...salah, ans + 1, ans - 1, ans + 2, ans + 3]) if (o.length < 4 && !o.includes(c)) o.push(c); return { teks, ans, opts: acak(o), why }; };
@@ -124,12 +126,13 @@ function soalCharge({ p, q }) {
   ].map(s => ({ ...s, opts: s.opts.map(v => Number.isInteger(v) ? v : fmt(v)), ans: Number.isInteger(s.ans) ? s.ans : fmt(s.ans) }));
 }
 async function ultimate(o) {
-  const h = G.hero, C = COMBAT.ultimate, e = { a: o.a, p: Math.min(o.p, o.q), q: Math.max(o.p, o.q) }, hasil = [], L = [C.dasar]; ultBaru(); h.paksa = null; main(h, 'charge');
+  const h = G.hero, C = COMBAT.ultimate, e = { a: o.a, p: Math.min(o.p, o.q), q: Math.max(o.p, o.q) }, hasil = []; ultBaru(); h.paksa = null; main(h, 'charge');
   for (const [i, q] of soalCharge(e).entries()) {
-    const { benar } = await tanyaHitung(q, { judul: `ULTIMATE · charge ${i + 1}/3`, atas: `<p class="rumusCharge">${rumus(e)}</p>${pips(3, hasil)}`, ket: `Benar = +${C.charge[i]} damage.`, detik: COMBAT.waktu.charge });
-    hasil.push(benar); if (benar) { L.push(C.charge[i]); G.ult.aura++; $('umpan').textContent = `Aura naik ke tingkat ${G.ult.aura}!`; G.goyang = G.t + 90; G.efek.push({ x: h.x, y: 0.7, t: G.t, warna: '#ffe9a0' }); }
+    const { benar } = await tanyaHitung(q, { judul: `ULTIMATE · charge ${i + 1}/3`, atas: `<p class="rumusCharge">${rumus(e)}</p>${pips(3, hasil)}`, ket: `Benar = ${AKSI_CHARGE[i]}, +${C.charge[i]} damage.`, detik: COMBAT.waktu.charge });
+    hasil.push(benar); if (benar) { G.ult.aura++; $('umpan').textContent = `Aura naik ke tingkat ${G.ult.aura}!`; G.goyang = G.t + 90; G.efek.push({ x: h.x, y: 0.7, t: G.t, warna: '#ffe9a0' }); }
     await tunggu(benar ? 800 : 2400);
   }
+  const d = C.charge.map((n, i) => hasil[i] ? n : 0), L = [d[0], d[1], C.dasar + d[2]].filter(Boolean);
   panel('ULTIMATE!', `<p class="umpan" id="umpan">Damage ${L.join(' + ')}${L.length > 1 ? ' = ' + L.reduce((a, b) => a + b, 0) : ''}</p>`); setKombo(0);
-  await tunggu(60); await meteor(e, L); await tunggu(1500); G.ult = null; siagaHero();
+  await tunggu(60); await duaTerjang(d, e.p); await meteor(e, C.dasar + d[2]); await tunggu(1500); G.ult = null; siagaHero();
 }

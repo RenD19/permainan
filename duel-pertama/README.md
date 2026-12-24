@@ -25,7 +25,7 @@ Kemajuan di localStorage: `permainan.duel.<bagian>` = `1`, dan `permainan.selesa
 | `pertarungan.js` | Lompatan, tebasan, balasan, terhempas, Goblin Petarung |
 | `bos.js` | Goblin Shaman (melee, sihir, murka) |
 | `latihan.js` | Halaman Nenek, empat latihan boneka, Goblin Archer |
-| `ultimate.js`, `crystal.js` | Meteor; crystal lepas kendali dan tutorial kombo |
+| `ultimate.js`, `crystal.js` | ULTIMATE (dua terjangan + meteor); crystal lepas kendali dan tutorial kombo |
 | `alur.js` | Urutan cerita, layar akhir, kemajuan |
 
 ## Aturan
@@ -33,7 +33,8 @@ Kemajuan di localStorage: `permainan.duel.<bagian>` = `1`, dan `permainan.selesa
 - **Perpindahan beralasan.** Selama bertarung pendekar hanya berpindah karena menyerang, menghindar, atau terhempas. Tempat ia berhenti = titik awal soal berikutnya. Berjalan hanya di luar pertarungan. Origin Stone (0, 0) dan angka lantai tidak berganti selama satu pertarungan. Level 1 tidak memakai pijakan.
 - **Salah = ulangi soal yang sama.** Akibat pilihan terlihat (tersapu gelombang, menabrak dahan, tidak terangkat, mendarat pendek/jauh), lalu pilihan itu dicoret.
 - **Kombo:** persamaan benar +2, salah −2; hitungan benar +1, salah −1; maks 8. Sebelum crystal didapat, kombo menambah damage. ULTIMATE belum ada saat melawan goblin dan shaman.
-- **Akhir shaman:** nyawanya berhenti di 10, crystal lepas dari tongkat dan memaksa ULTIMATE sebagai pukulan penutup. Nenek menstabilkannya, lalu tutorial kombo.
+- **Akhir shaman:** nyawanya berhenti di 10, crystal lepas dari tongkat dan memaksa ULTIMATE sebagai penutup. Nenek menstabilkannya, lalu tutorial kombo.
+- **ULTIMATE = tiga pukulan:** terjang, terjang balik, meteor parabola, masing-masing dengan impact frame dan jeda saat kena. Saat crystal lepas kendali ketiganya selalu keluar. Di tutorial, charge 1 dan 2 membuka terjangan dan charge 3 memperkuat meteor (sama dengan Level 2). Tempo diatur di awal `ultimate.js` (`DDUR`, `UD`, `HENTI`, `KILAT`, `JEDA_TERJANG`); jaga layar berkilat kurang dari tiga kali per detik.
 - **Bantuan Nenek** turun tiap tahap, naik setelah 2 kali salah, dan tidak pernah memuat jawaban. Ia diam selama hitung cepat dan di fase murka hanya berbicara lewat tombol "Tanya Nenek" atau setelah jawaban salah.
 
 ## Mengubah soal
