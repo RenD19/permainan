@@ -128,9 +128,9 @@ Permintaan j: lore dirapikan, percakapan tiap musuh, dan beberapa opsi teks yang
 | Beban kognitif | Tidak bersaing dengan hitungan karena selesai sebelum soal muncul. | Paling banyak 4 giliran dan 14 kata per giliran, sekitar 6–18 detik per percakapan (perkiraan kecepatan baca). | ⚠️ |
 | Hitung cepat | Tidak berubah. | Tidak ada soal atau waktu di dalam percakapan. | ✅ |
 | Siswa lemah vs kuat | Bisa bosan membaca ulang setelah tumbang. | Lewati selalu ada. Aturan "tampil sekali" baru bisa dibuktikan setelah dipasang ke level. | ⏳ |
-| Perangkat | Risiko terbesar di ponsel 360 px: teks menutupi musuh. | Terbukti pada percobaan awal: balon menutup kepala musuh di tebing tinggi, juga di layar lebar. Setelah diperbaiki, teks tidak meluap dan tidak keluar layar di 360×670, 800×360, 1366×768, 1920×1080. Balon masih menyentuh tudung Goblin Archer. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+| Perangkat | Risiko terbesar di ponsel 360 px: teks menutupi musuh. | Terbukti pada percobaan awal: balon menutup kepala musuh di tebing tinggi, juga di layar lebar. Setelah diperbaiki, teks tidak meluap dan tidak keluar layar di 360×670, 800×360, 1366×768, 1920×1080. Potret besar di atas kotak (tegak) juga menutupi musuh, jadi dipindah ke dalam kotak. Balon masih menyentuh tudung Goblin Archer. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
 
-Luas arena yang tertutup (rata-rata): balon 8–13%, pita film 13–20%, kotak bawah 20–25%, dua potret 37–66% (dihitung dari kotak gambar, jadi terlalu besar).
+Luas arena yang tertutup (rata-rata): balon 8–13%, pita film 13–20%, kotak bawah 15–25%, dua potret 37–66% (dihitung dari kotak gambar, jadi terlalu besar).
 
 **Pelajaran:** balon yang mengikuti kepala tokoh gagal saat musuh berdiri tinggi. Uji tata letak teks dengan musuh tertinggi dan terpendek, bukan hanya satu musuh.
 
