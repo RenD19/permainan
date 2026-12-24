@@ -92,17 +92,20 @@ function medan() {   // baris teratas gambar = garis pijak; bukit dan tebing ter
 function tanah() { const gy = Math.round(SY(0)), h = GUNUNG.lantai.naturalHeight - 7; g.fillStyle = '#28324f'; if (HR > gy + h) g.fillRect(0, gy + h, WR, HR - gy - h); ubin('lantai', gy - 6, 1); }
 const huruf = css => `700 ${Math.max(css * KC, 9).toFixed(1)}px "Atkinson Hyperlegible", system-ui, sans-serif`;
 const T = (v => (v < 0 ? '−' : '') + Math.abs(v));
+/* Origin Stone: batu titik (0, 0), digambar sebelum grid supaya angka lantai tidak tertutup (bersama/origin-stone). */
+const batuAsal = OriginStone.buat(), oBatu = () => ({ t: G.t, SX, SY, skala: 1, K: KC, m, huruf, alpha: 1 });
 function grid() {
-  if (G.gridA < 0.02) return; g.save(); g.globalAlpha = G.gridA;
+  if (G.gridA < 0.02) return; g.save(); g.globalAlpha = G.gridA; batuAsal.batasGrid(g, oBatu());
   const xa = Math.ceil(G.kam - padL / U), xb = Math.floor(G.kam + 10.8 + padL / U), ya = Math.ceil(G.y0 - padB / U), yb = Math.floor(G.y0 - padB / U + VH);
   g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.12)'; g.beginPath();
-  for (let x = xa; x <= xb; x++) if (x) { const X = Math.round(SX(x)) + 0.5; g.moveTo(X, 0); g.lineTo(X, HR); }
-  for (let y = ya; y <= yb; y++) if (y) { const Y = Math.round(SY(y)) + 0.5; g.moveTo(0, Y); g.lineTo(WR, Y); } g.stroke();
+  for (let x = xa; x <= xb; x++) if (x) { const X = Math.round(SX(x)) + 0.5; batuAsal.garis(g, X, 0, X, HR, G.t); }
+  for (let y = ya; y <= yb; y++) if (y) { const Y = Math.round(SY(y)) + 0.5; batuAsal.garis(g, 0, Y, WR, Y, G.t); } g.stroke();
   g.strokeStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.moveTo(SX(0), 0); g.lineTo(SX(0), HR); g.moveTo(0, SY(0)); g.lineTo(WR, SY(0)); g.stroke();
   g.font = huruf(11); g.fillStyle = '#dde3f2'; g.strokeStyle = 'rgba(10,14,30,.8)'; g.lineWidth = 2.5; g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'top';
   const tulis = (t, x, y) => { g.strokeText(t, x, y); g.fillText(t, x, y); };
-  for (let x = xa; x <= xb; x++) tulis(T(x), SX(x) + (x ? 0 : 7), SY(0) + 4);
-  g.textAlign = 'right'; g.textBaseline = 'middle'; for (let y = ya; y <= yb; y++) if (y) tulis(T(y), SX(0) - 5, SY(y)); g.restore();
+  for (let x = xa; x <= xb; x++) if (x) tulis(T(x), SX(x), SY(0) + 4);
+  g.textBaseline = 'middle'; tulis('0', SX(0), SY(0) + batuAsal.ANGKA.nol);   // di dalam Origin Stone
+  g.textAlign = 'right'; for (let y = ya; y <= yb; y++) if (y) tulis(T(y), SX(0) - 5, SY(y)); g.restore();
 }
 function label(teks, x, y, garis = '#e8c040', css = 14) {   // kotak gelap, x/y = tengah, dijaga tetap di dalam layar
   g.font = huruf(css); const w = g.measureText(teks).width + 10, h = css * KC + 7; x = Math.min(WR - w / 2 - 3, Math.max(w / 2 + 3, x)); y = Math.min(HR - h / 2 - 2, Math.max(h / 2 + 2, y));
@@ -129,7 +132,7 @@ function gambarMusuh() {
 function gambar() {
   g.setTransform(m, 0, 0, m, 0, 0); g.imageSmoothingEnabled = false; g.save();
   if (G.goyang > G.t) g.translate(Math.round((Math.random() - 0.5) * 2 * G.kuat), Math.round((Math.random() - 0.5) * G.kuat));
-  latar(); medan(); const h = G.hero, og = { t: G.t, SX, SY, skala: 1, tenang: G.tenang, batas: [0, WR] }; gear.gambar(g, h, og); tanah(); grid();
+  latar(); medan(); const h = G.hero, og = { t: G.t, SX, SY, skala: 1, tenang: G.tenang, batas: [0, WR] }; gear.gambar(g, h, og); tanah(); batuAsal.gambar(g, oBatu()); grid();
   for (const e of G.fx) if (e.belakang) gambarFx(e);
   gambarMusuh();
   if (G.staff) tempel('tongkat', 0, G.staff.x, G.staff.y, { putar: G.staff.putar });   // tertancap, sebelum diraih
@@ -141,7 +144,7 @@ function gambar() {
   if (G.batu) tempel('batu', Math.floor(G.t / 90) % 4, G.batu.x, G.batu.y);
   for (const p of G.pecah) { const a = GUNUNG[p.n]; g.save(); g.translate(Math.round(SX(p.x)), Math.round(SY(p.y))); g.rotate(p.putar); g.drawImage(a, -a.naturalWidth / 2, -a.naturalHeight / 2); g.restore(); }
   for (const e of G.fx) if (!e.belakang) gambarFx(e);
-  gambarTitik();
+  batuAsal.gambarDepan(g, oBatu()); gambarTitik(); batuAsal.panah(g, { ...oBatu(), alpha: G.gridA }, WR);
   for (const a of G.angka) { const s = (G.t - a.t0) / 1000; g.save(); g.globalAlpha = 1 - Math.max(0, s - 0.6) / 0.4; g.font = huruf(22); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = 4; g.strokeStyle = '#000'; g.lineJoin = 'round'; const X = Math.min(WR - 24, Math.max(24, SX(a.x))), Y = Math.max(30, SY(a.y + s * 0.6)); g.strokeText(a.teks, X, Y); g.fillStyle = a.warna; g.fillText(a.teks, X, Y); g.restore(); }
   if (G.judul) { const u = Math.min(1, (G.t - G.judul.t0) / 160, (G.judul.sampai - G.t) / 200); g.save(); g.globalAlpha = Math.max(0, u); label(G.judul.teks, WR / 2, 18 * Math.max(1, KC), '#b8742c', 19); g.restore(); }
   g.restore();
@@ -153,6 +156,7 @@ function gambarFx(e) { const i = Math.floor((G.t - e.t0) / e.d); if (e.gambar) r
 const dekati = (a, b, dt, tau) => b + (a - b) * Math.exp(-dt / tau);
 function langkah(dt) {
   G.t += dt; G.kam = dekati(G.kam, G.kamT, dt, 330); G.y0 = dekati(G.y0, G.y0T, dt, 330); G.gridA = dekati(G.gridA, G.gridT, dt, 220); G.gelap = dekati(G.gelap, G.gelapT, dt, 120);
+  batuAsal.lewati(G.hero.x, G.t);
   const siap = [];
   for (const w of G.tw) { const u = Math.min(1, w.ms ? (G.t - w.t0) / w.ms : 1); if (w.fn) w.fn(w.e(u)); if (u >= 1) { w.habis = true; siap.push(w); } }
   G.tw = G.tw.filter(w => !w.habis);

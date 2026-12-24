@@ -55,13 +55,14 @@ const JUDUL = { latihan: 'Latihan selesai!', archer: 'Goblin Archer tumbang!', p
 
 async function mulaiCerita() {
   let lanjut = false;
-  if (Q.get('ringkasan')) { siapkanHalaman(true); pasangBoneka(6); G.hero.x = 2; await layarAkhir('Ringkasan kombo', `${KARTU_KOMBO()}Crystal penuh di ${COMBAT.kombo.maks}: pilih persamaan, jawab tiga charge, lalu ULTIMATE.`, [['Mengerti', () => 0]]); }
-  if (BAGIAN.every(b => simpanan.baca(kunciBagian(b)))) { siapkanHalaman(true); pasangBoneka(6); G.hero.x = 2; return layarAkhir('Level 1 selesai!', 'Kamu bisa mengulang tiap pertarungan lewat Mini Games di lobby.', [keLobby, ['Ulangi cerita Level 1', () => { try { for (const b of BAGIAN) localStorage.removeItem(kunciBagian(b)); } catch { /* */ } location.search = '?cerita=1'; }]]); }
+  if (Q.get('ringkasan')) { siapkanHalaman(true); pasangGear(true, ['ungu']); pasangBoneka(6); G.hero.x = 2; await layarAkhir('Ringkasan kombo', `${KARTU_KOMBO()}Crystal penuh di ${COMBAT.kombo.maks}: pilih persamaan, jawab tiga charge, lalu ULTIMATE.`, [['Mengerti', () => 0]]); }
+  if (BAGIAN.every(b => simpanan.baca(kunciBagian(b)))) { siapkanHalaman(true); pasangGear(true, ['ungu']); pasangBoneka(6); G.hero.x = 2; return layarAkhir('Level 1 selesai!', 'Kamu bisa mengulang tiap pertarungan lewat Mini Games di lobby.', [keLobby, ['Ulangi cerita Level 1', () => { try { for (const b of BAGIAN) localStorage.removeItem(kunciBagian(b)); } catch { /* */ } location.search = '?cerita=1'; }]]); }
   for (const b of BAGIAN) {
     if (simpanan.baca(kunciBagian(b))) { lanjut = false; continue; }
     await MAIN[b](lanjut); selesaiBagian(b); lanjut = true;
     if (b === 'latihan') {
       if (!await dialog('Nenek Parabela', 'Kamu siap mencoba lawan sungguhan. Menurutku Goblin Archer di balik pagar cocok untukmu.', { potret: 'ayo', tombol: 'Lawan Goblin Archer', tombol2: 'Ulangi latihan' })) { await MAIN.latihan(); }
+      await terimaGear();
     }
     if (b === 'archer') { lanjut = false; await dialog('Nenek Parabela', 'Bagus. Pergilah ke hutan, dan suaraku akan menemanimu lewat Origin Stone.', { potret: 'bangga', tombol: 'Berangkat' }); await jalan(XMAKS + 0.8); }
     if (b === 'petarung') await dialog('Goblin Petarung tumbang!', 'Kamu menemukan a dari titik yang dilewati. Di depan ada shaman, dan nyawamu sudah kupulihkan.', { potret: 'bangga', tombol: 'Lanjut berjalan' });

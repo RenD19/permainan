@@ -43,3 +43,7 @@ Soal mengikuti pendekar: `soal.js` hanya menyimpan pola, lalu dipasang di bilang
 ## Uji
 
 `?fase=crossbow|cakar|frenzy|pemurnian`, `?kesulitan=mudah|normal|sulit`, `?variasi=0..4` (mengutamakan satu pola), `?cepat=1` (3× lebih cepat), `?uji=1` (jam dimajukan lewat `__w.langkah(ms)`).
+
+## Origin Stone dan Busur Parabola
+
+Keduanya dari `../bersama/`. Pembuka `bangunkanBatu()` hanya diputar saat bertarung dari awal. Setelah `bantuanSetelahSalah` kali salah pada jenis soal yang sama, langkah dihitung dari batu ke titik raja. Batu goyah saat permata menancap dan saat Crimson Frenzy dimulai, dan cahayanya mengalir ke kristal di pemurnian. Grid sekarang tampil lagi selama Crimson Frenzy.

@@ -30,6 +30,7 @@ if (ms) await tunggu(ms);
 | `gear.tukar(nama, t)` | Mulai Weapon Swap. `0` bila senjata sama, sedang menukar, atau `bisa()` bernilai `false`. |
 | `gear.bisa(nama)` | Gear harus punya energi, dan crystal senjata itu sudah didapat. |
 | `gear.isi(nama, t, dari)` | Memasang crystal. Dengan `dari` = `{x, y}`, crystal terbang ke gear lalu gear menyala; tanpa `dari`, langsung terpasang. Mengembalikan lamanya dalam ms. |
+| `gear.datang(dari, t)` | Gear terbang dari pemberinya (`{x, y}`) ke belakang pendekar. Mengembalikan lamanya dalam ms. |
 | `gear.menukar(t)`, `gear.senjata`, `gear.crystal` | Keadaan sekarang. |
 
 `o`: `t` jam permainan (ms), `SX`/`SY` pengubah satuan grid ke piksel kanvas, `skala` piksel kanvas per piksel gambar, `tenang: true` menghentikan ayunan gear, `batas: [kiri, kanan]` menjaga gear tetap di dalam kanvas.
@@ -37,6 +38,8 @@ if (ms) await tunggu(ms);
 ## Aturan yang perlu dijaga
 
 - **Gambar gear sebelum grid dan angkanya.** Di layar 360 px, gear bisa berada di atas angka sumbu y bila pendekar berdiri di dekat x = 1.
+- **Gear selalu di belakang pendekar** (keputusan j 2026-12-24), di setiap pertempuran. Jedanya dibatasi `ANGKA.depan` dan `ANGKA.tertinggal`, jadi saat pendekar mundur cepat atau terhempas gear tidak menyusul lewat depan. Selalu isi `batas`: di tepi layar gear merapat dan naik ke atas bahu.
+- Bila ada beberapa pendekar, buat satu gear untuk tiap pendekar.
 - **Pakai `tenang: true` selama hitung cepat**, dan jangan memulai Weapon Swap saat soal berwaktu berjalan.
 - Letak crystal selalu sama (ungu kiri, biru kanan, putih puncak), juga saat pendekar menghadap kiri. Tanpa warna, ungu dan biru terutama dibedakan dari letaknya.
 - Selama crossbow dipakai, crystal biru tidak tampak di gear karena sedang memberi tenaga pada crossbow.

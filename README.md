@@ -41,6 +41,10 @@ Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-c
 
 `bersama/gear/` berisi gear legendaris yang melayang di dekat pendekar (penyimpan crystal dan senjata) dan animasi ganti senjata katana ↔ crossbow, dipakai bersama semua level. Cara memasangnya ada di `bersama/gear/README.md`, dan `bersama/gear/index.html` adalah halaman cobanya.
 
+## Origin Stone
+
+`bersama/origin-stone/` berisi batu titik (0, 0) yang dipakai semua pertarungan baru: grid menyebar darinya, batu berdenyut saat pendekar melewati 0, dan langkah dihitung dari sana sebagai bantuan. Cara memasangnya ada di `bersama/origin-stone/README.md`.
+
 ## Kemajuan
 
 Saat level selesai, game menyimpan `localStorage['permainan.selesai.<id>']` (misalnya `tutorial`, `level1`). Lobby menandai level itu dengan kristal dan ✓ Selesai. Kemajuan tersimpan per perangkat dan bisa dihapus lewat **Lainnya → Hapus kemajuan** (menghapus `permainan.selesai.*`, `permainan.duel*`, dan `permainan.bintang.*`).

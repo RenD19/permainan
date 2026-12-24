@@ -32,6 +32,8 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Werewolf King bersama** (2026-12-24, `multiplayer-werewolf/`): Co-op 2 sampai 4 pemain dan Time Attack 1 sampai 4 pemain di satu perangkat, untuk review. Di Time Attack siswa menyusun persamaan dari faktor, dan jam berhenti selama ia berpikir (60 detik per persamaan di Normal).
 - **Level 3 baru** (2026-12-24, `duel-gunung/`): Mountain Hawk (memilih persamaan), Griffin (mengisi a), Mountain Wyvern (a berubah bersama medan). Sasaran satu titik puncak untuk katana dan crossbow. Persamaan tanpa batas waktu; hitung cepat hanya di Feather Volley dan Talon Rush. Level 3 lama belum berubah.
 
+- **Origin Stone dan Busur Parabola** (2026-12-24, `bersama/`): ada di semua pertarungan baru. Batu tetap di (0, 0); setelah 2 kali salah langkah dihitung dari 0 (Werewolf King dan Level 3; Level 1 memakai bantuan Nenek). Gear selalu di belakang pendekar dan diam saat hitung cepat.
+
 ## Dimensi yang dinilai
 
 Setiap briefing menyentuh dimensi yang relevan saja. Dimensi yang tidak tersentuh boleh ditulis "tidak berubah".
@@ -829,8 +831,26 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 **Revisi 2 (j):** jeda charge → dash dipersingkat lagi: soal charge terakhir benar 350 ms (sebelumnya 900 + 250), frame dash 0–1 (kuda-kuda) dilewati karena pose charge sudah menjadi ancang-ancang. Diuji pola 111, 100, 011 tanpa error.
 **Pelajaran untuk kerangka:** aturan hadiah beruntun ("salah → 0") perlu dihitung dari sisi peluang siswa lemah mencapainya, dan HP musuh harus disetel ulang setiap kali sumber kerusakan baru ditambahkan.
 
+### 2026-12-24 · Origin Stone dan Busur Parabola di semua pertarungan baru
+
+Batu titik (0, 0) dipasang di Werewolf King, Co-op, Time Attack, dan Level 3 (Level 1 memakai modul yang sama). Busur Parabola mengikuti di belakang pendekar di setiap pertempuran, dan di Level 1 diberikan Nenek sebelum Goblin Archer.
+
+| Dimensi | Prediksi | Hasil | Status |
+| --- | --- | --- | --- |
+| Pemahaman konsep | Tanda akar lebih jelas: −3 terlihat sebagai 3 langkah ke kiri dari batu | Hitungan langkah muncul setelah 2 kali salah, hanya ke titik yang sudah terlihat. Efek ke siswa belum diukur | ⏳ |
+| Beban kognitif | Turun, asal angka lantai tidak tertutup | Angka 0 di dalam batu dan angka lantai lain terbaca di tangkapan layar 360 px. Gear kusam semula tenggelam di latar hutan, lalu dicerahkan | ✅ |
+| Hitung cepat | Waktu dan soal tidak berubah | Soal, waktu, dan damage tidak diubah; gear diam selama soal berwaktu | ✅ |
+| Motivasi | Naik sedikit, pembuka sekitar 5 detik | Pembuka 3,4 detik di Werewolf King, sekitar 2 detik di Co-op dan Level 3, tidak diputar saat mengulang. Motivasi belum diukur | ⏳ |
+| Siswa lemah dan kuat | Lemah terbantu hitungan langkah, kuat jarang melihatnya | Pemain otomatis yang selalu benar tidak pernah melihatnya. Siswa asli belum diuji | ⏳ |
+| Perangkat | Ponsel paling berisiko | Main otomatis 360×670, 360×800, 800×360, 1180×740, 1366×768 (tidak semua pertempuran di semua ukuran): selesai tanpa error dan tanpa gulir. Letak gear diperiksa di setiap frame, tidak pernah di depan pendekar di luar saat berbalik. vivo Y21 dan Smartboard asli belum | ⚠️ |
+
+**Risiko yang perlu dipantau:** hitungan langkah membuat siswa menghitung dari 0 tanpa membaca angka; pembuka terasa lama bila pertarungan sering dimulai dari awal; batu yang hilang di Mirror Volley membingungkan.
+**Cara mengukur berikutnya:** bandingkan salah jenis "tanda akar" sebelum dan sesudah hitungan langkah muncul; tanya siswa "di mana x = −3?" tanpa melihat lantai.
+**Pelajaran untuk kerangka:** patokan baru di layar diperiksa seperti petunjuk: batu di (0, 0) bisa membocorkan jawaban soal yang sengaja menyembunyikan angka lantai.
+
 ## Pelajaran yang sudah terkumpul
 
+- Benda patokan (batu titik asal, bayangan, tokoh) juga informasi: bila angka lantai disembunyikan, sembunyikan patokannya. *(Origin Stone di Mirror Volley)*
 - Bila beberapa siswa mengerjakan soal di satu layar, periksa apakah gambar milik satu pemain membocorkan jawaban pemain lain, dan apakah dua sentuhan bersamaan diterima. *(Co-op Werewolf King)*
 - Bila jawaban salah tidak diulang tetapi langsung lanjut, hitung jumlah soal untuk siswa yang sering salah: fase yang hanya bisa dimajukan lewat persamaan benar menumpuk hitung cepat. *(Werewolf King)*
 - Untuk kinerja, ukur dulu di mana waktunya habis: di game ini JavaScript hanya 5–6% waktu frame, sisanya menggambar piksel, jadi yang menolong adalah jumlah piksel dan frekuensi gambar, bukan memecah kode. Ukur dengan CPU diperlambat (vivo 6×, papan 4×) dan catat bahwa headless tidak memakai GPU. *(refaktor ringan)*

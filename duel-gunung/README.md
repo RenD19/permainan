@@ -28,7 +28,7 @@ Tiga pertarungan di puncak gunung untuk bentuk puncak y = a(x − p)² + q. Leve
 - `uji-soal.js`: `node uji-soal.js` menelusuri semua tempat yang bisa dicapai pendekar dan memeriksa tiap soalnya. Jalankan setiap kali medan diubah.
 - `pose.js`: letak jangkar tiap pose musuh (dibuat skrip).
 - `mesin.js`: sprite, kamera, latar, panel. `pertarungan.js`: alur.
-- Memakai `../bersama/gear/` dan sprite pendekar dari `../duel-pertama/sprite/` dan `../duel-werewolf/sprite/`.
+- Memakai `../bersama/gear/`, `../bersama/origin-stone/` (tetap di dasar gunung; langkah dihitung ke x puncak setelah `bantuanLangkah` kali salah), dan sprite pendekar dari `../duel-pertama/sprite/` dan `../duel-werewolf/sprite/`.
 
 ## Alamat
 
