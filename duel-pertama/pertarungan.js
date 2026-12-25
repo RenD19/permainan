@@ -240,7 +240,7 @@ async function tanyaHitung(q, { judul, ket = '', atas = '', detik }) {
   G.jawabQte = null; G.tenang = false;
   const benar = j >= 0 && q.opts[j] === q.ans;
   isi.querySelectorAll('.jawab button').forEach((b, k) => { b.disabled = true; if (q.opts[k] === q.ans) b.classList.add('ok'); else if (k === j) b.classList.add('no'); });
-  const U = $('umpan'); U.className = 'umpan ' + (benar ? 'benar' : 'salah'); if (!benar) U.textContent = (j < 0 ? 'Waktu habis. ' : '') + q.why;
+  const U = $('umpan'); U.className = 'umpan ' + (benar ? 'benar' : 'salah'); if (!benar) U.textContent = rapat((j < 0 ? 'Waktu habis. ' : '') + q.why);
   return { benar, habis: j < 0 };
 }
 const pips = (n, hasil) => `<div class="pips">${Array.from({ length: n }, (_, j) => `<span class="${hasil[j] == null ? '' : hasil[j] ? 'ok' : 'no'}"></span>`).join('')}</div>`;

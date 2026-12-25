@@ -121,6 +121,17 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-25 · Level 1: tulisan perkalian tanpa tanda × (cabang `claude/project-thread-87dwot`)
+
+**Perubahan:** keputusan j untuk semua level. Bilangan dengan bilangan memakai titik tengah, −5 · (−3), dan huruf dengan bilangan memakai kurung, a(−4). Tanda × tidak tampil lagi di latihan, hitung cepat, dan penjelasan jawaban salah. Variabel x dan y miring berkait seperti di Level 4. Hitungan tidak terpotong baris. Soal, angka, dan waktu tidak berubah.
+
+| Aspek | Prediksi | Hasil |
+|---|---|---|
+| Pemahaman | Tanda kali tidak lagi mirip huruf x | ⏳ minta siswa membacakan satu soal |
+| Hitung cepat | Siswa yang belum biasa dengan titik melambat di soal pertama | ⏳ bandingkan soal kali dengan soal bagi |
+| Risiko | Titik terbaca sebagai titik desimal, terutama siswa lemah di ponsel | Titik berspasi dan terbaca di 360×670 dan 1366×768 (gambar); siswa ⏳ |
+| Perangkat | Tidak ada baris yang terpotong atau panel yang meluber | ✅ 160 soal hitung (40 kali) di dua layar, Indonesia dan Inggris; cerita penuh tamat |
+
 ### 2026-12-25 · Pilihan bahasa Indonesia / Inggris di lobby
 
 Diperiksa dengan memainkan Level 1–4, Co-op, Time Attack, dan Jejak Parabola secara otomatis dalam bahasa Inggris sampai selesai.

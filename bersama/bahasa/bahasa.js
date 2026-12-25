@@ -72,7 +72,7 @@
     if (/</.test(h)) h = h.replace(ATRIBUT, (_, a, isi, z) => a + potong(isi) + z);
     if (miring) h = h.replace(/(<[^>]*>)|(?<![A-Za-z])[xy](?![A-Za-z])/g, (m, tag) => tag || `<i class="v">${m}</i>`);
     h = h.replace(/(?<![\d.,−-])1 (unit|step|player|time|attack|swoop|hint)s\b/g, '1 $1');
-    if (nb) h = h.replace(/\b([a-z]) = /g, '$1\u00a0=\u00a0');
+    if (nb) h = h.replace(/\b([a-z]) = /g, '$1\u00a0=\u00a0').replace(/(?<=[\d)]|<\/span>) ([·:÷+−=]) (?=[(\d−?]|<span class="pc")/g, '\u00a0$1\u00a0');
     if (ingatan.size > 4000) ingatan.clear();
     ingatan.set(s, h); return h;
   }

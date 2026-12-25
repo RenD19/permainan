@@ -79,11 +79,12 @@ function soalQte(op) {
   for (let d = 2; opts.length < 4; d++) if (!opts.includes(ans + d)) opts.push(ans + d);
   opts.sort(() => Math.random() - 0.5);
   let why;
-  if (op === '×' || op === ':') { const same = (x < 0) === (y < 0); why = `${op === '×' ? 'Perkalian' : 'Pembagian'} dua bilangan bertanda ${same ? 'sama hasilnya positif' : 'berbeda hasilnya negatif'}: ${neg(x)} ${op} ${par(y)} = ${neg(ans)}.`; }
+  const kali = op === '×', tanda = kali ? '·' : op;   // yang tampil titik tengah, supaya tidak mirip huruf x
+  if (kali || op === ':') { const same = (x < 0) === (y < 0); why = `${kali ? 'Perkalian' : 'Pembagian'} dua bilangan bertanda ${same ? 'sama hasilnya positif' : 'berbeda hasilnya negatif'}: ${neg(x)} ${tanda} ${par(y)} = ${neg(ans)}.`; }
   else if (op === '+' && y < 0) why = `Menambah bilangan negatif sama dengan mengurangi: ${neg(x)} + ${par(y)} = ${neg(x)} − ${ay} = ${neg(ans)}.`;
   else if (op === '−' && y < 0) why = `Mengurangi bilangan negatif sama dengan menambah: ${neg(x)} − ${par(y)} = ${neg(x)} + ${ay} = ${neg(ans)}.`;
   else why = `${neg(x)} ${op} ${y} = ${neg(ans)}.`;
-  return { teks: `${neg(x)} ${op} ${op === '+' && y > 0 ? y : par(y)} = ?`, ans, opts, why };
+  return { teks: `${neg(x)} ${tanda} ${op === '+' && y > 0 ? y : par(y)} = ?`, ans, opts, why };
 }
 const buatSoalQte = () => ['+', '−', '×', ':'].sort(() => Math.random() - 0.5).map(soalQte);
 
@@ -123,8 +124,8 @@ function hud(o = {}) {   // bagian HUD yang tampil: nyawa musuh dan kombo disemb
 const NENEK = { tenang: 0, menjelaskan: 1, petunjuk: 2, bangga: 3, khawatir: 4, ayo: 5 };
 const POSE_DUDUK = [0, 3, 2, 4, 5, 3];   // potret → pose Nenek yang duduk di halaman
 const nenekHtml = (teks, potret = 'tenang', kelas = '') => (G.nenekPose = POSE_DUDUK[NENEK[potret]], `<div class="nenek"><i class="potret" id="potret" style="--p:${NENEK[potret]}" role="img" aria-label="Nenek Parabela"></i><p class="umpan ${kelas}" id="umpan">${teks}</p></div>`);
-function ucap(teks, potret = 'tenang', kelas = '') { const u = $('umpan'); if (!u) return; u.innerHTML = teks; u.className = 'umpan ' + kelas; if ($('potret')) $('potret').style.setProperty('--p', NENEK[potret]); G.nenekPose = POSE_DUDUK[NENEK[potret]]; }
-const panel = (judul, badan = '') => { isi.innerHTML = `<p class="judulS">${judul}</p>${badan}`; };
+function ucap(teks, potret = 'tenang', kelas = '') { const u = $('umpan'); if (!u) return; u.innerHTML = mat(teks); u.className = 'umpan ' + kelas; if ($('potret')) $('potret').style.setProperty('--p', NENEK[potret]); G.nenekPose = POSE_DUDUK[NENEK[potret]]; }
+const panel = (judul, badan = '') => { isi.innerHTML = mat(`<p class="judulS">${judul}</p>${badan}`); };
 /* Dialog satu tombol; selesai saat tombol ditekan. Tombol kedua (opsional) mengembalikan false. */
 function dialog(judul, teks, { potret = 'tenang', tombol = 'Lanjut', tombol2 = '' } = {}) {
   G.mode = 'cerita';
@@ -177,7 +178,7 @@ function tampilRencana(teks, kelas, potret) {
   const tombol = s.polos ? 'ULTIMATE!' : s.magic ? 'Tangkis!' : 'Lompat!';
   const aksi = mati => `<div class="aksi"><button class="play" id="lompat" type="button" ${mati ? 'disabled' : ''}>${tombol}</button><button class="ganti" id="tanya" type="button">Tanya Nenek</button><button class="ganti" id="ganti" type="button">${G.ketik ? 'Pilihan ganda' : 'Ketik sendiri'}</button></div>`;
   if (G.ketik) {
-    isi.innerHTML = kepala + `<div class="cetak" role="group" aria-label="Isi a, p, q">y = ${kotakHtml('a')}(x − ${kotakHtml('p')})(x − ${kotakHtml('q')})</div>
+    isi.innerHTML = kepala + `<div class="cetak" role="group" aria-label="Isi a, p, q">${mat('y = ')}${kotakHtml('a')}${mat('(x − ')}${kotakHtml('p')}${mat(')(x − ')}${kotakHtml('q')})</div>
     <p class="pratinjau" id="pratinjau"></p>
     <div class="papan" id="papan">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '−', ',', '/', '⌫', '▶'].map(t =>
       `<button type="button" data-k="${t}" aria-label="${{ '/': 'pecahan', '⌫': 'hapus', '▶': 'kotak berikutnya', '−': 'minus', ',': 'koma' }[t] || t}">${t === '/' ? '<span class="ikon-pc"><i></i><i></i></span>' : t}</button>`).join('')}</div>${aksi(true)}${nenekHtml(teks, potret, kelas)}`;
@@ -185,7 +186,7 @@ function tampilRencana(teks, kelas, potret) {
     $('papan').onclick = e => { const b = e.target.closest('button'); if (b) tekanTombol(b.dataset.k); };
     segarKetik();
   } else {
-    isi.innerHTML = kepala + `<div class="opsi" role="radiogroup">${s.opsi.map((o, i) => `<button type="button" role="radio" data-i="${i}" aria-checked="${i === G.pilih}" class="${G.salah.includes(i) ? 'salah' : ''}"${G.salah.includes(i) ? ' disabled' : ''}><span class="h">${'ABCD'[i]}</span>${rumus(o)}</button>`).join('')}</div>${aksi(G.pilih < 0)}${nenekHtml(teks, potret, kelas)}`;
+    isi.innerHTML = kepala + `<div class="opsi" role="radiogroup">${s.opsi.map((o, i) => `<button type="button" role="radio" data-i="${i}" aria-checked="${i === G.pilih}" class="${G.salah.includes(i) ? 'salah' : ''}"${G.salah.includes(i) ? ' disabled' : ''}><span class="h">${'ABCD'[i]}</span>${mat(rumus(o))}</button>`).join('')}</div>${aksi(G.pilih < 0)}${nenekHtml(teks, potret, kelas)}`;
     isi.querySelector('.opsi').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) pilih(+b.dataset.i); };
   }
   $('ganti').onclick = () => { G.ketik = !G.ketik; tampilRencana(); };
@@ -233,7 +234,7 @@ function segarKetik() {
     b.classList.toggle('aktif', n === G.aktif); b.classList.toggle('kosong', !G.kotak[n]);
   }
   const o = opsiKetik(); $('lompat').disabled = !o;
-  $('pratinjau').innerHTML = o ? `Lintasanmu: ${rumus(o)}` : '&nbsp;';
+  $('pratinjau').innerHTML = o ? mat(`Lintasanmu: ${rumus(o)}`) : '&nbsp;';
 }
 function pilih(i) {
   if (G.mode !== 'rencana' || G.salah.includes(i)) return;
