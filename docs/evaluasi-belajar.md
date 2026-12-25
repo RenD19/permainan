@@ -47,6 +47,8 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Pengaturan dan layout** (2026-12-25, `bersama/setelan/`, `bersama/layout/`): menu roda gigi di lobby dan Level 1–4. Di layar lebar ada dua layout: Melayang (bawaan; soal di bawah arena, hitung cepat di bawah petarung) dan Panel samping. Jam berhenti dan soal tertutup selama menu terbuka.
 
+- **Adegan cerita** (2026-12-25, `bersama/adegan/`): gambar bergerak di balik percakapan dan 11 perjalanan tanpa kata antar pertarungan, Level 1–4. Sekali tampil, bisa dilewati, dan bisa dinonaktifkan di menu Pengaturan.
+
 ## Dimensi yang dinilai
 
 Setiap briefing menyentuh dimensi yang relevan saja. Dimensi yang tidak tersentuh boleh ditulis "tidak berubah".
@@ -122,6 +124,18 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-25 · Pilihan Adegan cerita di menu Pengaturan
+
+Permintaan j. Bagian baru dengan pilihan Aktif (bawaan) dan Nonaktif. Nonaktif menyembunyikan gambar di balik percakapan dan perjalanan antar pertarungan; percakapannya tetap tampil.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci dan hitung cepat | Tidak berubah. | Tidak ada soal atau waktu di adegan. Percakapan, termasuk petunjuk Nenek, tetap tampil saat nonaktif di keempat level. | ✅ |
+| Beban kognitif | Turun bagi siswa yang mudah teralihkan gambar. | Belum diamati di siswa. | ⏳ |
+| Motivasi | Bisa turun bila dimatikan, jadi bawaannya Aktif. | Belum diamati. Ukur: tanya "pendekar mau ke mana, dan kenapa?" dengan dan tanpa adegan. | ⏳ |
+| Siswa lemah vs kuat | Siswa yang mengulang lebih cepat; siswa lemah tidak kehilangan petunjuk. | Perjalanan yang dilewati karena nonaktif tidak dicatat, jadi tampil bila diaktifkan lagi. | ⏳ |
+| Perangkat | Jaringan lambat terbantu. | Saat nonaktif, gambar adegan ±1 MB tidak diunduh di Level 1–4. Muat tanpa gulir mendatar di 360×670 dan 1366×768, dua bahasa. Perangkat asli belum. | ⚠️ |
 
 ### 2026-12-25 · Tujuh lembar gambar baru untuk adegan cerita
 

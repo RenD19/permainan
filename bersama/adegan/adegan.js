@@ -10,7 +10,7 @@
    Kanvasnya beresolusi rendah (1 piksel gambar = 1 piksel sprite) lalu dibesarkan CSS, jadi ringan di ponsel.
    x = 0 di tengah layar, y = 0 di tanah, ke atas negatif. t = detik sejak adegan mulai. */
 /* ADEGAN PENGHUBUNG: perjalanan tanpa kata di antara dua pertarungan atau dua level, sekali saja seperti percakapan.
-   await AdeganCerita.penghubung('masukRuin');        // true = baru saja tampil; false = sudah pernah, ?uji=1, atau ?percakapan=0
+   await AdeganCerita.penghubung('masukRuin');        // true = baru saja tampil; false = sudah pernah, ?uji=1, ?percakapan=0, atau dinonaktifkan di Pengaturan (tidak dicatat, jadi tampil bila diaktifkan lagi)
    lama = detik sampai selesai sendiri; ketuk, Enter, Spasi, atau "Lewati" menyelesaikannya lebih cepat.
    tempat = nama tempat di game [Indonesia, English], boleh kosong. "Ulangi cerita" sebuah level menampilkannya lagi. */
 'use strict';
@@ -328,6 +328,8 @@ const AdeganCerita = (() => {
     } },
   };
 
+  /* Pilihan "Adegan cerita" di menu Pengaturan. Nonaktif: gambarnya tidak dibuat dan atlas tidak diunduh. Halaman coba tidak memuat menu itu. */
+  const aktif = () => typeof Setelan === 'undefined' || Setelan.nilai('adegan') !== 'nonaktif';
   /* kunci = 'shaman.sebelum' atau daftar { giliran: nama }. tirai(t) = pekatnya layar gelap di atas gambar, 0-1. */
   function buat(lapis, kunci, { tenang = false, alas, tirai }) {
     const daftar = typeof kunci === 'string' ? ADEGAN[kunci] : kunci; if (!daftar || typeof ATLAS_ADEGAN === 'undefined') return { tampil() {}, tutup() {}, ukur() {} };
@@ -353,7 +355,7 @@ const AdeganCerita = (() => {
   }
   /* Satu adegan penghubung selayar penuh. wadah diisi hanya oleh halaman coba: selalu tampil dan tidak dicatat. */
   function penghubung(nama, { wadah } = {}) {
-    const P = PENGHUBUNG[nama]; if (typeof ATLAS_ADEGAN === 'undefined' || !wadah && !Percakapan.boleh('jalan', nama)) return Promise.resolve(false);
+    const P = PENGHUBUNG[nama]; if (typeof ATLAS_ADEGAN === 'undefined' || !wadah && !(aktif() && Percakapan.boleh('jalan', nama))) return Promise.resolve(false);
     const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches, en = Percakapan.inggris(), el = (tag, kelas, induk, teks) => { const e = document.createElement(tag); e.className = kelas; if (teks) e.textContent = teks; induk.append(e); return e; };
     return new Promise(selesai => {
       const lapis = el('div', 'pc-lapis pc-penghubung' + (wadah ? '' : ' pc-selayar'), wadah || document.body), tempat = P.tempat && P.tempat[en ? 1 : 0]; lapis.translate = false; lapis.lang = en ? 'en' : 'id'; lapis.setAttribute('role', 'dialog'); lapis.setAttribute('aria-label', tempat || (en ? 'Journey' : 'Perjalanan'));
@@ -366,5 +368,5 @@ const AdeganCerita = (() => {
       a.tampil(0); atlas.complete && atlas.naturalWidth ? mulai() : (atlas.addEventListener('load', mulai, { once: true }), atlas.addEventListener('error', () => tutup(), { once: true }));   // gambar gagal dimuat: permainan tetap lanjut
     });
   }
-  return { buat, muat, penghubung, ISI, PUDAR };
+  return { buat, muat, aktif, penghubung, ISI, PUDAR };
 })();

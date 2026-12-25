@@ -29,6 +29,12 @@
     }
   });
 
+  /* Adegan cerita (bersama/adegan/). Dibaca saat percakapan atau perjalanan dimulai, jadi berlaku mulai adegan berikutnya. */
+  Setelan.tambah({
+    id: 'adegan', nama: 'Adegan cerita', ket: 'Gambar cerita di balik percakapan dan perjalanan antar pertarungan. Percakapannya selalu tampil.', awal: 'aktif',
+    pilihan: [{ nilai: 'aktif', nama: 'Aktif' }, { nilai: 'nonaktif', nama: 'Nonaktif' }]
+  });
+
   /* Hanya di lobby, karena elemennya hanya ada di sana. */
   Setelan.tambah({ id: 'papan', nama: 'Papan pintar', elemen: '#papanSetelan', tampil: () => !!document.querySelector('#papanSetelan') });
   Setelan.tambah({ id: 'kemajuan', nama: 'Kemajuan', elemen: '#reset', tampil: () => !!document.querySelector('#reset') });

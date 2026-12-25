@@ -30,6 +30,7 @@ Dipanggil oleh `bersama/percakapan/percakapan.js`; tiap level memuat `atlas.js` 
 | `masukKawah` | Level 4, sebelum Ren |
 | `pulang` | akhir Level 4, sesudah Quadratic Codex utuh dan kemajuan disimpan |
 
+- Pilihan **Adegan cerita** di menu Pengaturan (`Setelan.nilai('adegan')`) mematikan kedua jenis adegan; percakapan tetap tampil dan atlas tidak diunduh. Adegan yang terlewat karena nonaktif tidak dicatat sebagai sudah tampil.
 - Tidak tampil di Replay, `?uji=1`, `?percakapan=0`, dan tinjau Level 4. "Ulangi cerita Level 1" menampilkannya lagi.
 - Yang sudah tampil dicatat bersama percakapan (`permainan.duel.percakapan`, kunci `jalan.<nama>`).
 - Banyak crystal di gear pendekar mengikuti cerita: `isi` 0 di awal Level 1 sampai 3 di Level 4.

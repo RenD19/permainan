@@ -58,7 +58,7 @@ const Percakapan = (() => {
       if (kiri) { kiri.alt = kanan.alt = ''; const b = baris.find(b => SEKUTU.includes(b[0])); if (b) kiri.src = alamat(b[0], b[2]); if (lawan) kanan.src = alamat(lawan); else kanan.hidden = true; }
 
       /* Adegan cerita (bersama/adegan/): gambar di balik kotak untuk giliran tertentu. Tanahnya tepat di atas kotak dan potret. */
-      const cerita = adegan && gaya === 'kotak' && typeof AdeganCerita !== 'undefined' ? AdeganCerita.buat(lapis, adegan, { tenang: cepat, alas: () => isi.offsetTop + (lapis.clientHeight > lapis.clientWidth ? Math.min(0, potret.offsetTop) : 0) - 4 }) : null;
+      const cerita = adegan && gaya === 'kotak' && typeof AdeganCerita !== 'undefined' && AdeganCerita.aktif() ? AdeganCerita.buat(lapis, adegan, { tenang: cepat, alas: () => isi.offsetTop + (lapis.clientHeight > lapis.clientWidth ? Math.min(0, potret.offsetTop) : 0) - 4 }) : null;
 
       /* Kamera: kedua tokoh didekatkan sampai mengisi sekitar 60% lebar. Kaki diangkat ke atas kotak teks, dan celah di bawahnya tertutup kotak itu. */
       let kam = { z: 1, tx: 0, ty: 0 };

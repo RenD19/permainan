@@ -31,6 +31,8 @@ Bahasa.kamus({
   "Berlaku di layar lebar: laptop, iPad mendatar, dan papan pintar.": "Applies to wide screens: laptops, iPads held sideways, and smartboards.",
   "Melayang": "Floating", "Soal di bawah arena, hitung cepat di bawah petarung": "Questions below the arena, quick math under the fighters",
   "Panel samping": "Side panel", "Semua soal di kolom kanan, arena lebih tinggi": "All questions in the right column, taller arena",
+  "Adegan cerita": "Story scenes", "Nonaktif": "Off",
+  "Gambar cerita di balik percakapan dan perjalanan antar pertarungan.": "Story pictures behind conversations and journeys between fights.", "Percakapannya selalu tampil.": "Conversations always appear.",
   "Hapus kemajuan": "Erase progress", "Ketuk lagi untuk menghapus": "Tap again to erase", "Kemajuan dihapus": "Progress erased",
 
   /* Papan pintar dan layar penuh */
