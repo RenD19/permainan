@@ -1525,7 +1525,7 @@ Perbaikan kecil. Di ponsel tegak, judul seperti "Boulder Toss" menutup label "pu
 
 | Prediksi | Hasil |
 |---|---|
-| Siswa selalu bisa membaca puncak tanpa menunggu judul hilang. Risiko: judul melompat-lompat atau turun terlalu jauh. | Diperiksa dengan permainan otomatis sampai menang di 360x670: 9 pasangan judul dan label bertumpuk sebelum perbaikan, 0 sesudahnya. Juga 0 di 740x360, 1366x768, dan 820x1080. Level 2 dan Co-op sudah 0 tanpa perubahan. Judul panjang ("ULTIMATE siap: katana") kadang turun ke bawah label dan menyentuh bar nyawa pendekar sebentar. Belum dicoba di perangkat asli atau bersama siswa. |
+| Siswa selalu bisa membaca puncak tanpa menunggu judul hilang. Risiko: judul melompat-lompat atau turun terlalu jauh. | Diperiksa dengan permainan otomatis sampai menang di 360x670: 8 judul menutup label sebelum perbaikan, 0 sesudahnya. Juga 0 di 740x360, 1366x768, dan 820x1080. Level 2 dan Co-op sudah 0 tanpa perubahan. Judul panjang ("ULTIMATE siap: katana") kadang turun ke bawah label dan menyentuh bar nyawa pendekar sebentar. Belum dicoba di perangkat asli atau bersama siswa. |
 
 ### 2026-12-25 · Bar boss tepat di atas arena
 
