@@ -416,7 +416,7 @@ function layarMenang(l) {
 
 let lalu = null;
 /* Menu Pengaturan menghentikan jam. */
-function putar(n) { if (lalu != null && !Setelan.terbuka) langkah(Math.min(50, n - lalu) * LAJU); lalu = n; gambar(); letakMelayang(); requestAnimationFrame(putar); }
+function putar(n) { if (lalu != null && !Setelan.terbuka) langkah(Math.min(50, n - lalu) * LAJU); lalu = n; gambar(); if (typeof letakMelayang === 'function') letakMelayang(); requestAnimationFrame(putar); }
 G.tingkat = COMBAT.tingkat[Q.get('kesulitan')] || COMBAT.tingkat.normal; window.__w = { G, H, R, DATA, langkah, gambar, mulai, ukur, gear };
 ukur(); layarAwal();
 const LAWAN = Q.get('musuh') || Q.get('lawan') || (Q.get('cerita') ? URUT.find(l => !kemajuan()[l]) || 'hawk' : null);   // ?musuh=hawk | griffin | wyvern, ?fase=2 atau 3, ?cerita=1
