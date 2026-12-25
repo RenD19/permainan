@@ -25,7 +25,7 @@ for (const m in POSE) for (const [i, x, y] of Object.values(POSE[m].pose)) { ST[
 const GUNUNG = {}, muat = [], perSrc = {};
 const gambarBaru = src => { const i = new Image(); muat.push(new Promise(r => { i.onload = i.onerror = r; })); i.src = src + '.png'; return i; };
 for (const k in ST) { const s = ST[k]; s.kunci = k; s.img = perSrc[s.src] || (perSrc[s.src] = gambarBaru(s.src)); }
-for (const n of ['langit', 'jauh', 'lantai', 'awan-1', 'awan-2', 'awan-3', 'apung-1', 'apung-2', 'apung-3', 'dinding-tebing', 'batu-salju', 'gapura-batu', 'pinus', 'menara-batu', 'tumpukan-batu', 'sarang', 'puing-kecil', 'puing-besar', 'pecahan-1', 'pecahan-2', 'pecahan-3', 'pecahan-4', 'pecahan-5', ...Object.keys(UKURAN_MEDAN)]) GUNUNG[n] = gambarBaru(SP + n);
+for (const n of ['langit', 'jauh', 'lantai', 'tanah-dalam', 'awan-1', 'awan-2', 'awan-3', 'apung-1', 'apung-2', 'apung-3', 'dinding-tebing', 'batu-salju', 'gapura-batu', 'pinus', 'menara-batu', 'tumpukan-batu', 'sarang', 'puing-kecil', 'puing-besar', 'pecahan-1', 'pecahan-2', 'pecahan-3', 'pecahan-4', 'pecahan-5', ...Object.keys(UKURAN_MEDAN)]) GUNUNG[n] = gambarBaru(SP + n);
 
 /* ---------- Keadaan ---------- */
 const G = { t: 0, tw: [], jam: null, kam: -4.4, kamT: -4.4, y0: -0.9, y0T: -0.9, gridA: 1, gridT: 1, gelap: 0, gelapT: 0, goyang: 0, kuat: 0, tenang: false,
