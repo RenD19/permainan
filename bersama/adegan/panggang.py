@@ -51,7 +51,7 @@ L_ = os.path.join(R, 'lobby', 'gambar'); A = os.path.join(R, 'bersama', 'adegan'
 DAFTAR = {
   **{n: (A, b, 1, 0, bersih) for n, b in {'renJalan0': 'ren-jalan-1', 'renJalan1': 'ren-jalan-2', 'renBuku': 'ren-buku', 'nenekKaget': 'nenek-kaget', 'nenekSambut': 'nenek-sambut', 'peluk': 'peluk'}.items()},
   'gerbang': (A, 'gerbang-raja', 1, 0, lambda im: bersih(im, (28, 26, 82, 255))), 'jeruji': (A, 'jeruji', 1, 0, lambda im: bersih(im, (28, 26, 82, 255))), 'aula': (A, 'aula-raja', 1, 0),
-  **{f'gear{i}': (P, 'diam', 1, 0, gear(i)) for i in range(4)}, **{f'jalan{i}': (P, 'jalan', 8, i * 2) for i in range(4)}, 'mendarat': (P, 'lompat', 14, 2),
+  **{f'gear{i}': (P, 'diam', 1, 0, gear(i)) for i in range(4)}, **{f'jalan{i}': (A, f'pendekar-jalan-{i + 1}', 1, 0, bersih) for i in range(4)}, 'melompat': (A, 'pendekar-lompat', 1, 0, bersih), 'menunggang': (A, 'pendekar-tunggang', 1, 0, bersih),
   'batang': (P, 'hutan-batang'), 'lentera': (P, 'hutan-lentera'), 'gapura': (G, 'gapura-batu'), 'menara': (G, 'menara-batu'), 'tembok': (W, 'lair-tembok-rendah'), 'puing': (W, 'lair-puing'), 'pilarRebah': (W, 'lair-pilar-rebah'),
   'pijakanApi': (K, 'pijakan-M'), 'pijakanApiS': (K, 'pijakan-S'), 'pijakanL': (G, 'platform-L-a'),
   'u_ruin': (L_, 'level-2-mendatar'), 'u_salju': (L_, 'level-3-mendatar'), 'u_api': (L_, 'level-4-mendatar'),
@@ -83,8 +83,7 @@ DAFTAR = {
 gbr = {}
 for nama, (folder, berkas, n, k, *ubah) in ((a, (*b, 1, 0) if len(b) == 2 else b) for a, b in DAFTAR.items()):
     im = Image.open(os.path.join(folder, berkas + '.png')).convert('RGBA'); w = im.width // n; im = im.crop((k * w, 0, k * w + w, im.height))
-    if nama.startswith('jalan'): im = im.crop((52, im.getbbox()[1], 126, im.getbbox()[3]))   # lebar sama untuk semua langkah, jadi badannya tidak bergeser
-    elif not nama.startswith('u_'): im = im.crop(im.getbbox())
+    if not nama.startswith('u_'): im = im.crop(im.getbbox())
     if ubah: im = ubah[0](im); im = im.crop(im.getbbox())
     gbr[nama] = im
 L = 1024; x = y = tinggi = 0; letak = {}

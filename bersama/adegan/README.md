@@ -8,7 +8,7 @@ Dua jenis adegan, keduanya memakai mesin gambar yang sama:
 | Berkas | Isi |
 |---|---|
 | `adegan.js` | `ADEGAN`: giliran mana menampilkan adegan apa. `PENGHUBUNG`: 11 perjalanan, lamanya, dan nama tempatnya. `ISI`: gambar 30 adegan, `LATAR`: latarnya |
-| `atlas.webp`, `atlas.js` | Semua gambar dalam satu berkas (±820 KB), dibuat oleh `panggang.py` dari `sprite/` tiap level dan `bersama/adegan/sprite/` (gambar khusus adegan) |
+| `atlas.webp`, `atlas.js` | Semua gambar dalam satu berkas (±840 KB), dibuat oleh `panggang.py` dari `sprite/` tiap level dan `bersama/adegan/sprite/` (gambar khusus adegan) |
 | `panggang.py` | `python3 bersama/adegan/panggang.py .` membuat ulang atlas (butuh Pillow) |
 | `index.html` | Halaman coba semua adegan, `?adegan=minus` langsung ke satu adegan |
 
