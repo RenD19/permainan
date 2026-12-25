@@ -16,6 +16,7 @@ Tiga pertarungan di puncak gunung untuk bentuk puncak y = a(x − p)² + q. Leve
 - **Pilihan ganda 2 × 2:** dua puncak × dua nilai a. Dua soal pertama Hawk (`soalBaca`) memakai a dan −a; sesudahnya, juga di babak kedua dan penutup Staff of Vertex, kedua nilai a bertanda sama, sehingga siswa harus memeriksa titik awal.
 - **Boulder Toss:** pertanyaannya selalu x batu di ketinggian pijakan. Batunya bisa tepat kena, lewat di atas kepala, atau jatuh di depan (`boulderKena`).
 - **Griffin:** serangan sesudah Sky Pounce tidak memakai puncak yang sama. Soal pertamanya dipilih yang pecahannya paling sederhana.
+- **Latihan sebelum bertarung** (`latihan.js`): tiga soal bentuk puncak sebelum Mountain Hawk (geser lengkung, baca puncak, tanda a), dan satu soal terpandu mencari a sebelum Griffin. Tanpa damage dan waktu, pilihan yang salah diperlihatkan akibatnya, bisa dilewati. Muncul sekali (`permainan.latihanPuncak.<lawan>`); "Tampilkan latihan lagi" di layar Pilih lawan mengulangnya. `?latihan=1` selalu menampilkan.
 - **Damage selalu punya penyebab yang terlihat:** nyawa pendekar baru berkurang saat musuh, batu, pecahan, atau bulu sampai di badannya.
 - **Dorongan searah:** `terdorong` tidak pernah berbalik arah. Wing Gust memilih arah lemparan yang sah dulu, lalu Griffin meniup dari sisi seberangnya, dari udara bila tidak ada tempat berdiri.
 - **Summit Tremor:** tiap 2 siklus (1 siklus = serangan Griffin + serangan pendekar, `summitTremor.siklus`) kekuatan wyvern menggeser medan Griffin: tebing atau platform naik turun, batu melayang muncul atau runtuh. Tanpa damage, selalu di antara dua soal, dan tidak pada siklus yang sama dengan Wing Gust.
@@ -31,6 +32,7 @@ Tiga pertarungan di puncak gunung untuk bentuk puncak y = a(x − p)² + q. Leve
 
 - `angka-combat.js`: semua angka combat, satu baris per serangan, dengan pengali Mudah/Normal/Sulit.
 - `soal.js`: medan, pijakan, dan pembuat soal. Tidak menyentuh kanvas.
+- `latihan.js`: latihan bentuk puncak dan menghitung a. Dengan `?uji=1` tidak muncul, kecuali ditambah `?latihan=1`.
 - `uji-soal.js`: `node uji-soal.js` menelusuri semua tempat yang bisa dicapai pendekar dan memeriksa tiap soalnya, termasuk persen soal yang tertebak tanpa menghitung. Jalankan setiap kali medan diubah. Semuanya ±3 menit; lebih cepat bila bagian `0`, `1`, `2`, dan `getar` dijalankan bersamaan (`node uji-soal.js 0`, dan seterusnya, ±1 menit).
 - `pose.js`: letak jangkar tiap pose musuh (dibuat skrip).
 - `mesin.js`: sprite, kamera, latar, panel. `pertarungan.js`: alur.

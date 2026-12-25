@@ -360,7 +360,8 @@ async function percakapan(id, saat) {
   finally { G.bar = bar; }
 }
 async function mulai(lawan, mulaiBabak = 1, ulang = false) {
-  const giliran = G.sesi = (G.sesi || 0) + 1, penuh = COMBAT.pendekar.nyawa, I = COMBAT.musuh[lawan], batas = Math.round(I.nyawa * I.batas); siapkan(lawan, mulaiBabak, ulang ? Math.max(COMBAT.pendekar.nyawaUlangMin, G.hpSimpan || penuh) : penuh); G.kam = G.kamT; G.gelapT = 0; G.saring = undefined; G.bar = true; perbaruiHp();
+  const giliran = G.sesi = (G.sesi || 0) + 1; if (mulaiBabak === 1 && !ulang && perluLatihan(lawan)) { await latihanPuncak(lawan); if (giliran !== G.sesi) return; }
+  const penuh = COMBAT.pendekar.nyawa, I = COMBAT.musuh[lawan], batas = Math.round(I.nyawa * I.batas); siapkan(lawan, mulaiBabak, ulang ? Math.max(COMBAT.pendekar.nyawaUlangMin, G.hpSimpan || penuh) : penuh); G.kam = G.kamT; G.gelapT = 0; G.saring = undefined; G.bar = true; perbaruiHp();
   try {
     if (mulaiBabak === 1 && !ulang) { await bangunkanBatu(); if (lawan === 'griffin' && Percakapan.boleh(lawan, 'sebelum')) await terbangKe(R.x, 3); await percakapan(lawan, 'sebelum'); }
     for (let b = mulaiBabak; b <= BABAK[lawan].length; b++) { G.simpan = b; G.hpSimpan = H.hp; bersih(); await BABAK[lawan][b - 1](b === 1 ? batas : lawan === 'wyvern' ? I.sisaPenutup : 0); }
@@ -380,7 +381,8 @@ const kartu = html => { isi.innerHTML = `<div class="selesai">${html}</div>`; };
 const KET = { hawk: 'Membaca titik puncak dan tanda a', griffin: 'Menghitung a dari pijakan', wyvern: 'Menghitung ulang a saat medan berubah' };
 function layarAwal() {
   G.bar = false; siapkan('hawk', 1, COMBAT.pendekar.nyawa); G.kam = G.kamT; $('namaMusuh').textContent = 'Level 3 · Puncak Gunung'; const K = kemajuan();
-  kartu(`<h2>Pilih lawan</h2><div class="tingkat" role="radiogroup" aria-label="Tingkat kesulitan">${Object.entries(COMBAT.tingkat).map(([k, v]) => `<button type="button" role="radio" data-k="${k}" aria-checked="${v === G.tingkat}">${v.nama}</button>`).join('')}</div><div class="musuh3">${URUT.map(l => `<button type="button" data-l="${l}">${K[l] ? '✓ ' : ''}${COMBAT.musuh[l].nama}<small>${KET[l]}</small></button>`).join('')}</div>`);
+  kartu(`<h2>Pilih lawan</h2><div class="tingkat" role="radiogroup" aria-label="Tingkat kesulitan">${Object.entries(COMBAT.tingkat).map(([k, v]) => `<button type="button" role="radio" data-k="${k}" aria-checked="${v === G.tingkat}">${v.nama}</button>`).join('')}</div><div class="musuh3">${URUT.map(l => `<button type="button" data-l="${l}">${K[l] ? '✓ ' : ''}${COMBAT.musuh[l].nama}<small>${KET[l]}</small></button>`).join('')}</div>${baca(KUNCI_LATIHAN('hawk')) || baca(KUNCI_LATIHAN('griffin')) ? '<button class="linkbtn" id="latihanLagi" type="button">Tampilkan latihan lagi</button>' : ''}`);
+  if ($('latihanLagi')) $('latihanLagi').onclick = () => { for (const l of ['hawk', 'griffin']) tulis(KUNCI_LATIHAN(l), ''); $('latihanLagi').textContent = 'Latihan muncul lagi sebelum Mountain Hawk dan Griffin'; $('latihanLagi').disabled = true; };
   isi.querySelector('.tingkat').onclick = e => { const b = e.target.closest('button'); if (b) { G.tingkat = COMBAT.tingkat[b.dataset.k]; isi.querySelectorAll('.tingkat button').forEach(q => q.setAttribute('aria-checked', q === b)); } };
   isi.querySelector('.musuh3').onclick = e => { const b = e.target.closest('button'); if (b) ulangi(b.dataset.l, 1); };
 }
