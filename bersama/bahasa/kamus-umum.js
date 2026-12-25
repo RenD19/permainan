@@ -38,6 +38,8 @@ Bahasa.kamus({
   "Hapus kemajuan": "Erase progress", "Ketuk lagi untuk menghapus": "Tap again to erase", "Kemajuan dihapus": "Progress erased",
 
   /* Papan pintar dan layar penuh */
+  "Menyembunyikan bilah browser supaya game mendapat ruang lebih.": "Hides the browser bar to give the game more room.", "Setelah pindah halaman, layar penuh kembali pada ketukan pertama.": "After changing pages, full screen returns on your first tap.",
+  "Browser ini menolak layar penuh.": "This browser refused full screen.",
   "Layar penuh": "Full screen", "Keluar layar penuh": "Exit full screen", "Keluar dari layar penuh": "Exit full screen", "Layar penuh (sembunyikan bilah browser)": "Full screen (hide the browser bar)",
   "Papan ketik layar": "On-screen keyboard", "Hapus satu karakter": "Delete one character", "Papan ketik": "Keyboard",
   "Otomatis": "Automatic", "Aktif": "On", "Mati": "Off", "Besar": "Large", "Sangat besar": "Very large", "Mode papan pintar": "Smartboard mode", "Ukuran tampilan": "Display size",

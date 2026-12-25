@@ -1646,6 +1646,26 @@ Untuk mempercepat review (permintaan j). Pilihannya di menu Pengaturan, bawaan S
 ## Pelajaran yang sudah terkumpul
 
 - Tombol keyboard bisa terlambat dan jatuh ke soal berikutnya. Bila satu tekanan langsung menjawab, beri jeda singkat sesudah soal baru muncul dan abaikan tombol yang ditahan. *(pintasan keyboard)*
+
+### 2026-12-25 · Layar penuh di menu Pengaturan
+
+Permintaan j: mode layar penuh yang diatur lewat menu Pengaturan. Bagian "Layar penuh" (Aktif/Nonaktif, bawaan Nonaktif) menggantikan tombol ⛶ di lobby dan Level 1–3; Level 4 sebelumnya belum punya layar penuh. Mini Games dan Co-op belum punya menu Pengaturan, jadi tombolnya tetap.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral | Soal tidak disentuh | ✅ |
+| Beban kognitif | Turun sedikit: arena lebih tinggi, satu tombol berkurang | Baris atas berkurang satu tombol. Arena bertambah hanya di layar mendatar | ⚠️ |
+| Hitung cepat | Sama: ukuran layar berubah saat menu terbuka | Kode hitung cepat tidak disentuh. Ketukan pertama sesudah pindah halaman jatuh di percakapan atau layar mulai | ✅ |
+| Motivasi | Naik sedikit | Belum diamati | ⏳ |
+| Perangkat | Smartboard dan vivo Y21 paling diuntungkan | Tinggi arena Level 1–3 di simulasi: laptop 371 → 499 px, Smartboard 381 → 499 px. Meleset untuk vivo Y21 tegak: tetap 231 px karena dibatasi lebar; 130 px tambahannya masuk ke panel soal | ⚠️ |
+
+**Diuji:** tiga ukuran layar, lobby ke Level 1–4 dan Parabola Puzzle, keluar sendiri, ditolak browser, tanpa dukungan. Belum diuji di perangkat asli.
+**Bug lama yang ditemukan:** layar penuh kadang tidak kembali setelah pindah halaman, karena halaman baru masih membaca `display-mode: fullscreen` dari halaman sebelumnya dan mengira dirinya aplikasi terpasang.
+**Cara mengukur berikutnya:** di Smartboard dan vivo Y21, aktifkan di lobby, masuk ke tiap level, dan catat apakah layar penuh kembali pada ketukan pertama.
+
+## Pelajaran yang sudah terkumpul
+
+- Ruang tambahan tidak selalu membesarkan arena: di ponsel tegak arena dibatasi lebar layar. Ukur per orientasi. *(layar penuh)*
 - Elemen yang tadinya menimpa arena memakan tinggi arena bila dipindah ke luar. Ukur arena di tiap level, karena cara menggambarnya bisa berbeda. *(bar boss Level 4)*
 - Layar menang diuji dengan isi terpanjang (semua kemampuan, saran, dan tombol latihan), bukan hanya hasil permainan sempurna. *(Level 3 tahap 4)*
 - Pilihan yang jarang terbuka lebih sering disebabkan oleh medan daripada aturan pemilihan. Hitung dulu berapa tempat yang menyediakannya, baru ubah peluangnya. Serangan baru juga bisa menggusur serangan lama yang berisi soal kuadrat, jadi hitung keduanya. *(Level 3 tahap 3)*
