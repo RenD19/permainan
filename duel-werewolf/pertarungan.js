@@ -131,7 +131,7 @@ async function crimsonVolley(V, pilih) {
   return kembali;
 }
 const ALASAN = {
-  'tanda-a': (V, o) => V.opsi[0][0] < 0 ? 'a positif membuat lengkung terbuka ke atas, padahal bola melambung seperti bukit. Nilai a harus negatif.' : 'a negatif membuat bukit, padahal bola menyelam seperti lembah. Nilai a harus positif.',
+  'tanda-a': (V, o) => V.opsi[0][0] < 0 ? 'Nilai a positif membuat lengkung terbuka ke atas, padahal bola melambung seperti bukit. Nilai a harus negatif.' : 'Nilai a negatif membuat bukit, padahal bola menyelam seperti lembah. Nilai a harus positif.',
   'tanda-akar': (V, o) => `Tanda akar terbalik: faktor ${faktor(o[2])} bernilai nol di x = ${T(o[2])}, sedangkan crystal ada di x = ${T(V.r)}.`,
   keduanya: (V, o) => `${ALASAN['tanda-a'](V, o)} ${ALASAN[o[2] === lawan(V.r) ? 'tanda-akar' : 'akar'](V, o)}`,
   akar: (V, o) => `Faktor ${faktor(o[2])} memberi akar x = ${T(o[2])}, sedangkan crystal ada di x = ${T(V.r)}.`,
@@ -178,7 +178,7 @@ async function seranganCrossbow(V, pertama) {
   await dashHero(V.p - s * 0.8, s); pose(H, 'dashMaju', 2);   // melesat kembali ke penanda sambil bersiap menangkis
   teksPanel(SR.crimsonVolley.nama, 'Crystal turun ke kaki raja…'); banner(SR.crimsonVolley.nama); G.kristal.ikut = () => [V.r, 0.04]; await tunggu(650); fx('effz', [8], 180, V.r, 0.2);
   G.titik = [{ x: V.p, warna: '#e8c040' }, { x: V.r, warna: '#ff5a50' }];
-  const i = await tanya('volley', V, { judul: `Lintasan ${V.nama}`, ket: V.selam ? '3 bola menyelam ke bawah tanah, lalu muncul di penanda. Pilih persamaannya.' : '3 bola melambung dari crystal ke penanda. Pilih persamaannya.', titik: titikTeks(V), tombol: 'Siap menangkis!', umpan: 'Kedua titik itu adalah akar fungsinya.' }), o = V.opsi[i];
+  const i = await tanya('volley', V, { judul: `Lintasan ${V.nama}`, ket: V.selam ? '3 bola menyelam ke bawah tanah, lalu muncul di penanda. Pilih *persamaannya*.' : '3 bola melambung dari crystal ke penanda. Pilih *persamaannya*.', titik: titikTeks(V), tombol: 'Siap menangkis!', umpan: 'Kedua titik itu adalah akar fungsinya.' }), o = V.opsi[i];
   const k = await lukisKurva(o, V.p, o[2]); await crimsonVolley(V, i);
   if (i) { k.warna = '#ff786e'; G.kurva.push({ fn: fungsi(V.opsi[0]), dari: V.r, ke: V.p, warna: '#78e678' }); await penjelasan(ALASAN[o[3]](V, o) + ' Garis hijau adalah jalur bola yang sebenarnya.', V.opsi[0]); }
   G.kurva = []; G.titik = []; G.baut = null; G.lorong = []; G.y0T = -0.9; G.kristal.ikut = diAtasRaja; siagaHero(); await tunggu(500);
@@ -235,7 +235,7 @@ async function savageLunge(V) {
   G.kamT = V.kam; await lompatRaja(V.r, V.h); H.arah = -d; siagaHero(); pose(R, 'terjang', 0); ancang(-1.1, 2); banner(C.nama); await tunggu(420);
   const kr = { fn: f, dari: V.r, ke: V.j, warna: '#ff6a5a', u: 0 }; G.kurva = [kr]; G.titik = [{ x: V.r, warna: '#ff5a50' }, { x: V.h, warna: '#7fd0ff' }]; await gerak(700, u => { kr.u = u; }, halus);
   G.titik.push({ x: V.j, warna: '#e8c040', tanya: true });
-  const i = await tanya('terjang', V, { judul: `${C.nama}: baca lompatannya`, ket: 'Garis merah adalah lompatan raja. Pilih persamaannya untuk menangkis.', titik: `raja <b>(${T(V.r)}, 0)</b> · kamu <b>(${T(V.h)}, 0)</b> · mendarat <b>${jarak} satuan</b> di belakangmu`, tombol: 'Tangkis!', umpan: 'Akarnya: tempat raja berdiri dan tempat ia mendarat.' });
+  const i = await tanya('terjang', V, { judul: `${C.nama}: baca lompatannya`, ket: 'Garis merah adalah lompatan raja. Pilih *persamaannya* untuk menangkis.', titik: `raja <b>(${T(V.r)}, 0)</b> · kamu <b>(${T(V.h)}, 0)</b> · mendarat <b>${jarak} satuan</b> di belakangmu`, tombol: 'Tangkis!', umpan: 'Akarnya: tempat raja berdiri dan tempat ia mendarat.' });
   const o = V.opsi[i], tepat = !i; let kp; if (!tepat) kp = await lukisKurva(o, o[1], o[2]); G.titik = [];
   pose(H, 'tangkis', 0); R.getar = true; await tunggu(260); R.getar = false; pose(R, 'terjang', [1, 2], 90); debu(V.r); R.jejak = true;
   const D = Math.abs(V.j - V.r), ms = 520 + D * 75, uc = (Math.abs(V.h - V.r) - 1) / D, lompat = u => { R.x = lerp(V.r, V.j, u); R.y = Math.max(0, f(R.x)); };
@@ -288,15 +288,15 @@ async function cakarHantam() {
 const hitungA = V => { const [x, y] = V.titik, [a, p, q] = V.opsi[0], v = q => q ? `(${T(x)} ${q > 0 ? '−' : '+'} ${Math.abs(q)})` : `(${T(x)})`; return `${T(y)} = a${v(p)}${v(q)}, jadi a = ${angka(a)}`; };
 function nilaiLompatan(V, o) { const y = fungsi(o)(V.titik[0]), beda = y - V.titik[1]; return Math.abs(beda) < 0.05 ? (o[2] === V.r ? 'tepat' : 'pendek') : beda < 0 ? 'rendah' : 'tinggi'; }
 const ALASAN_LOMPAT = {
-  rendah: (V, o) => `Di x = ${T(V.titik[0])}, tinggi lompatanmu hanya ${angka(Math.max(0, fungsi(o)(V.titik[0])))}, padahal harus ${V.titik[1]}. Hitung a: ${hitungA(V)}.`,
-  tinggi: (V, o) => `Di x = ${T(V.titik[0])}, tinggi lompatanmu ${angka(fungsi(o)(V.titik[0]))}, padahal cukup ${V.titik[1]}. Hitung a: ${hitungA(V)}.`,
+  rendah: (V, o) => `Di x = ${T(V.titik[0])}, tinggi lompatanmu hanya ${angka(Math.max(0, fungsi(o)(V.titik[0])))}, padahal harus ${V.titik[1]}. Hitung nilai a: ${hitungA(V)}.`,
+  tinggi: (V, o) => `Di x = ${T(V.titik[0])}, tinggi lompatanmu ${angka(fungsi(o)(V.titik[0]))}, padahal cukup ${V.titik[1]}. Hitung nilai a: ${hitungA(V)}.`,
   pendek: (V, o) => `Lompatanmu melewati titik itu, tetapi akarnya x = ${T(o[2])}, bukan x = ${T(V.r)}. Kamu mendarat terlalu jauh dari raja.`,
 };
 async function crescentClaw(V) {
   const C = SR.crescentClaw, s = arahKe(V.p, V.r), [tx, ty] = V.titik, rx = V.r + s * JARAK_TEBAS; teksPanel(C.nama, 'Raja mengumpulkan tenaga di cakarnya…');
   G.kamT = V.kam; { const x = R.x; await lompatRaja(rx, V.p, { tolak: () => kejut(x, V.p) }); } H.arah = s; siagaHero(); pose(R, 'cakar1', 0); ancang(0.75, 2.7); banner(C.nama); await tunggu(350);
   G.titik = [{ x: V.p, warna: '#7fd0ff' }, { x: V.r, warna: '#e8c040' }]; G.rune = { titik: V.titik };
-  const dipakai = { ult: false }, i = await tanya('gelombang', V, { dipakai, ultimate: komboPenuh() ? () => { dipakai.ult = true; } : null, judul: `${C.nama}: lompati!`, ket: 'Lompati gelombang cakar lewat titik emas, lalu mendarat di dekat raja.', titik: `dari <b>(${T(V.p)}, 0)</b> · lewat <b>(${T(tx)}, ${T(ty)})</b> · mendarat <b>(${T(V.r)}, 0)</b>`, tombol: 'Lompat!', umpan: 'Masukkan titik emas ke y = a(x − p)(x − q) untuk mencari a.' });
+  const dipakai = { ult: false }, i = await tanya('gelombang', V, { dipakai, ultimate: komboPenuh() ? () => { dipakai.ult = true; } : null, judul: `${C.nama}: lompati!`, ket: 'Lompati gelombang cakar lewat titik emas, lalu mendarat di dekat raja.', titik: `dari <b>(${T(V.p)}, 0)</b> · lewat <b>(${T(tx)}, ${T(ty)})</b> · mendarat <b>(${T(V.r)}, 0)</b>`, tombol: 'Lompat!', umpan: 'Masukkan titik emas ke y = a(x − p)(x − q) untuk mencari *nilai a*.' });
   const o = V.opsi[i], ult = dipakai.ult && !i; let hapusSumbu = () => {}, meteorKuat = false;
   if (dipakai.ult && i) banner(`ULTIMATE gagal: kombo ${KB.ultimateGagal}`, 1800);
   if (ult) {   // lintasan baru digambar sesudah charge, supaya sumbu simetrinya dihitung, bukan dibaca dari gambar
@@ -395,7 +395,7 @@ async function hantamanTerakhir() {
     pose(R, 'amuk', 3); debu(x0); R.jejak = true; await gerak(560, u => { R.x = lerp(x0, gx, u); R.y = gy * Math.sin(Math.PI / 2 * u); }, keluar); R.jejak = false;
     let melayang = true; (async () => { while (melayang) await gerak(1600, u => { if (melayang) R.y = gy + 0.04 * Math.sin(2 * Math.PI * u); }); })();
     G.titik = [{ x: V.p, warna: '#7fd0ff' }, { x: V.r, warna: '#e8c040' }]; G.rune = { titik: V.titik, polos: true, sisi: s };
-    const i = await tanya('akhir', V, { judul: 'Waktu melambat: incar crystalnya!', ket: 'Pilih lompatan yang mengenai crystal. Tidak ada batas waktu.', titik: `dari <b>(${T(V.p)}, 0)</b> · crystal <b>(${T(kx)}, ${T(ky)})</b> · mendarat <b>(${T(V.r)}, 0)</b>`, tombol: 'Tebas!', umpan: 'Masukkan titik crystal ke y = a(x − p)(x − q) untuk mencari a.' });
+    const i = await tanya('akhir', V, { judul: 'Waktu melambat: incar crystalnya!', ket: 'Pilih *lompatan yang mengenai crystal*. Tidak ada batas waktu.', titik: `dari <b>(${T(V.p)}, 0)</b> · crystal <b>(${T(kx)}, ${T(ky)})</b> · mendarat <b>(${T(V.r)}, 0)</b>`, tombol: 'Tebas!', umpan: 'Masukkan titik crystal ke y = a(x − p)(x − q) untuk mencari *nilai a*.' });
     const o = V.opsi[i], nilai = nilaiLompatan(V, o), ke = o[2], k = await lukisKurva(o, V.p, ke), D = Math.abs(ke - V.p), ms = 760 + 85 * D; G.titik = []; pose(H, 'tebasLompat', 1); await tunggu(170);
     if (nilai === 'tepat') {
       let pecah = false; await terbangHero(o, ke, { ms, tebasX: kx - s * 0.75, tiap: u => { if (!pecah && (H.x - kx) * s >= -0.15) { pecah = true; melayang = false; G.rune = null; G.kurva = []; G.retak = null; fx('effz', [8, 9, 10, 11], 130, kx, ky, { skala: 2 }); goyang(420, 6); R.putih = G.t + 110; pose(R, 'kena', 1); const y = R.y; gerak(430, q => { R.y = y * (1 - q * q); }).then(() => { R.y = 0; debu(R.x, { skala: 1.4 }); goyang(160, 4); }); } } });
@@ -446,7 +446,7 @@ async function pemurnian() {
     const kx = cx + letak[i][0] / U, ky = y1 + letak[i][1] / U, urut = acak(M.opsi.map((_, j) => j)), mati = new Set(); let umpan = 'Jika x₁ dan x₂ adalah akar, faktornya (x − x₁) dan (x − x₂).', kelas = ''; let jalan = true;
     (async () => { while (jalan) { fx('efm', [0, 1, 2, 3], 130, kx, ky - 0.04); await tunggu(520); } })();
     for (;;) {
-      const j = await pilihan({ judul: `Pemurnian ${i + 1}/2: ${nama[i]}`, ket: 'Pilih persamaan yang akarnya sesuai. Tidak ada batas waktu.', titik: `Akar: <b>x = ${T(M.akar[0])}</b> dan <b>x = ${T(M.akar[1])}</b>`, daftar: urut.map(q => ({ html: `<span class="rm">${faktor(M.opsi[q][0])}${faktor(M.opsi[q][1])} = 0</span>`, benar: q === 0, mati: mati.has(q) })), tombol: 'Murnikan', umpan, kelas });
+      const j = await pilihan({ judul: `Pemurnian ${i + 1}/2: ${nama[i]}`, ket: 'Pilih *persamaan yang akarnya sesuai*. Tidak ada batas waktu.', titik: `Akar: <b>x = ${T(M.akar[0])}</b> dan <b>x = ${T(M.akar[1])}</b>`, daftar: urut.map(q => ({ html: `<span class="rm">${faktor(M.opsi[q][0])}${faktor(M.opsi[q][1])} = 0</span>`, benar: q === 0, mati: mati.has(q) })), tombol: 'Murnikan', umpan, kelas });
       const q = urut[j], o = M.opsi[q]; DATA[q ? 'pilihSalah' : 'pilihBenar']++; if (!mati.size) catatRekap('murni', !q); if (!q) break; mati.add(q); kelas = 'salah'; umpan = `${faktor(o[0])}${faktor(o[1])} = 0 berakar x = ${T(o[0])} dan x = ${T(o[1])}, bukan ${T(M.akar[0])} dan ${T(M.akar[1])}.`;
     }
     setUmpan('✓ Tepat! Cahaya Origin Stone mengalir ke crystal.', 'benar'); await cahayaBatu(kx, ky, !i, cx - 5.1);
@@ -485,7 +485,7 @@ const KEMAMPUAN = {
   tanda:    { nama: 'Tanda akar',       jenis: ['serigala', 'murni'],    saran: 'Dire Wolf',     tautan: 'lawan=direwolf' },
   sumbu:    { nama: 'Sumbu simetri',    jenis: ['penjaga'],              saran: 'Moon Guard',    tautan: 'lawan=moonguard' },
   lintasan: { nama: 'Membaca lintasan', jenis: ['volley', 'terjang'],    saran: 'fase crossbow', tautan: 'fase=crossbow' },
-  a:        { nama: 'Menghitung a',     jenis: ['gelombang', 'akhir'],   saran: 'fase cakar',    tautan: 'fase=cakar' },
+  a:        { nama: 'Menghitung nilai a', jenis: ['gelombang', 'akhir'],   saran: 'fase cakar',    tautan: 'fase=cakar' },
 };
 let rekap = {};
 const simpanRekap = () => { if (G.lanjutan) simpanan.tulis(K_REKAP, { rekap, data: DATA }); };

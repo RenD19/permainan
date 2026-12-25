@@ -25,6 +25,7 @@ Setiap teks Indonesia yang baru atau berubah perlu entri di kamus halamannya:
 - `{0}`, `{1}` = isi bebas (ikut diterjemahkan). `{n0}` = angka saja; pakai ini bila bisa, karena lebih ketat.
 - Tulis satu entri per kalimat atau per potongan yang dipisah ` · `. Tag sebaris seperti `<b>` termasuk dalam kalimat.
 - Desimal (0,5 → 0.5), pasangan titik (`;` → `,`), dan tanda bagi (`:` → `÷`) diubah otomatis.
+- Hal yang dicari ditulis `*nilai a*` di asal dan `*the value of a*` di hasil, sama seperti di kode (`bersama/cari.js`).
 - Beri `translate="no"` pada elemen yang tidak boleh diterjemahkan.
 
 Halaman baru: pasang `<script src="../bersama/bahasa/bahasa.js" data-kamus="umum …"></script>` tepat setelah `<meta charset>`.

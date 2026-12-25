@@ -163,17 +163,17 @@ function tampilRencana(teks, kelas, potret) {
     teks = tb > 0 ? petunjuk(s, tb) : G.tahap === 'murka' ? AJAKAN[1] : AJAKAN[G.giliran % AJAKAN.length]; potret = tb > 0 ? 'menjelaskan' : 'tenang';
   }
   const musuh = { latihan: 'boneka', kombo: 'boneka', archer: 'archer', petarung: 'goblin' }[G.tahap] || 'shaman';
-  const ket = G.tahap === 'latihan' ? `Lompat dari kakimu ke kaki boneka. Nilai a = ${angka(s.a)}.` : s.polos ? 'Pilih persamaan yang melewati titiknya. Meteormu mengikuti lengkung itu.'
+  const ket = G.tahap === 'latihan' ? `Lompat dari kakimu ke kaki boneka. Nilai a = ${angka(s.a)}.` : s.polos ? 'Pilih *persamaan yang melewati titiknya*. Meteormu mengikuti lengkung itu.'
     : s.jenis === 'akar' ? `Panah datang! Lompat dari kakimu dan mendaratlah di kaki archer. Nilai a = ${angka(s.a)}.`
     : s.api ? 'Shaman tergeletak! Lewati celah di antara api arwah dan jebakan, lalu mendarat di kakinya.'
-    : s.selam ? 'Bola menukik menembus tanah, lalu muncul di kakimu. Pilih persamaan lintasannya, lalu tangkis.'
+    : s.selam ? 'Bola menukik menembus tanah, lalu muncul di kakimu. Pilih *persamaan lintasannya*, lalu tangkis.'
     : s.jenis === 'a' ? `Lewati celah di antara gelombang dan jebakan, lalu mendarat di kaki ${musuh}.`
-    : 'Bola arwah meluncur di lintasan ungu. Pilih persamaan lintasannya, lalu tangkis.';
-  const singkat = G.tahap === 'latihan' ? `Lompat ke kaki boneka, a = ${angka(s.a)}.` : s.polos ? 'Pilih persamaan yang melewati titiknya.'   // satu baris untuk ponsel tegak
+    : 'Bola arwah meluncur di lintasan ungu. Pilih *persamaan lintasannya*, lalu tangkis.';
+  const singkat = G.tahap === 'latihan' ? `Lompat ke kaki boneka, a = ${angka(s.a)}.` : s.polos ? 'Pilih *persamaan yang melewati titiknya*.'   // satu baris untuk ponsel tegak
     : s.jenis === 'akar' ? `Mendaratlah di kaki archer, a = ${angka(s.a)}.` : s.jenis === 'a' ? `Lewati celah, lalu mendarat di kaki ${musuh}.`
-    : s.selam ? 'Pilih lintasan bola yang menembus tanah.' : 'Pilih persamaan lintasan bola arwah.';
+    : s.selam ? 'Pilih *lintasan bola* yang menembus tanah.' : 'Pilih *persamaan lintasan* bola arwah.';
   const titikDitulis = s.jenis === 'a' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · ${s.polos ? 'titik' : 'celah'} <b>${titikTeks(s.titik)}</b> · ${musuh} <b>${titikTeks([s.q, 0])}</b>`
-    : s.jenis === 'baca' ? `${s.selam ? 'tangan shaman' : 'puncak'} <b>${titikTeks(s.titik)}</b> · ${s.selam || G.giliran === 0 ? 'kedua akar baca di lantai' : 'satu akar di kakimu, cari yang lain'}` : G.giliran === 0 && G.tahap === 'archer' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · archer <b>${titikTeks([s.q, 0])}</b>` : 'kedua akar baca di lantai';
+    : s.jenis === 'baca' ? `${s.selam ? 'tangan shaman' : 'puncak'} <b>${titikTeks(s.titik)}</b> · ${s.selam || G.giliran === 0 ? 'baca *kedua akar* di lantai' : 'satu akar di kakimu, cari *akar yang lain*'}` : G.giliran === 0 && G.tahap === 'archer' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · archer <b>${titikTeks([s.q, 0])}</b>` : 'baca *kedua akar* di lantai';
   const kepala = `<p class="judulS">${NAMA_TAHAP[G.tahap]}${s.polos ? '' : ` · ${G.tahap === 'latihan' ? 'lompatan' : 'giliran'} ${G.giliran + 1}`}</p><p class="ket">${ket}</p><p class="ket singkat">${singkat}</p><p class="titik">${titikDitulis}</p>`;
   const tombol = s.polos ? 'ULTIMATE!' : s.magic ? 'Tangkis!' : 'Lompat!';
   const aksi = mati => `<div class="aksi"><button class="play" id="lompat" type="button" ${mati ? 'disabled' : ''}>${tombol}</button><button class="ganti" id="tanya" type="button">Tanya Nenek</button><button class="ganti" id="ganti" type="button">${G.ketik ? 'Pilihan ganda' : 'Ketik sendiri'}</button></div>`;

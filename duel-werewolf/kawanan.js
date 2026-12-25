@@ -15,7 +15,7 @@ const Kawanan = (() => {
   const URUT = ['direwolf', 'moonguard'], sisa = {}, menang = new Set(), KUNCI = 'permainan.duel.';
   const M = G.raja, P = G.hero, S = COMBAT.serangan, warnaBenar = '#78e678', warnaSalah = '#ff786e';
   const KET = {
-    direwolf: 'Serigala dari kawanan raja menerkam melewatimu. Pilih persamaan lompatannya, lalu tebas dari bawah. Akar x = −1 ditulis (x + 1).',
+    direwolf: 'Serigala dari kawanan raja menerkam melewatimu. Pilih *persamaan lompatannya*, lalu tebas dari bawah. Akar x = −1 ditulis (x + 1).',
     moonguard: 'Penjaga gerbang ini berlindung di balik perisai setengah bulan. Lompati perisainya, lalu tebas punggungnya. Kedua ujung perisai sama jauh dari penjaga.',
   };
   /* Menang di cerita dicatat supaya tidak perlu diulang; di mode pratinjau dan Replay tidak ada yang ditulis. */
@@ -61,7 +61,7 @@ const Kawanan = (() => {
     pose(M, 'serigala', 7); await tunggu(520); pose(M, 'serigala', 1); await tunggu(200);
     const kr = { fn: f, dari: V.r, ke: V.j, warna: '#ff6a5a', u: 0 }; G.kurva = [kr]; G.titik = [{ x: V.r, warna: '#ff5a50' }, { x: V.h, warna: '#7fd0ff' }]; await gerak(700, u => { kr.u = u; }, halus);
     const awal = V.tahap === 1; G.titik.push({ x: V.j, warna: '#e8c040', tanya: !awal }); if (awal) G.titik.splice(1, 1);
-    const i = await tanya('serigala', V, { judul: `${C.nama}: baca lompatannya`, ket: 'Garis merah adalah lompatan serigala. Pilih persamaannya.', tombol: 'Tebas dari bawah!', umpan: awal ? 'Akar x = p ditulis (x − p). Perhatikan tandanya bila p negatif.' : 'Hitung dulu tempat mendaratnya, lalu tulis kedua faktornya.',
+    const i = await tanya('serigala', V, { judul: `${C.nama}: baca lompatannya`, ket: 'Garis merah adalah lompatan serigala. Pilih *persamaannya*.', tombol: 'Tebas dari bawah!', umpan: awal ? 'Akar x = p ditulis (x − p). Perhatikan tandanya bila p negatif.' : 'Hitung dulu *tempat mendaratnya*, lalu tulis kedua faktornya.',
       titik: awal ? `melompat dari <b>(${T(V.r)}, 0)</b> · mendarat di <b>(${T(V.j)}, 0)</b>` : `serigala <b>(${T(V.r)}, 0)</b> · kamu <b>(${T(V.h)}, 0)</b> · mendarat <b>${V.jatuh} satuan</b> di belakangmu` });
     const o = V.opsi[i], tepat = !i; let kp; if (!tepat) kp = await lukisKurva(o, o[1], o[2], warnaSalah); G.titik = []; const x = u => lerp(V.r, V.j, u);
     M.getar = true; await tunggu(240); M.getar = false; pose(M, 'serigala', 2); debu(V.r); M.jejak = true;
@@ -113,7 +113,7 @@ const Kawanan = (() => {
     const C = S.halfMoon, s = arahKe(V.p, V.r), f = fungsi(V.opsi[0]); teksPanel(C.nama, 'Moon Guard menancapkan perisainya…'); G.kamT = V.kam; await pindah(V.r, 200); M.arah = -s; P.arah = s; siagaHero(); siaga(); await tunggu(150); banner(C.nama);
     pose(M, 'penjaga', 1); goyang(160, 3); debu(V.r); const B = kubah(V); await gerak(650, u => { B.k = B.kabut = u; }, halus);
     const hapusSumbu = garisSumbu(V.r, 4.8); G.titik = [{ x: V.p, warna: '#7fd0ff' }];
-    const i = await tanya('penjaga', V, { judul: `${C.nama}: lompati!`, ket: 'Mendaratlah tepat di ujung perisai yang tertutup kabut.', titik: `kamu <b>(${T(V.p)}, 0)</b> · Moon Guard di sumbu simetri <b>x = ${T(V.r)}</b>`, tombol: 'Lompat!', umpan: 'Kedua ujung perisai sama jauh dari sumbu simetri.' });
+    const i = await tanya('penjaga', V, { judul: `${C.nama}: lompati!`, ket: 'Mendaratlah tepat di *ujung perisai yang tertutup kabut*.', titik: `kamu <b>(${T(V.p)}, 0)</b> · Moon Guard di sumbu simetri <b>x = ${T(V.r)}</b>`, tombol: 'Lompat!', umpan: 'Kedua ujung perisai sama jauh dari sumbu simetri.' });
     const o = V.opsi[i], sesuai = o[1] === V.p, k = await lukisKurva(o, o[1], o[2], i ? warnaSalah : '#ffe296'), lebih = sesuai && (o[2] - V.q) * s > 0, ms = 700 + 85 * Math.abs(o[2] - V.p);
     const bersih = () => { B.hapus(); hapusSumbu(); G.titik = []; G.kurva = []; };
     if (!i) {

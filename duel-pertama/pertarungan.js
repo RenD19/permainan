@@ -293,7 +293,7 @@ async function lawanPetarung({ geser = false, ulang = false } = {}) {
   siapkanLawan(); G.soal = soalBaru('petarung', 0);
   panel('Hutan Perbatasan', '<p class="umpan" id="umpan">Pendekar membangunkan Origin Stone. Titik (0, 0) ada di sana.</p>');
   await bukaArena(G.soal.p, { geser }); await musuhMasuk();
-  if (ulang || !await percakapan('petarung', 'sebelum')) await dialog('Goblin Petarung', 'Ini aku, lewat Origin Stone. Kakimu dan kaki goblin adalah kedua akarnya, sekarang cari a.', { potret: 'menjelaskan', tombol: 'Hadapi!' });
+  if (ulang || !await percakapan('petarung', 'sebelum')) await dialog('Goblin Petarung', 'Ini aku, lewat Origin Stone. Kakimu dan kaki goblin adalah kedua akarnya, sekarang cari *nilai a*.', { potret: 'menjelaskan', tombol: 'Hadapi!' });
   while (!await giliranLompat(G.soal));
   if (CERITA && Percakapan.boleh('petarung', 'sesudah')) { await tunggu(850); G.gob.paksa = { kunci: 'g_tumbang', f: 8 }; }   // goblin tetap terbaring supaya bisa bicara, tidak langsung lenyap
   await tunggu(600); G.mode = 'cerita'; G.soal = null; await percakapan('petarung', 'sesudah'); G.gob.paksa = null; await tunggu(300);

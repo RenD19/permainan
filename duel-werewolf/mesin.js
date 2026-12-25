@@ -230,7 +230,7 @@ const acak = L => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { cons
 const DATA = { pilihSalah: 0, pilihBenar: 0, qteBenar: 0, qteSalah: 0, ulang: 0, ultimate: 0, charge: 0 };
 /* Tulisan matematika di panel: variabel x dan y miring berkait (kelas .v) supaya tidak tertukar dengan tanda kali, dan hitungan tidak
    terpotong baris. Bagian di dalam tag HTML tidak disentuh. */
-const mat = html => String(html).split(/(<[^>]*>)/).map((s, i) => i % 2 ? s : s.replace(/ ([=+−:]) /g, '\u00a0$1\u00a0').replace(/([\d)]) · (?=[\d(−])/g, '$1\u00a0·\u00a0').replace(/\b[xy]\b/g, '<i class="v">$&</i>')).join('');
+const mat = html => tandaiCari(String(html).split(/(<[^>]*>)/).map((s, i) => i % 2 ? s : s.replace(/ ([=+−:]) /g, '\u00a0$1\u00a0').replace(/([\d)]) · (?=[\d(−])/g, '$1\u00a0·\u00a0').replace(/\b[xy]\b/g, '<i class="v">$&</i>')).join(''));
 /* Pilihan ganda tanpa batas waktu. daftar: [{html, benar, mati}] → indeks yang dipilih. ultimate: dipanggil bila tombol ULTIMATE yang ditekan (tombolnya hanya ada bila diisi). */
 function pilihan({ judul, ket, titik = '', daftar, tombol, ultimate, umpan = '', kelas = '' }) {
   return new Promise(res => {

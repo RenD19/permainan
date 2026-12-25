@@ -256,8 +256,8 @@ async function faseMurka() {
 /* ---------- Pertarungan ---------- */
 const cutIn = CutIn.buat('goblin-shaman', { cv, g, jam: () => G.t, tunggu });   // Soul Dive, sekali saat masuk murka
 const UCAPAN_FASE = {
-  melee: ['Goblin Shaman', 'Titiknya kini bisa ada di lereng, bukan di puncak, tetapi cara menghitung a tetap sama.', 'menjelaskan'],
-  sihir: ['Fase sihir', 'Sekarang lintasannya sudah terlihat, jadi baca di mana bola menyentuh lantai.', 'petunjuk'],
+  melee: ['Goblin Shaman', 'Titiknya kini bisa ada di lereng, bukan di puncak, tetapi cara menghitung *nilai a* tetap sama.', 'menjelaskan'],
+  sihir: ['Fase sihir', 'Sekarang lintasannya sudah terlihat, jadi baca *di mana bola menyentuh lantai*.', 'petunjuk'],
   murka: ['Fase murka', 'Ia akan melempar dari atas, dan bolanya bisa menembus tanah. Terus tangkis sampai ia jatuh.', 'khawatir'],
 };
 /* mulai = fase titik simpan; geser = berjalan dari pertarungan sebelumnya. Selesai saat nyawa shaman tinggal sisa terakhir. */

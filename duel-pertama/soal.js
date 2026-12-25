@@ -57,9 +57,9 @@ function angka(v) {
   return (p.neg ? '−' : '') + (p.d === 1 ? p.n : `<span class="pc" aria-label="${p.n} per ${p.d}"><span>${p.n}</span><span>${p.d}</span></span>`);
 }
 /* Tulisan matematika (sama di semua level): bilangan · bilangan memakai titik tengah, huruf dengan bilangan memakai kurung, tidak ada tanda ×.
-   rapat: spasi di sekitar tanda hitung tidak boleh menjadi ganti baris. mat: rapat + variabel x dan y miring berkait (di luar tag HTML). */
+   rapat: spasi di sekitar tanda hitung tidak boleh menjadi ganti baris. mat: rapat + variabel x dan y miring berkait (di luar tag HTML), dan *hal yang dicari* ditandai. */
 const rapat = t => String(t).replace(/(?<=[\d)xy]|<\/span>) ([·:+−=]) (?=[(\d−?]|<span class="pc")/g, '\u00a0$1\u00a0').replace(/−(?=<span class="pc")/g, '−\u2060');
-const mat = t => rapat(t).replace(/<i class="v">.<\/i>|<[^>]*>|&\w+;|(?<![A-Za-z])[xy](?![A-Za-z])/g, m => m.length > 1 ? m : `<i class="v">${m}</i>`);
+const mat = t => tandaiCari(rapat(t).replace(/<i class="v">.<\/i>|<[^>]*>|&\w+;|(?<![A-Za-z])[xy](?![A-Za-z])/g, m => m.length > 1 ? m : `<i class="v">${m}</i>`));
 const faktor = r => Math.abs(r) < 1e-9 ? 'x' : `(x ${r > 0 ? '−' : '+'} ${angka(Math.abs(r))})`;
 const kaliA = a => Math.abs(a - 1) < 1e-9 ? '' : Math.abs(a + 1) < 1e-9 ? '−' : angka(a);
 function rumus({ a, p, q }) {   // HTML; akar nol ditulis lebih dulu: −½x(x − 4)
@@ -176,12 +176,12 @@ function akibat(o, s) {
 function alasanSalah(o, s) {
   const A = akibat(o, s), [tx, ty] = s.titik, y = nilai(o, tx), y0 = nilai(o, s.p);
   if (s.magic) {
-    if (s.selam && o.a < 0) return 'a negatif membuat bukit, padahal lintasan bola ini turun ke dalam tanah lalu naik lagi.';
-    if (!s.selam && o.a > 0) return 'a positif membuat lembah, padahal bola arwah melengkung seperti bukit.';
+    if (s.selam && o.a < 0) return 'Nilai a negatif membuat bukit, padahal lintasan bola ini turun ke dalam tanah lalu naik lagi.';
+    if (!s.selam && o.a > 0) return 'Nilai a positif membuat lembah, padahal bola arwah melengkung seperti bukit.';
     if (Math.abs(nilai(o, s.p)) > 0.05 || Math.abs(nilai(o, s.q)) > 0.05) return `Pilihanmu memotong lantai di x = ${angka(o.p)} dan x = ${angka(o.q)}. Lihat lagi di mana bola menyentuh lantai.`;
     return `Di x = ${angka(tx)} pilihanmu setinggi ${angka(y)}, padahal ${s.selam ? 'bola dilempar dari ketinggian' : 'puncak bola setinggi'} ${angka(ty)}.`;
   }
-  if (A.sebab === 'lembah') return 'a positif membuat lembah, jadi kakimu tidak bisa lepas dari tanah.';
+  if (A.sebab === 'lembah') return 'Nilai a positif membuat lembah, jadi kakimu tidak bisa lepas dari tanah.';
   if (A.sebab === 'akar') return `Di x = ${angka(s.p)} pilihanmu bernilai y = ${angka(y0)}, bukan 0, jadi lompatanmu tidak berangkat dari kakimu.`;
   if (A.jenis === 'gelombang') return `Di x = ${angka(tx)} lompatanmu hanya setinggi ${angka(y)}, padahal celahnya di y = ${angka(ty)}. Kamu ${s.api ? 'tersambar api arwah' : 'tersapu gelombang'}.`;
   if (A.jenis === 'jebakan') return `Di x = ${angka(tx)} lompatanmu setinggi ${angka(y)}, padahal celahnya di y = ${angka(ty)}. Kamu terlalu tinggi dan terbentur.`;
@@ -201,7 +201,7 @@ function petunjuk(s, tingkat) {
   }
   if (s.jenis === 'a') {
     if (tingkat === 1) return `Lompatanmu harus melewati celah ${titikTeks(s.titik)}. Masukkan angka itu ke x dan y.`;
-    if (tingkat === 2) return `Coba hitung: <span class="rm">${angka(ty)} = a${kr(tx, s.p)}${kr(tx, s.q)}</span>. Berapa a?`;
+    if (tingkat === 2) return `Coba hitung: <span class="rm">${angka(ty)} = a${kr(tx, s.p)}${kr(tx, s.q)}</span>. Berapa *nilai a*?`;
     const c = lain([{ p: 1, q: 5, x: 3, y: 4, n: -4, a: -1 }, { p: 0, q: 4, x: 2, y: 2, n: -4, a: -1/2 }, { p: 2, q: 5, x: 3, y: 4, n: -2, a: -2 }]);
     return `Contoh: dari ${c.p} ke ${c.q} lewat (${c.x}, ${c.y}). <span class="rm">${c.y} = a(${c.x} − ${c.p})(${c.x} − ${c.q}) = ${fmt(c.n)}a</span>, jadi <span class="rm">a = ${angka(c.a)}</span>.`;
   }

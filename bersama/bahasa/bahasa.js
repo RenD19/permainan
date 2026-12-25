@@ -65,13 +65,15 @@
   const BLOK = /(<!--[\s\S]*?-->|<(?:style|script)\b[\s\S]*?<\/(?:style|script)>|<\/?(?:p|div|button|h[1-6]|small|li|ul|ol|table|thead|tbody|tr|td|th|br|section|article|header|label|select|option|a|img|input|textarea|nav|svg|canvas|hr)\b[^>]*>)/i;
   const ATRIBUT = /(\s(?:aria-label|title|placeholder|alt)=")([^"]+)(")/g;
   const VAR = /<i class="v">([a-z])<\/i>/g;   // variabel miring (Level 4) dilepas dulu supaya kalimatnya utuh
+  const CARI = /<b class="cari">(.*?)<\/b>/g;   // hal yang dicari (bersama/cari.js) kembali menjadi *…* supaya cocok dengan kamus, lalu ditandai lagi
   function teks(s) {
     let h = ingatan.get(s); if (h != null) return h;
-    let t = s.replace(/\u2060/g, '').replace(/\u00a0(?=\S)/g, ' '); const nb = t !== s, miring = VAR.test(t); VAR.lastIndex = 0; if (miring) t = t.replace(VAR, '$1');
+    let t = s.replace(/\u2060/g, '').replace(/\u00a0(?=\S)/g, ' '); const nb = t !== s, miring = VAR.test(t); VAR.lastIndex = 0; if (miring) t = t.replace(VAR, '$1'); t = t.replace(CARI, '*$1*');
     h = t.split(BLOK).map((p, i) => i % 2 || !p ? p : potong(p)).join('');
     if (/</.test(h)) h = h.replace(ATRIBUT, (_, a, isi, z) => a + potong(isi) + z);
     if (miring) h = h.replace(/(<[^>]*>)|(?<![A-Za-z])[xy](?![A-Za-z])/g, (m, tag) => tag || `<i class="v">${m}</i>`);
     h = h.replace(/(?<![\d.,−-])1 (unit|step|player|time|attack|swoop|hint)s\b/g, '1 $1');
+    if (window.tandaiCari) h = tandaiCari(h);
     if (nb) h = h.replace(/\b([a-z]) = /g, '$1\u00a0=\u00a0').replace(/(?<=[\d)]|<\/span>) ([·:÷+−=]) (?=[(\d−?]|<span class="pc")/g, '\u00a0$1\u00a0').replace(/−(?=<span class="pc")/g, '−\u2060');
     if (ingatan.size > 4000) ingatan.clear();
     ingatan.set(s, h); return h;

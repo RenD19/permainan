@@ -121,6 +121,19 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-25 · Hal yang dicari ditandai di teks soal
+
+Lanjutan opsi C di percakapan: perintah soal di Level 1 sampai 4, Co-op, dan Time Attack menyebut yang dicari secara lengkap ("Isi nilai *a*", bukan "Isi a") dan menandainya tebal kuning dengan tanda `*…*` (`bersama/cari.js`). Satu tanda per perintah, tidak pernah pada angka jawaban.
+
+| Dimensi | Prediksi | Hasil |
+|---|---|---|
+| Pemahaman | Siswa tahu dulu apa yang dicari sebelum memilih; salah karena mengisi besaran lain berkurang | ⚠️ perlu siswa. Bandingkan jawaban salah yang sebenarnya nilai besaran lain di soal yang sama |
+| Beban kognitif | Mata langsung ke kata kunci; terlalu banyak tanda malah mengganggu | ✅ di layar uji satu tanda per perintah; umpan balik memakai "nilai a" tanpa tanda |
+| Siswa lemah vs kuat | Lebih menolong siswa yang melewati teks; siswa kuat tidak terganggu | ⚠️ perlu siswa |
+| Perangkat | Kalimat sedikit lebih panjang, tetap muat | ✅ headless: tidak ada teks meluber di 360×670, 800×360, 1366×768 dalam dua bahasa pada kombinasi yang diuji. ⚠️ belum di vivo Y21 dan Smartboard |
+
+Risiko: tanda kuning sama dengan warna titik koordinat, jadi siswa bisa mengira keduanya sejenis. Pantau saat siswa mencoba.
+
 ### 2026-12-25 · Hal yang dicari ditandai di percakapan
 
 Catatan j: nilai yang dicari kurang menonjol. j memilih opsi C: disebut lengkap ("nilai *a*" / "the value of *a*"), tebal kuning, variabel miring.

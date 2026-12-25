@@ -15,13 +15,13 @@ const Panduan = (() => {
   }
   /* (x − 3), atau (2 − 3) bila x sudah diisi. */
   const kurung = (akar, x = 'x') => `(${n(x)} ${akar < 0 ? '+' : '−'} ${Math.abs(akar)})`;
-  const besarA = (r, o) => { const [a] = o.balasan, [[x0], , [px, py]] = o.wajib; return angka(r, `Balasanmu y = a${kurung(x0)}${kurung(o.wajib[1][0])} dengan puncak (${n(px)}, ${n(py)}). Berapa a?`, a, [-a, 2 * a, a - 1], `a = ${n(a)}. Kalikan a dengan hasil perkalian kedua kurung.`); };
+  const besarA = (r, o) => { const [a] = o.balasan, [[x0], , [px, py]] = o.wajib; return angka(r, `Balasanmu y = a${kurung(x0)}${kurung(o.wajib[1][0])} dengan puncak (${n(px)}, ${n(py)}). Berapa *nilai a*?`, a, [-a, 2 * a, a - 1], `a = ${n(a)}. Kalikan nilai a dengan hasil perkalian kedua kurung.`); };
   /* Serangan pertama 4-1: seluruh cara menyusun balasan bentuk umum, dikerjakan bersama Nenek. Siswa sendiri yang mengalikan a di langkah terakhir. */
   function susun(o, r = Math.random) {
     const [a] = o.balasan, [[u], [v], [px, py]] = o.wajib, [p, q] = [Math.min(u, v), Math.max(u, v)], d = (px - p) * (px - q), S = -(p + q), P = p * q, tri = (s, t) => `x² ${s < 0 ? '−' : '+'} ${Math.abs(s) === 1 ? '' : Math.abs(s)}x ${t < 0 ? '−' : '+'} ${Math.abs(t)}`.replace(' + 0x', '');
     return [akar(r, o.serangan),
       angka(r, `Balasanmu melewati akar yang sama: y = a${kurung(p)}${kurung(q)}. Puncaknya (${n(px)}, ${n(py)}). Berapa ${kurung(p, px)}${kurung(q, px)}?`, d, [-d, 0, 2 * d], `${kurung(p, px)}${kurung(q, px)} = ${n(d)}.`),
-      angka(r, `Di puncak, y = ${n(py)}. Jadi ${n(py)} = a(${n(d)}). Berapa a?`, a, [-a, a * d, d], `a = ${n(a)}.`),
+      angka(r, `Di puncak, y = ${n(py)}. Jadi ${n(py)} = a(${n(d)}). Berapa *nilai a*?`, a, [-a, a * d, d], `a = ${n(a)}.`),
       soal(r, `Jabarkan ${kurung(p)}${kurung(q)}.`, tri(S, P), [tri(-S, P), tri(S, -P), tri(P, S), tri(S - 1, P)], `Sekarang kalikan ${tri(S, P)} dengan ${n(a)}, lalu pilih balasanmu.`)];
   }
   function langkah(o, r = Math.random) {
@@ -29,13 +29,13 @@ const Panduan = (() => {
     if (['akar', 'selam'].includes(o.jenis)) return [akar(r, o.serangan), besarA(r, o)];
     if (['jatuh', 'tembak', 'tolong'].includes(o.jenis)) return [akar(r, o.serangan)];
     if (['puncak', 'tukik', 'terjang'].includes(o.jenis)) { const [x, y] = puncak(o.serangan), [p, b, c] = o.serangan, nama = p > 0 ? 'terendah' : 'puncak';
-      return [angka(r, `Titik ${nama} ada di x = −b dibagi 2a. Berapa x-nya?`, x, [-x, -b / p, 2 * x], `x = ${n(x)}.`), angka(r, `Masukkan x = ${n(x)} ke persamaan serangan. Berapa y-nya?`, y, [c, -y, y + o.sy, y - o.sy], `Titik ${nama}nya (${n(x)}, ${n(y)}).`)]; }
-    if (o.jenis === 'naik') return [soal(r, `Semua tinggi berkurang ${o.naik * o.sy}, tetapi bentuk dan letak kiri-kanannya tetap. Koefisien mana yang berubah?`, 'c saja', ['a saja', 'b saja', 'a, b, dan c'], 'Hanya c yang berubah.')];
+      return [angka(r, `Titik ${nama} ada di x = −b dibagi 2a. Berapa *nilai x*?`, x, [-x, -b / p, 2 * x], `x = ${n(x)}.`), angka(r, `Masukkan x = ${n(x)} ke persamaan serangan. Berapa *nilai y*?`, y, [c, -y, y + o.sy, y - o.sy], `Titik ${nama}nya (${n(x)}, ${n(y)}).`)]; }
+    if (o.jenis === 'naik') return [soal(r, `Semua tinggi berkurang ${o.naik * o.sy}, tetapi bentuk dan letak kiri-kanannya tetap. *Koefisien mana* yang berubah?`, 'c saja', ['a saja', 'b saja', 'a, b, dan c'], 'Hanya nilai c yang berubah.')];
     if (o.jenis === 'geser') { const k = a.pindah * o.sx, [x] = puncak(o.serangan); return [angka(r, `Puncak lompatan lama di x = ${n(x)}. Setelah titik asal bergeser ${Math.abs(k)} ke ${k > 0 ? 'kanan' : 'kiri'}, sekarang di x berapa?`, x - k, [x + k, x, -x], `Puncaknya sekarang di x = ${n(x - k)}.`)]; }
     /* Tiga titik diketahui: ajarkan memeriksa pilihan dengan memasukkan satu titik. */
     if (o.jenis === 'lompat') { const f = ([p, q, c], x) => p * x * x + q * x + c; for (const p of o.pilihan) for (const [x, y] of o.wajib) { const v = f(p.k, x); if (v !== y) return [angka(r, `Periksa satu pilihan: masukkan x = ${n(x)} ke ${K.tulis(p.k)}. Berapa hasilnya?`, v, [-v, y, v + 2 * p.k[0]], `Hasilnya ${n(v)}, padahal titiknya di y = ${n(y)}. Persamaan itu bukan jawabannya.`)]; } }
     if (o.jenis === 'retak') { const [[x0], [p]] = o.wajib; return [angka(r, `Berapa langkah mendatar dari pijakan di x = ${n(x0)} ke retakan di x = ${n(p)}?`, Math.abs(x0 - p), [Math.abs(x0 + p), Math.abs(x0)], `Jaraknya ${Math.abs(x0 - p)} langkah.`)]; }
-    const x = o.wajib[0][0]; return [angka(r, `Lompatan ini berawal di y = 0 dan berakhir di (0, 0). Akarnya 0 dan berapa?`, x, [-x, x / 2, 2 * x], `Akarnya 0 dan ${n(x)}.`)];
+    const x = o.wajib[0][0]; return [angka(r, `Lompatan ini berawal di y = 0 dan berakhir di (0, 0). Akarnya 0 dan *berapa*?`, x, [-x, x / 2, 2 * x], `Akarnya 0 dan ${n(x)}.`)];
   }
   function hitung({ tambah, kali }, op, r = Math.random) {
     const bil = ([a, b]) => (a + Math.floor(r() * (b - a + 1))) * (r() < .5 ? -1 : 1), k = v => v < 0 ? `(${n(v)})` : n(v);

@@ -189,7 +189,8 @@ const isi = $('isi');
 /* Tulisan matematika di panel: x dan y miring berkait (.v) supaya tidak tertukar dengan tanda kali, dan hitungan tidak terpotong baris. */
 function rapikanTulisan() {
   const J = document.createTreeWalker(isi, NodeFilter.SHOW_TEXT), L = []; while (J.nextNode()) if (!J.currentNode.parentNode.closest('.v')) L.push(J.currentNode);
-  for (const n of L) {
+  for (const [i, n] of L.entries()) if (n.data.includes('*')) { const w = document.createElement('template'); w.innerHTML = tandaiCari(n.data); L[i] = null; n.replaceWith(w.content); }   // *yang dicari*; perubahan ini memanggil fungsi ini lagi untuk x dan y
+  for (const n of L.filter(Boolean)) {
     const t = n.data.replace(/ ([=·+−:]) /g, '\u00a0$1\u00a0').replace(/(\(−?[\d/]+,) (?=−?\d)/g, '$1\u00a0'), B = t.split(/(?<![A-Za-z])([xy])(?![A-Za-z])/); if (B.length < 2) { if (t !== n.data) n.data = t; continue; }
     n.replaceWith(...B.map((b, i) => { if (i % 2 === 0) return b; const v = document.createElement('i'); v.className = 'v'; v.textContent = b; return v; }).filter(b => b !== ''));
   }
