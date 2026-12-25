@@ -186,6 +186,15 @@ function langkah(dt) {
 
 /* ---------- Panel ---------- */
 const isi = $('isi');
+/* Tulisan matematika di panel: x dan y miring berkait (.v) supaya tidak tertukar dengan tanda kali, dan hitungan tidak terpotong baris. */
+function rapikanTulisan() {
+  const J = document.createTreeWalker(isi, NodeFilter.SHOW_TEXT), L = []; while (J.nextNode()) if (!J.currentNode.parentNode.closest('.v')) L.push(J.currentNode);
+  for (const n of L) {
+    const t = n.data.replace(/ ([=·+−:]) /g, '\u00a0$1\u00a0').replace(/(\(−?[\d/]+,) (?=−?\d)/g, '$1\u00a0'), B = t.split(/(?<![A-Za-z])([xy])(?![A-Za-z])/); if (B.length < 2) { if (t !== n.data) n.data = t; continue; }
+    n.replaceWith(...B.map((b, i) => { if (i % 2 === 0) return b; const v = document.createElement('i'); v.className = 'v'; v.textContent = b; return v; }).filter(b => b !== ''));
+  }
+}
+new MutationObserver(rapikanTulisan).observe(isi, { childList: true, subtree: true });
 const fmt = v => (v < 0 ? '−' : '') + String(Math.abs(Math.round(v * 100) / 100)).replace('.', ',');
 function angka(v) { for (let d = 1; d <= 16; d++) { const n = Math.round(Math.abs(v) * d); if (Math.abs(Math.abs(v) * d - n) < 1e-6) return (v < 0 ? '−' : '') + (d === 1 ? n : `<span class="pc" aria-label="${n} per ${d}"><span>${n}</span><span>${d}</span></span>`); } return fmt(v); }
 const kurung = p => p === 0 ? 'x' : `(x ${p > 0 ? '−' : '+'} ${Math.abs(p)})`;
@@ -220,7 +229,8 @@ const setUmpan = (html, kelas) => { const u = $('umpan'); if (u) { u.className =
 function dialog(nama, teks, tombol = 'Lanjut') {
   return new Promise(res => { isi.innerHTML = `<p class="judulS">${nama}</p><p class="cerita">${teks}</p><button class="play" id="ok" type="button">${tombol}</button>`; const ok = () => { G.tekan = null; $('ok').disabled = true; res(); }; $('ok').onclick = ok; G.tekan = k => { if (k === 'Enter' || k === ' ') ok(); }; });
 }
-/* ---------- Hitung cepat (bilangan negatif, satu operasi) ---------- */
+/* ---------- Hitung cepat (bilangan negatif, satu operasi) ----------
+   Tampilan kali di semua soal: angka dengan angka memakai titik tengah, 7 · (−3); huruf dengan angka memakai kurung, a(−4). '×' hanya nama operasi di kode. */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), sgn = () => Math.random() < 0.5 ? -1 : 1, par = v => v < 0 ? `(−${-v})` : String(v);
 function pasang([lo, hi]) { let x, y; do { x = sgn() * rnd(lo, hi); y = sgn() * rnd(lo, hi); } while (x > 0 && y > 0); return [x, y]; }
 function soalQte(op) {
@@ -231,8 +241,8 @@ function soalQte(op) {
   const cand = op === '+' || op === '−' ? [-ans, w, -w, ans + 2, ans - 2] : op === '×' ? [-ans, ans + (ans < 0 ? -ay : ay), x + y, ans + 1] : [-ans, ans + 1, ans - 1, y];
   const opts = [ans]; for (const c of cand) if (c !== 0 && !opts.includes(c) && opts.length < 4) opts.push(c); for (let d = 2; opts.length < 4; d++) if (!opts.includes(ans + d)) opts.push(ans + d);
   const sama = (x < 0) === (y < 0);
-  const why = op === '×' || op === ':' ? `Tanda ${sama ? 'sama hasilnya positif' : 'berbeda hasilnya negatif'}: ${T(x)} ${op} ${par(y)} = ${T(ans)}.` : y < 0 ? `${T(x)} ${op} ${par(y)} = ${T(x)} ${op === '+' ? '−' : '+'} ${ay} = ${T(ans)}.` : `${T(x)} ${op} ${ay} = ${T(ans)}.`;
-  return { teks: `${T(x)} ${op} ${par(y)} = ?`, ans, opts: acak(opts), why };
+  const o = op === '×' ? '·' : op, why = op === '×' || op === ':' ? `Tanda ${sama ? 'sama hasilnya positif' : 'berbeda hasilnya negatif'}: ${T(x)} ${o} ${par(y)} = ${T(ans)}.` : y < 0 ? `${T(x)} ${op} ${par(y)} = ${T(x)} ${op === '+' ? '−' : '+'} ${ay} = ${T(ans)}.` : `${T(x)} ${op} ${ay} = ${T(ans)}.`;
+  return { teks: `${T(x)} ${o} ${par(y)} = ?`, ans, opts: acak(opts), why };
 }
 /* o: judul, ket, op, waktu (detik), tiap(u) dipanggil tiap langkah dengan u = bagian waktu yang terpakai */
 function qte(o) {

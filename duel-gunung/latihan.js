@@ -54,13 +54,13 @@ const LATIHAN = {
     await bisaLewat(dialog('Latihan: menghitung a', 'Melawan Griffin, kamu menghitung a sendiri. Tidak perlu menebak: puncak dan satu titik yang dilewati sudah cukup.', 'Tunjukkan'));
     const L = [
       ['y = a(x − 2)² + 5', 'Puncak (2, 5) sudah masuk. Lompatan mulai dari pijakan (−1, 2). Masukkan x = −1 dan y = 2.', 'Betul, x diganti −1 dan y diganti 2.', ['2 = a(−1 − 2)² + 5'], ['−1 = a(2 − 2)² + 5', 'Itu tertukar. Di titik (−1, 2), angka pertama x dan angka kedua y.'], ['2 = a(1 − 2)² + 5', 'x pijakanmu −1, bukan 1.']],
-      ['2 = a(−1 − 2)² + 5', 'Hitung isi kurung, lalu kuadratkan.', 'Betul, −1 − 2 = −3, dan (−3)² = 9.', ['2 = 9a + 5'], ['2 = −9a + 5', '−3 × (−3) hasilnya positif.'], ['2 = −6a + 5', 'Kuadrat berarti −3 × (−3), bukan −3 × 2.']],
+      ['2 = a(−1 − 2)² + 5', 'Hitung isi kurung, lalu kuadratkan.', 'Betul, −1 − 2 = −3, dan (−3)² = 9.', ['2 = 9a + 5'], ['2 = −9a + 5', '−3 · (−3) hasilnya positif.'], ['2 = −6a + 5', 'Kuadrat berarti −3 · (−3), bukan −3 · 2.']],
       ['2 = 9a + 5', 'Kurangi kedua ruas dengan 5.', 'Betul, 2 − 5 = −3.', ['−3 = 9a'], ['7 = 9a', 'Itu menambah 5. Supaya + 5 hilang, kedua ruas dikurangi 5.'], ['3 = 9a', '2 − 5 = −3, karena 5 lebih besar daripada 2.']],
     ];
     for (const [i, [pers, ket, benar, ...opsi]] of L.entries()) await tanyaLatihan({ judul: judul(i + 1), ket, titik: rm(pers), benar, opsi: opsi.map(([t, salah]) => ({ html: rm(t), benar: !salah, salah })) });
     for (let n = 0, umpan = ''; ; n++) {
-      const a = await bisaLewat(isiA({ judul: judul(4), ket: 'Bagi kedua ruas dengan 9, lalu isi a.', titik: rm('−3 = 9a') + ' · bagi kedua ruas dengan 9', soal, tombol: 'Lompat!', umpan, kelas: umpan ? 'salah' : '', benar: soal[0] })); if (samaS([a, 2, 5], soal)) break;
-      umpan = n ? 'Ketuk −, lalu 1, lalu 3.' : a > 0 ? '−3 negatif dan 9 positif, jadi a negatif.' : `Periksa: 9 × ${angka(a)} = ${angka(9 * a)}, bukan −3. Sederhanakan −3 per 9.`;
+      const a = await bisaLewat(isiA({ judul: judul(4), ket: 'Bagi kedua ruas dengan 9, lalu isi a.', titik: rm('−3 = 9a') + ', bagi kedua ruas dengan 9', soal, tombol: 'Lompat!', umpan, kelas: umpan ? 'salah' : '', benar: soal[0] })); if (samaS([a, 2, 5], soal)) break;
+      umpan = n ? 'Ketuk −, lalu 1, lalu 3.' : a > 0 ? '−3 negatif dan 9 positif, jadi a negatif.' : `Periksa: 9 · ${a < 0 ? `(${angka(a)})` : angka(a)} = ${angka(9 * a)}, bukan −3. Sederhanakan −3 per 9.`;
       G.kurva = []; await lukis([a, 2, 5], -1, 5, MERAH); await tunggu(500);
     }
     teksPanel(judul(4), `✓ Betul, a = ${angka(-1 / 3)}.`, 'benar'); G.kurva = []; await lukis(soal, -1, 5, HIJAU); await luncur(soal, 5, () => { G.sasaran = null; fx('efx', [8, 9, 10, 11], 70, 2, 5, { skala: 1.4 }); }); debuDi(5, 2); siagaHero(); await tunggu(500); bersih();

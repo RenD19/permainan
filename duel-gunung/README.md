@@ -20,6 +20,7 @@ Tiga pertarungan di puncak gunung untuk bentuk puncak y = a(x − p)² + q. Leve
 - **Damage selalu punya penyebab yang terlihat:** nyawa pendekar baru berkurang saat musuh, batu, pecahan, atau bulu sampai di badannya.
 - **Dorongan searah:** `terdorong` tidak pernah berbalik arah. Wing Gust memilih arah lemparan yang sah dulu, lalu Griffin meniup dari sisi seberangnya, dari udara bila tidak ada tempat berdiri.
 - **Summit Tremor:** tiap 2 siklus (1 siklus = serangan Griffin + serangan pendekar, `summitTremor.siklus`) kekuatan wyvern menggeser medan Griffin: tebing atau platform naik turun, batu melayang muncul atau runtuh. Tanpa damage, selalu di antara dua soal, dan tidak pada siklus yang sama dengan Wing Gust.
+- **Tampilan kali** (keputusan j, sama di semua level): angka dengan angka memakai titik tengah berspasi, 7 · (−3); huruf dengan angka memakai kurung, a(−4). Karena itu titik tengah tidak dipakai sebagai pemisah di teks soal. Variabel x dan y ditulis miring berkait, dan hitungan tidak terpotong baris (`rapikanTulisan` di `mesin.js`).
 - **Bantuan isian:** setelah 2 kali salah, isian a diganti langkah hitung dan pilihan jawaban.
 - Titik simpan di awal tiap babak. Penutup Wyvern tidak memberi damage.
 

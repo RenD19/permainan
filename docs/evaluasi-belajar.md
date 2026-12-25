@@ -213,6 +213,15 @@ Sebelumnya memasukkan titik pijak ke empat pilihan menjawab 98% soal tanpa memba
 **Jalan pintas yang tersisa:** siswa yang memasukkan titik pijak, memeriksa arah lawan, lalu menghitung puncak tiap pilihan masih benar 74–98% di soal akar dan selam. Cara itu lebih panjang daripada membaca akarnya. Di Axis Lift, Origin Drift, dan soal ULTIMATE, titik pijak masih menyisakan dua pilihan.
 **Cara mengukur berikutnya:** minta 2–3 siswa menjelaskan dari mana mereka tahu tempat mendaratnya, dan catat tumbang per bagian.
 
+### 2026-12-25 · Level 3: tampilan kali tanpa tanda ×
+
+Permintaan j untuk semua level: 7 · (−3) untuk angka dengan angka, a(−4) untuk huruf dengan angka.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Beban kognitif | Turun: tanda kali tidak tertukar dengan variabel x. Risiko: titik tengah dikira pemisah. | Semua tanda × di Feather Volley, Talon Rush, dan latihan diganti. Pemisah titik tengah di teks soal diganti koma supaya tidak dibaca sebagai kali. Variabel x dan y kini miring berkait, dan hitungan tidak terpotong baris. Belum diamati pada siswa. | ⏳ |
+| QTE dan perangkat | Tidak berubah. | Isi soal hitung cepat sama; pemain otomatis menang di semua musuh. | ✅ |
+
 ### 2026-12-25 · Level 3 tahap 2: latihan bentuk puncak dan soal a terpandu
 
 Disetujui j ("Lanjut tahap 2 setelah reset"). Sebelumnya bentuk puncak muncul tanpa perkenalan, dan soal hitung a pertama hanya punya satu kesempatan dengan 12 damage.
