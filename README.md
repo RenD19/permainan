@@ -37,9 +37,13 @@ Semua layar dirancang muat satu layar tanpa scroll di iPad (tegak dan mendatar, 
 - Deretan tombol rumus (`#keys`) mendapat angka 0–9, ⌫, dan ⌨. Kolom `#fx`/`#fx0` tidak memunculkan papan ketik Android yang menutupi setengah layar; ⌨ membukanya bila perlu.
 - Menu tekan-tahan (salin/pilih teks) dimatikan di luar kolom isian.
 
-Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-cepat`) bereaksi saat jari menyentuh, bukan saat diangkat. Mode bisa diatur lewat **Lainnya → Papan pintar** di lobby, atau URL `?papan=1`, `?papan=0`, `?papan=auto`, `?lebar=1280`. iPad dan Mac tidak terpengaruh. Game baru: muat skrip ini di `<head>` dan beri kolom rumus `data-papan-rumus` bila id-nya bukan `fx`.
+Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-cepat`) bereaksi saat jari menyentuh, bukan saat diangkat. Mode bisa diatur lewat **Pengaturan → Papan pintar** di lobby, atau URL `?papan=1`, `?papan=0`, `?papan=auto`, `?lebar=1280`. iPad dan Mac tidak terpengaruh. Game baru: muat skrip ini di `<head>` dan beri kolom rumus `data-papan-rumus` bila id-nya bukan `fx`.
 
 **Layar penuh:** skrip yang sama menambahkan tombol **⛶ Layar penuh** di sebelah "◀ Level" pada tiap game (elemen `header .back`) dan di pojok kanan atas peta lobby (`#layarPenuh`). Tombol ini memakai Fullscreen API (dengan awalan `webkit`) dan disembunyikan bila browser tidak mendukung (iPhone). Browser selalu keluar dari layar penuh saat pindah halaman, jadi pilihan disimpan di `localStorage` `permainan.layarPenuh` dan layar penuh dipasang lagi pada sentuhan pertama di halaman berikutnya; keluar sendiri (tombol, gestur kembali, Esc) menghapus pilihan itu. Di mode papan pintar tombolnya lebih besar (56 px), di layar ≤640 px hanya ikon.
+
+## Pengaturan dan layout
+
+Tombol roda gigi di lobby dan di Level 1 sampai 4 membuka satu menu Pengaturan: bahasa, layout layar lebar, dan (hanya di lobby) papan pintar serta kemajuan. Isinya modular: lihat `bersama/setelan/README.md`. Dua layout layar lebar, Melayang dan Panel samping, dijelaskan di `bersama/layout/README.md`.
 
 ## Gear dan Weapon Swap
 
@@ -47,7 +51,7 @@ Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-c
 
 ## Nama batu dan crystal
 
-"Stone" hanya dipakai untuk Origin Stone, titik (0, 0). Hadiah level adalah crystal, dan namanya menunjuk ide kunci level: **Curve Crystal** (Level 1, nilai a), **Root Crystal** (Level 2, dua akar), **Vertex Crystal** (Level 3, puncak). Namanya diumumkan lewat dialog saat didapat di pertarungan. Lobby tidak menampilkan pop up; koleksinya ada di **Lainnya → Busur Parabola** (`CRYSTAL` di `lobby/daftar-level.js`). Tulis "crystal", bukan "kristal", di semua teks game.
+"Stone" hanya dipakai untuk Origin Stone, titik (0, 0). Hadiah level adalah crystal, dan namanya menunjuk ide kunci level: **Curve Crystal** (Level 1, nilai a), **Root Crystal** (Level 2, dua akar), **Vertex Crystal** (Level 3, puncak). Namanya diumumkan lewat dialog saat didapat di pertarungan. Lobby tidak menampilkan pop up; koleksinya ada di **Koleksi** (`CRYSTAL` di `lobby/daftar-level.js`). Tulis "crystal", bukan "kristal", di semua teks game.
 
 ## Origin Stone
 
@@ -55,7 +59,7 @@ Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-c
 
 ## Kemajuan
 
-Saat level selesai, game menyimpan `localStorage['permainan.selesai.<id>']` (misalnya `tutorial`, `level1`). Lobby menandai level itu dengan crystal-nya dan ✓ Selesai. Kemajuan tersimpan per perangkat dan bisa dihapus lewat **Lainnya → Hapus kemajuan** (menghapus `permainan.selesai.*`, `permainan.duel*`, dan `permainan.bintang.*`).
+Saat level selesai, game menyimpan `localStorage['permainan.selesai.<id>']` (misalnya `tutorial`, `level1`). Lobby menandai level itu dengan crystal-nya dan ✓ Selesai. Kemajuan tersimpan per perangkat dan bisa dihapus lewat **Pengaturan → Kemajuan** (menghapus `permainan.selesai.*`, `permainan.duel*`, dan `permainan.bintang.*`).
 
 Menu Replay membaca `permainan.duel.<musuh>` = `1` (sudah dikalahkan di cerita; replay tidak menulisnya) dan `permainan.bintang.<musuh>` = `1`–`3` (menang di Mudah, Normal, atau Sulit). Halaman pertarungan yang menulisnya, lobby hanya membaca.
 

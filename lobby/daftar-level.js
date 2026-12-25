@@ -21,7 +21,7 @@
         ide: "Bentuk umum menyatukan arah buka, akar, dan puncak.", tautan: "duel-kawah/index.html" }
     ],
 
-    /* Crystal hadiah level: koleksi di menu Lainnya dan tanda selesai di peta. gear = nama crystal di bersama/gear. */
+    /* Crystal hadiah level: menu Koleksi dan tanda selesai di peta. gear = nama crystal di bersama/gear. */
     CRYSTAL: [
       { id: "level1", nama: "Curve Crystal", gear: "ungu", dari: "Goblin Shaman", guna: "tenaga kombo dan ULTIMATE", ide: "Nilai a: arah buka dan lebar lengkung", rumus: "y = <u>a</u>(x − p)(x − q)" },
       { id: "level2", nama: "Root Crystal", gear: "biru", dari: "Werewolf King", guna: "tenaga Magic Crossbow", ide: "Dua akar p dan q", rumus: "y = a(x − <u>p</u>)(x − <u>q</u>)" },

@@ -43,7 +43,9 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss penuh di tepi atas layar. Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
 
-- **Pilihan bahasa** (2026-12-25, `bersama/bahasa/`): Indonesia (bawaan) atau Inggris, dipilih di lobby dan diingat di perangkat. Berlaku untuk lobby, Level 1–4, percakapan, dan Mini Games. Soal, angka, dan waktu sama di kedua bahasa.
+- **Pilihan bahasa** (2026-12-25, `bersama/bahasa/`): Indonesia (bawaan) atau Inggris, dipilih di menu Pengaturan dan diingat di perangkat. Berlaku untuk lobby, Level 1–4, percakapan, dan Mini Games. Soal, angka, dan waktu sama di kedua bahasa.
+
+- **Pengaturan dan layout** (2026-12-25, `bersama/setelan/`, `bersama/layout/`): menu roda gigi di lobby dan Level 1–4. Di layar lebar ada dua layout: Melayang (bawaan; soal di bawah arena, hitung cepat di bawah petarung) dan Panel samping. Jam berhenti dan soal tertutup selama menu terbuka.
 
 ## Dimensi yang dinilai
 
@@ -120,6 +122,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-25 · Menu Pengaturan dan dua layout untuk Level 1–4 (cabang `claude/project-thread-sjd80n`)
+
+| Aspek | Prediksi | Hasil |
+|---|---|---|
+| Pemahaman konsep | Tidak berubah: soal, angka, dan waktu sama. | ✅: Kode soal tidak disentuh. Mengganti layout di tengah soal menampilkan soal yang sama (diuji di Level 1–3). |
+| Beban kognitif | Turun di Level 2–4: susunan semua level sama, mata tidak bolak-balik jauh. | ⏳: Susunannya sudah sama di empat level. Jarak pandang tidak diukur ulang setelah pemasangan, dan efeknya ke siswa belum diamati. |
+| Hitung cepat | Siswa lemah paling terbantu. | ⏳ siswa: Belum ada data waktu habis. |
+| Motivasi | Siswa dan guru memilih tampilan yang nyaman. | ⏳ siswa: Pilihan diingat setelah halaman dimuat ulang. Mana yang dipilih siswa belum diketahui. |
+| Ponsel | Layout tetap, hanya mendapat tombol Pengaturan. | ⚠️ diperbaiki: Meleset di Level 1 tegak: tombol baru menimpa nama musuh. Diperbaiki, nama kini boleh dua baris. Selain itu tidak berubah. |
+| Risiko: arena pendek, tombol sempit | Perlu dicek di tiap ukuran. | ⚠️ diperbaiki: Di 1024 px judul serangan menimpa daftar titik (Level 1 dan 2), diperbaiki. Lima ukuran layar lebar tidak lagi menunjukkan teks bertumpuk atau keluar layar. |
+| Risiko: menu dipakai menghentikan waktu | Soal ditutup selama menu terbuka. | ✅: Soal tersembunyi di Level 1–3, dan jam hitung cepat Level 4 berhenti lalu berjalan lagi sesudah menu ditutup. |
+
+**Belum diuji:** Smartboard, iPad, dan vivo Y21 asli.
+
+**Pelajaran untuk kerangka:** tombol baru di kepala halaman harus dicek bersama judul terpanjang di 360 px, dalam dua bahasa.
 
 ### 2026-12-25 · Level 1: QTE melayang di bawah petarung (cabang `claude/project-thread-87dwot`)
 

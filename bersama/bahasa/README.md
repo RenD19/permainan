@@ -1,6 +1,6 @@
 # Pilihan bahasa (Indonesia / Inggris)
 
-Teks di kode game ditulis dalam bahasa Indonesia. Saat pemain memilih English di lobby, `bahasa.js` menerjemahkan teks ketika dipasang ke halaman atau digambar di canvas. Saat bahasa Indonesia, modul ini tidak mengubah apa pun.
+Teks di kode game ditulis dalam bahasa Indonesia. Saat pemain memilih English di menu Pengaturan (`bersama/setelan/`), `bahasa.js` menerjemahkan teks ketika dipasang ke halaman atau digambar di canvas. Saat bahasa Indonesia, modul ini tidak mengubah apa pun.
 
 - Pilihan disimpan di `localStorage` `permainan.bahasa`: `id` (bawaan) atau `en`. `?bahasa=en` di alamat mencoba tanpa menyimpan.
 - Percakapan sebelum dan sesudah pertarungan punya naskah Inggris sendiri di `bersama/percakapan/naskah-en.js`.
