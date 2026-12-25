@@ -121,12 +121,12 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
-### 2026-12-25 · Gambar baru untuk adegan `pulang`, `gerbangRaja`, dan pendekar di semua perjalanan
+### 2026-12-25 · Gambar baru untuk adegan `pulang`, `gerbangRaja`, `lihatVertex`, dan pendekar di semua perjalanan
 
-Gambar pinjaman diganti dengan gambar dari ChatGPT (lembar 1, 2, dan 3: jalan, lompat, menunggang tanpa pedang terhunus). Soal, angka, dan urutan permainan tidak berubah.
+Gambar pinjaman diganti dengan gambar dari ChatGPT (lembar 1 sampai 4: pendekar jalan, lompat, dan menunggang tanpa pedang terhunus; Werewolf King yang sudah tenang). Soal, angka, dan urutan permainan tidak berubah.
 
 - Prediksi: ide kunci dan QTE tetap; beban kognitif tetap karena tanpa teks; motivasi naik sedikit, karena akhir cerita (Nenek memeluk Ren) dan pintu masuk boss lebih jelas. Siswa lemah dan kuat sama. ⏳
-- Risiko: atlas bertambah dari 706 KB ke 837 KB; adegan `pulang` lebih lama (8,6 detik), tetapi tetap bisa dilewati.
+- Risiko: atlas bertambah dari 706 KB ke 916 KB; adegan `pulang` lebih lama (8,6 detik), tetapi tetap bisa dilewati.
 - Diperiksa: 360×670 dan 800×410 (gerbang juga 1366×768), sekali tampil lalu permainan lanjut, ±30 bingkai/detik pada CPU 6× lebih lambat. ✅
 - Cara mengukur: tanya siswa apa yang terjadi pada Ren di akhir cerita; catat berapa yang menekan Lewati.
 - Belum: vivo Y21 dan Smartboard asli.

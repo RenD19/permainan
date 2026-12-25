@@ -269,13 +269,13 @@ const AdeganCerita = (() => {
       s.taruh('gerbang', 0, 4); s.taruh(t > .4 ? 'penjaga1' : 'penjaga', 112, 6); pejalan(s, campur(-124, 0, masuk), 8 - 34 * dalam, { isi: 1, jalan: masuk > 0 && dalam < 1, a: 1 - antara(t, 4.4, 4.9) });
     } },
     /* Fajar di bibir tebing kastil. Raja menunjuk Vertex Mount, dan Root Crystal di gear bergetar ke arah puncaknya. */
-    lihatVertex: { lebar: 330, tinggi: 170, diam: 4.6, gambar(s, t) {
-      const x = -170 + 164 * antara(t, 0, 2.2), d = .5 + .5 * Math.sin(t * 4), u = antara(t, 2.4, 3), fajar = antara(t, .5, 5), getar = u && Math.floor(t * 16) % 2;
+    lihatVertex: { lebar: 370, tinggi: 198, diam: 4.6, gambar(s, t) {
+      const x = campur(-190, 0, antara(t, 0, 2.2)), tunjuk = t > 2.3 && t < 5.3, d = .5 + .5 * Math.sin(t * 4), u = antara(t, 2.4, 3), fajar = antara(t, .5, 5), getar = u && Math.floor(t * 16) % 2;
       s.baris('u_lairLangit', 0, 1, 0, s.Y - 130); s.ubin('u_lairLangit', -130); s.baris('u_lairLangit', -1, 1, s.Y - 35, s.H); s.tutup('#ff9a6a', .1 + .22 * fajar); s.taruh('awanMalam', -40 + t * 2, -112, { a: .8 });
       s.ubin('u_salju', -78, 216 - 384 + t * .6); s.sinar(88, -78, 14 + 26 * d * u, '#ffffff', 1.8 * u); s.titik(88, -78, 3, '#ffffff', u);
       for (let i = 0; i < 9; i++) s.taruh('awan3', -190 + i * 62 + 7 * Math.sin(t * .5 + i), 24 + (i % 2) * 14, { a: .95 }); s.kotak(s.kiri, 34, s.W, s.H, '#aab2e2');
       s.g.save(); s.g.beginPath(); s.g.rect(0, 0, Math.round(s.W / 2) + 16, s.H); s.g.clip(); s.ubin('u_lairLantai', -6); s.baris('u_lairLantai', -1, 1, s.Y + 194, s.H); s.g.restore(); s.taruh('puing', 2, 44); s.taruh('puing', 12, 72); s.taruh('puing', 0, 104);
-      s.taruh('rajaUlur', -100, 6); if (u) s.sinar(x - 32, -42, 8 + 14 * d, '#5aa0ff', 1.8); pejalan(s, x + (getar ? .6 : 0), 6, { isi: 2, jalan: t < 2.2 }); for (let i = 0; i < 14; i++) s.titik(s.kanan - ((t * (30 + 20 * acak(i)) + acak(i + 9) * s.W) % s.W), -130 + 120 * acak(i + 20) + 6 * Math.sin(t * 2 + i), 1 + i % 2, '#ffffff', .8 * fajar);
+      s.taruh(tunjuk ? 'rajaTunjuk' : 'rajaHormat', tunjuk ? -99 : -121, 6); if (u) s.sinar(x - 32, -42, 8 + 14 * d, '#5aa0ff', 1.8); pejalan(s, x + (getar ? .6 : 0), 6, { isi: 2, jalan: t < 2.2 }); for (let i = 0; i < 14; i++) s.titik(s.kanan - ((t * (30 + 20 * acak(i)) + acak(i + 9) * s.W) % s.W), -130 + 120 * acak(i + 20) + 6 * Math.sin(t * 2 + i), 1 + i % 2, '#ffffff', .8 * fajar);
     } },
     /* Kaki Vertex Mount: jalan bersalju lewat gapura batu. Bayangan elang melintas. */
     kakiGunung: { lebar: 270, tinggi: 170, diam: 2.6, gambar(s, t) {
