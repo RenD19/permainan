@@ -40,6 +40,8 @@ Dikerjakan bersama Nenek (`Panduan.susun`): akar serangan, nilai kurung di punca
 
 ## Sumbu yang pindah
 
+Origin Stone (`bersama/origin-stone/`) ada di (0, 0) sejak 4-1. Di fase naga batu, sumbu x, dan angkanya naik bersama selama satu detik (`G.batu` = kotak yang belum ditempuh) sebelum soal muncul. Di fase berserk batunya ada di dada Ren.
+
 Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = tinggi sumbu x di atas pijakan (kotak). Fase 2: hanya c berubah. Fase 3: Ren adalah titik asal, jadi b dan c berubah saat ia bergeser. Ia selalu di tengah layar; pijakan, pendekar, dan latar yang bergeser. Batu di dadanya digambar tepat di (0, 0) (`BATU` di `index.html`), dan sasaran di sayapnya ada di `RETAKAN` (`soal.js`). Ubah keduanya bila gambarnya diganti.
 
 ## Fase kebal

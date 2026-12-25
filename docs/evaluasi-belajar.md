@@ -123,6 +123,17 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-25 · Level 4: Origin Stone di (0, 0) sejak 4-1
+
+Diminta j. Sebelumnya titik (0, 0) hanya persilangan sumbu, dan di fase naga hanya permata kecil. Sekarang batu yang sama dengan Level 1–3 ada di (0, 0), dan di fase naga batu, sumbu x, serta angkanya terlihat naik bersama sebelum soal muncul.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Pemahaman konsep | Siswa melihat titik asal yang berpindah, bukan pendekar yang turun, jadi lebih paham mengapa hanya c yang berubah. | Belum diuji ke siswa. Tanya: "Apa yang bergerak, pendekar atau sumbunya?" | ⏳ |
+| Beban kognitif | Satu benda tambahan di arena, tetapi sudah dikenal dari Level 1–3. | Tidak menutupi angka sumbu di 360×670 dan 1366×768. | ⚠️ |
+| Hitung cepat, motivasi, lemah vs kuat | Tetap. | Belum diukur. | ⏳ |
+| Perangkat | Tidak ada luapan, tambahan satu detik per pengangkatan. | Main penuh tanpa galat di uji otomatis. Perangkat asli belum. | ⚠️ |
+
 ### 2026-12-25 · Menu Pengaturan dan dua layout untuk Level 1–4 (cabang `claude/project-thread-sjd80n`)
 
 | Aspek | Prediksi | Hasil |
