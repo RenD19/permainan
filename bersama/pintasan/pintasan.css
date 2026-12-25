@@ -1,0 +1,12 @@
+/* Angka kecil di sudut kiri atas tiap pilihan: tombol keyboard yang memilihnya (1 = pilihan pertama).
+   Hanya tampil bila penunjuk utamanya mouse atau trackpad, jadi ponsel, iPad, dan Smartboard tidak berubah.
+   Angkanya dihitung CSS dari urutan tombol, jadi kode soal tidak perlu tahu. Tombolnya ditangani tiap level (README.md). */
+@media (hover: hover) and (pointer: fine) {
+  :is(.opsi, .jawab:not(.angka), .pilih, .senjata) { counter-reset: pintasan; }
+  :is(.opsi, .jawab:not(.angka), .pilih, .senjata) > button { position: relative; counter-increment: pintasan; }
+  :is(.opsi, .jawab:not(.angka), .pilih, .senjata) > button::before {
+    content: counter(pintasan); content: counter(pintasan) / "";   /* tidak dibacakan sebagai bagian dari jawaban */
+    position: absolute; left: 2px; top: 1px; font: 400 11px/1 "Atkinson Hyperlegible", system-ui, sans-serif; letter-spacing: 0; color: #cfc6b4; opacity: .85; pointer-events: none;
+  }
+  :is(.opsi, .pilih) > :is(.salah, .bukan)::before, .senjata > button:disabled::before { content: none; }   /* sudah dicoret atau tidak bisa dipilih */
+}

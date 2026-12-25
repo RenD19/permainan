@@ -39,7 +39,11 @@ Semua layar dirancang muat satu layar tanpa scroll di iPad (tegak dan mendatar, 
 
 Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-cepat`) bereaksi saat jari menyentuh, bukan saat diangkat. Mode bisa diatur lewat **Pengaturan → Papan pintar** di lobby, atau URL `?papan=1`, `?papan=0`, `?papan=auto`, `?lebar=1280`. iPad dan Mac tidak terpengaruh. Game baru: muat skrip ini di `<head>` dan beri kolom rumus `data-papan-rumus` bila id-nya bukan `fx`.
 
-**Layar penuh:** skrip yang sama menambahkan tombol **⛶ Layar penuh** di sebelah "◀ Level" pada tiap game (elemen `header .back`) dan di pojok kanan atas peta lobby (`#layarPenuh`). Tombol ini memakai Fullscreen API (dengan awalan `webkit`) dan disembunyikan bila browser tidak mendukung (iPhone). Browser selalu keluar dari layar penuh saat pindah halaman, jadi pilihan disimpan di `localStorage` `permainan.layarPenuh` dan layar penuh dipasang lagi pada sentuhan pertama di halaman berikutnya; keluar sendiri (tombol, gestur kembali, Esc) menghapus pilihan itu. Di mode papan pintar tombolnya lebih besar (56 px), di layar ≤640 px hanya ikon.
+**Layar penuh:** diatur di **Pengaturan → Layar penuh** (lobby dan Level 1 sampai 4), kodenya di `bersama/layar-penuh.js`, dimuat di `<head>` setiap halaman. Halaman tanpa menu Pengaturan (Mini Games, Co-op) mendapat tombol **⛶ Layar penuh** di sebelah tautan kembali (`header .back`). Bagian ini disembunyikan bila browser tidak mendukung (iPhone). Browser selalu keluar dari layar penuh saat pindah halaman, jadi pilihan disimpan di `localStorage` `permainan.layarPenuh` dan dipasang lagi pada ketukan pertama di halaman berikutnya; keluar sendiri (menu, gestur kembali, Esc) mengubah pilihan itu menjadi Nonaktif.
+
+## Pintasan keyboard
+
+Di laptop, tombol 1–4 memilih pilihan jawaban di Level 1 sampai 4. Angkanya tertulis kecil di sudut tiap pilihan. Rincian: `bersama/pintasan/README.md`.
 
 ## Pengaturan dan layout
 
@@ -76,4 +80,4 @@ Peta di `lobby/peta.js`: rumah Nenek Parabela di depan, empat level bersambung d
 
 Ketuk level sekali untuk menyorot dan melihat ide kuncinya, ketuk lagi (atau **Masuk**) untuk mulai. Pendekar atau Nenek = ide kunci berikutnya, mimbar = Mini Games. Uji tampilan: `?selesai=0..4`, `?menu=mini`, `?menu=replay`.
 
-Level terbuka berurutan: Level N terkunci sampai Level N−1 selesai, dan tab Replay-nya ikut terkunci. Mini Games lain selalu terbuka. **Mode pratinjau** untuk guru: buka `index.html?pratinjau=1`, semua level dan semua lawan Level 4 terbuka sampai tab ditutup atau `?pratinjau=0` dibuka. Selama pratinjau, tanda selesai tidak ditulis.
+Level terbuka berurutan: Level N terkunci sampai Level N−1 selesai, dan tab Replay-nya ikut terkunci. Mini Games lain selalu terbuka. **Mode pratinjau** untuk guru: buka `index.html?pratinjau=1`, semua level dan semua lawan Level 4 terbuka sampai tab ditutup atau `?pratinjau=0` dibuka. Selama pratinjau, tanda selesai tidak ditulis. Di mode ini menu Pengaturan juga punya pilihan **Jawaban benar**: Tampil memberi tanda ✓ pada jawaban benar di semua level dan Mini Games (`bersama/kunci-jawaban.js`).

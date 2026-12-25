@@ -33,9 +33,13 @@ Bahasa.kamus({
   "Panel samping": "Side panel", "Semua soal di kolom kanan, arena lebih tinggi": "All questions in the right column, taller arena",
   "Adegan cerita": "Story scenes", "Nonaktif": "Off",
   "Gambar cerita di balik percakapan dan perjalanan antar pertarungan.": "Story pictures behind conversations and journeys between fights.", "Percakapannya selalu tampil.": "Conversations always appear.",
+  "Jawaban benar": "Correct answers", "Sembunyi": "Hide", "Tampil": "Show",
+  "Hanya di mode pratinjau.": "Preview mode only.", "Jawaban benar diberi tanda ✓ di semua level dan Mini Games.": "Correct answers are marked with ✓ in every level and in Mini Games.",
   "Hapus kemajuan": "Erase progress", "Ketuk lagi untuk menghapus": "Tap again to erase", "Kemajuan dihapus": "Progress erased",
 
   /* Papan pintar dan layar penuh */
+  "Menyembunyikan bilah browser supaya game mendapat ruang lebih.": "Hides the browser bar to give the game more room.", "Setelah pindah halaman, layar penuh kembali pada ketukan pertama.": "After changing pages, full screen returns on your first tap.",
+  "Browser ini menolak layar penuh.": "This browser refused full screen.",
   "Layar penuh": "Full screen", "Keluar layar penuh": "Exit full screen", "Keluar dari layar penuh": "Exit full screen", "Layar penuh (sembunyikan bilah browser)": "Full screen (hide the browser bar)",
   "Papan ketik layar": "On-screen keyboard", "Hapus satu karakter": "Delete one character", "Papan ketik": "Keyboard",
   "Otomatis": "Automatic", "Aktif": "On", "Mati": "Off", "Besar": "Large", "Sangat besar": "Very large", "Mode papan pintar": "Smartboard mode", "Ukuran tampilan": "Display size",

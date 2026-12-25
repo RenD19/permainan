@@ -49,6 +49,10 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Adegan cerita** (2026-12-25, `bersama/adegan/`): gambar bergerak di balik percakapan dan 11 perjalanan tanpa kata antar pertarungan, Level 1–4. Sekali tampil, bisa dilewati, dan bisa dinonaktifkan di menu Pengaturan.
 
+- **Pintasan keyboard** (2026-12-25, `bersama/pintasan/`): di laptop, tombol 1–4 memilih pilihan jawaban di Level 1–4, dengan angka kecil di sudut kiri atas tiap pilihan. Perangkat sentuh tidak berubah.
+
+- **Tanda jawaban benar** (2026-12-25, `bersama/kunci-jawaban.js`): hanya di mode pratinjau, pilihan "Jawaban benar" di menu Pengaturan memberi ✓ pada jawaban benar di semua level dan Mini Games. Siswa tidak pernah melihatnya.
+
 ## Dimensi yang dinilai
 
 Setiap briefing menyentuh dimensi yang relevan saja. Dimensi yang tidak tersentuh boleh ditulis "tidak berubah".
@@ -1611,8 +1615,68 @@ Permintaan j: di semua tampilan, bar boss berada tepat di atas arena dan di bawa
 **Revisi (j, 14.04 WITA): wajah boss 40 px di kiri bar, nama tetap di dalam bar merah.** Wajah dipotong dari potret dan sprite yang ada; wajah Ren mengikuti wujudnya. Tinggi bar 40 px (ponsel tegak 36, ponsel mendatar 30). Arena berkurang lagi 12–16 px di layar mendatar dan tetap di layar tegak; tetap tanpa guliran di semua ukuran. Wajah 52 px yang menonjol tidak dipakai karena menutup angka sumbu y di ponsel. Tanda batas fase dipendekkan supaya tidak menyentuh nama.
 **Cara mengukur berikutnya:** di tengah pertarungan, minta siswa menyebut sisa nyawa boss dan catat apakah mereka mencarinya lebih dulu.
 
+### 2026-12-25 · Angka 1–4 di pilihan jawaban (keyboard laptop)
+
+Permintaan j: shortcut keyboard untuk pilihan di laptop, dengan angka kecil di tepi kiri atas. Level 1–3 sudah punya sebagian tombolnya tetapi tidak tertulis di layar; Level 4 dan latihan Level 1 belum.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral | Soal dan pilihan tidak diubah | ✅ |
+| Beban kognitif | Turun sedikit; risiko angka terbaca sebagai bagian jawaban | Angka tidak menimpa isi tombol di 4 ukuran laptop × 2 layout × 4 level (jarak terkecil 1,6 px di 900x560, lainnya 7,6 px atau lebih). Apakah siswa salah baca: belum diamati | ⏳ |
+| Hitung cepat | Lebih cepat dengan keyboard | Belum diukur bersama siswa | ⏳ |
+| Siswa lemah | Salah tekan bisa diperbaiki | Level 1–3 ya (Enter menjalankan). Level 4 tidak: angka langsung menjawab, sama seperti klik | ⚠️ |
+| Perangkat | Ponsel, iPad, Smartboard tidak berubah | Angka tidak tampil di simulasi layar sentuh 360x670, 740x360, dan 1180x820; ukuran tombol sama dengan dan tanpa angka | ✅ |
+
+**Diuji:** Level 1, 2, dan 3 sampai menang serta empat bagian Level 4, dengan semua pilihan jawaban ditekan lewat tombol angka. Belum dicoba di laptop dan Smartboard asli.
+**Cara mengukur berikutnya:** di kelas, bandingkan jumlah "waktu habis" siswa yang memakai keyboard dan trackpad, dan tanya apakah ada yang mengira angka kecil itu bagian dari jawaban.
+
+### 2026-12-25: tanda jawaban benar di mode pratinjau
+
+Untuk mempercepat review (permintaan j). Pilihannya di menu Pengaturan, bawaan Sembunyi, dan hanya ada di mode pratinjau.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Pengalaman siswa | Tidak berubah | Tanpa mode pratinjau, pilihan yang sengaja disimpan "Tampil" tidak memunculkan menu maupun tanda di Level 1–4, dua puzzle, dan Jejak Parabola | ✅ |
+| Review lebih cepat | Tidak perlu menghitung tiap soal | Program menang di 15 pertarungan hanya dengan menekan jawaban bertanda. Waktu yang dihemat j: belum diukur | ⏳ |
+| Tanda menunjuk jawaban yang salah | Risiko | 200 dari 200 soal bertanda diterima di Level 1–4; puzzle, Jejak Parabola, Co-op, dan Time Attack juga tanpa salah | ✅ |
+| Perangkat | Tombol dan arena tetap | Letak dan ukuran sama di 360×670 dan 1366×768 (Level 4). Label untuk soal yang diketik sempat menutup judul soal di 800×360, lalu digeser ke atas arena | ⚠️ |
+
+**Cara mengukur berikutnya:** tanyakan apakah tanda ✓ membantu saat guru membahas soal di papan pintar. Belum diuji di vivo Y21 dan Smartboard asli.
+
+### 2026-12-25 · Layar penuh di menu Pengaturan
+
+Permintaan j: mode layar penuh yang diatur lewat menu Pengaturan. Bagian "Layar penuh" (Aktif/Nonaktif, bawaan Nonaktif) menggantikan tombol ⛶ di lobby dan Level 1–3; Level 4 sebelumnya belum punya layar penuh. Mini Games dan Co-op belum punya menu Pengaturan, jadi tombolnya tetap.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral | Soal tidak disentuh | ✅ |
+| Beban kognitif | Turun sedikit: arena lebih tinggi, satu tombol berkurang | Baris atas berkurang satu tombol. Arena bertambah hanya di layar mendatar | ⚠️ |
+| Hitung cepat | Sama: ukuran layar berubah saat menu terbuka | Kode hitung cepat tidak disentuh. Ketukan pertama sesudah pindah halaman jatuh di percakapan atau layar mulai | ✅ |
+| Motivasi | Naik sedikit | Belum diamati | ⏳ |
+| Perangkat | Smartboard dan vivo Y21 paling diuntungkan | Tinggi arena Level 1–3 di simulasi: laptop 371 → 499 px, Smartboard 381 → 499 px. Meleset untuk vivo Y21 tegak: tetap 231 px karena dibatasi lebar; 130 px tambahannya masuk ke panel soal | ⚠️ |
+
+**Diuji:** tiga ukuran layar, lobby ke Level 1–4 dan Parabola Puzzle, keluar sendiri, ditolak browser, tanpa dukungan. Belum diuji di perangkat asli.
+**Bug lama yang ditemukan:** layar penuh kadang tidak kembali setelah pindah halaman, karena halaman baru masih membaca `display-mode: fullscreen` dari halaman sebelumnya dan mengira dirinya aplikasi terpasang.
+**Cara mengukur berikutnya:** di Smartboard dan vivo Y21, aktifkan di lobby, masuk ke tiap level, dan catat apakah layar penuh kembali pada ketukan pertama.
+
+### 2026-12-25 · Pintasan keyboard, tanda jawaban benar, dan layar penuh digabung
+
+Ketiganya dibuat terpisah, lalu digabung dalam satu PR (permintaan j). Entri ini hanya mencatat efek gabungannya.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci, hitung cepat | Tetap | Soal, waktu, dan damage tidak diubah. 15 pertarungan Level 1–4 menang dengan menekan jawaban bertanda ✓, pilihannya lewat tombol angka | ✅ |
+| Beban kognitif | Risiko angka 1–4 dan ✓ berebut tempat | Angka di kiri atas, ✓ di kanan atas. Di 900×560 Level 1, kotak ✓ menyentuh ujung rumus 1 px tetapi rumusnya tetap terbaca; hanya di mode pratinjau | ⚠️ |
+| Perangkat | Tidak diprediksi: menu Pengaturan jadi lebih panjang | Isi menu tidak bisa digulir, sehingga pilihan terbawah keluar layar di 1366×768, 1180×820, dan ukuran lebih kecil. Diperbaiki, semua pilihan terjangkau di enam ukuran | ❌ |
+
+**Belum diuji:** tombol Esc di layar penuh pada browser sungguhan, dan perangkat asli.
+**Cara mengukur berikutnya:** di laptop, tekan Esc saat menu Pengaturan terbuka dalam layar penuh, lalu catat apakah menu dan layar penuh tertutup bersamaan.
+
 ## Pelajaran yang sudah terkumpul
 
+- Menu yang bertambah panjang diuji sampai pilihan terakhir di layar pendek. Fitur yang lolos sendiri-sendiri bisa gagal sesudah digabung. *(gabungan tiga fitur)*
+- Tombol keyboard bisa terlambat dan jatuh ke soal berikutnya. Bila satu tekanan langsung menjawab, beri jeda singkat sesudah soal baru muncul dan abaikan tombol yang ditahan. *(pintasan keyboard)*
+- Ruang tambahan tidak selalu membesarkan arena: di ponsel tegak arena dibatasi lebar layar. Ukur per orientasi. *(layar penuh)*
 - Elemen yang tadinya menimpa arena memakan tinggi arena bila dipindah ke luar. Ukur arena di tiap level, karena cara menggambarnya bisa berbeda. *(bar boss Level 4)*
 - Layar menang diuji dengan isi terpanjang (semua kemampuan, saran, dan tombol latihan), bukan hanya hasil permainan sempurna. *(Level 3 tahap 4)*
 - Pilihan yang jarang terbuka lebih sering disebabkan oleh medan daripada aturan pemilihan. Hitung dulu berapa tempat yang menyediakannya, baru ubah peluangnya. Serangan baru juga bisa menggusur serangan lama yang berisi soal kuadrat, jadi hitung keduanya. *(Level 3 tahap 3)*

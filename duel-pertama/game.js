@@ -133,9 +133,9 @@ function dialog(judul, teks, { potret = 'tenang', tombol = 'Lanjut', tombol2 = '
   return new Promise(r => { $('lanjut').onclick = () => r(true); if (tombol2) $('lanjut2').onclick = () => r(false); });
 }
 /* Pilihan bebas (angka lantai, akar, dan lain-lain): mengembalikan indeks yang ditekan. */
-function pilihan(judul, badan, tombol, kelas = 'jawab', teks = '', potret = 'petunjuk') {
+function pilihan(judul, badan, tombol, kelas = 'jawab', teks = '', potret = 'petunjuk', benar = -1) {
   G.mode = 'pilihan';
-  panel(judul, badan + `<div class="${kelas}">${tombol.map((t, i) => `<button type="button" data-j="${i}">${t}</button>`).join('')}</div>` + nenekHtml(teks, potret));
+  panel(judul, badan + `<div class="${kelas}">${tombol.map((t, i) => `<button type="button" data-j="${i}"${Kunci.tanda(i === benar)}>${t}</button>`).join('')}</div>` + nenekHtml(teks, potret));
   return new Promise(r => {
     G.jawabPilihan = i => { G.jawabPilihan = null; isi.querySelectorAll('button').forEach(b => { b.disabled = true; }); r(i); };
     isi.querySelector('.' + kelas.split(' ')[0]).onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled && G.jawabPilihan) G.jawabPilihan(+b.dataset.j); };
@@ -178,7 +178,7 @@ function tampilRencana(teks, kelas, potret) {
   const tombol = s.polos ? 'ULTIMATE!' : s.magic ? 'Tangkis!' : 'Lompat!';
   const aksi = mati => `<div class="aksi"><button class="play" id="lompat" type="button" ${mati ? 'disabled' : ''}>${tombol}</button><button class="ganti" id="tanya" type="button">Tanya Nenek</button><button class="ganti" id="ganti" type="button">${G.ketik ? 'Pilihan ganda' : 'Ketik sendiri'}</button></div>`;
   if (G.ketik) {
-    isi.innerHTML = mat(kepala + `<div class="cetak" role="group" aria-label="Isi a, p, q">y = ${kotakHtml('a')}(x − ${kotakHtml('p')})(x − ${kotakHtml('q')})</div>
+    isi.innerHTML = mat(kepala + `<div class="cetak" role="group" aria-label="Isi a, p, q">y = ${kotakHtml('a')}(x − ${kotakHtml('p')})(x − ${kotakHtml('q')})${Kunci.teks(rumus(s))}</div>
     <p class="pratinjau" id="pratinjau"></p>
     <div class="papan" id="papan">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '−', ',', '/', '⌫', '▶'].map(t =>
       `<button type="button" data-k="${t}" aria-label="${{ '/': 'pecahan', '⌫': 'hapus', '▶': 'kotak berikutnya', '−': 'minus', ',': 'koma' }[t] || t}">${t === '/' ? '<span class="ikon-pc"><i></i><i></i></span>' : t}</button>`).join('')}</div>${aksi(true)}${nenekHtml(teks, potret, kelas)}`);
@@ -186,7 +186,7 @@ function tampilRencana(teks, kelas, potret) {
     $('papan').onclick = e => { const b = e.target.closest('button'); if (b) tekanTombol(b.dataset.k); };
     segarKetik();
   } else {
-    isi.innerHTML = mat(kepala + `<div class="opsi" role="radiogroup">${s.opsi.map((o, i) => `<button type="button" role="radio" data-i="${i}" aria-checked="${i === G.pilih}" class="${G.salah.includes(i) ? 'salah' : ''}"${G.salah.includes(i) ? ' disabled' : ''}><span class="h">${'ABCD'[i]}</span>${rumus(o)}</button>`).join('')}</div>${aksi(G.pilih < 0)}${nenekHtml(teks, potret, kelas)}`);
+    isi.innerHTML = mat(kepala + `<div class="opsi" role="radiogroup">${s.opsi.map((o, i) => `<button type="button" role="radio" data-i="${i}" aria-checked="${i === G.pilih}" class="${G.salah.includes(i) ? 'salah' : ''}"${Kunci.tanda(o.benar)}${G.salah.includes(i) ? ' disabled' : ''}><span class="h">${'ABCD'[i]}</span>${rumus(o)}</button>`).join('')}</div>${aksi(G.pilih < 0)}${nenekHtml(teks, potret, kelas)}`);
     isi.querySelector('.opsi').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) pilih(+b.dataset.i); };
   }
   $('ganti').onclick = () => { G.ketik = !G.ketik; tampilRencana(); };
@@ -243,17 +243,21 @@ function pilih(i) {
   $('lompat').disabled = false;
 }
 document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;   // misalnya Ctrl+1 = pindah tab
   if (G.mode === 'rencana' && G.ketik) {
     const peta = { '-': '−', '.': ',', ',': ',', '/': '/', Backspace: '⌫', Tab: '▶' };
     if (/^\d$/.test(e.key) || peta[e.key]) { e.preventDefault(); tekanTombol(/^\d$/.test(e.key) ? e.key : peta[e.key]); }
     else if (e.key === 'Enter' && opsiKetik()) lompat();
+  } else if (e.repeat) {   // tombol yang ditahan tidak menjawab soal berikutnya
   } else if (G.mode === 'rencana') {
     const k = e.key.toUpperCase(), i = '1234'.includes(k) ? +k - 1 : 'ABCD'.indexOf(k);
     if (k.length === 1 && i >= 0 && i < S().opsi.length) pilih(i);
-    else if (e.key === 'Enter' && G.pilih >= 0 && e.target.tagName !== 'BUTTON') lompat();
+    else if (e.key === 'Enter' && G.pilih >= 0 && (e.target.tagName !== 'BUTTON' || e.target.closest('.opsi'))) { e.preventDefault(); lompat(); }
   } else if (G.mode === 'qte' && G.jawabQte) {
     const i = '1234'.indexOf(e.key); if (i >= 0) G.jawabQte(i);
-  }
+  } else if (G.mode === 'pilihan' && G.jawabPilihan && /^\d$/.test(e.key)) {   // angka lantai: tombolnya angka itu sendiri; pilihan lain: 1 = yang pertama
+    const b = isi.querySelectorAll('.jawab button')[isi.querySelector('.jawab.angka') ? +e.key : +e.key - 1]; if (b && !b.disabled) b.click();
+  } else if (G.mode === 'cerita' && e.key === 'Enter' && e.target.tagName !== 'BUTTON' && $('lanjut')) $('lanjut').click();
 });
 
 /* ---------- Gambar ---------- */

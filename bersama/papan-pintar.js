@@ -14,11 +14,7 @@
  * Selalu (semua perangkat sentuh): tombol berwaktu (QTE lompat, #jumpBtn atau [data-tekan-cepat])
  * bereaksi saat jari menyentuh layar, bukan saat jari diangkat, supaya penilaian waktu adil.
  *
- * Selalu (bila browser mendukung Fullscreen API): tombol "Layar penuh" (.pp-penuh) disisipkan setelah
- * tautan "◀ Level" (header .back) di tiap game, atau di elemen #layarPenuh bila ada (layar pilihan level).
- * Browser selalu keluar dari layar penuh saat pindah halaman, jadi pilihan disimpan
- * (localStorage 'permainan.layarPenuh' = '1') dan layar penuh dipasang lagi pada sentuhan pertama di
- * halaman berikutnya. Keluar sendiri (tombol, gestur kembali, Esc) menghapus pilihan itu.
+ * Layar penuh ada di berkas sendiri: layar-penuh.js.
  *
  * Pengaturan: localStorage 'permainan.papan' = 'auto' | '1' | '0', 'permainan.papan.lebar' = angka.
  * URL juga bisa: ?papan=1 / ?papan=0 / ?papan=auto dan ?lebar=1280 (disimpan untuk halaman berikutnya).
@@ -93,15 +89,7 @@
     '.pp-pilih { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }' +
     '.pp-pilih button { font: inherit; min-height: 44px; padding: 4px 12px; background: #1f363c; color: #f1e3c6; border: 2px solid #2f4c53; cursor: pointer; }' +
     '.pp-pilih button[aria-pressed="true"] { border-color: #e8c040; color: #e8c040; }' +
-    '.pp-pilih button:disabled { opacity: .45; cursor: default; }' +
-    '.pp-penuh { font: inherit; cursor: pointer; gap: 6px; white-space: nowrap; }' +
-    '.pp-penuh .pp-ikon { font-size: 1.15em; line-height: 1; }' +
-    '.pp-penuh[aria-pressed="true"] { border-color: #e8c040; color: #e8c040; }' +
-    '#layarPenuh { position: absolute; bottom: 10px; right: 10px; z-index: 5; }' +
-    '#layarPenuh .pp-penuh { font-size: 15px; min-height: 44px; padding: 6px 12px; display: inline-flex; align-items: center;' +
-      ' background: rgba(23,41,46,.92); color: #f1e3c6; border: 3px solid #000; box-shadow: 0 0 0 2px #2f4c53; }' +
-    '.papan .pp-penuh { min-height: 56px !important; padding-left: 16px !important; padding-right: 16px !important; font-size: 18px !important; }' +
-    '@media (max-width: 640px) { .pp-penuh .pp-teks { display: none; } .pp-penuh { padding-left: 12px !important; padding-right: 12px !important; } }';
+    '.pp-pilih button:disabled { opacity: .45; cursor: default; }';
   var st = document.createElement('style');
   st.id = 'papan-pintar-css';
   st.appendChild(document.createTextNode(css));
@@ -207,91 +195,6 @@
     }
   }
 
-  // ---- Layar penuh (Fullscreen API, dengan awalan webkit untuk Safari iPad dan browser Android lama) ----
-  var K_PENUH = 'permainan.layarPenuh';
-  var dok = document;
-  function elPenuh() { return dok.fullscreenElement || dok.webkitFullscreenElement || null; }
-  var bisaPenuh = !!(dok.fullscreenEnabled || dok.webkitFullscreenEnabled) &&
-    !!(root.requestFullscreen || root.webkitRequestFullscreen);
-  // Sudah tampil sebagai aplikasi layar penuh (dipasang ke layar utama): tombol tidak perlu.
-  try { if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) bisaPenuh = false; } catch (e) { /* abaikan */ }
-  var pergi = false;
-  window.addEventListener('pagehide', function () { pergi = true; });
-
-  function masukPenuh() {
-    var r;
-    try {
-      if (root.requestFullscreen) r = root.requestFullscreen({ navigationUI: 'hide' });
-      else root.webkitRequestFullscreen();
-    } catch (e) { return; }
-    if (r && r['catch']) r['catch'](function () { /* ditolak browser: tombol tetap bisa dicoba lagi */ });
-  }
-  function keluarPenuh() {
-    try {
-      if (dok.exitFullscreen) { var r = dok.exitFullscreen(); if (r && r['catch']) r['catch'](function () {}); }
-      else if (dok.webkitExitFullscreen) dok.webkitExitFullscreen();
-    } catch (e) { /* abaikan */ }
-  }
-  function perbaruiTombolPenuh() {
-    var on = !!elPenuh();
-    var t = dok.querySelectorAll('.pp-penuh');
-    for (var i = 0; i < t.length; i++) {
-      t[i].setAttribute('aria-pressed', on ? 'true' : 'false');
-      t[i].setAttribute('aria-label', on ? 'Keluar dari layar penuh' : 'Layar penuh');
-      t[i].title = on ? 'Keluar dari layar penuh' : 'Layar penuh (sembunyikan bilah browser)';
-      t[i].querySelector('.pp-ikon').textContent = on ? '✕' : '⛶';
-      t[i].querySelector('.pp-teks').textContent = on ? 'Keluar layar penuh' : 'Layar penuh';
-    }
-  }
-  function ubahPenuh() {
-    if (!elPenuh() && pergi) return;          // keluar karena pindah halaman: pilihan tetap diingat
-    tulis(K_PENUH, elPenuh() ? '1' : null);   // keluar sendiri (tombol, gestur kembali, Esc): lupakan
-    perbaruiTombolPenuh();
-  }
-  if (bisaPenuh) {
-    dok.addEventListener('fullscreenchange', ubahPenuh);
-    dok.addEventListener('webkitfullscreenchange', ubahPenuh);
-  }
-
-  function pasangTombolPenuh() {
-    if (!bisaPenuh) return;
-    var wadah = dok.getElementById('layarPenuh');
-    var back = dok.querySelector('header .back');
-    if (!wadah && !back) return;
-    var b = dok.createElement('button');
-    b.type = 'button';
-    b.className = (wadah ? '' : 'back ') + 'pp-penuh';
-    b.innerHTML = '<span class="pp-ikon" aria-hidden="true">⛶</span><span class="pp-teks">Layar penuh</span>';
-    if (wadah) wadah.appendChild(b);
-    else back.parentNode.insertBefore(b, back.nextSibling);
-    b.addEventListener('click', function () { if (elPenuh()) keluarPenuh(); else masukPenuh(); });
-    perbaruiTombolPenuh();
-
-    // Halaman sebelumnya memakai layar penuh: pasang lagi pada sentuhan/ketukan pertama
-    // (browser hanya mengizinkan layar penuh dari gerakan pengguna).
-    if (baca(K_PENUH) === '1' && !elPenuh()) {
-      var selesai = false;
-      var coba = function (e) {
-        if (selesai || elPenuh()) { lepas(); return; }
-        // Peristiwa yang memberi izin: pointerdown dari tetikus, pointerup dari jari/pena, tombol keyboard.
-        if (e.type === 'pointerdown' && e.pointerType !== 'mouse') return;
-        if (e.type === 'pointerup' && e.pointerType === 'mouse') return;
-        if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'Esc')) return;
-        if (terdekat(e.target, '.pp-penuh')) { lepas(); return; }   // tombolnya sendiri yang menangani
-        selesai = true; lepas();
-        masukPenuh();
-      };
-      var lepas = function () {
-        dok.removeEventListener('pointerdown', coba, true);
-        dok.removeEventListener('pointerup', coba, true);
-        dok.removeEventListener('keydown', coba, true);
-      };
-      dok.addEventListener('pointerdown', coba, true);
-      dok.addEventListener('pointerup', coba, true);
-      dok.addEventListener('keydown', coba, true);
-    }
-  }
-
   // ---- Pengaturan di layar pilihan level ----
   function pasangSetelan() {
     var wadah = document.getElementById('papanSetelan');
@@ -336,7 +239,6 @@
 
   function siap() {
     if (aktif) pasangPapanRumus();
-    pasangTombolPenuh();
     pasangSetelan();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', siap);

@@ -1,5 +1,5 @@
 /* Menu Pengaturan. Warna ditulis langsung karena palet Level 4 berbeda dari halaman lain. */
-.st-lapis { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 12px; background: rgba(5, 12, 14, .72); color: #f1e3c6; font: 400 16px/1.4 "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; }
+.st-lapis { position: fixed; inset: 0; z-index: 90; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: 12px; background: rgba(5, 12, 14, .72); color: #f1e3c6; font: 400 16px/1.4 "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; }
 .st-lapis[hidden] { display: none; }
 .st-kotak { display: flex; flex-direction: column; width: min(560px, 100%); max-height: 100%; background: #17292e; border: 3px solid #000; box-shadow: 0 0 0 3px #2f4c53, 8px 8px 0 3px rgba(0, 0, 0, .4); }
 .st-kepala { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 3px solid #2f4c53; }
@@ -7,7 +7,7 @@
 .st-lapis button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .st-lapis button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .st-lapis .st-tutup { min-height: 44px; padding: 4px 16px; font: 700 16px "Pixelify Sans", "Courier New", monospace; background: #e0533f; color: #fff; border: 2px solid #000; }
-.st-isi { display: grid; gap: 16px; padding: 14px; overflow-y: auto; overscroll-behavior: contain; }
+.st-isi { min-height: 0; display: grid; gap: 16px; padding: 14px; overflow-y: auto; overscroll-behavior: contain; }
 .st-bagian h3 { margin: 0 0 6px; font: 700 18px/1.2 "Pixelify Sans", "Courier New", monospace; color: #f1e3c6; }
 .st-ket { margin: 0 0 8px; font-size: 14.5px; color: #a9bcb6; } .st-umpan { margin: 8px 0 0; color: #ffb09e; } .st-umpan:empty { display: none; }
 .st-pilihan { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }

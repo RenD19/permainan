@@ -5,6 +5,7 @@
 <script src="../bersama/bahasa/bahasa.js" data-kamus="umum jejak"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../bersama/papan-pintar.js"></script>
+<script src="../bersama/layar-penuh.js"></script>
 <title>Jejak Parabola</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -304,6 +305,8 @@ body { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
   </div>
 </div>
 
+<script src="../bersama/kemajuan.js"></script>
+<script src="../bersama/kunci-jawaban.js"></script>
 <script>
 (() => {
 'use strict';
@@ -683,6 +686,7 @@ function enterPuzzle() {
   $('pzTitle').textContent = L.hill ? 'Sebuah bukit menghadang' : 'Sebuah lembah menghadang';
   const kind = STAGES[L.s].kind;
   $('pzForm').textContent = kind === 'general' ? 'y = ax² + bx + c' : `${STAGES[L.s].form}  →  y = ax² + bx + c`;
+  $('pzForm').insertAdjacentHTML('beforeend', Kunci.teks(answerText(L)));
   $('draftBox').hidden = kind === 'general'; $('legendDraft').hidden = kind === 'general';
   $('fxLabel').textContent = kind === 'general' ? 'Jawaban akhir: ax² + bx + c' : 'Langkah 2 · Jawaban akhir: ax² + bx + c';
   $('fx0Label').textContent = `Langkah 1 · ${STAGES[L.s].name}`;

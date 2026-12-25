@@ -7,7 +7,6 @@
 .scene canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 .judul { position: absolute; left: 10px; top: 8px; margin: 0; font: 700 clamp(16px, 2vw, 26px)/1 var(--f-display); text-shadow: 2px 2px 0 #000, -1px 0 0 #000, 0 -1px 0 #000; pointer-events: none; }
 .judul span { color: var(--gold); }
-#layarPenuh { top: 8px; bottom: auto; right: 8px; }
 /* Papan nama: bingkai dari gambar ChatGPT, tulisan HTML supaya tajam. Bidang sentuh minimal 44 px. */
 .papan { position: absolute; display: grid; place-items: center; padding: 0; background: #2a2438 padding-box; color: #fff; cursor: pointer;
   border-style: solid; border-width: calc(4px * var(--s, 2)); border-image: url(gambar/papan-kayu.png) 4 fill / 1 stretch; image-rendering: pixelated; -webkit-tap-highlight-color: transparent; }

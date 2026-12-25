@@ -5,6 +5,7 @@
 <script src="../bersama/bahasa/bahasa.js" data-kamus="umum level4"></script>
 <script src="../bersama/cari.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../bersama/layar-penuh.js"></script>
 <title>Level 4: Kawah Mahkota</title>
 <meta name="claude:search" content="Level 4 game persamaan kuadrat, berisi menu empat level kecil dan soalnya. Pemain membaca persamaan serangan dalam bentuk umum, lalu memilih persamaan balasan dari empat pilihan di arena gunung api. Nilai satu kotak berubah tiap soal supaya a, b, dan c selalu bulat.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
@@ -107,6 +108,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
 }
 </style>
 <link rel="stylesheet" href="../bersama/setelan/setelan.css">
+<link rel="stylesheet" href="../bersama/pintasan/pintasan.css">
 <script src="../bersama/setelan/setelan.js"></script>
 <script src="../bersama/setelan/daftar-setelan.js"></script>
 </head>
@@ -141,7 +143,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
     <table><thead><tr><th>Mendatar</th><th>Tegak terkecil</th><th>Balasan</th></tr></thead><tbody id="tabel"></tbody></table>
   </details>
 </main>
-<script src="../bersama/layout/melayang.js"></script><script src="../bersama/kemajuan.js"></script><script src="../bersama/bar-nyawa/bar-nyawa.js"></script><script src="../bersama/cut-in/cut-in.js"></script><script src="../bersama/origin-stone/origin-stone.js"></script><script src="../bersama/percakapan/naskah.js"></script><script src="../bersama/percakapan/naskah-en.js"></script><script src="../bersama/adegan/atlas.js"></script><script src="../bersama/adegan/adegan.js"></script><script src="../bersama/percakapan/percakapan.js"></script><script src="percakapan-kawah.js"></script><script src="skala.js"></script><script src="data-kawah.js"></script><script src="soal.js"></script><script src="angka-combat.js"></script><script src="panduan.js"></script><script src="gema.js"></script>
+<script src="../bersama/layout/melayang.js"></script><script src="../bersama/kemajuan.js"></script><script src="../bersama/kunci-jawaban.js"></script><script src="../bersama/bar-nyawa/bar-nyawa.js"></script><script src="../bersama/cut-in/cut-in.js"></script><script src="../bersama/origin-stone/origin-stone.js"></script><script src="../bersama/percakapan/naskah.js"></script><script src="../bersama/percakapan/naskah-en.js"></script><script src="../bersama/adegan/atlas.js"></script><script src="../bersama/adegan/adegan.js"></script><script src="../bersama/percakapan/percakapan.js"></script><script src="percakapan-kawah.js"></script><script src="skala.js"></script><script src="data-kawah.js"></script><script src="soal.js"></script><script src="angka-combat.js"></script><script src="panduan.js"></script><script src="gema.js"></script>
 <script>
 {
   /* Variabel x dan y ditulis miring dan berkait seperti di buku, supaya tidak tertukar dengan tanda kali. */
@@ -282,7 +284,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
     if (G.mode === 'cerita') { const [siapa, teks] = G.dialog || ['', '']; $('serang').textContent = siapa; $('tugas').innerHTML = mat(teks); $('tugas').hidden = false; $('nenek').hidden = $('waktu').hidden = $('rinci').hidden = true; $('pilih').innerHTML = ''; $('umpan').textContent = ''; $('lanjut').textContent = 'Lanjut'; $('lanjut').disabled = !G.dialog; return gambar(); }
     $('serang').innerHTML = o.serangan ? `${KEPALA[o.jenis] || o.jurus} <b>${mat(Skala.tulis(o.serangan))}</b>` : o.jurus + (o.kebal ? ` ${o.hancur.length + 1} dari ${cp().pembuka.filter(q => q.kebal).length}` : ''); $('tugas').innerHTML = mat((cp().id === 'skyfall' && TUGAS_LANGIT[o.jenis] || TUGAS[o.jenis])(o)); $('tugas').hidden = G.mode === 'hitung' || G.mode === 'pandu';
     const kecil = G.mode === 'pandu' || G.mode === 'hitung' ? G.tanya : null; $('nenek').hidden = G.mode !== 'pandu'; $('kata').innerHTML = G.mode === 'pandu' ? mat(kecil.tanya) : ''; $('waktu').hidden = G.mode !== 'hitung'; if (G.mode === 'hitung') $('serang').textContent = `${G.namaHitung}: ${kecil.tanya.replace(/ /g, '\u00a0')}`;
-    $('pilih').innerHTML = kecil ? kecil.pilihan.map((t, i) => `<button data-i="${i}" class="${G.coretKecil.has(i) ? 'bukan' : ''}${TINJAU && i === kecil.benar ? ' tepat' : ''}" ${G.coretKecil.has(i) ? 'disabled' : ''}>${mat(t)}</button>`).join('') : o.pilihan.map((p, i) => `<button data-i="${i}" class="${G.coret.has(i) ? 'bukan' : G.selesai && !p.salah.length ? 'ya' : ''}${TINJAU && !p.salah.length ? ' tepat' : ''}" ${G.coret.has(i) || G.mode !== 'pilih' ? 'disabled' : ''}>${mat(Skala.tulis(p.k))}</button>`).join('');
+    $('pilih').innerHTML = kecil ? kecil.pilihan.map((t, i) => `<button data-i="${i}" class="${G.coretKecil.has(i) ? 'bukan' : ''}${TINJAU && i === kecil.benar ? ' tepat' : ''}"${Kunci.tanda(i === kecil.benar)} ${G.coretKecil.has(i) ? 'disabled' : ''}>${mat(t)}</button>`).join('') : o.pilihan.map((p, i) => `<button data-i="${i}" class="${G.coret.has(i) ? 'bukan' : G.selesai && !p.salah.length ? 'ya' : ''}${TINJAU && !p.salah.length ? ' tepat' : ''}"${Kunci.tanda(!p.salah.length)} ${G.coret.has(i) || G.mode !== 'pilih' ? 'disabled' : ''}>${mat(Skala.tulis(p.k))}</button>`).join('');
     const n = B.indexOf(G.cp); $('lanjut').textContent = G.mode === 'tumbang' ? 'Coba lagi' : G.mode !== 'menang' ? 'Lanjut' : n + 1 < B.length ? `Fase ${n + 2}` : 'Selesai'; $('lanjut').disabled = !['salah', 'tumbang', 'menang'].includes(G.mode);
     $('rinci').hidden = o.naik > 0 || cp().id === 'skyfall'; if (!o.naik) {
     const sx = [...new Set([1, 2, 3, 5, 10, o.sx])].sort((a, b) => a - b), L = [o.gambar.q, o.gambar.t]; $('tabel').innerHTML = sx.map(x => { const y = Skala.syTerkecil(L, x); return `<tr class="${x === o.sx ? 'kini' : ''}"><td>${x}</td><td>${y}${x === o.sx && y !== o.sy ? ` (dipakai ${o.sy})` : ''}</td><td>${Skala.tulis(x === o.sx ? o.balasan : Skala.terapkan(o.gambar.t, x, y))}</td></tr>`; }).join(''); }
@@ -394,6 +396,14 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
   $('tab').onclick = e => { const b = e.target.closest('button'); if (b) masuk(G.lv, +b.dataset.i); }; $('baru').onclick = () => baru();
   $('lanjut').onclick = () => { if (G.mode === 'cerita') return G.dialog && G.jawab(0); if (G.mode === 'salah') return main(() => berikutnya(false)); if (G.mode === 'tumbang') return baru(true); const B = bagian(G.lv), n = B.indexOf(G.cp) + 1; if (n < B.length) masuk(G.lv, B[n]); else menu(); };
   $('pilih').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const i = +b.dataset.i; if (G.mode === 'pilih') pilih(i); else if (G.mode === 'pandu' || G.mode === 'hitung') G.jawab(i); };
+  /* Keyboard: 1–4 = pilihan ke-n, Enter = Lanjut (bersama/pintasan/). Soal yang baru muncul mengabaikan angka 0,3 detik: jawaban hitung cepat yang terlambat tidak boleh menjawab soal berikutnya. */
+  let soalTampil = null, sejak = 0; const soalKini = () => G.mode === 'pilih' ? G.o : G.mode === 'pandu' || G.mode === 'hitung' ? G.tanya : null;
+  new MutationObserver(() => { const s = soalKini(); if (s !== soalTampil) { soalTampil = s; sejak = performance.now(); } }).observe($('pilih'), { childList: true });
+  document.addEventListener('keydown', e => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || $('main').hidden) return;
+    if (/^[1-4]$/.test(e.key) && soalKini() && performance.now() - sejak > 300) { const b = $('pilih').children[e.key - 1]; if (b) b.click(); }
+    else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && !$('lanjut').disabled) $('lanjut').click();
+  });
   window.UJI_KAWAH = G; window.UJI_GEMA = gema;   // dipakai skrip uji
   
   /* Hitung cepat melayang: bersama/layout/melayang.js. Kanvas digambar object-fit: contain, jadi arena dihitung dari perbandingannya. */

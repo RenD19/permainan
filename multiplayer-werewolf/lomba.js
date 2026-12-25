@@ -60,7 +60,7 @@ function susunPersamaan(V, lompat, o) {
   return new Promise(res => {
     let pa = null, pk = [];
     isi.innerHTML = mat(`<p class="judulS">${o.judul}</p><p class="titik">${o.titik}</p>${o.ket ? `<p class="ket longgar">${o.ket.replace("Pilih *persamaannya*", "Susun *persamaannya*")}</p>` : ''}<div class="ruang"></div><div class="susun"><span class="y"></span><button class="play" id="ok" type="button" disabled>Siap</button></div>
-      ${lompat ? `<div class="rakit" data-j="a" style="--kol:3">${nilaiA.map((v, i) => `<button type="button" data-i="${i}">a = ${angka(v)}</button>`).join('')}</div>` : ''}<div class="rakit ${lompat ? '' : 'enam'}" data-j="k" ${lompat ? 'style="--kol:4"' : ''}>${akar.map((v, i) => `<button type="button" data-i="${i}">${faktor(v)}</button>`).join('')}</div>`);
+      ${lompat ? `<div class="rakit" data-j="a" style="--kol:3">${nilaiA.map((v, i) => `<button type="button" data-i="${i}"${Kunci.tanda(v === a)}>a = ${angka(v)}</button>`).join('')}</div>` : ''}<div class="rakit ${lompat ? '' : 'enam'}" data-j="k" ${lompat ? 'style="--kol:4"' : ''}>${akar.map((v, i) => `<button type="button" data-i="${i}"${Kunci.tanda(v === q || !lompat && v === p)}>${faktor(v)}</button>`).join('')}</div>`);
     if (isi.scrollHeight > isi.clientHeight + 1) isi.querySelectorAll('.ket').forEach(e => e.remove());   // panel sempit: keterangan tambahan dilepas
     const kotak = v => `<u>${v == null ? '?' : v}</u>`, tulisA = v => v === 1 ? '' : v === -1 ? '−' : angka(v);
     const segar = () => {
