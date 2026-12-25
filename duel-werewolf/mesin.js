@@ -158,7 +158,7 @@ function gambarLorong() {   // galian bola yang menyelam
 /* Busur Parabola: selalu melayang di belakang pendekar, diam selama hitung cepat (bersama/gear). */
 const gear = GearParabola.buat({ crystal: ['ungu'] });
 function gambarGear() { gear.gambar(g, G.hero, { t: G.t, SX, SY, tenang: !!G.jam, batas: [0, WR] }); }
-/* Bar nyawa pendekar + kombo di atas kepalanya. Nyawa raja ada di tepi atas layar, nyawa Dire Wolf dan Moon Guard di atas badannya. */
+/* Bar nyawa pendekar + kombo di atas kepalanya. Nyawa raja ada di bar di atas arena, nyawa Dire Wolf dan Moon Guard di atas badannya. */
 const barNyawa = BarNyawa.buat();
 function gambarBar() {
   const h = G.hero; if (!G.bar || !h.s) return;

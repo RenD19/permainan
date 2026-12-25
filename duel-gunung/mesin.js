@@ -129,7 +129,7 @@ function gambarMusuh() {
   for (const b of G.bekas) tempel(b.s, b.f, b.x, b.y, { arah: b.arah, warna: b.warna, alpha: 0.45 * (1 - (G.t - b.t0) / 190) });
   const x = r.x + (r.getar ? Math.sin(G.t / 14) * 0.03 : 0), y = r.y + (r.melayang ? Math.sin(G.t / 230) * 0.05 : 0); tempel(r.s, f, x, y, o); if (r.putih > G.t) tempel(r.s, f, x, y, { ...o, warna: '#fff4e8' });
 }
-/* Bar nyawa di atas pendekar dan musuh biasa. Nyawa boss (boss: true di angka-combat.js) ada di tepi atas layar. */
+/* Bar nyawa di atas pendekar dan musuh biasa. Nyawa boss (boss: true di angka-combat.js) ada di bar di atas arena. */
 const barNyawa = BarNyawa.buat(), TINGGI_BAR = { hawk: { udara: 1.4, darat: 1.4 }, griffin: { udara: 1.55, darat: 2.4 } };   // satuan di atas titik acuan musuh
 const POSE_UDARA = new Set(['terbang-naik', 'terbang-turun', 'terbang-datar', 'kena-udara', 'lari-2', 'terkam-naik', 'terkam-turun'].map(n => POSE.griffin.pose[n][0]));   // titik acuannya di badan, bukan di telapak
 function tinggiBar(r) {   // bergeser halus saat Griffin hinggap atau terbang, supaya bar tidak melompat

@@ -41,7 +41,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Level 4** (2026-12-24, `duel-kawah/`, dibuka dari papan Gunung Api di lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Serangan pertama 4-1 dan 4-3 dikerjakan bersama Nenek. Jawaban salah tidak diulang. Staff of Vertex memakai dua soal Charge dari persamaan yang sama (damage 24, 30, atau 36). Ren punya tiga fase, fase kebal, dan penutup Skyfall.
 
-- **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss penuh di tepi atas layar. Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
+- **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss di bar selebar arena, tepat di atas arena (sejak 2026-12-25, termasuk Ren di Level 4). Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
 
 - **Pilihan bahasa** (2026-12-25, `bersama/bahasa/`): Indonesia (bawaan) atau Inggris, dipilih di menu Pengaturan dan diingat di perangkat. Berlaku untuk lobby, Level 1–4, percakapan, dan Mini Games. Soal, angka, dan waktu sama di kedua bahasa.
 
@@ -1519,8 +1519,24 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 **Revisi 2 (j):** jeda charge → dash dipersingkat lagi: soal charge terakhir benar 350 ms (sebelumnya 900 + 250), frame dash 0–1 (kuda-kuda) dilewati karena pose charge sudah menjadi ancang-ancang. Diuji pola 111, 100, 011 tanpa error.
 **Pelajaran untuk kerangka:** aturan hadiah beruntun ("salah → 0") perlu dihitung dari sisi peluang siswa lemah mencapainya, dan HP musuh harus disetel ulang setiap kali sumber kerusakan baru ditambahkan.
 
+### 2026-12-25 · Bar boss tepat di atas arena
+
+Permintaan j: di semua tampilan, bar boss berada tepat di atas arena dan di bawah baris atas. Sebelumnya bar ada di ujung atas layar; bar Ren digambar di dalam arena. Wajah boss di kiri bar dikaji terpisah dan belum dipasang.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral | Soal dan angka combat tidak diubah | ✅ |
+| Beban kognitif | Turun sedikit: nyawa boss menempel pada tempat bertarung | Jarak bar ke arena dari 40–45 px menjadi 3 px di Level 1–3. Apakah siswa lebih cepat membacanya: belum diamati | ⏳ |
+| Hitung cepat | Sama | Waktu dan tombol tidak berubah | ✅ |
+| Motivasi | Naik sedikit | Belum diamati | ⏳ |
+| Perangkat | Arena tidak mengecil | Meleset sedikit: Level 1–3 berkurang 3–5 px di layar mendatar dan tetap di layar tegak. Level 4 berkurang 21–27 px di layar mendatar karena bar Ren dulu menimpa arena. Tidak ada guliran di 7 ukuran × 4 level dan 4 ukuran Co-op | ⚠️ |
+
+**Diuji:** pertarungan sampai menang melawan Goblin Shaman, Werewolf King, dan Mountain Wyvern; bar Ren di fase ksatria, naga, dan berserk (kebal), serta Skyfall (tanpa bar). Belum diuji di vivo Y21, iPad, dan Smartboard asli.
+**Cara mengukur berikutnya:** di tengah pertarungan, minta siswa menyebut sisa nyawa boss dan catat apakah mereka mencarinya lebih dulu.
+
 ## Pelajaran yang sudah terkumpul
 
+- Elemen yang tadinya menimpa arena memakan tinggi arena bila dipindah ke luar. Ukur arena di tiap level, karena cara menggambarnya bisa berbeda. *(bar boss Level 4)*
 - Layar menang diuji dengan isi terpanjang (semua kemampuan, saran, dan tombol latihan), bukan hanya hasil permainan sempurna. *(Level 3 tahap 4)*
 - Pilihan yang jarang terbuka lebih sering disebabkan oleh medan daripada aturan pemilihan. Hitung dulu berapa tempat yang menyediakannya, baru ubah peluangnya. Serangan baru juga bisa menggusur serangan lama yang berisi soal kuadrat, jadi hitung keduanya. *(Level 3 tahap 3)*
 - Teks yang menimpa arena diuji dengan musuh tertinggi (Mountain Wyvern di tebing) dan terpendek, di layar tegak dan mendatar. *(percakapan musuh)*

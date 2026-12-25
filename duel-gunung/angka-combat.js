@@ -20,7 +20,7 @@ const COMBAT = {
   musuh: {                                                  // batas: bagian nyawa saat babak kedua dimulai
     hawk:    { nama: 'Mountain Hawk',   nyawa: 120, batas: 0.4, kombo: 4 },               // kombo: isi kombo tertinggi melawan musuh ini, terbawa ke musuh berikutnya
     griffin: { nama: 'Griffin',         nyawa: 180, batas: 0.5 },
-    wyvern:  { nama: 'Mountain Wyvern', nyawa: 240, batas: 0.5, sisaPenutup: 12, boss: true },   // boss: nyawanya di tepi atas layar; sisaPenutup: nyawa terkunci untuk soal staff
+    wyvern:  { nama: 'Mountain Wyvern', nyawa: 240, batas: 0.5, sisaPenutup: 12, boss: true },   // boss: nyawanya di bar di atas arena; sisaPenutup: nyawa terkunci untuk soal staff
   },
   hitungCepat: { tambah: [2, 12], kali: [2, 9] },           // rentang bilangan (tanda bisa negatif)
 
