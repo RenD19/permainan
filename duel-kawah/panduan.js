@@ -21,7 +21,7 @@ const Panduan = (() => {
     const [a] = o.balasan, [[u], [v], [px, py]] = o.wajib, [p, q] = [Math.min(u, v), Math.max(u, v)], d = (px - p) * (px - q), S = -(p + q), P = p * q, tri = (s, t) => `x² ${s < 0 ? '−' : '+'} ${Math.abs(s) === 1 ? '' : Math.abs(s)}x ${t < 0 ? '−' : '+'} ${Math.abs(t)}`.replace(' + 0x', '');
     return [akar(r, o.serangan),
       angka(r, `Balasanmu melewati akar yang sama: y = a${kurung(p)}${kurung(q)}. Puncaknya (${n(px)}, ${n(py)}). Berapa ${kurung(p, px)}${kurung(q, px)}?`, d, [-d, 0, 2 * d], `${kurung(p, px)}${kurung(q, px)} = ${n(d)}.`),
-      angka(r, `Di puncak, y = ${n(py)}. Jadi a dikali ${n(d)} hasilnya ${n(py)}. Berapa a?`, a, [-a, a * d, d], `a = ${n(a)}.`),
+      angka(r, `Di puncak, y = ${n(py)}. Jadi ${n(py)} = a(${n(d)}). Berapa a?`, a, [-a, a * d, d], `a = ${n(a)}.`),
       soal(r, `Jabarkan ${kurung(p)}${kurung(q)}.`, tri(S, P), [tri(-S, P), tri(S, -P), tri(P, S), tri(S - 1, P)], `Sekarang kalikan ${tri(S, P)} dengan ${n(a)}, lalu pilih balasanmu.`)];
   }
   function langkah(o, r = Math.random) {
@@ -39,7 +39,7 @@ const Panduan = (() => {
   }
   function hitung({ tambah, kali }, op, r = Math.random) {
     const bil = ([a, b]) => (a + Math.floor(r() * (b - a + 1))) * (r() < .5 ? -1 : 1), k = v => v < 0 ? `(${n(v)})` : n(v);
-    if (op === '×') { const p = bil(kali), q = bil(kali); return angka(r, `${n(p)} × ${k(q)} = ?`, p * q, [-p * q, p * q + p, p * q - q]); }
+    if (op === '×') { const p = bil(kali), q = bil(kali); return angka(r, `${n(p)} · ${k(q)} = ?`, p * q, [-p * q, p * q + p, p * q - q]); }
     const p = bil(tambah), q = bil(tambah); return angka(r, `${n(p)} + ${k(q)} = ?`, p + q, [-(p + q), p - q, q - p]);
   }
   return { langkah, susun, hitung };

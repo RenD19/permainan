@@ -43,6 +43,8 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss penuh di tepi atas layar. Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
 
+- **Pilihan bahasa** (2026-12-25, `bersama/bahasa/`): Indonesia (bawaan) atau Inggris, dipilih di lobby dan diingat di perangkat. Berlaku untuk lobby, Level 1–4, percakapan, dan Mini Games. Soal, angka, dan waktu sama di kedua bahasa.
+
 ## Dimensi yang dinilai
 
 Setiap briefing menyentuh dimensi yang relevan saja. Dimensi yang tidak tersentuh boleh ditulis "tidak berubah".
@@ -133,6 +135,21 @@ Catatan j: nilai yang dicari kurang menonjol. j memilih opsi C: disebut lengkap 
 
 **Pelajaran:** nama variabel satu huruf jangan ditulis sendirian di tengah kalimat. Sebut jenisnya ("nilai *a*") dan bedakan hurufnya.
 
+### 2026-12-25 · Pilihan bahasa Indonesia / Inggris di lobby
+
+Diperiksa dengan memainkan Level 1–4, Co-op, Time Attack, dan Jejak Parabola secara otomatis dalam bahasa Inggris sampai selesai.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral: soal dan pengecoh tidak berubah. | Teks diterjemahkan saat tampil, pembuat soal tidak disentuh. Pemahaman istilah (roots, vertex, axis of symmetry) belum diamati. | ⏳ |
+| Beban kognitif | Mode Indonesia sama; mode Inggris lebih berat bagi yang belum terbiasa. | Mode Indonesia tidak memuat kamus dan teksnya tetap. Beban mode Inggris belum diamati. | ⏳ |
+| Hitung cepat | Waktu tetap; desimal 0.5 di mode Inggris. | Waktu tidak diubah. Desimal, pasangan titik, dan tanda bagi (÷) mengikuti penulisan Inggris. | ✅ |
+| Siswa lemah vs kuat | Risiko bahasa terganti tanpa sengaja. | Kedua pilihan selalu tertulis dengan nama bahasanya sendiri, jadi bisa dikembalikan tanpa membaca bahasa lain. | ✅ |
+| Perangkat | Risiko kalimat Inggris lebih panjang dan melebar. | Tidak ada panel melebar di 360×670 (Level 1–4), 800×360 dan 1366×768 (Co-op). Satu masalah ditemukan di Time Attack: tombol "Ready" mendorong baris persamaan 3–6 px, diganti "OK". Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Cara mengukur berikutnya:** di kelas bilingual, bandingkan jumlah percobaan per soal di kedua bahasa, dan tanya siswa arti roots dan vertex.
+**Pelajaran:** teks yang disusun dari potongan kode hanya terlihat saat dimainkan. Setiap teks baru perlu entri di kamus, lalu dimainkan sekali dalam bahasa Inggris.
+
 ### 2026-12-25 · Percakapan dipasang di Level 1–4 (Kotak bawah), bahasa Indonesia dan Inggris
 
 j memilih tata letak Kotak bawah, lalu meminta versi bahasa Inggris. Prediksinya sama dengan entri di bawah ini; di sini hasil setelah dipasang. Diperiksa dengan memainkan cerita tiap level secara otomatis dari awal sampai akhir.
@@ -210,6 +227,19 @@ Permintaan j: dua musuh biasa bertema kawanan raja. Cerita Level 2 menjadi Dire 
 
 **Cara mengukur berikutnya:** catat jumlah persamaan tiap siswa sebelum bertemu raja. Bila banyak yang lebih dari 15, turunkan nyawa kedua musuh dari 90 ke 60 di `angka-combat.js`.
 
+### 2026-12-25 · Level 4: soal dan pilihan di bawah arena
+
+Diminta j setelah pengukuran jarak pandang. Di layar lebar panel pindah ke bawah arena: yang diketahui, persamaan serangan, empat jawaban sebaris, lalu tombol. Di ponsel tegak ruang kosong di bawah arena dihapus dan empat pilihan hitung cepat sebaris. Ponsel mendatar tetap berdampingan karena tingginya tidak cukup.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Beban kognitif | Bolak-balik pandangan antara arena dan panel turun sekitar separuh di Smartboard. | Per soal 202 → 93 cm (4-1) dan 238 → 103 cm (4-4). Ponsel 15,3 → 11,4 dan 16,2 → 13,1 cm. Yang diukur letak benda, bukan gerak mata. | ✅ |
+| Hitung cepat | Turun paling banyak karena soalnya berwaktu. | Smartboard 156 → 51 cm, ponsel 9,5 → 5,1 cm. Pengaruhnya pada jawaban siswa belum diukur. | ⏳ |
+| Perangkat | Arena di Smartboard sedikit mengecil, tidak ada layar yang meluap. | Arena −5%. Main penuh di enam ukuran (360×560 sampai 1366×768) tanpa luapan. vivo Y21 dan Smartboard asli belum. | ⚠️ |
+| Motivasi, lemah vs kuat | Tetap. | Belum diukur. | ⏳ |
+
+**Risiko:** di Smartboard, siswa yang pendek menjangkau jawaban lebih mudah, tetapi yang duduk di belakang bisa terhalang teman di depan papan. Tanyakan saat uji coba.
+
 ### 2026-12-25 · Level 4: pengecoh baru dan soal terpandu di awal 4-1
 
 Sebelumnya memasukkan titik pijak ke empat pilihan menjawab 98% soal tanpa membaca serangan. Sekarang semua pilihan melewati titik itu. Serangan pertama 4-1 dikerjakan bersama Nenek: akar, a, penjabaran, lalu siswa memilih sendiri.
@@ -222,7 +252,7 @@ Sebelumnya memasukkan titik pijak ke empat pilihan menjawab 98% soal tanpa memba
 | Siswa lemah vs kuat | Lemah bisa lebih sering tumbang. | Simulasi memakai peluang benar andaian, jadi tidak bisa menunjukkan perubahan ini. | ⏳ |
 | Perangkat | Persamaan panjang dan langkah harus muat di 360 px. | Main penuh di 360×670, 740×340, dan 1366×768 tanpa luberan dan tanpa galat. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
 
-**Revisi 2026-12-25 (j):** x dan tanda kali sulit dibedakan di petunjuk Nenek. Variabel x dan y sekarang miring dan berkait di seluruh teks soal, dan langkah mencari a memakai kata "dikali". Prediksi: beban membaca turun, hal lain tetap (⏳, tanya siswa).
+**Revisi 2026-12-25 (j):** x dan tanda kali sulit dibedakan di petunjuk Nenek. Variabel x dan y sekarang miring dan berkait di seluruh teks soal, dan tanda × tidak dipakai lagi: huruf dengan bilangan ditulis berkurung, 8 = a(−4), bilangan dengan bilangan memakai titik tengah, 7 · (−3). Prediksi: beban membaca turun, hal lain tetap (⏳, tanya siswa).
 
 **Jalan pintas yang tersisa:** siswa yang memasukkan titik pijak, memeriksa arah lawan, lalu menghitung puncak tiap pilihan masih benar 74–98% di soal akar dan selam. Cara itu lebih panjang daripada membaca akarnya. Di Axis Lift, Origin Drift, dan soal ULTIMATE, titik pijak masih menyisakan dua pilihan.
 **Cara mengukur berikutnya:** minta 2–3 siswa menjelaskan dari mana mereka tahu tempat mendaratnya, dan catat tumbang per bagian.

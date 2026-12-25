@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<script src="bersama/bahasa/bahasa.js" data-kamus="umum lobby"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Petualangan Matematika</title>
 <script src="bersama/papan-pintar.js"></script>
@@ -20,6 +21,10 @@
   <section class="scene" id="scene" aria-label="Peta level">
     <canvas id="cv" aria-hidden="true"></canvas>
     <h1 class="judul">Petualangan <span>Matematika</span></h1>
+    <div class="bahasa" id="bahasa" role="group" aria-label="Bahasa / Language" translate="no">
+      <button type="button" data-k="id" lang="id">Indonesia</button>
+      <button type="button" data-k="en" lang="en">English</button>
+    </div>
     <div id="papanLevel"></div>
     <p class="gelembung" id="gelembung" hidden></p>
     <div id="layarPenuh"></div>
@@ -122,6 +127,7 @@ function tampil(d, on) { d.hidden = !on; if (on) d.querySelector("button, a").fo
 $("dLain").addEventListener("click", e => { if (e.target === $("dLain") || e.target.closest(".tutup")) $("dLain").hidden = true; });
 document.addEventListener("keydown", e => { if (e.key === "Escape") $("dLain").hidden = true; });
 function bukaLain() { Lobby.koleksi($("koleksi")); tampil($("dLain"), true); }
+document.querySelectorAll("#bahasa button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.k === Bahasa.kode); b.onclick = () => { if (b.dataset.k !== Bahasa.kode) Bahasa.pilih(b.dataset.k); }; });
 $("bMini").onclick = () => MiniGames.buka(); $("bLain").onclick = bukaLain;
 
 Lobby.hapusKemajuan($("reset"), () => { segarkan(); kartu(); Lobby.koleksi($("koleksi")); });

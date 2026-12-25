@@ -18,7 +18,11 @@ Gambar disusun dalam kotak: Y = AX² + BX + C. Bila 1 kotak = `sx` satuan mendat
 
 4-1 Gema Shaman, 4-2 Gema Werewolf, 4-3 Gema Wyvern, 4-4 Ren (tiga fase + Skyfall). Bagian terbuka setelah bagian sebelumnya tamat. Yang sudah tamat bisa diulang. Tombol "Buka semua" hanya ada di mode tinjau, dan tidak berlaku di luar mode itu. Mode pratinjau lobby (`../index.html?pratinjau=1`, `bersama/kemajuan.js`) juga membuka semua bagian dan tidak menulis kemajuan.
 
-Tombol "Jawaban benar" (atau `?tinjau=1&kunci=1`) menandai jawaban benar dengan garis teal dan centang, juga di petunjuk Nenek dan hitung cepat. Hanya ada di mode tinjau; di game tandanya tidak ditulis ke halaman sama sekali.
+Tombol "Jawaban" di samping Lanjut (atau `?tinjau=1&kunci=1`) menandai jawaban benar dengan garis teal dan centang, juga di petunjuk Nenek dan hitung cepat. Hanya ada di mode tinjau; di game tandanya tidak ditulis ke halaman sama sekali.
+
+## Tata letak
+
+Soal selalu di bawah arena dengan urutan: tugas, persamaan serangan, pilihan, umpan balik, tombol. Persamaan tepat di atas pilihan supaya mudah dibandingkan. Hanya ponsel mendatar (tinggi sampai 500 px) yang berdampingan. Mode tinjau memakai tata letak yang sama, ditambah tabel kelipatan di bawah layar. `#main[data-mode]` = `G.mode`, dipakai CSS. Perkalian ditulis a(−4) dan 7 · (−3), tanpa ×.
 
 ## Serangan berjalan terus
 
