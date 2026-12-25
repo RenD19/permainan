@@ -34,7 +34,7 @@ batuAsal.panah(g, { ...oBatu(), alpha: G.gridA }, WR);         // panah "0" bila
 
 ## Aturan yang perlu dijaga
 
-- Batu tidak pindah selama bertarung, bukan penghalang, dan tidak memberi damage.
+- Batu tidak pindah selama bertarung, bukan penghalang, dan tidak memberi damage. Kecuali Level 4: Ren mengangkatnya (`duel-kawah/README.md`), dan perpindahan itu selesai sebelum soal muncul.
 - Pembuka hanya diputar saat pertarungan dimulai dari awal, tidak saat mengulang dari titik simpan dan tidak di Time Attack.
 - Angka 0 ditulis di dalam batu, dan angka lantai selalu di atas batu.
 - Getaran harus selesai sebelum soal muncul.

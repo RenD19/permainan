@@ -595,7 +595,8 @@ function layarMenang() {
 }
 
 let lalu = null;
-function putar(n) { if (lalu != null) langkah(Math.min(50, n - lalu) * LAJU); lalu = n; gambar(); requestAnimationFrame(putar); }
+/* Menu Pengaturan menghentikan jam. Kedua modul tidak ada di Time Attack, yang memakai berkas ini juga. */
+function putar(n) { if (lalu != null && !(window.Setelan && Setelan.terbuka)) langkah(Math.min(50, n - lalu) * LAJU); lalu = n; gambar(); if (typeof letakMelayang === 'function') letakMelayang(); requestAnimationFrame(putar); }
 G.tingkat = COMBAT.tingkat[Q.get('kesulitan')] || COMBAT.tingkat.normal; window.__w = { G, H, R, DATA, langkah, gambar, mulai, ukur, siapkan };
 ukur(); layarAwal();
 if (SENDIRI) mulai(SENDIRI); else if (URUT.includes(Q.get('fase'))) mulai(Q.get('fase'));   // ?fase=direwolf | moonguard | crossbow | cakar | frenzy | pemurnian

@@ -1,8 +1,8 @@
 /* Kamus lobby: peta level, kartu level, Mini Games, koleksi crystal. */
 Bahasa.kamus({
   "Petualangan Matematika": "Math Adventure", "Petualangan": "Math", "Matematika": "Adventure", "Peta level": "Level map", "Menu": "Menu",
-  "Lainnya": "More", "Busur Parabola": "Parabola Arc", "Pengaturan": "Settings", "Bahasa": "Language",
-  "Hapus kemajuan": "Erase progress", "Ketuk lagi untuk menghapus": "Tap again to erase", "Kemajuan dihapus": "Progress erased",
+  "Koleksi": "Collection", "Busur Parabola": "Parabola Arc", 
+
   "Mulai di sini": "Start here", "Belum selesai": "Not finished", "Pratinjau: semua level terbuka": "Preview: all levels unlocked", "Tutup kartu level": "Close level card",
   "Selesaikan {0} dulu untuk membuka level ini.": "Finish {0} first to unlock this level.", "Masuk": "Enter",
   "Hutan": "Forest", "Reruntuhan": "Ruins", "Puncak": "Summit", "Gunung Api": "Volcano",

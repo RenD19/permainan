@@ -283,11 +283,6 @@ function ukur() {
   latar = null; document.documentElement.style.setProperty('--kepala', Math.round(document.querySelector('header').getBoundingClientRect().top) + 'px');   // judul soal di baris atas (ponsel)
 }
 const SX = x => ox + x * sk, SY = y => oy - y * sk;
-/* Layar lebar: soal hitung cepat dipusatkan di bawah kedua petarung (dipakai --kiri di index.html) */
-function letakHitung() {
-  const r = cv.getBoundingClientRect(), P = isi.parentElement.getBoundingClientRect(), x = r.left - P.left + SX((G.hero.x + G.gob.x) / 2) / DPR;
-  isi.style.setProperty('--kiri', Math.round(Math.max(170, Math.min(P.width - 680, x - 332))) + 'px');
-}
 addEventListener('resize', ukur);
 /* Latar dipecah jadi lapisan yang sudah diskalakan (sekali per ukuran layar): lihat buatLapis() di hutan.js dan
    buatLapisHalaman() di latihan.js. Saat kamera bergeser, lapisan cukup ditempel dengan geser paralaks. */
@@ -442,6 +437,7 @@ function gambarBar() {
 function gambar() {
   if (!W) ukur();
   if (!latar) latar = buatLatar();
+  letakMelayang();
   g.imageSmoothingEnabled = false;
   g.save();
   if (G.goyang > G.t) g.translate((Math.random() - 0.5) * sk * 0.08, (Math.random() - 0.5) * sk * 0.08);
@@ -518,7 +514,7 @@ function langkah(dt) {   // G.nyata = jam pemain, G.t = jam adegan (melambat saa
   const siapN = G.tungguNyata.filter(w => G.nyata >= w.akhir); G.tungguNyata = G.tungguNyata.filter(w => G.nyata < w.akhir); siapN.forEach(w => w.r());
 }
 function putar(now) {
-  if (lalu != null) langkah(Math.min(50, now - lalu) * LAJU);
+  if (lalu != null && !Setelan.terbuka) langkah(Math.min(50, now - lalu) * LAJU);   // menu Pengaturan menghentikan jam
   lalu = now;
   gambar();
   requestAnimationFrame(putar);

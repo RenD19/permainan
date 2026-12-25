@@ -25,6 +25,14 @@ Bahasa.kamus({
   "{0} = {n1} langkah ke kiri": "{0} = {n1} steps to the left", "{0} = {n1} langkah ke kanan": "{0} = {n1} steps to the right",
   "{0} = 1 langkah ke kiri": "{0} = 1 step to the left", "{0} = 1 langkah ke kanan": "{0} = 1 step to the right",
 
+  /* Menu Pengaturan (bersama/setelan/daftar-setelan.js) */
+  "Pengaturan": "Settings", "Bahasa": "Language", "Layout": "Layout", "Papan pintar": "Smartboard", "Kemajuan": "Progress",
+  "Level dimuat ulang dan pertarungan ini diulang.": "The level will reload and this fight will start again.", "Ketuk sekali lagi untuk mengganti bahasa.": "Tap once more to change the language.",
+  "Berlaku di layar lebar: laptop, iPad mendatar, dan papan pintar.": "Applies to wide screens: laptops, iPads held sideways, and smartboards.",
+  "Melayang": "Floating", "Soal di bawah arena, hitung cepat di bawah petarung": "Questions below the arena, quick math under the fighters",
+  "Panel samping": "Side panel", "Semua soal di kolom kanan, arena lebih tinggi": "All questions in the right column, taller arena",
+  "Hapus kemajuan": "Erase progress", "Ketuk lagi untuk menghapus": "Tap again to erase", "Kemajuan dihapus": "Progress erased",
+
   /* Papan pintar dan layar penuh */
   "Layar penuh": "Full screen", "Keluar layar penuh": "Exit full screen", "Keluar dari layar penuh": "Exit full screen", "Layar penuh (sembunyikan bilah browser)": "Full screen (hide the browser bar)",
   "Papan ketik layar": "On-screen keyboard", "Hapus satu karakter": "Delete one character", "Papan ketik": "Keyboard",

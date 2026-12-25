@@ -43,7 +43,9 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss penuh di tepi atas layar. Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
 
-- **Pilihan bahasa** (2026-12-25, `bersama/bahasa/`): Indonesia (bawaan) atau Inggris, dipilih di lobby dan diingat di perangkat. Berlaku untuk lobby, Level 1–4, percakapan, dan Mini Games. Soal, angka, dan waktu sama di kedua bahasa.
+- **Pilihan bahasa** (2026-12-25, `bersama/bahasa/`): Indonesia (bawaan) atau Inggris, dipilih di menu Pengaturan dan diingat di perangkat. Berlaku untuk lobby, Level 1–4, percakapan, dan Mini Games. Soal, angka, dan waktu sama di kedua bahasa.
+
+- **Pengaturan dan layout** (2026-12-25, `bersama/setelan/`, `bersama/layout/`): menu roda gigi di lobby dan Level 1–4. Di layar lebar ada dua layout: Melayang (bawaan; soal di bawah arena, hitung cepat di bawah petarung) dan Panel samping. Jam berhenti dan soal tertutup selama menu terbuka.
 
 ## Dimensi yang dinilai
 
@@ -160,6 +162,44 @@ Permintaan j: adegan yang sesuai dengan lore dan percakapan. 19 adegan di 20 bag
 
 **Pelajaran:** uji lapisan baru di dalam tiap level, bukan hanya di halaman coba. Aturan CSS `canvas` milik Level 4 mengecilkan adegan, dan itu hanya terlihat di dalam level.
 
+### 2026-12-25 · Level 4: Origin Stone di (0, 0) sejak 4-1
+
+Diminta j. Sebelumnya titik (0, 0) hanya persilangan sumbu, dan di fase naga hanya permata kecil. Sekarang batu yang sama dengan Level 1–3 ada di (0, 0), dan di fase naga batu, sumbu x, serta angkanya terlihat naik bersama sebelum soal muncul.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Pemahaman konsep | Siswa melihat titik asal yang berpindah, bukan pendekar yang turun, jadi lebih paham mengapa hanya c yang berubah. | Belum diuji ke siswa. Tanya: "Apa yang bergerak, pendekar atau sumbunya?" | ⏳ |
+| Beban kognitif | Satu benda tambahan di arena, tetapi sudah dikenal dari Level 1–3. | Tidak menutupi angka sumbu di 360×670 dan 1366×768. | ⚠️ |
+| Hitung cepat, motivasi, lemah vs kuat | Tetap. | Belum diukur. | ⏳ |
+| Perangkat | Tidak ada luapan, tambahan satu detik per pengangkatan. | Main penuh tanpa galat di uji otomatis. Perangkat asli belum. | ⚠️ |
+
+### 2026-12-25 · Menu Pengaturan dan dua layout untuk Level 1–4 (cabang `claude/project-thread-sjd80n`)
+
+| Aspek | Prediksi | Hasil |
+|---|---|---|
+| Pemahaman konsep | Tidak berubah: soal, angka, dan waktu sama. | ✅: Kode soal tidak disentuh. Mengganti layout di tengah soal menampilkan soal yang sama (diuji di Level 1–3). |
+| Beban kognitif | Turun di Level 2–4: susunan semua level sama, mata tidak bolak-balik jauh. | ⏳: Susunannya sudah sama di empat level. Jarak pandang tidak diukur ulang setelah pemasangan, dan efeknya ke siswa belum diamati. |
+| Hitung cepat | Siswa lemah paling terbantu. | ⏳ siswa: Belum ada data waktu habis. |
+| Motivasi | Siswa dan guru memilih tampilan yang nyaman. | ⏳ siswa: Pilihan diingat setelah halaman dimuat ulang. Mana yang dipilih siswa belum diketahui. |
+| Ponsel | Layout tetap, hanya mendapat tombol Pengaturan. | ⚠️ diperbaiki: Meleset di Level 1 tegak: tombol baru menimpa nama musuh. Diperbaiki, nama kini boleh dua baris. Selain itu tidak berubah. |
+| Risiko: arena pendek, tombol sempit | Perlu dicek di tiap ukuran. | ⚠️ diperbaiki: Di 1024 px judul serangan menimpa daftar titik (Level 1 dan 2), diperbaiki. Lima ukuran layar lebar tidak lagi menunjukkan teks bertumpuk atau keluar layar. |
+| Risiko: menu dipakai menghentikan waktu | Soal ditutup selama menu terbuka. | ✅: Soal tersembunyi di Level 1–3, dan jam hitung cepat Level 4 berhenti lalu berjalan lagi sesudah menu ditutup. |
+
+**Belum diuji:** Smartboard, iPad, dan vivo Y21 asli.
+
+**Pelajaran untuk kerangka:** tombol baru di kepala halaman harus dicek bersama judul terpanjang di 360 px, dalam dua bahasa.
+
+### 2026-12-25 · Level 1: QTE melayang di bawah petarung (cabang `claude/project-thread-87dwot`)
+
+**Perubahan:** j memilih "A. Sebaris" dari tiga preview. Hanya layar lebar: kotak hitung cepat berdiri di bawah kaki kedua petarung, panel berganti menjadi gambar tanah selama soal tampil. Letak kotak dikunci per soal. Soal, angka, dan waktu tidak berubah; ponsel tidak berubah. Kode: `duel-pertama/melayang.js`.
+
+| Aspek | Prediksi | Hasil |
+|---|---|---|
+| Beban kognitif, hitung cepat | Turun, terutama siswa lemah | Jalur mata di Smartboard (petarung, soal, empat jawaban, kembali) 144 → 111 cm, dihitung dari letak benda di preview; siswa ⏳ |
+| Motivasi | Adegan tidak terpotong panel | ⏳ |
+| Risiko: tombol lebih sempit | Salah sentuh | 19 → 13 cm lebar di Smartboard, tinggi tetap; siswa ⏳ |
+| Risiko: kotak menutupi petarung | Soal charge dan penjelasan panjang | ✅ paling dekat 17 px di bawah garis lantai pada 1000×581 sampai 1920×1080, Indonesia dan Inggris |
+
 ### 2026-12-25 · Hal yang dicari ditandai di teks soal
 
 Lanjutan opsi C di percakapan: perintah soal di Level 1 sampai 4, Co-op, dan Time Attack menyebut yang dicari secara lengkap ("Isi nilai *a*", bukan "Isi a") dan menandainya tebal kuning dengan tanda `*…*` (`bersama/cari.js`). Satu tanda per perintah, tidak pernah pada angka jawaban.
@@ -220,6 +260,8 @@ Diperiksa dengan memainkan Level 1–4, Co-op, Time Attack, dan Jejak Parabola s
 | Hitung cepat | Waktu tetap; desimal 0.5 di mode Inggris. | Waktu tidak diubah. Desimal, pasangan titik, dan tanda bagi (÷) mengikuti penulisan Inggris. | ✅ |
 | Siswa lemah vs kuat | Risiko bahasa terganti tanpa sengaja. | Kedua pilihan selalu tertulis dengan nama bahasanya sendiri, jadi bisa dikembalikan tanpa membaca bahasa lain. | ✅ |
 | Perangkat | Risiko kalimat Inggris lebih panjang dan melebar. | Tidak ada panel melebar di 360×670 (Level 1–4), 800×360 dan 1366×768 (Co-op). Satu masalah ditemukan di Time Attack: tombol "Ready" mendorong baris persamaan 3–6 px, diganti "OK". Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Susulan (Level 3 tahap 4):** latihan, kombo, dan rekap diterjemahkan. Di 800×360 rekap berbahasa Inggris mendorong tombol kembali ke lobby keluar panel; kalimatnya dipendekkan dan diuji lagi, sekarang muat.
 
 **Cara mengukur berikutnya:** di kelas bilingual, bandingkan jumlah percobaan per soal di kedua bahasa, dan tanya siswa arti roots dan vertex.
 **Pelajaran:** teks yang disusun dari potongan kode hanya terlihat saat dimainkan. Setiap teks baru perlu entri di kamus, lalu dimainkan sekali dalam bahasa Inggris.

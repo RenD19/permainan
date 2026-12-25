@@ -82,27 +82,45 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
   body:not(.tinjau) .kartu { grid-template-columns: 1fr 1fr 1fr 1.7fr; gap: 8px; margin: 0 !important; } body:not(.tinjau) .kartu article { grid-template: auto 1fr / auto; } body:not(.tinjau) .kartu .muka { height: 72px; } body:not(.tinjau) .kartu img { height: 64px; } body:not(.tinjau) .kartu .muka .gembok { height: 30px; }
   body:not(.tinjau) .kartu .isi { padding: 6px 8px; gap: 3px; line-height: 1.25; } body:not(.tinjau) .kartu h2 { font-size: 17px; } body:not(.tinjau) .kartu p { font-size: 13px; } body:not(.tinjau) .kartu .fase { grid-template-columns: 1fr 1fr; } body:not(.tinjau) .kartu .fase button { font-size: 13px; line-height: 1.15; }
   #main { gap: 5px; } .tinjau #main { height: calc(100vh - 12px); height: calc(100dvh - 12px); } .tinjau main { padding: 6px 10px 28px; } .main { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); } .main canvas { height: 100%; border: 3px solid #000; outline: 2px solid var(--garis); background: #12080f; }
-  .soal { grid-template-columns: minmax(0, 1fr); gap: 5px; min-height: 0; max-height: 100%; overflow-y: auto; } .soal > #umpan, .soal > .aksi { grid-column: 1; } #tugas, #nenek, #serang { text-align: left; } #tugas, #kata, #umpan { font-size: 13px; line-height: 1.25; } #serang { font-size: 16px; } #nenek { grid-template-columns: 40px minmax(0, 1fr); } .soal > #umpan { min-height: 2.5em; } #main:not([data-mode="hitung"]) #pilih { grid-template-columns: 1fr 1fr; } #pilih { gap: 5px; } #main:not([data-mode="hitung"]) #pilih button { text-align: left; }
+  .soal { grid-template-columns: minmax(0, 1fr); gap: 5px; min-height: 0; max-height: 100%; overflow-y: auto; } .soal > #umpan, .soal > .aksi { grid-column: 1; } #tugas, #nenek, #serang { text-align: left; } #tugas, #kata, #umpan { font-size: 13px; line-height: 1.25; } #serang { font-size: 16px; } #nenek { grid-template-columns: 40px minmax(0, 1fr); } .soal > #umpan { min-height: 2.3em; } #main:not([data-mode="hitung"]) #pilih { grid-template-columns: 1fr 1fr; } #pilih { gap: 5px; } #main:not([data-mode="hitung"]) #pilih button { text-align: left; }
 }
 /* Ponsel: tab fase cukup angkanya, sebaris dengan judul. */
 @media (max-width: 760px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) { #main .atas { gap: 8px; } #main .atas button { padding: 4px 8px; } #main .tab { right: 0; top: 0; gap: 3px; flex-wrap: nowrap; } #main .tab button { width: 38px; min-width: 38px; padding: 4px 0; font-size: 16px; } #main .tab .nm { display: none; } }
 </style>
+<link rel="stylesheet" href="../bersama/layout/melayang.css">
+<style>
+/* Kotak hitung cepat melayang (layar lebar). Wadahnya menjaga tinggi panel, jadi arena tidak berubah ukuran. */
+.wadah { display: contents; } .layang .wadah { display: block; flex: none; height: 204px; }
+.layang .kotak-layang { --gold: var(--emas); } .layang .kotak-layang > :is(#nenek, #tugas, #baru, .aksi) { display: none; } .layang #serang { font-size: 26px; line-height: 1.15; text-wrap: balance; order: 0; } .layang #pilih button { min-height: 60px; font-size: 24px; } .layang .kotak-layang > #umpan { grid-column: 1 / -1; min-height: 0; font-size: 15px; line-height: 1.25; text-align: center; } .layang #umpan:empty { display: none; }
+.tb-setelan { display: inline-flex; align-items: center; justify-content: center; }
+</style>
+<style data-layout="samping">
+/* Layar lebar, layout "panel samping": arena setinggi layar, soal di kolom kanan. */
+@media (orientation: landscape) and (min-height: 581px) and (min-width: 1000px) {
+  main { max-width: 1500px; } .main { display: grid; grid-template-columns: minmax(0, 1fr) 390px; grid-template-rows: minmax(0, 1fr); gap: 14px; } .main canvas { height: 100%; }
+  .soal { grid-template-columns: minmax(0, 1fr); gap: 10px; min-height: 0; } .soal > #umpan, .soal > .aksi { grid-column: 1; } #tugas, #nenek, #serang { text-align: left; } #nenek { justify-content: start; grid-template-columns: 48px minmax(0, 1fr); } #nenek img { width: 48px; }
+  #pilih { grid-template-columns: minmax(0, 1fr); gap: 8px; } [data-mode="hitung"] #pilih { grid-template-columns: 1fr 1fr; } [data-mode="hitung"] #pilih button { font-size: 24px; }
+}
+</style>
+<link rel="stylesheet" href="../bersama/setelan/setelan.css">
+<script src="../bersama/setelan/setelan.js"></script>
+<script src="../bersama/setelan/daftar-setelan.js"></script>
 </head>
 <body>
 <main>
   <section id="menu">
-    <div class="kepala"><a class="lobby" href="../index.html">◀ Lobby</a><h1>Level 4: Kawah Mahkota</h1><div class="tingkat" id="tingkat" role="group" aria-label="Tingkat"></div></div>
+    <div class="kepala"><a class="lobby" href="../index.html">◀ Lobby</a><button class="tb-setelan" type="button" data-setelan aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 1h4v3l2 1 2-2 3 3-2 2 1 2h3v4h-3l-1 2 2 2-3 3-2-2-2 1v3h-4v-3l-2-1-2 2-3-3 2-2-1-2H1v-4h3l1-2-2-2 3-3 2 2 2-1zm2 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button><h1>Level 4: Kawah Mahkota</h1><div class="tingkat" id="tingkat" role="group" aria-label="Tingkat"></div></div>
     <p class="ket">Kalahkan satu lawan untuk membuka lawan berikutnya. Yang sudah tamat bisa diulang kapan saja.</p>
     <img class="gunung" src="sprite/menu-gunung.png" alt="Gunung api Level 4">
     <div class="kartu" id="kartu" style="margin-top:10px"></div>
     <p class="ket coba"><button id="buka"></button> Hanya di mode tinjau, tidak tampil di game. Nyawa, damage, dan bantuan Nenek masih usulan.</p>
   </section>
   <div id="main" hidden>
-  <div class="atas"><button id="kembali">Kembali</button><h1 id="judul"></h1></div>
+  <div class="atas"><button id="kembali">Kembali</button><button class="tb-setelan" type="button" data-setelan aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 1h4v3l2 1 2-2 3 3-2 2 1 2h3v4h-3l-1 2 2 2-3 3-2-2-2 1v3h-4v-3l-2-1-2 2-3-3 2-2-1-2H1v-4h3l1-2-2-2 3-3 2 2 2-1zm2 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button><h1 id="judul"></h1></div>
   <div class="tab" id="tab" role="group" aria-label="Fase"></div>
   <div class="main">
     <canvas id="cv" role="img" aria-label="Arena gunung api dengan sumbu x dan y"></canvas>
-    <div class="soal">
+    <div class="wadah"><div class="soal">
       <p id="tugas"></p>
       <div class="nenek" id="nenek" hidden><img src="sprite/nenek.png" alt="Nenek Parabela"><p id="kata"></p></div>
       <p class="serang" id="serang"></p>
@@ -110,7 +128,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
       <div class="pilih" id="pilih"></div>
       <p id="umpan" aria-live="polite"></p>
       <div class="aksi"><button id="baru">Ulangi bagian</button><button id="lanjut">Soal berikutnya</button><button id="kunci" aria-label="Tampilkan jawaban benar" hidden></button></div>
-    </div>
+    </div></div>
   </div>
   </div>
   <details id="rinci">
@@ -119,7 +137,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
     <table><thead><tr><th>Mendatar</th><th>Tegak terkecil</th><th>Balasan</th></tr></thead><tbody id="tabel"></tbody></table>
   </details>
 </main>
-<script src="../bersama/kemajuan.js"></script><script src="../bersama/cut-in/cut-in.js"></script><script src="../bersama/percakapan/naskah.js"></script><script src="../bersama/percakapan/naskah-en.js"></script><script src="../bersama/adegan/atlas.js"></script><script src="../bersama/adegan/adegan.js"></script><script src="../bersama/percakapan/percakapan.js"></script><script src="percakapan-kawah.js"></script><script src="skala.js"></script><script src="data-kawah.js"></script><script src="soal.js"></script><script src="angka-combat.js"></script><script src="panduan.js"></script><script src="gema.js"></script>
+<script src="../bersama/layout/melayang.js"></script><script src="../bersama/kemajuan.js"></script><script src="../bersama/cut-in/cut-in.js"></script><script src="../bersama/origin-stone/origin-stone.js"></script><script src="../bersama/percakapan/naskah.js"></script><script src="../bersama/percakapan/naskah-en.js"></script><script src="../bersama/adegan/atlas.js"></script><script src="../bersama/adegan/adegan.js"></script><script src="../bersama/percakapan/percakapan.js"></script><script src="percakapan-kawah.js"></script><script src="skala.js"></script><script src="data-kawah.js"></script><script src="soal.js"></script><script src="angka-combat.js"></script><script src="panduan.js"></script><script src="gema.js"></script>
 <script>
 {
   /* Variabel x dan y ditulis miring dan berkait seperti di buku, supaya tidak tertukar dengan tanda kali. */
@@ -136,7 +154,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
   const poseBerserk = o => G.sapu && mencakar() ? 'berserk-cakar-2' : G.sapu || G.api > 0 && G.api < 1 ? 'berserk-sembur' : G.gs || o.kebal && (G.naikan < 1 || G.api) ? 'berserk-raung' : disusul() && mencakar() ? 'berserk-cakar-1' : o.kebal || disusul() ? 'berserk-tarik' : 'berserk';
   const CRYSTAL = [['Curve Crystal', '#b46cff'], ['Root Crystal', '#4aa8ff'], ['Vertex Crystal', '#f4f7ff']];
   const PUSAT = { 'pijakan-S': 34, 'pijakan-M': 55 }, neg = v => String(v).replace('-', '−'), tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const G = { belajar: false, sudahBelajar: false, lv: 0, cp: 0, o: null, coret: new Set(), selesai: false, u: 1, lihat: null, mode: 'pilih', nyawa: 100, lawan: 0, tumbang: {}, pandu: false, runtun: 0, keliru: 0, tingkat: 'normal', angka: [], hero: { x: 0, y: 0 }, kam: 0, angkat: 0, gs: 0, lt: 0, bola: null, api: 0, pecah: 0, asal: {}, naikan: 1, sapu: 0, urutSusulan: 0, tepatKebal: 0, adegan: '', maju: 0, ren: null, dialog: null, petunjuk: 0, isi: 0, crystal: 0, cebur: 0, sesi: 0, laju: 1 };
+  const G = { belajar: false, sudahBelajar: false, lv: 0, cp: 0, o: null, coret: new Set(), selesai: false, u: 1, lihat: null, mode: 'pilih', nyawa: 100, lawan: 0, tumbang: {}, pandu: false, runtun: 0, keliru: 0, tingkat: 'normal', angka: [], hero: { x: 0, y: 0 }, kam: 0, angkat: 0, batu: 0, gs: 0, lt: 0, bola: null, api: 0, pecah: 0, asal: {}, naikan: 1, sapu: 0, urutSusulan: 0, tepatKebal: 0, adegan: '', maju: 0, ren: null, dialog: null, petunjuk: 0, isi: 0, crystal: 0, cebur: 0, sesi: 0, laju: 1 };
   const tinggi = o => `setinggi y\u00a0=\u00a0${o.gambar.tinggi * o.sy}.`;
   const TUGAS = {
     akar: o => `Serangan datang ke kakimu. Lompati dan mendarat di tempat asalnya, tepat di depan lawan. Puncak lompatan ${tinggi(o)}`,
@@ -160,10 +178,13 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
   const KUNCI = 'permainan.duelKawah', simpan = { baca() { try { return JSON.parse(localStorage.getItem(KUNCI)) || {}; } catch { return this.isi || {}; } }, tulis(v) { this.isi = v; try { localStorage.setItem(KUNCI, JSON.stringify(v)); } catch { /* penyimpanan ditolak: kemajuan hanya berlaku sampai halaman ditutup */ } } };
   const bagian = i => D.LEVEL_KECIL[i].bagian.map(id => D.CHECKPOINT.findIndex(c => c.id === id));
   const soal = () => G.o;
+  /* Origin Stone selalu di (0, 0). G.batu = kotak yang belum ditempuh saat Ren mengangkatnya di fase naga; sumbu dan angkanya ikut naik. */
+  let batuAsal = OriginStone.buat();
   function gambar() {
     const o = soal(); if (!o || !IMG.latar.complete) return; const a = o.gambar, kam = G.kam, X = x => (x - kam) * U, n0 = o.naik, Y = y => GY - (y + n0) * U, usai = G.selesai; const gm = gema.aktif(); g.setTransform(M, 0, 0, M, gm ? gema.goyang() * M : 0, 0); g.imageSmoothingEnabled = false;
     const latar = (y, t) => { const d = ((Math.round(G.lt * U) % (2 * W)) + 2 * W) % (2 * W); for (let i = -2; i < 2; i++) { g.save(); g.translate(d + i * W, 0); if (i & 1) { g.translate(W, 0); g.scale(-1, 1); } g.drawImage(IMG.latar, 0, y, W, t, 0, y, W, t); g.restore(); } }; latar(0, H); if (G.adegan) return gambarAdegan(X, latar);
-    const langit = cp().id === 'skyfall'; if (langit) { malam(o.jenis === 'tolong' ? '70,40,92' : '14,18,52'); const i = IMG['origin-stone']; g.drawImage(i, Math.round(X(0)) - 32, Math.round(Y(0)) - 22); }
+    const langit = cp().id === 'skyfall'; if (langit) malam(o.jenis === 'tolong' ? '70,40,92' : '14,18,52');
+    const YS = y => Y(y) + G.batu * U, oBatu = { t: performance.now(), SX: X, SY: YS, skala: 1, K: W / (cv.clientWidth || W), m: M, huruf: p => `700 ${Math.max(15, p)}px "Atkinson Hyperlegible", sans-serif` }; if (cp().id !== 'berserk') { if (gm) batuAsal.lewati(G.hero.x, oBatu.t); batuAsal.gambar(g, oBatu); }   // Ren berserk membawa batunya di dada
     const pij = (n, x, y) => g.drawImage(IMG[n], Math.round(X(x) - PUSAT[n]), Math.round(Y(y))), tokoh = (n, x, y, udara, balik) => { const i = IMG[n]; g.save(); g.translate(Math.round(X(x)), Math.round(Y(y))); if (balik) g.scale(-1, 1); g.drawImage(i, -i.width / 2, udara ? -i.height / 2 : 2 - i.height); g.restore(); };
     /* Ren berserk berdiri di dalam lava, di belakang pijakan. Batu di dadanya tepat di titik asal. */
     if (D.CHECKPOINT[G.cp].id === 'berserk') { const pose = poseBerserk(o), [bx, by] = BATU[pose]; g.save(); g.translate(Math.round(X(0)), Math.round(Y(0))); if (pose === 'berserk-sembur' ? (G.sapu ? G.hero.x : a.pijak[0]) < 0 : pose.startsWith('berserk-cakar') && G.hero.x > 0) g.scale(-1, 1); g.drawImage(IMG[pose], -bx, -by); g.restore(); latar(LAVA, H - LAVA); }
@@ -177,8 +198,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
     /* Sebelum dijawab, lawan menunggu di tepi supaya letaknya tidak membocorkan jawaban. */
     const tepi = a.pijak[0] - kam < 5.4 ? kam + 9 : kam + 1.8; if (id === 'ksatria') { const [x, y] = usai && a.lawan ? a.lawan : [tepi, (id === 'ksatria' ? 4.2 : 4.6) - n0]; g.globalAlpha = usai ? 1 : .8; pij('pijakan-M', x, y - IMG.ksatria.height / 2 / U); g.globalAlpha = 1; } /* ksatria belum bersayap, jadi selalu berdiri di pijakan */ if (ren || gm) { /* sudah digambar di titik asal, atau oleh gema.js */ } else if (o.jenis === 'tolong') { const [x, y] = G.ren || a.lawan; tokoh(G.ren ? 'naga-jatuh-2' : 'naga-jatuh-1', x, y, true, a.arah > 0); } else { const [x, y] = usai && a.lawan ? a.lawan : [tepi, (id === 'ksatria' ? 4.2 : 4.6) - n0], kiri = x < (usai && a.lawan ? G.hero.x : a.pijak[0]), lain = poseLain(id), [pose, geser] = lain ? [lain, 0] : POSE[id]?.[o.jenis]?.[+usai] || [id, 0], tapak = id === 'ksatria' ? (IMG[pose].height - IMG.ksatria.height) / 2 / U : 0; g.globalAlpha = usai && a.lawan ? 1 : .8; tokoh(pose, x + (kiri ? 1 : -1) * geser / U, y + tapak, true, kiri); g.globalAlpha = 1; }
     if (G.bicara) { if (gm) gema.depan(a); return; }   // selama percakapan: tokoh dan latar saja, tanpa grid, angka, dan bar
-    g.lineWidth = 1; for (let x = Math.ceil(kam); x <= kam + W / U; x++) { g.strokeStyle = x ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), H); g.stroke(); } for (let y = -1 - n0; y <= 6 - n0; y++) { g.strokeStyle = y ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(0, Y(y)); g.lineTo(W, Y(y)); g.stroke(); }
-    if (n0 && !ren) { const x = X(0), y = Y(0); g.fillStyle = 'rgba(111,224,210,.35)'; g.beginPath(); g.arc(x, y, 17, 0, 7); g.fill(); g.fillStyle = '#6fe0d2'; g.strokeStyle = '#10272a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 12); g.lineTo(x + 8, y); g.lineTo(x, y + 12); g.lineTo(x - 8, y); g.closePath(); g.fill(); g.stroke(); }
+    g.lineWidth = 1; for (let x = Math.ceil(kam); x <= kam + W / U; x++) { g.strokeStyle = x ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), H); g.stroke(); } for (let y = -1 - n0; y <= 6 - n0 + Math.ceil(G.batu); y++) { g.strokeStyle = y ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(0, YS(y)); g.lineTo(W, YS(y)); g.stroke(); }
     if (gm) gema.depan(a); if (G.bola) { const [x, y] = G.bola; g.fillStyle = a.batu ? '#8b7d8c' : '#7fd0ff'; g.strokeStyle = '#1a0c18'; g.lineWidth = 3; g.beginPath(); g.arc(X(x), Y(y), a.batu ? 14 : 8, 0, 7); g.fill(); g.stroke(); }
     const F = q => { const [A, B, C] = q.map(([n, d]) => n / d); return x => A * x * x + B * x + C; };
     const garis = (f, [p, q], w, u = 1) => { for (const [c, l] of [['#1a0c18', 6], [w, 3]]) { g.strokeStyle = c; g.lineWidth = l; g.setLineDash([9, 6]); g.beginPath(); for (let i = 0; i <= 80 * u; i++) { const x = p + (q - p) * i / 80; g[i ? 'lineTo' : 'moveTo'](X(x), Y(f(x))); } g.stroke(); } g.setLineDash([]); };
@@ -189,10 +209,10 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
     const yP = Math.max(24, Y(G.hero.y + G.angkat) - 88), xP = X(G.hero.x), kp = gm ? gema.kepala() : null, xL = gm ? X(kp[0]) : usai && a.lawan ? X(a.lawan[0]) : X(tepi), yL = Math.max(30, gm ? Y(kp[1]) - kp[2] : (usai && a.lawan ? Y(a.lawan[1]) : Y(4.6 - n0)) - 78); if (G.hero.y > -n0 - 1) bar(jepit(xP), yP, 64, 10, G.nyawa / COMBAT.pendekar.nyawa, '#7ddc6a');
     if (langit) { /* nyawa Ren sudah habis: bar hilang, tiga crystal mengelilinginya */ if (o.jenis !== 'tolong') { const [x, y] = usai && a.lawan ? a.lawan : [tepi, (id === 'ksatria' ? 4.2 : 4.6) - n0]; for (let i = G.crystal; i < 3; i++) permata(X(x) + 84 * Math.cos(i * 2.1 + .5), Y(y) + 62 * Math.sin(i * 2.1 + .5), CRYSTAL[i][1], 1.1); } } else if (mL.boss) { bar(0, 0, W, 14, G.lawan / mL.nyawa, o.kebal ? '#a9b4c6' : '#ff5a4a'); g.fillStyle = '#fff'; for (const p of [.3, .7]) g.fillRect(W * p - 1, 0, 2, 14); } else if (!gm || !gema.hilang()) bar(jepit(xL), yL, 64, 10, G.lawan / mL.nyawa, '#ff5a4a');
     const k = Math.max(15, Math.min(24, 11.5 * W / (cv.clientWidth || W))), teks = (t, x, y, s, w = '#fff', kotak) => { g.font = `700 ${s}px "Atkinson Hyperlegible", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const l = g.measureText(t).width / 2 + 5; if (kotak) { x = Math.max(l + 2, Math.min(W - l - 2, x)); g.fillStyle = '#160c14'; g.fillRect(x - l, y - s * .7, 2 * l, s * 1.4); g.strokeStyle = kotak; g.lineWidth = 1.5; g.strokeRect(x - l, y - s * .7, 2 * l, s * 1.4); } else { g.lineWidth = 4; g.strokeStyle = '#1a0c18'; g.strokeText(t, x, y); } g.fillStyle = w; g.fillText(t, x, y); };
-    for (let x = Math.ceil(kam + .3); x <= kam + W / U - .3; x++) if (x || !n0) teks(neg(x * o.sx), X(x) + (x ? 0 : 8), Y(0) + k * .75, k); const ky = X(0) > 40 ? -1 : 1; for (let y = -n0; y <= 5 - n0; y++) { if (!y) continue; g.font = `700 ${k}px "Atkinson Hyperlegible", sans-serif`; const t = neg(y * o.sy); teks(t, X(0) + ky * (g.measureText(t).width / 2 + 5), Y(y), k); }
-    if (ren && o.jenis !== 'akhir') teks('0', X(0), Y(0) + 8 + k * .75, k);   // lengkung di batu terlalu kecil untuk angka 0
+    for (let x = Math.ceil(kam + .3); x <= kam + W / U - .3; x++) if (x) teks(neg(x * o.sx), X(x), YS(0) + k * .75, k); const ky = X(0) > 40 ? -1 : 1; for (let y = -n0; y <= 5 - n0; y++) { if (!y) continue; g.font = `700 ${k}px "Atkinson Hyperlegible", sans-serif`; const t = neg(y * o.sy); teks(t, X(0) + ky * (g.measureText(t).width / 2 + 5), YS(y), k); }
+    if (!ren) { teks('0', X(0), YS(0) + OriginStone.ANGKA.nol, Math.min(k, 19)); batuAsal.panah(g, oBatu, W); } else if (o.jenis !== 'akhir') teks('0', X(0), Y(0) + 8 + k * .75, k);   // lengkung di batu terlalu kecil untuk angka 0
     const titik = ([x, y], w, dy) => { g.fillStyle = w; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(X(x), Y(y), 5, 0, 7); g.fill(); g.stroke(); teks(`(${neg(x * o.sx)}, ${neg(y * o.sy)})`, X(x), Y(y) + dy, k * 1.05, '#ffe14a', '#e8c040'); };
-    if (!G.gerak && !G.gs) titik(a.pijak, '#e8c040', 2.6 * k); if (o.kebal && !usai && !G.gerak) { titik(a.darat, '#7ddc6a', 2.6 * k); titik(a.celah, '#ff8a2a', -1.9 * k); } if (a.crystal) titik(a.crystal, '#7fd0ff', 2.6 * k); if (a.sasaran && !usai) { const [x, y] = a.sasaran; for (const [c, l] of [['#2c82d6', 6], ['#d8fbff', 2.5]]) { g.strokeStyle = c; g.lineWidth = l; g.beginPath(); for (const [p, q, m, n] of [[-9, -6, -20, -16], [8, -9, 14, -22], [10, 7, 22, 12], [-6, 9, -12, 21]]) { g.moveTo(X(x), Y(y)); g.lineTo(X(x) + p, Y(y) + q); g.lineTo(X(x) + m, Y(y) + n); } g.stroke(); } } if (a.sasaran && !usai) titik(a.sasaran, '#ff5a4a', -1.6 * k); if (usai) a.wajib.forEach((t, i) => { if (i && !(a.sasaran && i > 1)) titik(t, MERAH[o.jenis] === i ? '#ff5a4a' : '#e8c040', a.sasaran || ren && i === 1 ? -1.6 * k : 2.6 * k); });
+    if (!G.gerak && !G.gs && !G.batu) titik(a.pijak, '#e8c040', 2.6 * k); if (o.kebal && !usai && !G.gerak) { titik(a.darat, '#7ddc6a', 2.6 * k); titik(a.celah, '#ff8a2a', -1.9 * k); } if (a.crystal) titik(a.crystal, '#7fd0ff', 2.6 * k); if (a.sasaran && !usai) { const [x, y] = a.sasaran; for (const [c, l] of [['#2c82d6', 6], ['#d8fbff', 2.5]]) { g.strokeStyle = c; g.lineWidth = l; g.beginPath(); for (const [p, q, m, n] of [[-9, -6, -20, -16], [8, -9, 14, -22], [10, 7, 22, 12], [-6, 9, -12, 21]]) { g.moveTo(X(x), Y(y)); g.lineTo(X(x) + p, Y(y) + q); g.lineTo(X(x) + m, Y(y) + n); } g.stroke(); } } if (a.sasaran && !usai) titik(a.sasaran, '#ff5a4a', -1.6 * k); if (usai) a.wajib.forEach((t, i) => { if (i && !(a.sasaran && i > 1)) titik(t, MERAH[o.jenis] === i ? '#ff5a4a' : '#e8c040', a.sasaran || ren && i === 1 ? -1.6 * k : 2.6 * k); });
     teks(`1 kotak: mendatar ${o.sx}, tegak ${o.sy}`, W / 2, k + (mL.boss ? 14 : 0), k * 1.05, '#d8fff8', '#5fd3c8');
     if (o.kebal) teks('Kebal', W * .15, 14 + k * 1.15, k, '#e9f0fb', '#a9b4c6');
     /* Tiga crystal ULTIMATE: Curve, Root, Vertex. */ if (ren || langit) CRYSTAL.forEach(([, w], i) => permata((langit && o.jenis !== 'tolong' && X(tepi) > W / 2 ? 20 : W - 74) + i * 27, 14 + k * 1.15, w, 1, i < G.crystal));
@@ -258,7 +278,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
   let jam = 0; const henti = () => { cancelAnimationFrame(jam); jam = 0; }, lerp = (a, b, u) => a + (b - a) * u;
   class Bubar extends Error {}
   const main = async f => { try { await f(); } catch (e) { if (!(e instanceof Bubar)) throw e; } };
-  const gerak = (ms, f) => { const sesi = G.sesi, lama = tenang ? 1 : ms * G.laju, t0 = performance.now(); return new Promise((ya, tidak) => { const k = t => { if (sesi !== G.sesi) return tidak(new Bubar()); const u = Math.min(1, Math.max(0, (t - t0) / lama)); f(u); if (!putaran) { gambar(); cutIn.gambar(); } u < 1 ? requestAnimationFrame(k) : ya(); }; requestAnimationFrame(k); }); };
+  const gerak = (ms, f) => { const sesi = G.sesi, lama = tenang ? 1 : ms * G.laju, mulai = performance.now(); let t0 = mulai, kini = mulai; return new Promise((ya, tidak) => { const k = t => { if (sesi !== G.sesi) return tidak(new Bubar()); if (Setelan.terbuka) t0 += Math.max(0, t - kini); kini = t; /* menu Pengaturan menghentikan jam */ const u = Math.min(1, Math.max(0, (t - t0) / lama)); f(u); if (!putaran) { gambar(); cutIn.gambar(); } u < 1 ? requestAnimationFrame(k) : ya(); }; requestAnimationFrame(k); }); };
   const cutIn = CutIn.buat('ren', { cv, g, jam: () => performance.now(), tunggu: ms => gerak(ms, () => {}) });   // Origin Eclipse, sekali saat Ren menelan Origin Stone
   /* Tiga gema bergerak terus, jadi kanvasnya digambar ulang terus: penuh saat ada gerakan, 15 kali per detik saat siswa berpikir. */
   const gema = Gema.buat({ g, G, gerak, jam: () => performance.now() / G.laju, tenang, X: x => (x - G.kam) * U, Y: y => GY - y * U }); let putaran = 0, terakhir = 0;
@@ -272,7 +292,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
     if (!G.o && cp().id === 'ksatria' && !TINJAU) await AdeganCerita.penghubung('masukKawah');   // turun ke dalam kawah, sekali saja sebelum Ren
     const dulu = G.o, h = { ...G.hero }, kam0 = G.kam, b = angkaBagian(), sisa = Math.round(G.lawan - musuh().nyawa * b.sampai);
     const o = cp().id === 'skyfall' ? G.rangkai.berikut(1 - G.crystal / 3, tepat, G.crystal === 3) : G.rangkai.berikut(G.lawan / musuh().nyawa, tepat, sisa <= COMBAT.pukulan); G.o = o; G.coret = new Set(); G.selesai = false; G.lihat = null; G.angka = []; G.bola = null; G.api = G.pecah = G.cebur = 0; G.mode = 'gerak';
-    const [x, y] = o.gambar.pijak, ren = cp().id === 'berserk', geser = dulu && ren ? h.x - x : 0, lt0 = G.lt, beda = dulu && o.naik === dulu.naik ? h.y - y : o.kebal ? -o.naik - y : 0; G.asal = dulu?.gambar.pijakan || {}; G.naikan = o.kebal ? 0 : 1; G.hero = { x: x + geser, y }; G.gs = geser; G.angkat = beda;
+    const [x, y] = o.gambar.pijak, ren = cp().id === 'berserk', geser = dulu && ren ? h.x - x : 0, lt0 = G.lt, beda = dulu && o.naik === dulu.naik ? h.y - y : o.kebal ? -o.naik - y : 0; G.asal = dulu?.gambar.pijakan || {}; G.naikan = o.kebal ? 0 : 1; G.hero = { x: x + geser, y }; G.gs = geser; G.angkat = beda; const naik = cp().id === 'naga' ? o.naik - (dulu ? dulu.naik : 0) : 0; G.batu = naik; if (o.sama) batuAsal.denyut(performance.now());
     if (geser && o.jenis !== 'geser') pesan += ` Ren bergeser ${Math.abs(geser) * o.sx} ke ${geser > 0 ? 'kanan' : 'kiri'}, jadi x pijakanmu sekarang ${neg(x * o.sx)}.`;
     if (o.kebal && !o.hancur.length) pesan = 'Ren menelan Origin Stone dan menjadi kebal. Bertahanlah!'; if (dulu?.kebal && !o.kebal) { if (G.tepatKebal === dulu.hancur.length + 1) G.crystal = G.isi = COMBAT.imbalanKebal; pesan = `Semburannya habis, Ren bisa diserang lagi!${G.isi ? ' Semua lompatanmu tepat: satu crystal ULTIMATE terisi.' : ''}${pesan}`; }
     if (o.babak && o.babak !== dulu?.babak) pesan = `${o.babak}! ${pesan}`; if (beda) pesan += ` ${o.kebal ? 'Ren menggerakkan pijakan. ' : ''}Pijakanmu ${beda < 0 ? 'terangkat' : 'turun'} ke y = ${neg(y * o.sy)}.`; if (o.sama) pesan += ' Ren memutar skala: gambarnya sama, angkanya berubah.'; kata(pesan.trim()); tampil();
@@ -280,6 +300,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
     if (!dulu && gema.aktif()) { G.kam = o.kam; await gema.siap(o, false); }
     if (dulu || o.kebal) { await gerak(o.kebal ? 1000 : geser ? 800 : 500, u => { const v = u * u * (3 - 2 * u); if (o.kebal) G.naikan = v; G.kam = lerp(dulu ? kam0 : o.kam, o.kam, v); G.angkat = beda * (1 - v); G.gs = geser * (1 - v); G.hero.x = x + G.gs; G.lt = lt0 - geser * v; }); } G.kam = o.kam; G.naikan = 1; G.angkat = G.gs = 0; G.hero.x = x; if (dulu && gema.aktif()) await gema.siap(o, !!o.babak && o.babak !== dulu.babak);
     if (!dulu) await percakapan('sebelum');
+    if (naik) { batuAsal.denyut(performance.now()); await gerak(1000, u => { G.batu = naik * (1 - u * u * (3 - 2 * u)); }); G.batu = 0; gambar(); }   // Ren mengangkat Origin Stone: sumbu x ikut naik
     if (tumbangKe() >= COMBAT.nenek.tumbangLagi) G.coret.add(o.pilihan.findIndex(p => p.salah.length));
     if (COMBAT.senjata[o.jenis].saat === 'hindar' && !await hitungCepat(JURUS.hindar, 1)) return; if (G.belajar) { kata('Kerjakan serangan pertama ini bersama Nenek. Nyawamu tidak akan berkurang.'); await dipandu(Panduan.susun(o)); } else if (G.pandu && o.jenis !== 'tolong') await dipandu(Panduan.langkah(o)); G.mode = 'pilih'; tampil();
   }
@@ -293,7 +314,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
   /* Mengembalikan false bila pendekar tumbang. */
   async function hitungCepat(nama, n) { const H = COMBAT.hitungCepat;
     for (let i = 0; i < n; i++) { const q = G.tanya = Panduan.hitung(H, H.operasi[G.urutHitung++ % H.operasi.length]); G.mode = 'hitung'; G.namaHitung = nama; G.coretKecil = new Set(); tampil(); henti();
-      let t0 = performance.now(), kini = t0; const lama = H.waktu * kali().waktu * 1000, pita = $('waktu').firstElementChild, f = t => { if (t - kini > 500) t0 += t - kini; kini = t; /* halaman disembunyikan: waktu berhenti */ const u = Math.max(0, 1 - (t - t0) / lama); pita.style.transform = `scaleX(${u})`; if (u) jam = requestAnimationFrame(f); else G.jawab(-1); }; jam = requestAnimationFrame(f);
+      let t0 = performance.now(), kini = t0; const lama = H.waktu * kali().waktu * 1000, pita = $('waktu').firstElementChild, f = t => { if (t - kini > 500 || Setelan.terbuka) t0 += t - kini; kini = t; /* halaman disembunyikan atau menu Pengaturan terbuka: waktu berhenti */ const u = Math.max(0, 1 - (t - t0) / lama); pita.style.transform = `scaleX(${u})`; if (u) jam = requestAnimationFrame(f); else G.jawab(-1); }; jam = requestAnimationFrame(f);
       const b = await jawaban(); henti(); if (b === q.benar) { G.angka = []; kata('Tepat.'); } else { kata(`${b < 0 ? 'Waktu habis' : 'Belum tepat'}: ${q.tanya.replace('?', q.pilihan[q.benar])}`); if (luka(angkaBagian().balas)) { tampil(); return false; } } }
     return true; }
   /* Gerakan pendekar mengikuti persamaannya sendiri: melompat ke tempat mendarat, atau menembak tanpa berpindah. */
@@ -328,7 +349,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
   /* G.o diisi dulu supaya kanvas punya sesuatu untuk digambar; soal sebenarnya dibuat sesudah adegan. */
   async function pembukaLangit() { G.o = SoalKawah.rangkaian(cp()).berikut(1, false); G.selesai = false; await adegan('hening', 1800, [['Ren', 'Tidak. Aku tidak akan jatuh lagi.']]); await adegan('langit', 2200, [['Ren', 'Di langit tanpa jatuh, tidak ada yang perlu dihitung!'], ['Nenek Parabela', 'Ia tidak butuh dikalahkan. Ia butuh tempat mendarat. Rebut dulu ketiga crystalmu.']]); G.adegan = ''; G.o = null; }
   /* ulang: mengulang setelah tumbang, jadi fase kebal yang sudah dilewati tidak diulang. */
-  function baru(ulang = false) { henti(); if (!ulang) G.isi = 0; G.crystal = G.isi; G.tepatKebal = G.petunjuk = 0; G.adegan = ''; { const T = simpan.baca(); G.belajar = cp().id === 'shaman' && !ulang && !G.sudahBelajar && (TINJAU || !T.belajar && !T.shaman); } G.sapu = 0; G.ren = G.dialog = null; G.sesi++; const b = angkaBagian(); G.nyawa = COMBAT.pendekar.nyawa; G.lawan = Math.round(musuh().nyawa * b.mulai); G.runtun = G.keliru = G.urutHitung = G.urutSusulan = 0; G.gerak = false; G.pandu = tumbangKe() >= COMBAT.nenek.tumbang; G.o = null; G.rangkai = SoalKawah.rangkaian(cp(), Math.random, ulang); gema.mulai(cp().id); if (gema.aktif() && !tenang && !putaran) putaran = requestAnimationFrame(putar); main(async () => { if (cp().id === 'skyfall' && !ulang) await pembukaLangit(); await berikutnya(false); }); }
+  function baru(ulang = false) { henti(); if (!ulang) G.isi = 0; G.crystal = G.isi; G.tepatKebal = G.petunjuk = 0; G.adegan = ''; { const T = simpan.baca(); G.belajar = cp().id === 'shaman' && !ulang && !G.sudahBelajar && (TINJAU || !T.belajar && !T.shaman); } G.sapu = G.batu = 0; batuAsal = OriginStone.buat(); G.ren = G.dialog = null; G.sesi++; const b = angkaBagian(); G.nyawa = COMBAT.pendekar.nyawa; G.lawan = Math.round(musuh().nyawa * b.mulai); G.runtun = G.keliru = G.urutHitung = G.urutSusulan = 0; G.gerak = false; G.pandu = tumbangKe() >= COMBAT.nenek.tumbang; G.o = null; G.rangkai = SoalKawah.rangkaian(cp(), Math.random, ulang); gema.mulai(cp().id); if (gema.aktif() && !tenang && !putaran) putaran = requestAnimationFrame(putar); main(async () => { if (cp().id === 'skyfall' && !ulang) await pembukaLangit(); await berikutnya(false); }); }
   /* Satu urutan untuk semua bagian: bagian terbuka bila bagian sebelumnya tamat. */
   const TINJAU = new URLSearchParams(location.search).get('tinjau') === '1' || document.documentElement.dataset.tinjau === '1'; document.body.classList.toggle('tinjau', TINJAU);
   /* Kunci jawaban untuk peninjau: tombol di samping Lanjut atau ?tinjau=1&kunci=1. Pilihannya diingat; di game tidak ada. */
@@ -350,6 +371,12 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
   $('lanjut').onclick = () => { if (G.mode === 'cerita') return G.dialog && G.jawab(0); if (G.mode === 'salah') return main(() => berikutnya(false)); if (G.mode === 'tumbang') return baru(true); const B = bagian(G.lv), n = B.indexOf(G.cp) + 1; if (n < B.length) masuk(G.lv, B[n]); else menu(); };
   $('pilih').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const i = +b.dataset.i; if (G.mode === 'pilih') pilih(i); else if (G.mode === 'pandu' || G.mode === 'hitung') G.jawab(i); };
   window.UJI_KAWAH = G; window.UJI_GEMA = gema;   // dipakai skrip uji
+  
+  /* Hitung cepat melayang: bersama/layout/melayang.js. Kanvas digambar object-fit: contain, jadi arena dihitung dari perbandingannya. */
+  const petak = () => { const r = cv.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H), l = r.left + (r.width - W * s) / 2; return { left: l, right: l + W * s, top: r.top, bottom: r.top + H * s, s }; };
+  Layang.pasang({ kanvas: cv, kotak: document.querySelector('#main .soal'), wadah: document.querySelector('#main .wadah'), induk: $('main'), arena: petak,
+    soal: () => !$('main').hidden && G.mode === 'hitung' ? G.tanya : null, tengah: () => G.hero.x, X: x => (x - G.kam) * U * petak().s, lantai: () => GY * petak().s, kunci: () => IMG.latar.complete,
+    tanah(b, w, h) { /* lava di tepi bawah latar diulang bercermin ke bawah */ const t = 20; b.scale(w / W, w / W); for (let y = 0, i = 0; y < h * W / w; y += t, i++) { b.save(); b.translate(i % 4 > 1 ? W : 0, y + (i % 2 ? 0 : t)); b.scale(i % 4 > 1 ? -1 : 1, i % 2 ? 1 : -1); b.drawImage(IMG.latar, 0, H - t, W, t, 0, 0, W, t); b.restore(); } } });
   document.fonts?.ready.then(gambar); addEventListener('resize', gambar); menu();
 }
 </script>
