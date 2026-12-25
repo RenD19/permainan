@@ -113,10 +113,11 @@ const Percakapan = (() => {
     const segar = () => dispatchEvent(new Event('resize'));   // game mengukur ulang kanvasnya
     arena.classList.add('pc-penuh'); segar();
     try { await putar(arena, naskah(id, saat), { lawan: 'lawan', layar, letak, adegan: kunci }); } finally { arena.classList.remove('pc-penuh'); segar(); }
-    SUDAH.add(kunci); if (!pratinjau()) tulis({ ...baca(), [kunci]: 1 });
-    return true;
+    tandai(id, saat); return true;
   }
+  function tandai(id, saat) { const kunci = `${id}.${saat}`; SUDAH.add(kunci); if (!pratinjau()) tulis({ ...baca(), [kunci]: 1 }); }   // juga dipakai adegan penghubung: 'jalan.<nama>'
   /* Cerita satu level diulang dari awal: percakapannya boleh tampil lagi. */
-  function lupakan(level) { const isi = baca(); for (const id in NASKAH) if (NASKAH[id].level === level) for (const saat of ['sebelum', 'sesudah']) { delete isi[`${id}.${saat}`]; SUDAH.delete(`${id}.${saat}`); } tulis(isi); }
-  return { putar, adegan, boleh, naskah, lupakan, inggris, TOKOH, GAYA };
+  function lupakan(level) { const isi = baca(); for (const id in NASKAH) if (NASKAH[id].level === level) for (const saat of ['sebelum', 'sesudah']) { delete isi[`${id}.${saat}`]; SUDAH.delete(`${id}.${saat}`); }
+    if (typeof PENGHUBUNG !== 'undefined') for (const n in PENGHUBUNG) if (PENGHUBUNG[n].level === level) { delete isi['jalan.' + n]; SUDAH.delete('jalan.' + n); } tulis(isi); }
+  return { putar, adegan, boleh, tandai, naskah, lupakan, inggris, TOKOH, GAYA };
 })();

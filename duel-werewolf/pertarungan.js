@@ -524,6 +524,8 @@ async function bangunkanBatu() {
   await jalanHero(-batuAsal.ANGKA.telapak / U, 1); pose(H, 'bangunkan', 0); await tunggu(280); pose(H, 'bangunkan', 1); await tunggu(220); pose(H, 'bangunkan', 2);
   await tunggu(batuAsal.bangunkan(G.t) * 0.7); pose(H, 'bangunkan', 3); goyang(200, 2); G.gridA = G.gridT = 1; await tunggu(batuAsal.sebarkan(G.t)); pose(H, 'bangunkan', [4, 5], 200); await tunggu(380); await jalanHero(x, 1);
 }
+/* Perjalanan tanpa kata di antara pertarungan (bersama/adegan/adegan.js), sekali saja, hanya di cerita. */
+const penghubung = nama => !CERITA || typeof AdeganCerita === 'undefined' ? false : AdeganCerita.penghubung(nama);
 async function mulai(fase, ulang = false) {
   const lanjut = ulang ? null : rajaTersimpan();
   if (!ulang) {
@@ -543,11 +545,11 @@ async function mulai(fase, ulang = false) {
       const sambung = i > URUT.indexOf(fase), pembuka = !ulang && !sambung; if (sambung && SENDIRI) break; if (sambung && kecil(URUT[i - 1]) && !kecil(URUT[i])) await rajaDatang();
       const f = G.simpan = URUT[i]; G.hpSimpan = Math.max(H.hp, f === 'frenzy' ? COMBAT.pendekar.nyawaUlangMin : 0); if (f === 'frenzy' && H.hp < COMBAT.pendekar.nyawaUlangMin) pulihkanHero(COMBAT.pendekar.nyawaUlangMin);
       if (G.lanjutan && FASE_RAJA.includes(f)) simpanRaja();
-      if (kecil(f)) { if (pembuka) await bangunkanBatu(); await KW.lawan(f, sambung); }
+      if (kecil(f)) { if (pembuka && f === URUT[0]) await penghubung('masukRuin'); if (pembuka) await bangunkanBatu(); await KW.lawan(f, sambung); }
       else if (f === 'crossbow') { if (pembuka) await bangunkanBatu(); if (!ulang) await percakapan('raja', 'sebelum'); await faseCrossbow(); }
       else if (f === 'cakar') { if (G.fase === 'crossbow') await pergantianFase(); G.hpSimpan = H.hp; await faseCakar(); }
       else if (f === 'frenzy') { await termakanKristal(); await terjanganDanPilar(); await hantamanTerakhir(); }
-      else { await permataKembali(); await pemurnian(); await rajaSiuman(); }
+      else { await permataKembali(); await pemurnian(); await rajaSiuman(); if (!SENDIRI && (G.sah || Kemajuan.pratinjau)) await penghubung('lihatVertex'); }
     }
     batuAsal.padamkan(G.t); layarMenang();
   } catch (e) { if (!(e instanceof Tumbang)) throw e; if (giliran === G.sesi) { G.sisaRaja = R.hp; layarKalah(); } }
@@ -559,7 +561,7 @@ async function rajaSiuman() {
 }
 /* Setelah Moon Guard: pendekar kembali ke tempat awal, lalu raja melompat masuk dari kanan. Kombo terbawa. */
 async function rajaDatang() {
-  teksPanel('Werewolf King', 'Gerbang terbuka. Sang raja datang…'); G.kamT = -4.3; await jalanHero(-2, 1); pulihkanHero(COMBAT.pendekar.nyawa);
+  await penghubung('gerbangRaja'); teksPanel('Werewolf King', 'Gerbang terbuka. Sang raja datang…'); G.kamT = -4.3; await jalanHero(-2, 1); pulihkanHero(COMBAT.pendekar.nyawa);
   siapkan('crossbow', H.hp); H.arah = 1; R.x = 8.5; G.kristal.x = 8.5; judulHalaman('Werewolf King'); banner('Werewolf King', 1800); await lompatRaja(4); goyang(300, 5); await tunggu(500);
 }
 async function ulangi(fase, dariSimpan) { isi.querySelectorAll('button').forEach(b => { b.disabled = true; }); G.gelapT = 1; await tunggu(420); mulai(fase, dariSimpan); }

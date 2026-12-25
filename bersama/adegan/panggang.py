@@ -37,7 +37,19 @@ def teman(im):   # teman seregu Ren: syal hijau, rambut cokelat, baju biru
 def kecilkan(im):   # gambar Ren mengulurkan tangan aslinya 16% lebih besar daripada Ren berdiri
     k = .86; im = im.convert('RGBa').resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).convert('RGBA'); im.putalpha(im.getchannel('A').point(lambda a: 255 if a > 127 else 0)); return im
 
+def gear(isi):   # gear di belakang pendekar, berisi 0-3 crystal: ungu kiri, biru kanan, putih puncak (letak sama dengan bersama/gear/gear.js)
+    def f(_):
+        B = os.path.join(R, 'bersama', 'gear'); g, k = (Image.open(os.path.join(B, n + '.png')).convert('RGBA') for n in ('gear', 'crystal')); im = Image.new('RGBA', (48, 64))
+        sel = lambda i: g.crop((i * 48, 0, i * 48 + 48, 48)); im.alpha_composite(sel(1 if isi else 0), (0, 16))
+        for i, (x, y) in enumerate([(10, 36), (38, 36), (24, 9)][:isi]): im.alpha_composite(k.crop((i * 16, 0, i * 16 + 16, 24)), (x - 8, y - 23 + 16))
+        im.alpha_composite(sel(7 if isi else 6), (0, 16)); return im
+    return f
+L_ = os.path.join(R, 'lobby', 'gambar')
 DAFTAR = {
+  **{f'gear{i}': (P, 'diam', 1, 0, gear(i)) for i in range(4)}, **{f'jalan{i}': (P, 'jalan', 8, i * 2) for i in range(4)}, 'mendarat': (P, 'lompat', 14, 2),
+  'batang': (P, 'hutan-batang'), 'lentera': (P, 'hutan-lentera'), 'gapura': (G, 'gapura-batu'), 'menara': (G, 'menara-batu'), 'tembok': (W, 'lair-tembok-rendah'), 'puing': (W, 'lair-puing'), 'pilarRebah': (W, 'lair-pilar-rebah'),
+  'pijakanApi': (K, 'pijakan-M'), 'pijakanApiS': (K, 'pijakan-S'), 'pijakanL': (G, 'platform-L-a'),
+  'u_ruin': (L_, 'level-2-mendatar'), 'u_salju': (L_, 'level-3-mendatar'), 'u_api': (L_, 'level-4-mendatar'),
   'ren': (K, 'ksatria'), 'renUlur': (K, 'ksatria-api-1', 1, 0, kecilkan), 'naga': (K, 'naga'),
   'murid': (K, 'manusia-ajar'), 'muridLutut': (K, 'manusia-lutut'), 'muridUlur': (K, 'manusia-terima'),
   'nenek': (W, 'nenek-diam', 1, 0), 'nenekTunjuk': (W, 'nenek-pemurnian', 4, 1), 'nenekTanpa': (W, 'nenek-pemurnian', 4, 2), 'nenekUlur': (W, 'nenek-pemurnian', 4, 3),
@@ -66,7 +78,8 @@ DAFTAR = {
 gbr = {}
 for nama, (folder, berkas, n, k, *ubah) in ((a, (*b, 1, 0) if len(b) == 2 else b) for a, b in DAFTAR.items()):
     im = Image.open(os.path.join(folder, berkas + '.png')).convert('RGBA'); w = im.width // n; im = im.crop((k * w, 0, k * w + w, im.height))
-    if not nama.startswith('u_'): im = im.crop(im.getbbox())
+    if nama.startswith('jalan'): im = im.crop((52, im.getbbox()[1], 126, im.getbbox()[3]))   # lebar sama untuk semua langkah, jadi badannya tidak bergeser
+    elif not nama.startswith('u_'): im = im.crop(im.getbbox())
     if ubah: im = ubah[0](im); im = im.crop(im.getbbox())
     gbr[nama] = im
 L = 1024; x = y = tinggi = 0; letak = {}

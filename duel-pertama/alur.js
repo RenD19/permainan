@@ -98,12 +98,15 @@ const MAIN = {
 };
 const JUDUL = { latihan: 'Latihan selesai!', archer: 'Goblin Archer tumbang!', petarung: 'Goblin Petarung tumbang!', shaman: 'Goblin Shaman tumbang!', kombo: 'ULTIMATE dikuasai!' };
 
+/* Perjalanan tanpa kata di antara pertarungan (bersama/adegan/adegan.js), sekali saja. */
+const penghubung = nama => typeof AdeganCerita === 'undefined' ? false : AdeganCerita.penghubung(nama);
 async function mulaiCerita() {
   let lanjut = false;
   if (Q.get('ringkasan')) { siapkanHalaman(true); pasangGear(true, ['ungu']); pasangBoneka(6); G.hero.x = 2; await layarAkhir('Ringkasan kombo', `${KARTU_KOMBO()}Crystal penuh di ${COMBAT.kombo.maks}: pilih persamaan, jawab tiga charge, lalu ULTIMATE.`, [['Mengerti', () => 0]]); }
   if (BAGIAN.every(b => simpanan.baca(kunciBagian(b)))) { siapkanHalaman(true); pasangGear(true, ['ungu']); pasangBoneka(6); G.hero.x = 2; const R = layarRekap(); return layarAkhir('Level 1 selesai!', 'Ulangi tiap pertarungan di Mini Games.' + R.html, [keLobby, ...tombolLatih(R.lemah), ['Ulangi cerita Level 1', () => { try { for (const b of [...BAGIAN, 'rekap']) localStorage.removeItem(kunciBagian(b)); Percakapan.lupakan(1); } catch { /* */ } location.search = '?cerita=1'; }]]); }
   for (const b of BAGIAN) {
     if (simpanan.baca(kunciBagian(b))) { lanjut = false; continue; }
+    if (b === 'petarung') await penghubung('masukHutan');
     if (b === 'petarung' || b === 'shaman') await pilihTingkat();
     await MAIN[b](lanjut); selesaiBagian(b); lanjut = true;
     if (b === 'latihan') {
@@ -114,6 +117,7 @@ async function mulaiCerita() {
     if (b === 'petarung') pulihkanPendekar();
     if (b === 'petarung') await dialog('Goblin Petarung tumbang!', 'Kamu menemukan nilai a dari titik yang dilewati. Di depan ada shaman, dan nyawamu sudah kupulihkan.', { potret: 'bangga', tombol: 'Lanjut berjalan' });
   }
+  await penghubung('keRuin');
   const R = layarRekap(); return layarAkhir('Level 1 selesai!', 'Crystal-mu menyala dan Level 2 menunggu.' + R.html, [keLobby, ...tombolLatih(R.lemah)]);
 }
 async function mulaiUlang() {

@@ -269,6 +269,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
   /* Serangan berikutnya dimulai dari tempat pendekar berdiri. Jendela bergeser halus; bila Ren (titik asal) yang bergerak, ia tetap di tengah: pijakan, pendekar, dan latar yang bergeser. */
   async function berikutnya(tepat, pesan = '') {
     if (G.o) { if (G.belajar) { G.sudahBelajar = true; if (!Kemajuan.pratinjau) simpan.tulis({ ...simpan.baca(), belajar: 1 }); } G.belajar = false; }
+    if (!G.o && cp().id === 'ksatria' && !TINJAU) await AdeganCerita.penghubung('masukKawah');   // turun ke dalam kawah, sekali saja sebelum Ren
     const dulu = G.o, h = { ...G.hero }, kam0 = G.kam, b = angkaBagian(), sisa = Math.round(G.lawan - musuh().nyawa * b.sampai);
     const o = cp().id === 'skyfall' ? G.rangkai.berikut(1 - G.crystal / 3, tepat, G.crystal === 3) : G.rangkai.berikut(G.lawan / musuh().nyawa, tepat, sisa <= COMBAT.pukulan); G.o = o; G.coret = new Set(); G.selesai = false; G.lihat = null; G.angka = []; G.bola = null; G.api = G.pecah = G.cebur = 0; G.mode = 'gerak';
     const [x, y] = o.gambar.pijak, ren = cp().id === 'berserk', geser = dulu && ren ? h.x - x : 0, lt0 = G.lt, beda = dulu && o.naik === dulu.naik ? h.y - y : o.kebal ? -o.naik - y : 0; G.asal = dulu?.gambar.pijakan || {}; G.naikan = o.kebal ? 0 : 1; G.hero = { x: x + geser, y }; G.gs = geser; G.angkat = beda;

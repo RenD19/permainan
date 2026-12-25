@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
 <link rel="stylesheet" href="../percakapan/percakapan.css">
 <style>
-/* Halaman coba: hanya giliran yang punya adegan, satu per satu. Di game, giliran lain menampilkan arena. */
+/* Halaman coba: perjalanan antar pertarungan, lalu hanya giliran percakapan yang punya adegan. Di game, giliran lain menampilkan arena. */
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1d21; color: #f1e3c6; font: 16px/1.4 "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; }
 body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; }
@@ -37,14 +37,17 @@ body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); heigh
 'use strict';
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search);
 window.Bahasa = { kode: Q.get('bahasa') === 'en' ? 'en' : 'id' };   // hanya untuk halaman ini
-const JUDUL = { cahaya: 'Cahaya Origin Stone', batuUngu: 'Batu ungu Shaman', lupa: 'Goblin yang terlupakan', hadiahUngu: 'Ren memberi crystal', benciJatuh: 'Ren membenci jatuh', jejakKastil: 'Cahaya dari kastil', tamu: 'Tamu meninggalkan crossbow', hadiahRaja: 'Hadiah persahabatan', muridku: 'Ren, murid Nenek', puncak: 'Batu melayang di puncak', kabarPalsu: 'Kebohongan kepada Griffin', gendong: 'Wyvern menggendong murid', tancap: 'Tongkat ditancapkan', minus: 'Tanda minus yang terlupa', terbangKawah: 'Terbang ke Kawah Mahkota', shamanAman: 'Shaman yang asli aman', sumpah: 'Sumpah Ren', nenekMenunggu: 'Nenek menunggu', langitTanpaJatuh: 'Langit tanpa jatuh' };
-/* Giliran berurutan dengan adegan yang sama menjadi satu butir. */
-const D = []; for (const id in NASKAH) for (const saat of ['sebelum', 'sesudah']) { const o = ADEGAN[`${id}.${saat}`] || {}; for (const i in o) { const a = D[D.length - 1]; if (a && a.kunci === `${id}.${saat}` && a.nama === o[i]) a.n++; else D.push({ id, saat, kunci: `${id}.${saat}`, dari: +i, n: 1, nama: o[i] }); } }
-D.forEach((d, i) => $('adegan').add(new Option(`L${NASKAH[d.id].level} · ${JUDUL[d.nama]}`, i)));
+const JUDUL = { cahaya: 'Cahaya Origin Stone', batuUngu: 'Batu ungu Shaman', lupa: 'Goblin yang terlupakan', hadiahUngu: 'Ren memberi crystal', benciJatuh: 'Ren membenci jatuh', jejakKastil: 'Cahaya dari kastil', tamu: 'Tamu meninggalkan crossbow', hadiahRaja: 'Hadiah persahabatan', muridku: 'Ren, murid Nenek', puncak: 'Batu melayang di puncak', kabarPalsu: 'Kebohongan kepada Griffin', gendong: 'Wyvern menggendong murid', tancap: 'Tongkat ditancapkan', minus: 'Tanda minus yang terlupa', terbangKawah: 'Terbang ke Kawah Mahkota', shamanAman: 'Shaman yang asli aman', sumpah: 'Sumpah Ren', nenekMenunggu: 'Nenek menunggu', langitTanpaJatuh: 'Langit tanpa jatuh',
+  masukHutan: 'Masuk hutan', keRuin: 'Melihat kastil dari hutan', masukRuin: 'Masuk reruntuhan', gerbangRaja: 'Gerbang raja dibuka', lihatVertex: 'Melihat Vertex Mount', kakiGunung: 'Tiba di kaki gunung', mendaki: 'Naik ke tebing Griffin', kePuncak: 'Menuju puncak', lihatKawah: 'Terbang ke Kawah Mahkota', masukKawah: 'Turun ke dalam kawah' };
+/* Dua kelompok: perjalanan antar pertarungan (urut cerita), lalu adegan di balik percakapan. Giliran berurutan dengan adegan yang sama menjadi satu butir. */
+const D = Object.keys(PENGHUBUNG).map(nama => ({ nama, jalan: true, level: PENGHUBUNG[nama].level })); for (const id in NASKAH) for (const saat of ['sebelum', 'sesudah']) { const o = ADEGAN[`${id}.${saat}`] || {}; for (const i in o) { const a = D[D.length - 1]; if (a.kunci === `${id}.${saat}` && a.nama === o[i]) a.n++; else D.push({ id, saat, kunci: `${id}.${saat}`, dari: +i, n: 1, nama: o[i] }); } }
+const kelompok = ['Perjalanan antar pertarungan', 'Di balik percakapan'].map(t => { const g = document.createElement('optgroup'); g.label = t; $('adegan').append(g); return g; });
+D.forEach((d, i) => kelompok[d.jalan ? 0 : 1].append(new Option(`L${d.level || NASKAH[d.id].level} · ${JUDUL[d.nama]}`, i)));
 let k = Math.max(0, D.findIndex(d => d.nama === Q.get('adegan'))), sesi = 0;
 async function mulai() {
   const ini = ++sesi, d = D[k]; document.querySelectorAll('.pc-lapis').forEach(e => e.dispatchEvent(new Event('hapus'))); $('adegan').value = k; document.querySelectorAll('.bahasa button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === Bahasa.kode));
-  await Percakapan.putar($('layar'), Percakapan.naskah(d.id, d.saat).slice(d.dari, d.dari + d.n), { adegan: d.kunci, dari: d.dari }); if (ini === sesi) ke(k + 1);
+  if (d.jalan) await AdeganCerita.penghubung(d.nama, { wadah: $('layar') });
+  else await Percakapan.putar($('layar'), Percakapan.naskah(d.id, d.saat).slice(d.dari, d.dari + d.n), { adegan: d.kunci, dari: d.dari }); if (ini === sesi) ke(k + 1);
 }
 function ke(i) { k = (i + D.length) % D.length; mulai(); }
 document.querySelectorAll('.bahasa button').forEach(b => { b.onclick = () => { Bahasa.kode = b.dataset.k; mulai(); }; });

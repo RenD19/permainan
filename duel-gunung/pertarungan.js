@@ -379,14 +379,18 @@ async function percakapan(id, saat) {
   try { return await Percakapan.adegan(id, saat, { arena: document.querySelector('.arena'), layar: cv, letak: () => ({ titik: { pendekar: [SX(H.x) / KC, SY(H.y + 1.5) / KC], lawan: [SX(R.x) / KC, SY(R.y + (id === 'hawk' ? 1.2 : id === 'griffin' ? 2 : 3)) / KC] }, kaki: SY(Math.min(H.y, R.y)) / KC }) }); }
   finally { G.bar = bar; }
 }
+/* Perjalanan tanpa kata sebelum tiap lawan dan di akhir level (bersama/adegan/adegan.js), sekali saja, tidak di Replay. */
+const PERJALANAN = { hawk: 'kakiGunung', griffin: 'mendaki', wyvern: 'kePuncak' };
+const penghubung = nama => Q.get('musuh') || Q.get('lawan') || typeof AdeganCerita === 'undefined' ? false : AdeganCerita.penghubung(nama);
 async function mulai(lawan, mulaiBabak = 1, ulang = false) {
-  const giliran = G.sesi = (G.sesi || 0) + 1; if (mulaiBabak === 1 && !ulang && perluLatihan(lawan)) { await latihanPuncak(lawan); if (giliran !== G.sesi) return; }
+  const giliran = G.sesi = (G.sesi || 0) + 1; if (mulaiBabak === 1 && !ulang) { await penghubung(PERJALANAN[lawan]); if (giliran !== G.sesi) return; }
+  if (mulaiBabak === 1 && !ulang && perluLatihan(lawan)) { await latihanPuncak(lawan); if (giliran !== G.sesi) return; }
   const penuh = COMBAT.pendekar.nyawa, I = COMBAT.musuh[lawan], batas = Math.round(I.nyawa * I.batas); siapkan(lawan, mulaiBabak, ulang ? Math.max(COMBAT.pendekar.nyawaUlangMin, G.hpSimpan || penuh) : penuh); G.kam = G.kamT; G.gelapT = 0; G.saring = undefined; G.simpan = mulaiBabak; aturKombo(ulang ? KB.ulang : G.kombo || 0); G.bar = true; perbaruiHp();
   try {
     if (mulaiBabak === 1 && !ulang) { await bangunkanBatu(); if (lawan === 'griffin' && Percakapan.boleh(lawan, 'sebelum')) await terbangKe(R.x, 3); await percakapan(lawan, 'sebelum'); }
     for (let b = mulaiBabak; b <= BABAK[lawan].length; b++) { G.simpan = b; G.hpSimpan = H.hp; bersih(); await BABAK[lawan][b - 1](b === 1 ? batas : lawan === 'wyvern' ? I.sisaPenutup : 0); }
     if (lawan !== 'wyvern') { R.melayang = false; pm(lawan === 'hawk' ? 'kena-udara' : 'kena-udara'); const y = R.y; let dasar = pijakanDi(M(), Math.round(R.x), y) || 0; await gerak(500, u => { R.y = lerp(y, dasar + 0.4, u * u); }); R.y = dasar; pm('kalah'); debuDi(R.x, dasar, { skala: 1.4 }); goyang(200, 4); await tunggu(900); }
-    await percakapan(lawan, 'sesudah'); batuAsal.padamkan(G.t); simpanMenang(lawan); layarMenang(lawan);
+    await percakapan(lawan, 'sesudah'); batuAsal.padamkan(G.t); simpanMenang(lawan); if (lawan === 'wyvern') await penghubung('lihatKawah'); layarMenang(lawan);
   } catch (e) { if (!(e instanceof Tumbang)) throw e; if (giliran === G.sesi) layarKalah(); }
 }
 async function ulangi(lawan, b, dariSimpan) { isi.querySelectorAll('button').forEach(q => { q.disabled = true; }); G.gelapT = 1; await tunggu(420); mulai(lawan, b, dariSimpan); }

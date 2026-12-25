@@ -9,7 +9,23 @@
 
    Kanvasnya beresolusi rendah (1 piksel gambar = 1 piksel sprite) lalu dibesarkan CSS, jadi ringan di ponsel.
    x = 0 di tengah layar, y = 0 di tanah, ke atas negatif. t = detik sejak adegan mulai. */
+/* ADEGAN PENGHUBUNG: perjalanan tanpa kata di antara dua pertarungan atau dua level, sekali saja seperti percakapan.
+   await AdeganCerita.penghubung('masukRuin');        // true = baru saja tampil; false = sudah pernah, ?uji=1, atau ?percakapan=0
+   lama = detik sampai selesai sendiri; ketuk, Enter, Spasi, atau "Lewati" menyelesaikannya lebih cepat.
+   tempat = nama tempat di game [Indonesia, English], boleh kosong. "Ulangi cerita" sebuah level menampilkannya lagi. */
 'use strict';
+const PENGHUBUNG = {
+  masukHutan:  { level: 1, lama: 5.6, tempat: ['Hutan Perbatasan', 'Border Forest'] },        // sesudah Goblin Archer, sebelum Goblin Petarung
+  keRuin:      { level: 1, lama: 6,   tempat: ['Reruntuhan di Tebing', 'Cliffside Ruins'] },  // akhir Level 1
+  masukRuin:   { level: 2, lama: 5.8, tempat: ['Reruntuhan di Tebing', 'Cliffside Ruins'] },  // sebelum Dire Wolf
+  gerbangRaja: { level: 2, lama: 5.2 },                                                       // sesudah Moon Guard, sebelum Werewolf King
+  lihatVertex: { level: 2, lama: 6.2, tempat: ['Vertex Mount', 'Vertex Mount'] },             // akhir Level 2
+  kakiGunung:  { level: 3, lama: 5.6, tempat: ['Vertex Mount', 'Vertex Mount'] },             // sebelum Mountain Hawk
+  mendaki:     { level: 3, lama: 5.4 },                                                       // sebelum Griffin
+  kePuncak:    { level: 3, lama: 5.6 },                                                       // sebelum Mountain Wyvern
+  lihatKawah:  { level: 3, lama: 6.4, tempat: ['Kawah Mahkota', 'Crown Crater'] },            // akhir Level 3
+  masukKawah:  { level: 4, lama: 5.6 },                                                       // sebelum Ren
+};
 const ADEGAN = {
   'archer.sebelum': { 0: 'cahaya' }, 'archer.sesudah': { 2: 'batuUngu' },
   'petarung.sesudah': { 2: 'lupa' },
@@ -46,6 +62,8 @@ const AdeganCerita = (() => {
         g.save(); g.globalAlpha *= Math.min(1, a); g.translate(cx + Math.round(x), Y + Math.round(y) - (putar ? h >> 1 : 0)); if (c) g.scale(-1, 1); if (putar) g.rotate(putar);
         g.drawImage(im, sil ? 0 : sx, sil ? 0 : sy, w, h - potong, -(w >> 1), putar ? -(h >> 1) : -h, w, h - potong); g.restore();
       },
+      batang(x, y) { for (let v = y; v > -Y; v -= 90) s.taruh('batang', x, v); },   // batang pohon sampai keluar layar
+      tebing(nama, x, y) { s.taruh(nama, x, y + 222); s.taruh(nama, x, y); },         // tebing diteruskan ke bawah untuk layar tegak
       ubin(nama, atas, geser = 0) {   // satu baris ubin selebar layar; atas = letak tepi atas terhadap tanah
         const [sx, sy, w, h] = ATLAS_ADEGAN[nama]; let x = ((Math.round(geser) + cx - (w >> 1)) % w + w) % w - w; for (; x < W; x += w) g.drawImage(atlas, sx, sy, w, h, x, Y + atas, w, h);
       },
@@ -66,14 +84,14 @@ const AdeganCerita = (() => {
     halaman(s, { malam = .25 } = {}) {
       s.baris('u_halamanLangit', 0, 1, 0, s.Y - 128); s.ubin('u_halamanLangit', -128); s.baris('u_halamanLangit', -1, 1, s.Y - 64, s.Y); s.ubin('u_halamanHutan', -80); s.ubin('u_halamanRumput', -8); s.baris('u_halamanRumput', -1, 1, s.Y + 43, s.H); s.tutup('#1a1440', malam);
     },
-    hutan(s, { malam = .15 } = {}) { s.baris('u_hutanJauh', 0, 1, 0, s.Y - 165); s.ubin('u_hutanJauh', -165); s.ubin('u_hutanTanah', -8); s.baris('u_hutanTanah', -1, 1, s.Y + 52, s.H); s.tutup('#0c1430', malam); },
-    kastil(s, { merah = 0, bulan = 0 } = {}) {
-      s.baris('u_lairLangit', 0, 1, 0, s.Y - 130); s.ubin('u_lairLangit', -130); s.taruh('bulan', bulan, -95); s.taruh('bulanMerah', bulan, -95, { a: merah }); s.taruh('awanMalam', bulan - 90 + s.t * 1.5, -118, { a: .8 }); s.baris('u_lairLangit', -1, 1, s.Y - 35, s.Y); s.ubin('u_lairJauh', -57); s.ubin('u_lairLantai', -6); s.baris('u_lairLantai', -1, 1, s.Y + 194, s.H); s.tutup('#3a0610', merah * .22);
+    hutan(s, { malam = .15, geser = 0 } = {}) { s.baris('u_hutanJauh', 0, 1, 0, s.Y - 165); s.ubin('u_hutanJauh', -165, geser * .4); s.ubin('u_hutanTanah', -8, geser); s.baris('u_hutanTanah', -1, 1, s.Y + 52, s.H); s.tutup('#0c1430', malam); },
+    kastil(s, { merah = 0, bulan = 0, geser = 0 } = {}) {
+      s.baris('u_lairLangit', 0, 1, 0, s.Y - 130); s.ubin('u_lairLangit', -130); s.taruh('bulan', bulan, -95); s.taruh('bulanMerah', bulan, -95, { a: merah }); s.taruh('awanMalam', bulan - 90 + s.t * 1.5, -118, { a: .8 }); s.baris('u_lairLangit', -1, 1, s.Y - 35, s.Y); s.ubin('u_lairJauh', -57, geser * .3); s.ubin('u_lairLantai', -6, geser); s.baris('u_lairLantai', -1, 1, s.Y + 194, s.H); s.tutup('#3a0610', merah * .22);
     },
-    gunung(s, { tanah = true, turun = 0 } = {}) {
-      s.baris('u_langit', 0, 1, 0, s.Y - 150); s.ubin('u_langit', -150); s.baris('u_langit', -1, 1, s.Y - 55, s.H); s.ubin('u_jauh', -78 + turun); s.baris('u_jauh', -1, 1, s.Y - 4 + turun, s.H);
+    gunung(s, { tanah = true, turun = 0, geser = 0 } = {}) {
+      s.baris('u_langit', 0, 1, 0, s.Y - 150); s.ubin('u_langit', -150); s.baris('u_langit', -1, 1, s.Y - 55, s.H); s.ubin('u_jauh', -78 + turun, geser * .3); s.baris('u_jauh', -1, 1, s.Y - 4 + turun, s.H);
       for (let i = 0; i < 3; i++) { const l = s.W + 160; s.taruh('awan3', ((i * .37 + s.t * .006) % 1) * l - l / 2, -96 - i * 26 + turun / 2, { a: .75 }); }
-      if (tanah) { s.ubin('u_lantai', -8); s.baris('u_lantai', -1, 1, s.Y + 52, s.H); }
+      if (tanah) { s.ubin('u_lantai', -8, geser); s.baris('u_lantai', -1, 1, s.Y + 52, s.H); }
     },
     kawah(s, { turun = 0 } = {}) {
       const { g } = s, tingkat = ['#381420', '#40161f', '#4a1a20', '#561d20', '#662220', '#7a2a1e']; tingkat.forEach((w, i) => { const y = i ? s.Y - 150 + i * 24 : 0; g.fillStyle = w; g.fillRect(0, y, s.W, s.H - y); });
@@ -85,6 +103,17 @@ const AdeganCerita = (() => {
   const kedip = (t, a, b, detik = .4) => Math.floor(t / detik) % 2 ? a : b;
   const giliran = (t, daftar, detik) => daftar[Math.floor(t / detik) % daftar.length];
   const busurKecil = (s, x, y, warna) => s.sinar(x, y, 22 + 3 * Math.sin(s.t * 4), warna, .9);
+
+  /* Pendekar dengan gear melayang di belakangnya. isi = banyak crystal di gear (0-3), jalan = sedang melangkah, nama = pose lain. */
+  function pejalan(s, x, y, { isi = 0, jalan = false, nama, a = 1, gear = true } = {}) {
+    if (gear) s.taruh('gear' + isi, x - 46, y - 38 + Math.round(1.5 * Math.sin(s.t * 2.4)), { a });
+    if (nama) s.taruh(nama, x, y, { a }); else if (jalan) s.taruh(giliran(s.t, ['jalan0', 'jalan1', 'jalan2', 'jalan3'], .13), x + 12, y, { a }); else s.taruh('pendekar', x, y, { a });
+  }
+  /* Letak pada rangkaian lompatan. titik = [[x, y], ...], saat = [[mulai, selesai], ...]. Hasil: x, y, sedang di udara, baru mendarat. */
+  function lompatan(t, titik, saat, tinggi = 34) {
+    let k = 0; while (k < saat.length && t >= saat[k][1]) k++; if (k === saat.length || t < saat[k][0]) return [...titik[k], false, k > 0 && t - saat[k - 1][1] < .16];
+    const u = (t - saat[k][0]) / (saat[k][1] - saat[k][0]); return [...parabola(...titik[k], ...titik[k + 1], tinggi, u), true, false];
+  }
 
   /* DAFTAR ADEGAN. lalu = kejadian masa lalu (warna pudar kecokelatan); lebar dan tinggi = bidang yang harus muat; diam = detik yang ditampilkan bila perangkat meminta gerakan dikurangi. */
   const ISI = {
@@ -203,10 +232,90 @@ const AdeganCerita = (() => {
       [['rumah', -112, 9, .12], ['pendekarTahan', 108, 14, -.4], ['boneka', 72, 20, .5], ['goblin0', -78, 17, .4], ['apung1', 104, 8, 0], ['pinus', -122, 12, -.3], ['pecahan', 62, 26, 1], ['hawk0', 92, 10, 3], ['pecahan3', -62, 30, 1], ['serigala', -100, 11, .3], ['pecahan', 118, 22, 1], ['apung3', -88, 15, 0], ['archer0', 96, 16, -.5]].forEach(([n, x, v, r], i) => { const l = s.Y + 170, y = 90 - ((t * v + acak(i + 11) * l) % l); s.taruh(n, x + 5 * Math.sin(t * .7 + i), y, { putar: r + .12 * Math.sin(t * .8 + i) || .001 }); });
       for (let i = 0; i < 14; i++) s.kotak(s.kiri + acak(i) * s.W, 20 - ((t * 60 + acak(i + 5) * 260) % 260), 1, 9, '#ffd8a0', .5);
     } },
+    /* ===== PENGHUBUNG ===== */
+    /* Dari pagar halaman Nenek ke dalam hutan. Trapper mengintip dari balik batang. */
+    masukHutan: { lebar: 270, tinggi: 150, diam: 4.6, gambar(s, t) {
+      const g = -46 * Math.min(t, 4.4), jalan = t < 4.4, intip = antara(t, 3.2, 3.7) - antara(t, 4.7, 5); LATAR.hutan(s, { malam: .1 + .25 * antara(t, 1, 4), geser: g });
+      s.taruh('nenekUlur', -96 + g, 4, { c: true }); s.taruh('pagar', -210 + g, 6); s.taruh('totem', 120 + g, 2); s.taruh(kedip(t, 'obor0', 'obor1', .18), 176 + g, 4); s.sinar(176 + g, -48, 36, '#ffb04a', .8);
+      s.taruh('trapper', 292 + g - 26 * intip, 6, { a: intip > .02 ? 1 : 0 }); s.batang(306 + g, 6);
+      if (intip > .8) { s.kotak(272 + g - 26 * intip, -104, 4, 11, '#ffe060'); s.kotak(272 + g - 26 * intip, -90, 4, 4, '#ffe060'); }
+      pejalan(s, -34, 4, { jalan }); s.ubin('tajuk', -s.Y - 8 * (1 - antara(t, 1, 3)) - 60 * (1 - antara(t, .4, 2.4)), g * 1.2);
+    } },
+    /* Tepi hutan: Curve Crystal di gear berdenyut, dan jendela kastil di atas tebing menjawab dengan cahaya merah. */
+    keRuin: { lebar: 270, tinggi: 150, diam: 4, gambar(s, t) {
+      const x = -150 + 96 * antara(t, 0, 2), d = antara(t, 2, 2.6) * (.5 + .5 * Math.sin((t - 2) * 5)), b = antara(t, 2.9, 3.5) * (.5 + .5 * Math.sin((t - 2.6) * 5));
+      s.baris('u_lairLangit', 0, 1, 0, s.Y - 130); s.ubin('u_lairLangit', -130); s.baris('u_lairLangit', -1, 1, s.Y - 35, s.Y); s.taruh('bulan', -30, -62); s.taruh('awanMalam', -90 + t * 3, -86, { a: .8 });
+      s.ubin('u_ruin', -104, -68); s.tutup('#141c4a', .42); s.sinar(94, -84, 10 + 26 * b, '#ff3a3a', 1.6 * antara(t, 2.9, 3.3)); if (t > 2.9) s.kotak(92, -89, 4, 10, '#ff8a7a', .4 + .6 * b);
+      s.ubin('u_hutanTanah', -8); s.baris('u_hutanTanah', -1, 1, s.Y + 52, s.H); s.batang(132, 8); s.ubin('tajuk', -s.Y - 14, 40); s.tutup('#0c1430', .22);
+      s.sinar(x - 60, -40, 12 + 26 * d, '#b45cff', 1.6 * antara(t, 2, 2.4)); for (let i = 0; i < 2; i++) { const q = (t - 2.1) * .7 - i * .5; if (q > 0 && q < 1) s.titik(campur(x - 60, 94, q), -40 - 44 * q - 60 * q * (1 - q), 4, '#d9a0ff', 1 - q * .4); }
+      pejalan(s, x, 5, { isi: 1, jalan: t < 2 });
+    } },
+    /* Masuk lewat gapura kastil yang runtuh. Di balik jendela, sepasang mata merah menyala. */
+    masukRuin: { lebar: 270, tinggi: 165, diam: 4.8, gambar(s, t) {
+      const g = -44 * Math.min(t, 4.2), jalan = t < 4.2, mata = antara(t, 4.1, 4.4); LATAR.kastil(s, { bulan: -10, geser: g });
+      s.batang(-112 + g, 6); s.taruh('puing', -52 + g, 2); s.taruh('tembok', 160 + g, 2); s.taruh('panji', 214 + g, 2);
+      s.taruh('serigala', 286 + g, -4, { sil: '#141433' }); if (mata) { s.sinar(303 + g, -61, 16 * mata + 1, '#ff3a3a', 1.4); s.titik(300 + g, -61, 4, '#ff6a5a', mata); s.titik(308 + g, -61, 4, '#ff6a5a', mata); } s.taruh('jendela', 290 + g, 2);
+      s.taruh('pilar', 30 + g, 4); s.taruh('pilarRebah', 43 + g, -140); s.taruh('pilarRebah', 97 + g, -140, { c: true }); pejalan(s, -40, 6, { isi: 1, jalan }); s.taruh('pilar', 110 + g, 4);
+    } },
+    /* Moon Guard membuka gerbang takhta. Cahaya merah keluar dari dalam, dan pendekar masuk. */
+    gerbangRaja: { lebar: 290, tinggi: 178, diam: 2.8, gambar(s, t) {
+      const u = antara(t, .8, 2.2), masuk = antara(t, 2.6, 4.7), d = .5 + .5 * Math.sin(t * 3), x = -118 + 118 * masuk, y = -112 - 104 * u + (t > .8 && t < 2.2 ? Math.floor(t * 30) % 2 : 0); LATAR.kastil(s, { bulan: -96, merah: .5 * u }); s.taruh('panji', -84, 2);
+      s.kotak(-60, -142, 120, 144, '#5661a4'); s.kotak(-44, -112, 88, 116, '#1a1026'); s.sinar(0, -46, 34 + 18 * d, '#ff3a3a', 1.6 * u); s.taruh('takhta', 0, 0, { a: u }); s.taruh('takhta', 0, 0, { sil: '#5a0a18', a: .45 }); s.sinar(0, -50, 12 + 4 * d, '#ff6a5a', 1.6 * u);
+      s.g.save(); s.g.beginPath(); s.g.rect(Math.round(s.W / 2) - 44, s.Y - 112, 88, 116); s.g.clip(); for (let i = 0; i < 6; i++) { s.kotak(-40 + i * 15, y, 5, 116, '#2c3266'); s.kotak(-40 + i * 15, y, 1, 116, '#8c98dc'); } for (let i = 0; i < 4; i++) s.kotak(-44, y + 16 + i * 28, 88, 4, '#2c3266'); s.g.restore();
+      s.taruh('pilar', -52, 4); s.taruh('pilar', 52, 4); s.taruh('pilarRebah', -34, -140); s.taruh('pilarRebah', 34, -140, { c: true }); s.taruh(t > .4 ? 'penjaga1' : 'penjaga', 112, 6); pejalan(s, x, 8, { isi: 1, jalan: masuk > 0 && masuk < 1, a: 1 - antara(t, 4.2, 4.7) });
+    } },
+    /* Fajar di bibir tebing kastil. Raja menunjuk Vertex Mount, dan Root Crystal di gear bergetar ke arah puncaknya. */
+    lihatVertex: { lebar: 330, tinggi: 170, diam: 4.6, gambar(s, t) {
+      const x = -170 + 164 * antara(t, 0, 2.2), d = .5 + .5 * Math.sin(t * 4), u = antara(t, 2.4, 3), fajar = antara(t, .5, 5), getar = u && Math.floor(t * 16) % 2;
+      s.baris('u_lairLangit', 0, 1, 0, s.Y - 130); s.ubin('u_lairLangit', -130); s.baris('u_lairLangit', -1, 1, s.Y - 35, s.H); s.tutup('#ff9a6a', .1 + .22 * fajar); s.taruh('awanMalam', -40 + t * 2, -112, { a: .8 });
+      s.ubin('u_salju', -78, 216 - 384 + t * .6); s.sinar(88, -78, 14 + 26 * d * u, '#ffffff', 1.8 * u); s.titik(88, -78, 3, '#ffffff', u);
+      for (let i = 0; i < 9; i++) s.taruh('awan3', -190 + i * 62 + 7 * Math.sin(t * .5 + i), 24 + (i % 2) * 14, { a: .95 }); s.kotak(s.kiri, 34, s.W, s.H, '#aab2e2');
+      s.g.save(); s.g.beginPath(); s.g.rect(0, 0, Math.round(s.W / 2) + 16, s.H); s.g.clip(); s.ubin('u_lairLantai', -6); s.baris('u_lairLantai', -1, 1, s.Y + 194, s.H); s.g.restore(); s.taruh('puing', 2, 44); s.taruh('puing', 12, 72); s.taruh('puing', 0, 104);
+      s.taruh('rajaUlur', -100, 6); if (u) s.sinar(x - 32, -42, 8 + 14 * d, '#5aa0ff', 1.8); pejalan(s, x + (getar ? .6 : 0), 6, { isi: 2, jalan: t < 2.2 }); for (let i = 0; i < 14; i++) s.titik(s.kanan - ((t * (30 + 20 * acak(i)) + acak(i + 9) * s.W) % s.W), -130 + 120 * acak(i + 20) + 6 * Math.sin(t * 2 + i), 1 + i % 2, '#ffffff', .8 * fajar);
+    } },
+    /* Kaki Vertex Mount: jalan bersalju lewat gapura batu. Bayangan elang melintas. */
+    kakiGunung: { lebar: 270, tinggi: 170, diam: 2.6, gambar(s, t) {
+      const g = -42 * Math.min(t, 4.4), jalan = t < 4.4, q = (t - 2.4) / 2.4; LATAR.gunung(s, { geser: g }); s.taruh('menara', 200 + g, 2); s.taruh('pinus', -40 + g, 2); s.taruh('pinus', 300 + g, 4); s.tebing('tebingM', 262 + g, 120);
+      ['apung1', 'apung3', 'apung2'].forEach((n, i) => s.taruh(n, 160 + i * 66 + g * .7, -92 - 16 * i + 5 * Math.sin(t * 1.6 + i * 2)));
+      if (q > 0 && q < 1) { s.taruh(giliran(t, ['hawk0', 'hawk1'], .16), campur(180, -210, q), -86 - 40 * Math.abs(2 * q - 1), { sil: '#2c3266' }); s.kotak(campur(180, -210, q) - 24, 7, 48, 4, '#4a5290', .6); }
+      s.taruh('gapura', 84 + g, 4); pejalan(s, -30, 6, { isi: 2, jalan, nama: jalan ? null : 'pendekarLihat' }); salju(s, 34);
+    } },
+    /* Mendaki dari pijakan ke pijakan. Griffin menunggu di tebing paling atas. */
+    mendaki: { lebar: 270, tinggi: 200, diam: 4.6, gambar(s, t) {
+      const T = [[-104, 0], [-42, -48], [18, -100]], [x, y, udara, mendarat] = lompatan(t, T, [[.7, 1.6], [2.1, 3]], 30), c = 62 * antara(t, .8, 3.4); LATAR.gunung(s, { tanah: false, turun: 20 + c * .5 });
+      s.tebing('tebingM', 100, -150 + 240 + c); s.taruh(t > 3.8 ? 'griffinKaget' : 'griffin', 96, -147 + c, { c: true }); T.forEach(([a, b], i) => s.tebing(i === 1 ? 'tebingS' : 'tebingM', a, b + 237 + c));
+      if (udara) for (let i = 1; i < 5; i++) { const [px, py, di] = lompatan(t - i * .07, T, [[.7, 1.6], [2.1, 3]], 30); if (di) s.titik(px, py - 24 + c, 3, '#fff2a8', 1 - i * .2); }
+      pejalan(s, x, y + 3 + c, { isi: 2, nama: udara ? 'lompat' : mendarat ? 'mendarat' : t > 3 ? 'pendekarLihat' : null }); salju(s, 26);
+    } },
+    /* Puncak berguncang. Bayangan Mountain Wyvern lewat di balik awan, dan cahaya putih menyala di dalam tubuhnya. */
+    kePuncak: { lebar: 270, tinggi: 200, diam: 4.2, gambar(s, t) {
+      const T = [[-94, 0], [44, -44]], [x, y, udara, mendarat] = lompatan(t, T, [[.8, 1.8]], 44), g = t > 1.9 && t < 4.6 ? (Math.floor(t * 24) % 2 ? 1 : -1) : 0, u = antara(t, 2.2, 4), wx = campur(230, 84, u), wy = -96 - 22 * u, d = .5 + .5 * Math.sin(t * 7);
+      LATAR.gunung(s, { tanah: false, turun: 46 }); s.tutup('#1a1440', .34 + .14 * u); s.taruh(giliran(t, ['wyvern0', 'wyvern1', 'wyvern2', 'wyvern1'], .16), wx, wy + 60, { sil: '#241c50', c: true }); if (u > 0) { s.sinar(wx, wy - 12, 22 + 20 * d, '#ffffff', 1.7); s.taruh('vertex', wx, wy, { a: .9 }); }
+      for (let i = 0; i < 6; i++) s.taruh('awan3', -150 + i * 64 + 8 * Math.sin(t * .8 + i), -34 + (i % 2) * 14, { a: .8 }); s.tebing('tebingM', T[0][0] + g, 237); s.tebing('tebingL', 58 + g, 193);
+      if (t > 1.9) for (let i = 0; i < 7; i++) { const q = ((t - 1.9) * .5 + acak(i)) % 1; s.taruh(i % 2 ? 'pecahan3' : 'pecahan', -116 + i * 40, 40 - 210 * q, { putar: q * 4 + .01, a: 1 - q * .5 }); }
+      pejalan(s, x + g, y + 3, { isi: 2, nama: udara ? 'lompat' : mendarat ? 'mendarat' : t > 2.3 ? 'pendekarTahan' : null }); salju(s, 40);
+    } },
+    /* Senja di puncak. Di balik awan, Kawah Mahkota menyala. Griffin datang menjemput, lalu mereka terbang ke sana. */
+    lihatKawah: { lebar: 290, tinggi: 185, diam: 2.4, gambar(s, t) {
+      const datang = antara(t, 1.4, 2.6), pergi = antara(t, 3.9, 6.2), naik = jepit((t - 2.9) / .6), d = .5 + .5 * Math.sin(t * 3), gx = campur(-250, -52, datang) + 330 * pergi * pergi, gy = campur(-120, 0, datang) - 70 * pergi - (t > 3.7 ? 4 * Math.sin(t * 5) : 0);
+      s.baris('u_langit', 0, 1, 0, s.Y - 150); s.ubin('u_langit', -150); s.baris('u_langit', -1, 1, s.Y - 55, s.H); s.tutup('#c0402a', .38); s.sinar(94, -74, 58 + 14 * d, '#ff7a2a', 1.5); s.ubin('u_api', -72, 0); for (let i = 0; i < 6; i++) { const q = (t * .16 + i / 6) % 1; s.titik(94 + 14 * q * Math.sin(i * 2 + t), -72 - 70 * q, 6 + 12 * q, '#4a2430', .75 * (1 - q)); }
+      for (let i = 0; i < 8; i++) s.taruh('awan3', -180 + i * 56 + 7 * Math.sin(t * .5 + i), 20 + (i % 2) * 14, { a: .95 }); s.kotak(s.kiri, 30, s.W, s.H, '#c99ab8'); s.tebing('tebingL', -70, 238); s.taruh('pinus', -142, 3);
+      const px = campur(0, gx + 4, naik), py = campur(3, gy - 38, naik) - 60 * naik * (1 - naik), udara = naik > 0 && naik < 1, terbang = datang < 1 || t > 3.7;
+      if (naik >= 1) s.taruh('gear3', px - 44, py - 38); s.taruh(terbang ? giliran(t, ['griffinT0', 'griffinT1', 'griffinT2', 'griffinT1'], .14) : 'griffin', gx, gy + 4); if (naik < 1) pejalan(s, px, py, { isi: 3, nama: udara ? 'lompat' : t < 1.6 ? 'pendekarLihat' : null }); else s.taruh('pendekar', px, py, { potong: 18 });
+      salju(s, 16);
+    } },
+    /* Turun ke dalam kawah, dari pijakan ke pijakan. Ren menunggu di dekat lava. */
+    masukKawah: { lebar: 270, tinggi: 200, diam: 4.6, gambar(s, t) {
+      const T = [[-104, -128], [-40, -76], [-62, -18]], saat = [[.7, 1.5], [2, 2.9]], [x, y, udara, mendarat] = lompatan(t, T, saat, 26), c = 100 * (1 - antara(t, .6, 3.4)), d = .5 + .5 * Math.sin(t * 3); LATAR.kawah(s, { turun: 20 + c * .6 });
+      for (let i = 0; i < 9; i++) { const w = 26 + 20 * acak(i) + i * 3, h = 34; s.kotak(s.kiri, -290 + i * h + c, w, h + 1, i % 2 ? '#2a1018' : '#24101a'); s.kotak(s.kanan - w, -290 + i * h + c, w, h + 1, i % 2 ? '#24101a' : '#2a1018'); s.kotak(s.kiri, -290 + i * h + c, w, 2, '#6a2a26'); s.kotak(s.kanan - w, -290 + i * h + c, w, 2, '#6a2a26'); }
+      s.sinar(82, -58 + c, 60 + 16 * d, '#ff4a2a', 1.4 * antara(t, 2, 3.4)); s.taruh('pijakanApi', 82, 35 + c); s.taruh('ren', 82, -4 + c, { sil: '#1c0810', a: 1 - .85 * antara(t, 3.6, 4.4) }); s.taruh('ren', 82, -4 + c, { a: antara(t, 3.6, 4.4) });
+      T.forEach(([a, b], i) => s.taruh(i === 1 ? 'pijakanApiS' : 'pijakanApi', a, b + (i === 1 ? 31 : 40) + c)); pejalan(s, x, y + 3 + c, { isi: 3, nama: udara ? 'lompat' : mendarat ? 'mendarat' : null });
+    } },
   };
 
-  function buat(lapis, kunci, { tenang = false, alas }) {
-    const daftar = ADEGAN[kunci]; if (!daftar || typeof ATLAS_ADEGAN === 'undefined') return { tampil() {}, tutup() {}, ukur() {} };
+  /* kunci = 'shaman.sebelum' atau daftar { giliran: nama }. tirai(t) = pekatnya layar gelap di atas gambar, 0-1. */
+  function buat(lapis, kunci, { tenang = false, alas, tirai }) {
+    const daftar = typeof kunci === 'string' ? ADEGAN[kunci] : kunci; if (!daftar || typeof ATLAS_ADEGAN === 'undefined') return { tampil() {}, tutup() {}, ukur() {} };
     muat(); const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.className = 'pc-adegan'; cv.setAttribute('aria-hidden', 'true'); lapis.prepend(cv);
     let kini = null, mulai = 0, jam = 0, terakhir = 0, W = 0, H = 0, Y = 0;
     function ukur() {
@@ -218,6 +327,7 @@ const AdeganCerita = (() => {
       const isi = ISI[kini]; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = false; g.clearRect(0, 0, W, H); isi.gambar(pelukis(g, W, H, Y, t), t);
       if (isi.lalu) { g.save(); g.globalCompositeOperation = 'color'; g.globalAlpha = .62; g.fillStyle = '#c08a48'; g.fillRect(0, 0, W, H); g.restore(); g.fillStyle = 'rgba(36,20,10,.34)'; for (let i = 0; i < 3; i++) { const q = 4 + i * 4; g.fillRect(0, 0, W, q); g.fillRect(0, 0, q, H); g.fillRect(W - q, 0, q, H); } }
       if (isi.atas) { g.globalAlpha = 1; isi.atas(pelukis(g, W, H, Y, t), t); }   // garis yang warnanya tidak boleh ikut pudar
+      if (tirai && !tenang) { const q = tirai(t); if (q > 0) { g.globalAlpha = Math.min(1, q); g.fillStyle = '#05080c'; g.fillRect(0, 0, W, H); } }
     }
     function putar(ms) { jam = requestAnimationFrame(putar); if (ms - terakhir < 1000 / FPS - 2 || !atlas.complete || !atlas.naturalWidth) return; terakhir = ms; if (!mulai) { mulai = ms; cv.classList.add('pc-ada'); } lukis((ms - mulai) / 1000); }
     function tampil(i) {
@@ -226,5 +336,20 @@ const AdeganCerita = (() => {
     }
     return { tampil, ukur() { if (kini) { ukur(); if (tenang && atlas.naturalWidth) lukis(ISI[kini].diam); } }, tutup() { cancelAnimationFrame(jam); cv.remove(); } };
   }
-  return { buat, muat, ISI, PUDAR };
+  /* Satu adegan penghubung selayar penuh. wadah diisi hanya oleh halaman coba: selalu tampil dan tidak dicatat. */
+  function penghubung(nama, { wadah } = {}) {
+    const P = PENGHUBUNG[nama]; if (typeof ATLAS_ADEGAN === 'undefined' || !wadah && !Percakapan.boleh('jalan', nama)) return Promise.resolve(false);
+    const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches, en = Percakapan.inggris(), el = (tag, kelas, induk, teks) => { const e = document.createElement(tag); e.className = kelas; if (teks) e.textContent = teks; induk.append(e); return e; };
+    return new Promise(selesai => {
+      const lapis = el('div', 'pc-lapis pc-penghubung' + (wadah ? '' : ' pc-selayar'), wadah || document.body), tempat = P.tempat && P.tempat[en ? 1 : 0]; lapis.translate = false; lapis.lang = en ? 'en' : 'id'; lapis.setAttribute('role', 'dialog'); lapis.setAttribute('aria-label', tempat || (en ? 'Journey' : 'Perjalanan'));
+      if (tempat) el('div', 'pc-tempat', lapis, tempat); const lewati = el('button', 'pc-lewati', lapis, en ? 'Skip' : 'Lewati'); lewati.type = 'button';
+      const a = buat(lapis, { 0: nama }, { tenang, alas: () => lapis.clientHeight * (lapis.clientHeight > lapis.clientWidth ? .74 : .8), tirai: t => Math.max(1 - t / .4, (t - P.lama + .5) / .5) });
+      let jam = 0, usai = false; const mulai = () => { if (!usai) jam = setTimeout(tutup, P.lama * 1000); };
+      function tutup(putus) { if (usai) return; usai = true; clearTimeout(jam); removeEventListener('keydown', tombol, true); removeEventListener('resize', a.ukur); if (!wadah) Percakapan.tandai('jalan', nama); if (putus === true) { a.tutup(); lapis.remove(); return selesai(false); } lapis.classList.add('pc-usai'); setTimeout(() => { a.tutup(); lapis.remove(); selesai(true); }, tenang ? 0 : 240); }
+      function tombol(e) { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); tutup(); } }
+      lapis.addEventListener('hapus', () => tutup(true)); lapis.onclick = () => tutup(); addEventListener('keydown', tombol, true); addEventListener('resize', a.ukur);
+      a.tampil(0); atlas.complete && atlas.naturalWidth ? mulai() : (atlas.addEventListener('load', mulai, { once: true }), atlas.addEventListener('error', () => tutup(), { once: true }));   // gambar gagal dimuat: permainan tetap lanjut
+    });
+  }
+  return { buat, muat, penghubung, ISI, PUDAR };
 })();
