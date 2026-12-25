@@ -41,3 +41,4 @@ Muat `setelan.css`, lalu `setelan.js` dan `daftar-setelan.js` di akhir `<head>`,
 - `Setelan.nilai('layout')` membaca pilihan, `Setelan.atur('layout', 'samping')` menggantinya.
 - `Setelan.terbuka` = menu sedang terbuka. Jam pertarungan harus berhenti selama itu; soalnya sudah disembunyikan `setelan.css` supaya menu tidak bisa dipakai untuk menambah waktu berpikir.
 - Setiap perubahan mengirim event `setelan` dengan `detail: { id, nilai }`.
+- Pilihan "Jawaban benar" hanya tampil di mode pratinjau. Soal baru cukup memakai `Kunci.tanda(benar)` di tombolnya atau `Kunci.teks(html)` untuk soal yang diketik (`bersama/kunci-jawaban.js`).

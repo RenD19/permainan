@@ -35,6 +35,13 @@
     pilihan: [{ nilai: 'aktif', nama: 'Aktif' }, { nilai: 'nonaktif', nama: 'Nonaktif' }]
   });
 
+  /* Untuk review: hanya muncul di mode pratinjau (index.html?pratinjau=1). Tandanya dibuat bersama/kunci-jawaban.js, juga di Mini Games. */
+  Setelan.tambah({
+    id: 'jawaban', nama: 'Jawaban benar', ket: 'Hanya di mode pratinjau. Jawaban benar diberi tanda ✓ di semua level dan Mini Games.', awal: 'sembunyi',
+    tampil: () => !!window.Kemajuan && Kemajuan.pratinjau,
+    pilihan: [{ nilai: 'sembunyi', nama: 'Sembunyi' }, { nilai: 'tampil', nama: 'Tampil' }]
+  });
+
   /* Hanya di lobby, karena elemennya hanya ada di sana. */
   Setelan.tambah({ id: 'papan', nama: 'Papan pintar', elemen: '#papanSetelan', tampil: () => !!document.querySelector('#papanSetelan') });
   Setelan.tambah({ id: 'kemajuan', nama: 'Kemajuan', elemen: '#reset', tampil: () => !!document.querySelector('#reset') });

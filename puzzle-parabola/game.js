@@ -1,6 +1,6 @@
 /* Parabola Puzzle: kenai semua sasaran dalam jatah serangan. Tanpa musuh, nyawa, hitung cepat, atau waktu.
    Data dan penilaian ada di soal.js; berkas ini mengatur panel, kanvas, dan lompatan. */
-const { ATURAN, PUZZLE, tinggi, puncak, nilai } = SOAL;
+const { ATURAN, PUZZLE, tinggi, puncak, nilai, semuaSolusi } = SOAL;
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), LAJU = Q.get('cepat') ? 6 : 1;
 const WARNA = ['#ffd35c', '#7fe0d0', '#ff9d7a'], KUNCI = 'permainan.bintang.puzzle.';
 const simpan = { baca: k => { try { return +localStorage.getItem(KUNCI + k) || 0; } catch (e) { return 0; } }, tulis: (k, v) => { try { localStorage.setItem(KUNCI + k, v); } catch (e) { /* mode privat */ } } };
@@ -51,13 +51,19 @@ function gambarPanel() {
   } else if (!main) A.replaceChildren(tombol('Ulang dari awal', 'kecil', ulang, G.sibuk), tombol('↶ Batalkan terakhir', 'play', batalkan, G.sibuk));
   else A.replaceChildren(batal, tombol('Tanya Nenek', 'kecil' + (G.gagal >= 3 ? ' tawar' : ''), tanya, G.sibuk), tombol('Serang!', 'play', serang, G.sibuk));
 }
+/* Mode pratinjau: serangan yang tepat dari pijakan ini. Kunci di soal.js didahulukan; bila siswa memakai susunan lain, dicari yang masih bisa menyelesaikan puzzle. */
+const sesuaiKunci = () => G.serangan.every((l, i) => l.q === P.jawaban[i].q && l.a[0] === P.jawaban[i].a[0] && l.a[1] === P.jawaban[i].a[1]);
+function kunci() {
+  const n = G.serangan.length, l = sesuaiKunci() ? P.jawaban[n] : (semuaSolusi({ mulai: pijakan(), sasaran: sisa() }, P.jatah - n)[0] || [])[0];
+  return l ? `y = −${pecahan(l.a) || 1}${faktor(pijakan())}(x − ${l.q})` : '↶ Batalkan';
+}
 function isian() {
   const w = document.createElement('span'), I = G.isi; w.className = 'rm';
   const k = (nama, label) => { const b = tombol(I[nama] || '&nbsp;', 'kotak' + (I.pilih === nama ? ' on' : '') + (G.kurang === nama ? ' kurang' : ''), () => { I.pilih = nama; G.kurang = null; gambarPanel(); }, G.sibuk); b.setAttribute('aria-label', `${label}: ${I[nama] || 'kosong'}`); return b; };
   w.append('y = −');
   if (I.d === null) w.append(k('n', 'Nilai a'));
   else { const f = document.createElement('span'); f.className = 'bagi'; f.append(k('n', 'Pembilang a'), document.createElement('hr'), k('d', 'Penyebut a')); w.append(f); }
-  w.append(faktor(pijakan()) + '(x − ', k('q', 'Titik mendarat'), ')'); return w;
+  w.append(faktor(pijakan()) + '(x − ', k('q', 'Titik mendarat'), ')'); w.insertAdjacentHTML('beforeend', Kunci.teks(kunci())); return w;
 }
 function tekan(t) {
   if (G.sibuk || G.selesai || habis()) return; const I = G.isi; G.kurang = null;
@@ -118,8 +124,8 @@ function batalkan() { if (G.sibuk || G.selesai || !G.serangan.length) return; G.
 function ulang() { if (G.sibuk) return; G.batal++; G.serangan = []; bersih(); kata('Mulai lagi dari pijakan pertama. ' + P.pesan, 'ayo'); }
 function tanya() {
   if (G.sibuk || G.selesai || habis()) return; G.petunjuk++;
-  const ke = G.serangan.length, cocok = G.serangan.every((l, i) => l.q === P.jawaban[i].q && l.a[0] === P.jawaban[i].a[0] && l.a[1] === P.jawaban[i].a[1]);
-  if (!cocok) { kata('Dari pijakan ini sasaran yang tersisa tidak bisa kena semua. Batalkan serangan terakhir dan coba pasangan lain.', 'petunjuk'); return; }
+  const ke = G.serangan.length;
+  if (!sesuaiKunci()) { kata('Dari pijakan ini sasaran yang tersisa tidak bisa kena semua. Batalkan serangan terakhir dan coba pasangan lain.', 'petunjuk'); return; }
   const J = P.jawaban[ke], t = Math.min(G.tingkat, 2); G.tingkat = t + 1;
   G.tanda = J.pasangan; G.sumbu = t && J.sumbu ? J.sumbu : null; kata(J.petunjuk[t], 'petunjuk'); kotor = true;
 }

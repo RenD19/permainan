@@ -49,6 +49,8 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Adegan cerita** (2026-12-25, `bersama/adegan/`): gambar bergerak di balik percakapan dan 11 perjalanan tanpa kata antar pertarungan, Level 1–4. Sekali tampil, bisa dilewati, dan bisa dinonaktifkan di menu Pengaturan.
 
+- **Tanda jawaban benar** (2026-12-25, `bersama/kunci-jawaban.js`): hanya di mode pratinjau, pilihan "Jawaban benar" di menu Pengaturan memberi ✓ pada jawaban benar di semua level dan Mini Games. Siswa tidak pernah melihatnya.
+
 ## Dimensi yang dinilai
 
 Setiap briefing menyentuh dimensi yang relevan saja. Dimensi yang tidak tersentuh boleh ditulis "tidak berubah".
@@ -1610,6 +1612,19 @@ Permintaan j: di semua tampilan, bar boss berada tepat di atas arena dan di bawa
 **Diuji:** pertarungan sampai menang melawan Goblin Shaman, Werewolf King, dan Mountain Wyvern; bar Ren di fase ksatria, naga, dan berserk (kebal), serta Skyfall (tanpa bar). Belum diuji di vivo Y21, iPad, dan Smartboard asli.
 **Revisi (j, 14.04 WITA): wajah boss 40 px di kiri bar, nama tetap di dalam bar merah.** Wajah dipotong dari potret dan sprite yang ada; wajah Ren mengikuti wujudnya. Tinggi bar 40 px (ponsel tegak 36, ponsel mendatar 30). Arena berkurang lagi 12–16 px di layar mendatar dan tetap di layar tegak; tetap tanpa guliran di semua ukuran. Wajah 52 px yang menonjol tidak dipakai karena menutup angka sumbu y di ponsel. Tanda batas fase dipendekkan supaya tidak menyentuh nama.
 **Cara mengukur berikutnya:** di tengah pertarungan, minta siswa menyebut sisa nyawa boss dan catat apakah mereka mencarinya lebih dulu.
+
+### 2026-12-25: tanda jawaban benar di mode pratinjau
+
+Untuk mempercepat review (permintaan j). Pilihannya di menu Pengaturan, bawaan Sembunyi, dan hanya ada di mode pratinjau.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Pengalaman siswa | Tidak berubah | Tanpa mode pratinjau, pilihan yang sengaja disimpan "Tampil" tidak memunculkan menu maupun tanda di Level 1–4, dua puzzle, dan Jejak Parabola | ✅ |
+| Review lebih cepat | Tidak perlu menghitung tiap soal | Program menang di 15 pertarungan hanya dengan menekan jawaban bertanda. Waktu yang dihemat j: belum diukur | ⏳ |
+| Tanda menunjuk jawaban yang salah | Risiko | 200 dari 200 soal bertanda diterima di Level 1–4; puzzle, Jejak Parabola, Co-op, dan Time Attack juga tanpa salah | ✅ |
+| Perangkat | Tombol dan arena tetap | Letak dan ukuran sama di 360×670 dan 1366×768 (Level 4). Label untuk soal yang diketik sempat menutup judul soal di 800×360, lalu digeser ke atas arena | ⚠️ |
+
+**Cara mengukur berikutnya:** tanyakan apakah tanda ✓ membantu saat guru membahas soal di papan pintar. Belum diuji di vivo Y21 dan Smartboard asli.
 
 ## Pelajaran yang sudah terkumpul
 

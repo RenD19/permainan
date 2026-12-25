@@ -230,7 +230,7 @@ async function jatuhSalah(n) {
 async function tanyaHitung(q, { judul, ket = '', atas = '', detik }) {
   G.mode = 'qte'; G.tenang = true;
   panel(judul, `${atas}<div class="soal">${q.teks}</div><div class="waktu"><i id="waktu"></i></div>
-    <div class="jawab">${q.opts.map((v, j) => `<button type="button" data-j="${j}"${Q.get('uji') && v === q.ans ? ' data-benar="1"' : ''}>${typeof v === 'number' ? neg(v) : v}</button>`).join('')}</div><p class="umpan" id="umpan">${ket}</p>`);
+    <div class="jawab">${q.opts.map((v, j) => `<button type="button" data-j="${j}"${Kunci.tanda(v === q.ans)}>${typeof v === 'number' ? neg(v) : v}</button>`).join('')}</div><p class="umpan" id="umpan">${ket}</p>`);
   const mulai = G.nyata, batas = detik * TINGKAT.waktu * 1000;
   const j = await new Promise(res => {
     let sudah = false; G.jawabQte = k => { if (!sudah) { sudah = true; res(k); } };

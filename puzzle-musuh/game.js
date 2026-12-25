@@ -1,6 +1,6 @@
 /* Dive Puzzle: bermain sebagai musuh terbang. Kenai semua sasaran dalam jatah sambaran, dari tenggeran ke tenggeran.
    Tanpa nyawa, hitung cepat, atau waktu. Data dan penilaian ada di soal.js; berkas ini mengatur panel, kanvas, dan penerbangan. */
-const { ATURAN, PUZZLE, tinggi, nilai } = SOAL;
+const { ATURAN, PUZZLE, tinggi, nilai, semuaSolusi } = SOAL;
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), LAJU = Q.get('cepat') ? 6 : 1;
 const WARNA = ['#ffd35c', '#7fe0d0', '#ff9d7a'], KUNCI = 'permainan.bintang.dive.';
 const simpan = { baca: k => { try { return +localStorage.getItem(KUNCI + k) || 0; } catch (e) { return 0; } }, tulis: (k, v) => { try { localStorage.setItem(KUNCI + k, v); } catch (e) { /* mode privat */ } } };
@@ -53,6 +53,16 @@ function gambarPanel() {
   }
 }
 const NAMA = { s: 'Tanda a', n: 'Pembilang a', d: 'Penyebut a', h: 'Nilai h', k: 'Nilai k' };
+/* Mode pratinjau: sambaran yang tepat dari tenggeran ini. Kunci di soal.js didahulukan; bila siswa memakai susunan lain, dicari yang masih bisa menyelesaikan puzzle
+   dan bisa diketik (h dan k bilangan cacah, a pecahan sederhana). */
+const sesuaiKunci = () => G.serangan.every((l, i) => { const j = P.jawaban[i]; return l.h === j.h && l.k === j.k && l.a.join() === j.a.join(); });
+function kunci() {
+  const n = G.serangan.length; if (sesuaiKunci()) return tulisLengkap(P.jawaban[n]);
+  const di = pijakan(), L = semuaSolusi({ tenggeran: [di, ...P.tenggeran.filter(t => t !== di)], sasaran: sisa() }, P.jatah - n), bulat = v => Math.abs(v - Math.round(v)) < 1e-6;
+  for (const [l] of L) for (let d = 1; d <= 99; d++) if (bulat(l.a[0] * d) && bulat(l.h) && bulat(l.k) && l.h > -1e-6 && l.k > -1e-6) return tulisLengkap({ a: [Math.round(l.a[0] * d), d], h: Math.round(l.h), k: Math.round(l.k) });
+  return '↶ Batalkan';
+}
+const tulisLengkap = l => `y = ${l.a[0] < 0 ? '−' : '+'}${pecahan([Math.abs(l.a[0]), l.a[1]]) || 1}(x − ${l.h})² + ${l.k}`;
 function isian() {
   const w = document.createElement('span'), I = G.isi; w.className = 'rm';
   const kotak = (nama, kelas, teks, fn) => { const b = tombol(teks, 'kotak ' + kelas + (I.pilih === nama ? ' on' : '') + (G.kurang === nama ? ' kurang' : ''), fn, G.sibuk); b.setAttribute('aria-label', `${nama === 'n' && I.d === null ? 'Besar a' : NAMA[nama]}: ${I[nama] || 'kosong'}`); return b; };
@@ -60,7 +70,7 @@ function isian() {
   w.append('y = ', kotak('s', 'tanda', I.s || '±', () => tekan(I.s === '+' ? '−' : '+')));
   if (I.d === null) w.append(k('n'));
   else { const f = document.createElement('span'); f.className = 'bagi'; f.append(k('n'), document.createElement('hr'), k('d')); w.append(f); }
-  w.append('(x − ', k('h'), ')² + ', k('k')); return w;
+  w.append('(x − ', k('h'), ')² + ', k('k')); w.insertAdjacentHTML('beforeend', Kunci.teks(kunci())); return w;
 }
 function tekan(t) {
   if (G.sibuk || G.selesai || habis()) return; const I = G.isi; G.kurang = null;
@@ -131,8 +141,7 @@ function batalkan() { if (G.sibuk || G.selesai || !G.serangan.length) return; G.
 function ulang() { if (G.sibuk) return; G.batal++; G.serangan = []; bersih(); kata('Mulai lagi dari tenggeran pertama. ' + P.pesan, 'ayo'); }
 function tanya() {
   if (G.sibuk || G.selesai || habis()) return; G.petunjuk++;
-  const cocok = G.serangan.every((l, i) => { const j = P.jawaban[i]; return l.h === j.h && l.k === j.k && l.a.join() === j.a.join(); });
-  if (!cocok) { kata('Dari tenggeran ini sasaran yang tersisa tidak bisa kena semua. Batalkan sambaran terakhir dan coba cara lain.', 'petunjuk'); return; }
+  if (!sesuaiKunci()) { kata('Dari tenggeran ini sasaran yang tersisa tidak bisa kena semua. Batalkan sambaran terakhir dan coba cara lain.', 'petunjuk'); return; }
   const J = P.jawaban[G.serangan.length], t = Math.min(G.tingkat, 2); G.tingkat = t + 1;
   G.tanda = J.pasangan.map(String); G.sumbu = t ? J.h : null; kata(J.petunjuk[t], 'petunjuk'); kotor = true;
 }

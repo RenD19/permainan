@@ -76,4 +76,4 @@ Peta di `lobby/peta.js`: rumah Nenek Parabela di depan, empat level bersambung d
 
 Ketuk level sekali untuk menyorot dan melihat ide kuncinya, ketuk lagi (atau **Masuk**) untuk mulai. Pendekar atau Nenek = ide kunci berikutnya, mimbar = Mini Games. Uji tampilan: `?selesai=0..4`, `?menu=mini`, `?menu=replay`.
 
-Level terbuka berurutan: Level N terkunci sampai Level N−1 selesai, dan tab Replay-nya ikut terkunci. Mini Games lain selalu terbuka. **Mode pratinjau** untuk guru: buka `index.html?pratinjau=1`, semua level dan semua lawan Level 4 terbuka sampai tab ditutup atau `?pratinjau=0` dibuka. Selama pratinjau, tanda selesai tidak ditulis.
+Level terbuka berurutan: Level N terkunci sampai Level N−1 selesai, dan tab Replay-nya ikut terkunci. Mini Games lain selalu terbuka. **Mode pratinjau** untuk guru: buka `index.html?pratinjau=1`, semua level dan semua lawan Level 4 terbuka sampai tab ditutup atau `?pratinjau=0` dibuka. Selama pratinjau, tanda selesai tidak ditulis. Di mode ini menu Pengaturan juga punya pilihan **Jawaban benar**: Tampil memberi tanda ✓ pada jawaban benar di semua level dan Mini Games (`bersama/kunci-jawaban.js`).
