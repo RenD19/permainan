@@ -29,6 +29,16 @@
     }
   });
 
+  /* Layar penuh (bersama/layar-penuh.js). Nilainya keadaan layar yang sebenarnya, jadi keluar lewat Esc atau gestur kembali ikut mengubah pilihan ini. */
+  Setelan.tambah({
+    id: 'penuh', nama: 'Layar penuh', ket: 'Menyembunyikan bilah browser supaya game mendapat ruang lebih. Setelah pindah halaman, layar penuh kembali pada ketukan pertama.', awal: 'nonaktif',
+    tampil: () => !!window.LayarPenuh && LayarPenuh.bisa,
+    pilihan: [{ nilai: 'aktif', nama: 'Aktif' }, { nilai: 'nonaktif', nama: 'Nonaktif' }],
+    baca: () => window.LayarPenuh && LayarPenuh.aktif() ? 'aktif' : 'nonaktif',
+    tulis: v => v === 'aktif' ? LayarPenuh.masuk().then(jadi => jadi ? '' : 'Browser ini menolak layar penuh.') : LayarPenuh.keluar()
+  });
+  addEventListener('layarpenuh', () => Setelan.segarkan());
+
   /* Adegan cerita (bersama/adegan/). Dibaca saat percakapan atau perjalanan dimulai, jadi berlaku mulai adegan berikutnya. */
   Setelan.tambah({
     id: 'adegan', nama: 'Adegan cerita', ket: 'Gambar cerita di balik percakapan dan perjalanan antar pertarungan. Percakapannya selalu tampil.', awal: 'aktif',

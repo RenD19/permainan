@@ -6,7 +6,7 @@
    - Setelan.terbuka = true selama menu terbuka. Permainan menghentikan jamnya, dan soal ditutup (html.setelan-buka). */
 (function () {
   'use strict';
-  const DAFTAR = [], AKAR = document.documentElement, awalan = 'permainan.setelan.', ingatan = {};
+  const DAFTAR = [], SEGAR = [], AKAR = document.documentElement, awalan = 'permainan.setelan.', ingatan = {};
   const baca = k => { try { return localStorage.getItem(awalan + k); } catch (e) { return ingatan[k] ?? null; } };
   const tulis = (k, v) => { ingatan[k] = v; try { localStorage.setItem(awalan + k, v); } catch (e) { /* penyimpanan ditolak: berlaku sampai halaman ditutup */ } };
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -16,9 +16,9 @@
   const nilai = id => { const s = cari(id); if (!s || !s.pilihan) return null; const v = s.baca ? s.baca() : baca(id); return sah(s, v) ? v : s.awal; };
   function atur(id, v) {
     const s = cari(id); if (!s || !sah(s, v) || v === nilai(id)) return;
-    if (s.tulis) s.tulis(v); else tulis(id, v);
+    const hasil = s.tulis ? s.tulis(v) : tulis(id, v);
     if (s.terapkan) s.terapkan(v);
-    dispatchEvent(new CustomEvent('setelan', { detail: { id, nilai: v } }));
+    dispatchEvent(new CustomEvent('setelan', { detail: { id, nilai: v } })); return hasil;
   }
 
   /* ---------- Satu pengaturan → satu bagian menu ---------- */
@@ -37,11 +37,12 @@
       t.onclick = () => {
         const tanya = p.nilai !== nilai(s.id) && s.yakinkan && s.yakinkan();
         if (tanya && yakin !== p.nilai) { yakin = p.nilai; umpan.textContent = tanya; return; }
-        yakin = null; umpan.textContent = ''; atur(s.id, p.nilai); segar();
+        yakin = null; umpan.textContent = ''; const hasil = atur(s.id, p.nilai); segar();
+        if (hasil && hasil.then) hasil.then(pesan => { umpan.textContent = pesan || ''; segar(); });   // pilihan yang masih bisa ditolak browser
       };
       kotak.append(t);
     }
-    segar(); b.append(kotak, umpan); return b;
+    segar(); SEGAR.push(segar); b.append(kotak, umpan); return b;
   }
 
   /* ---------- Jendela ---------- */
@@ -71,5 +72,5 @@
   }, true);
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-setelan]')) buka(); });
 
-  window.Setelan = { tambah(s) { DAFTAR.push(s); if (s.terapkan) s.terapkan(nilai(s.id)); }, nilai, atur, buka, tutup, terbuka: false };
+  window.Setelan = { tambah(s) { DAFTAR.push(s); if (s.terapkan) s.terapkan(nilai(s.id)); }, nilai, atur, segarkan() { SEGAR.forEach(f => f()); }, buka, tutup, terbuka: false };
 })();

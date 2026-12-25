@@ -11,4 +11,4 @@ function pilihanTombol(wadah, nilai, awal, saat) {
   wadah.onclick = e => { const b = e.target.closest('button'); if (!b) return; wadah.querySelectorAll('button').forEach(q => q.setAttribute('aria-checked', q === b)); saat(b.dataset.k); };
 }
 /* Ponsel: minta layar penuh supaya bilah browser tidak memotong panel. Ditolak browser = tetap jalan. */
-function layarPenuh() { const d = document.documentElement; if (Math.min(innerWidth, innerHeight) < 520 && d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen().catch(() => {}); }
+function layarPenuh() { if (Math.min(innerWidth, innerHeight) < 520 && window.LayarPenuh) LayarPenuh.masuk(false); }   // hanya untuk permainan ini, tidak mengubah menu Pengaturan

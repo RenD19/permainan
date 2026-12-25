@@ -39,7 +39,7 @@ Semua layar dirancang muat satu layar tanpa scroll di iPad (tegak dan mendatar, 
 
 Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-cepat`) bereaksi saat jari menyentuh, bukan saat diangkat. Mode bisa diatur lewat **Pengaturan → Papan pintar** di lobby, atau URL `?papan=1`, `?papan=0`, `?papan=auto`, `?lebar=1280`. iPad dan Mac tidak terpengaruh. Game baru: muat skrip ini di `<head>` dan beri kolom rumus `data-papan-rumus` bila id-nya bukan `fx`.
 
-**Layar penuh:** skrip yang sama menambahkan tombol **⛶ Layar penuh** di sebelah "◀ Level" pada tiap game (elemen `header .back`) dan di pojok kanan atas peta lobby (`#layarPenuh`). Tombol ini memakai Fullscreen API (dengan awalan `webkit`) dan disembunyikan bila browser tidak mendukung (iPhone). Browser selalu keluar dari layar penuh saat pindah halaman, jadi pilihan disimpan di `localStorage` `permainan.layarPenuh` dan layar penuh dipasang lagi pada sentuhan pertama di halaman berikutnya; keluar sendiri (tombol, gestur kembali, Esc) menghapus pilihan itu. Di mode papan pintar tombolnya lebih besar (56 px), di layar ≤640 px hanya ikon.
+**Layar penuh:** diatur di **Pengaturan → Layar penuh** (lobby dan Level 1 sampai 4), kodenya di `bersama/layar-penuh.js`, dimuat di `<head>` setiap halaman. Halaman tanpa menu Pengaturan (Mini Games, Co-op) mendapat tombol **⛶ Layar penuh** di sebelah tautan kembali (`header .back`). Bagian ini disembunyikan bila browser tidak mendukung (iPhone). Browser selalu keluar dari layar penuh saat pindah halaman, jadi pilihan disimpan di `localStorage` `permainan.layarPenuh` dan dipasang lagi pada ketukan pertama di halaman berikutnya; keluar sendiri (menu, gestur kembali, Esc) mengubah pilihan itu menjadi Nonaktif.
 
 ## Pengaturan dan layout
 
