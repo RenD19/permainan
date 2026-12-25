@@ -41,6 +41,10 @@ Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-c
 
 **Layar penuh:** skrip yang sama menambahkan tombol **⛶ Layar penuh** di sebelah "◀ Level" pada tiap game (elemen `header .back`) dan di pojok kanan atas peta lobby (`#layarPenuh`). Tombol ini memakai Fullscreen API (dengan awalan `webkit`) dan disembunyikan bila browser tidak mendukung (iPhone). Browser selalu keluar dari layar penuh saat pindah halaman, jadi pilihan disimpan di `localStorage` `permainan.layarPenuh` dan layar penuh dipasang lagi pada sentuhan pertama di halaman berikutnya; keluar sendiri (tombol, gestur kembali, Esc) menghapus pilihan itu. Di mode papan pintar tombolnya lebih besar (56 px), di layar ≤640 px hanya ikon.
 
+## Pintasan keyboard
+
+Di laptop, tombol 1–4 memilih pilihan jawaban di Level 1 sampai 4. Angkanya tertulis kecil di sudut tiap pilihan. Rincian: `bersama/pintasan/README.md`.
+
 ## Pengaturan dan layout
 
 Tombol roda gigi di lobby dan di Level 1 sampai 4 membuka satu menu Pengaturan: bahasa, layout layar lebar, adegan cerita (aktif atau nonaktif), dan (hanya di lobby) papan pintar serta kemajuan. Isinya modular: lihat `bersama/setelan/README.md`. Dua layout layar lebar, Melayang dan Panel samping, dijelaskan di `bersama/layout/README.md`.

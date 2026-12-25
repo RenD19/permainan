@@ -243,17 +243,21 @@ function pilih(i) {
   $('lompat').disabled = false;
 }
 document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;   // misalnya Ctrl+1 = pindah tab
   if (G.mode === 'rencana' && G.ketik) {
     const peta = { '-': '−', '.': ',', ',': ',', '/': '/', Backspace: '⌫', Tab: '▶' };
     if (/^\d$/.test(e.key) || peta[e.key]) { e.preventDefault(); tekanTombol(/^\d$/.test(e.key) ? e.key : peta[e.key]); }
     else if (e.key === 'Enter' && opsiKetik()) lompat();
+  } else if (e.repeat) {   // tombol yang ditahan tidak menjawab soal berikutnya
   } else if (G.mode === 'rencana') {
     const k = e.key.toUpperCase(), i = '1234'.includes(k) ? +k - 1 : 'ABCD'.indexOf(k);
     if (k.length === 1 && i >= 0 && i < S().opsi.length) pilih(i);
-    else if (e.key === 'Enter' && G.pilih >= 0 && e.target.tagName !== 'BUTTON') lompat();
+    else if (e.key === 'Enter' && G.pilih >= 0 && (e.target.tagName !== 'BUTTON' || e.target.closest('.opsi'))) { e.preventDefault(); lompat(); }
   } else if (G.mode === 'qte' && G.jawabQte) {
     const i = '1234'.indexOf(e.key); if (i >= 0) G.jawabQte(i);
-  }
+  } else if (G.mode === 'pilihan' && G.jawabPilihan && /^\d$/.test(e.key)) {   // angka lantai: tombolnya angka itu sendiri; pilihan lain: 1 = yang pertama
+    const b = isi.querySelectorAll('.jawab button')[isi.querySelector('.jawab.angka') ? +e.key : +e.key - 1]; if (b && !b.disabled) b.click();
+  } else if (G.mode === 'cerita' && e.key === 'Enter' && e.target.tagName !== 'BUTTON' && $('lanjut')) $('lanjut').click();
 });
 
 /* ---------- Gambar ---------- */

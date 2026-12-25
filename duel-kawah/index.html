@@ -107,6 +107,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
 }
 </style>
 <link rel="stylesheet" href="../bersama/setelan/setelan.css">
+<link rel="stylesheet" href="../bersama/pintasan/pintasan.css">
 <script src="../bersama/setelan/setelan.js"></script>
 <script src="../bersama/setelan/daftar-setelan.js"></script>
 </head>
@@ -394,6 +395,14 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
   $('tab').onclick = e => { const b = e.target.closest('button'); if (b) masuk(G.lv, +b.dataset.i); }; $('baru').onclick = () => baru();
   $('lanjut').onclick = () => { if (G.mode === 'cerita') return G.dialog && G.jawab(0); if (G.mode === 'salah') return main(() => berikutnya(false)); if (G.mode === 'tumbang') return baru(true); const B = bagian(G.lv), n = B.indexOf(G.cp) + 1; if (n < B.length) masuk(G.lv, B[n]); else menu(); };
   $('pilih').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const i = +b.dataset.i; if (G.mode === 'pilih') pilih(i); else if (G.mode === 'pandu' || G.mode === 'hitung') G.jawab(i); };
+  /* Keyboard: 1–4 = pilihan ke-n, Enter = Lanjut (bersama/pintasan/). Soal yang baru muncul mengabaikan angka 0,3 detik: jawaban hitung cepat yang terlambat tidak boleh menjawab soal berikutnya. */
+  let soalTampil = null, sejak = 0; const soalKini = () => G.mode === 'pilih' ? G.o : G.mode === 'pandu' || G.mode === 'hitung' ? G.tanya : null;
+  new MutationObserver(() => { const s = soalKini(); if (s !== soalTampil) { soalTampil = s; sejak = performance.now(); } }).observe($('pilih'), { childList: true });
+  document.addEventListener('keydown', e => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || $('main').hidden) return;
+    if (/^[1-4]$/.test(e.key) && soalKini() && performance.now() - sejak > 300) { const b = $('pilih').children[e.key - 1]; if (b) b.click(); }
+    else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && !$('lanjut').disabled) $('lanjut').click();
+  });
   window.UJI_KAWAH = G; window.UJI_GEMA = gema;   // dipakai skrip uji
   
   /* Hitung cepat melayang: bersama/layout/melayang.js. Kanvas digambar object-fit: contain, jadi arena dihitung dari perbandingannya. */

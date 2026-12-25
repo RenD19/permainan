@@ -49,6 +49,8 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Adegan cerita** (2026-12-25, `bersama/adegan/`): gambar bergerak di balik percakapan dan 11 perjalanan tanpa kata antar pertarungan, Level 1–4. Sekali tampil, bisa dilewati, dan bisa dinonaktifkan di menu Pengaturan.
 
+- **Pintasan keyboard** (2026-12-25, `bersama/pintasan/`): di laptop, tombol 1–4 memilih pilihan jawaban di Level 1–4, dengan angka kecil di sudut kiri atas tiap pilihan. Perangkat sentuh tidak berubah.
+
 ## Dimensi yang dinilai
 
 Setiap briefing menyentuh dimensi yang relevan saja. Dimensi yang tidak tersentuh boleh ditulis "tidak berubah".
@@ -1611,8 +1613,24 @@ Permintaan j: di semua tampilan, bar boss berada tepat di atas arena dan di bawa
 **Revisi (j, 14.04 WITA): wajah boss 40 px di kiri bar, nama tetap di dalam bar merah.** Wajah dipotong dari potret dan sprite yang ada; wajah Ren mengikuti wujudnya. Tinggi bar 40 px (ponsel tegak 36, ponsel mendatar 30). Arena berkurang lagi 12–16 px di layar mendatar dan tetap di layar tegak; tetap tanpa guliran di semua ukuran. Wajah 52 px yang menonjol tidak dipakai karena menutup angka sumbu y di ponsel. Tanda batas fase dipendekkan supaya tidak menyentuh nama.
 **Cara mengukur berikutnya:** di tengah pertarungan, minta siswa menyebut sisa nyawa boss dan catat apakah mereka mencarinya lebih dulu.
 
+### 2026-12-25 · Angka 1–4 di pilihan jawaban (keyboard laptop)
+
+Permintaan j: shortcut keyboard untuk pilihan di laptop, dengan angka kecil di tepi kiri atas. Level 1–3 sudah punya sebagian tombolnya tetapi tidak tertulis di layar; Level 4 dan latihan Level 1 belum.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral | Soal dan pilihan tidak diubah | ✅ |
+| Beban kognitif | Turun sedikit; risiko angka terbaca sebagai bagian jawaban | Angka tidak menimpa isi tombol di 4 ukuran laptop × 2 layout × 4 level (jarak terkecil 1,6 px di 900x560, lainnya 7,6 px atau lebih). Apakah siswa salah baca: belum diamati | ⏳ |
+| Hitung cepat | Lebih cepat dengan keyboard | Belum diukur bersama siswa | ⏳ |
+| Siswa lemah | Salah tekan bisa diperbaiki | Level 1–3 ya (Enter menjalankan). Level 4 tidak: angka langsung menjawab, sama seperti klik | ⚠️ |
+| Perangkat | Ponsel, iPad, Smartboard tidak berubah | Angka tidak tampil di simulasi layar sentuh 360x670, 740x360, dan 1180x820; ukuran tombol sama dengan dan tanpa angka | ✅ |
+
+**Diuji:** Level 1, 2, dan 3 sampai menang serta empat bagian Level 4, dengan semua pilihan jawaban ditekan lewat tombol angka. Belum dicoba di laptop dan Smartboard asli.
+**Cara mengukur berikutnya:** di kelas, bandingkan jumlah "waktu habis" siswa yang memakai keyboard dan trackpad, dan tanya apakah ada yang mengira angka kecil itu bagian dari jawaban.
+
 ## Pelajaran yang sudah terkumpul
 
+- Tombol keyboard bisa terlambat dan jatuh ke soal berikutnya. Bila satu tekanan langsung menjawab, beri jeda singkat sesudah soal baru muncul dan abaikan tombol yang ditahan. *(pintasan keyboard)*
 - Elemen yang tadinya menimpa arena memakan tinggi arena bila dipindah ke luar. Ukur arena di tiap level, karena cara menggambarnya bisa berbeda. *(bar boss Level 4)*
 - Layar menang diuji dengan isi terpanjang (semua kemampuan, saran, dan tombol latihan), bukan hanya hasil permainan sempurna. *(Level 3 tahap 4)*
 - Pilihan yang jarang terbuka lebih sering disebabkan oleh medan daripada aturan pemilihan. Hitung dulu berapa tempat yang menyediakannya, baru ubah peluangnya. Serangan baru juga bisa menggusur serangan lama yang berisi soal kuadrat, jadi hitung keduanya. *(Level 3 tahap 3)*

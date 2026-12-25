@@ -275,4 +275,4 @@ function qte(o) {
     G.jam = () => { const u = Math.min(1, (G.t - t0) / batas), w = $('waktu'); if (w) w.style.width = (1 - u) * 100 + '%'; if (o.tiap) o.tiap(u); if (u >= 1) jawab(-1); };
   });
 }
-document.addEventListener('keydown', e => { if (G.tekan && !e.repeat) { G.tekan(e.key); if (e.key === ' ' || e.key === 'Enter') e.preventDefault(); } });
+document.addEventListener('keydown', e => { if (G.tekan && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { G.tekan(e.key); if (e.key === ' ' || e.key === 'Enter') e.preventDefault(); } });
