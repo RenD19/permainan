@@ -177,6 +177,8 @@ Soal dan angka combat tidak berubah. Diperiksa dengan main otomatis kode asli.
 | Perangkat | Lebih mudah dibaca, tanpa meluber. | Semua soal, menu, dan layar akhir muat di 11 tampilan (360×670 sampai 1600×900). Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
 | Risiko: selesai lewat latihan | Level 2 tidak boleh tercatat selesai dari jalur latihan. | Terbukti aman. Bila tingkat diganti di tengah, bintang mengikuti tingkat termudah. | ✅ |
 
+**Revisi 2026-12-25 (j):** aturan tulisan kali dari Level 4 dipakai juga di sini. Hitung cepat menulis 7 · (−3), bukan 7 × (−3), variabel x dan y miring berkait, dan hitungan tidak terpotong baris, termasuk di Co-op dan Time Attack karena soalnya dibuat di berkas yang sama. Bilangan dan pengecohnya tidak berubah.
+
 **Pelajaran untuk kerangka:** layar akhir ikut diperiksa di layar terpendek. Rekap empat baris pada awalnya meluber sampai 68 px, lalu muat setelah dibuat dua kolom.
 
 ### 2026-12-25 · Level 2: fase crossbow lebih adil dan pengecoh raja tidak berpola
