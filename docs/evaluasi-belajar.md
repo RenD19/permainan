@@ -39,7 +39,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Cut-in skill boss** (2026-12-24, `bersama/cut-in/`): Soul Dive, Crimson Frenzy, Crumble, dan Origin Eclipse diputar sekali tepat sebelum aturan pertarungan berganti, bisa dilewati dengan ketukan. Co-op dan Time Attack tidak memakainya.
 
-- **Level 4** (2026-12-24, `duel-kawah/`, dibuka dari papan Gunung Api di lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Serangan pertama 4-1 dan 4-3 dikerjakan bersama Nenek. Jawaban salah tidak diulang. Staff of Vertex memakai dua soal Charge dari persamaan yang sama (damage 24, 30, atau 36). Ren punya tiga fase, fase kebal, dan penutup Skyfall.
+- **Level 4** (2026-12-24, `duel-kawah/`, dibuka dari papan Gunung Api di lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Serangan pertama 4-1 dan 4-3 dikerjakan bersama Nenek. Jawaban salah tidak diulang. Staff of Vertex memakai dua soal Charge dari persamaan yang sama (damage 24, 30, atau 36). Hitung cepat pada serangan sendiri hanya memengaruhi damage; nyawa hilang saat menghindar atau persamaannya keliru. Ren punya tiga fase, fase kebal, dan penutup Skyfall.
 
 - **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss di bar selebar arena, tepat di atas arena dengan wajah boss di kirinya (sejak 2026-12-25, termasuk Ren di Level 4). Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
 
@@ -122,6 +122,21 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-25 · Level 4: hitung cepat katana dan crossbow seperti Charge (cabang `claude/project-thread-kljv2y`)
+
+Permintaan j. Hitungan pada serangan sendiri (Tebasan, Isi crossbow, ULTIMATE) tidak lagi mengurangi nyawa bila keliru, karena lawan tidak sedang menyerang. Damage 32 bila benar, 28 bila keliru; crystal ULTIMATE terisi hanya bila benar. Hitungan menghindar tetap mengurangi nyawa. Angka tumbang di bawah = simulasi dengan andaian peluang benar, bukan data siswa.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Pemahaman konsep | Tetap, soal persamaan tidak berubah. | Kode soal persamaan tidak disentuh. | ✅ |
+| Beban kognitif | Turun sedikit: satu aturan, nyawa hilang hanya saat diserang. | Main otomatis: hitungan serangan sendiri yang keliru tidak pernah mengurangi nyawa. Rasanya bagi siswa belum diketahui. | ⏳ |
+| Siswa lemah | Lebih jarang tumbang, 1–2 persamaan lebih banyak. | Meleset pada angka pertama (30/24): Gema Shaman tingkat Normal naik 34% → 41%, Naga 28% → 39%. Dengan 32/28 turun menjadi 31% dan 25%; tingkat Sulit 64% → 58% dan 58% → 50%. | ❌ lalu diperbaiki |
+| Siswa kuat | Hampir tidak berubah. | Tumbang tetap 0%, 4-1 tetap 5 persamaan bila hitungannya benar. | ✅ |
+| Risiko: penebak | Lebih mudah lolos. | Tingkat Normal: 4-1 8% → 7%, Naga tetap 13%, berserk 15% → 18%. | ⚠️ |
+| Perangkat | Tampilan tetap. | Main otomatis di 360×670 dan 1366×768 tanpa error. Perangkat asli belum. | ⚠️ |
+
+**Pelajaran:** menghapus hukuman belum tentu meringankan. Damage yang kecil memperpanjang pertarungan, dan pertarungan yang lebih panjang berarti lebih banyak serangan yang harus dihadapi. Simulasikan jumlah persamaan, bukan hanya nyawa yang hilang.
 
 ### 2026-12-25 · Arena Level 4 selebar layar, gambar tanah dan lava (cabang `claude/project-thread-sjd80n`)
 

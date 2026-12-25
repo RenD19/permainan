@@ -19,7 +19,9 @@ const COMBAT = {
   },
   pendekar: { nyawa: 100 },   // penuh lagi di awal tiap bagian
 
-  pukulan: 30,   // damage tiap persamaan balasan yang tepat dengan katana atau crossbow
+  /* Katana dan crossbow: damage = dasar, ditambah bila hitung cepatnya (tebas atau isi) benar. Keliru tidak mengurangi nyawa karena lawan tidak
+     sedang menyerang. Nyawa hanya hilang di hitungan menghindar: 'hindar' dan susulan lawan. */
+  pukulan: { dasar: 28, tepat: 4 },
   /* Staff of Vertex: damage = dasar, ditambah tiap soal Vertex Charge yang benar. Soalnya diambil dari persamaan yang sedang dikerjakan
      (vertexCharge di panduan.js). Keliru tidak mengurangi nyawa karena lawan tidak sedang menyerang. */
   staff: { dasar: 24, charge: [6, 6], waktu: 12 },
@@ -34,7 +36,7 @@ const COMBAT = {
     ren:     { nama: 'Ren', nyawa: 300, boss: true },
   },
   bagian: {
-    // mulai, sampai: bagian nyawa musuh di awal dan akhir bagian. salah: persamaan balasan keliru. balas: satu soal hitung cepat keliru.
+    // mulai, sampai: bagian nyawa musuh di awal dan akhir bagian. salah: persamaan balasan keliru. balas: satu soal menghindar keliru.
     shaman:  { musuh: 'shaman', mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
     raja:    { musuh: 'raja',   mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
     wyvern:  { musuh: 'wyvern', mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
@@ -59,7 +61,7 @@ const COMBAT = {
     geser:   { pakai: 'katana',   saat: 'tebas' },
     retak:   { pakai: 'staff',    saat: 'charge' },
     tolong:  { pakai: 'katana' },   // soal terakhir Skyfall
-    akhir:   { pakai: 'ultimate', saat: 'ultimate', hitung: 3 },   // tiga crystal, satu soal per crystal
+    akhir:   { pakai: 'ultimate', saat: 'ultimate', hitung: 3 },   // tiga crystal; crystal terisi bila hitungannya benar, keliru diganti soal baru tanpa kehilangan nyawa
   },
   imbalanKebal: 1,   // crystal ULTIMATE yang langsung terisi bila semua lompatan saat Ren kebal tepat; tiap crystal terisi = satu soal ULTIMATE berkurang
   hitungCepat: { waktu: 9, tambah: [2, 12], kali: [2, 9], operasi: ['+', '×'] },   // menjumlah dan mengalikan dua akar

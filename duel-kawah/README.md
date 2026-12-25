@@ -34,6 +34,12 @@ Pendekar hanya berpindah karena serangannya sendiri, dan soal berikutnya dimulai
 
 Semua pilihan melewati titik yang sudah tertulis di layar (pijakan atau crystal), jadi memasukkan titik itu tidak menjawab soal; tempat mendarat atau puncak harus dibaca dari persamaan serangan. Bila tugas menyebut tinggi puncak, dua pilihan setinggi itu. Pada `naik`, `geser`, dan `akhir` dua pilihan melewati pijakan, karena dua lainnya mewakili sumbu lama atau akar bertanda salah. `uji-skala.js` memeriksa ketiganya. `salah` pada tiap pilihan berisi akibatnya, sambungan dari "Lengkungmu …".
 
+## Hitung cepat dan nyawa
+
+Nyawa hanya hilang di hitungan menghindar (`menghindar`: Hindari terjangan dan susulan lawan) dan pada persamaan yang keliru. Hitungan pada serangan pendekar sendiri (`hitungCepat`: Tebasan, Isi crossbow, ULTIMATE) tidak mengurangi nyawa. Katana dan crossbow: damage `pukulan.dasar` 28, atau 32 bila hitungannya benar (`pukulan.tepat`). ULTIMATE: crystal terisi hanya bila benar, keliru diganti soal baru.
+
+28 dipilih dari simulasi: dengan 24, satu hitungan keliru sudah menambah satu persamaan, sehingga siswa lemah justru lebih sering tumbang. Jalankan `uji-combat.js` setiap kali angkanya diubah.
+
 ## Staff of Vertex
 
 Dipakai di Boulder Toss, Flame Burst, dan retakan sayap: serangan yang titik puncaknya harus dicari. Setelah persamaan tepat, dua soal Vertex Charge muncul **sebelum** pendekar melompat, karena sesudahnya puncak dan tempat mendarat tertulis di arena: sumbu simetri (−b dibagi 2a dari persamaan serangan), lalu titik cerminan pijakan. Pada retakan sayap puncaknya sudah disebut, jadi soal pertama diganti selisih x. Damage = `staff.dasar` + `staff.charge` tiap jawaban benar (24, 30, 36; 36 = Apex Critical). Charge yang keliru tidak mengurangi nyawa. Summit Dive adalah terjangan, jadi ditangkis katana.
