@@ -17,13 +17,13 @@ class Panel {
     this.el.innerHTML = `<div class="kepala"><span>${p.tanda} P${i + 1}</span></div><div class="isi"></div>`; this.isi = this.el.querySelector('.isi'); this.jam = null;
   }
   segar() { this.el.classList.toggle('tumbang', !!this.p.lutut); }   // nyawa dan kombo ada di atas kepala pendekar (gambarBar)
-  teks(judul, html = '', kelas = '') { this.jam = null; this.isi.innerHTML = `<p class="judulS">${judul}</p><p class="umpan ${kelas}">${html}</p>`; }
-  umpan(html, kelas = '') { const u = this.isi.querySelector('.umpan'); if (u) { u.className = 'umpan ' + kelas; u.innerHTML = html; } }
+  teks(judul, html = '', kelas = '') { this.jam = null; this.isi.innerHTML = mat(`<p class="judulS">${judul}</p><p class="umpan ${kelas}">${html}</p>`); }
+  umpan(html, kelas = '') { const u = this.isi.querySelector('.umpan'); if (u) { u.className = 'umpan ' + kelas; u.innerHTML = mat(html); } }
   kunci() { this.isi.querySelectorAll('button').forEach(b => { b.disabled = true; }); }
   /* Pilihan tanpa batas waktu. daftar: [html]. Hasil: { i, ult }. */
   pilih({ judul, ket = '', titik = '', daftar, tombol = 'Siap', awal = -1, mati = new Set(), ult = null, umpan = '' }) {
     return new Promise(res => {
-      let n = awal; const pakaiUlt = ult && ult(); this.isi.innerHTML = `<p class="judulS">${judul}</p>${titik ? `<p class="titik">${titik}</p>` : ''}${ket ? `<p class="ket boleh">${ket}</p>` : ''}${umpan ? `<p class="umpan salah">${umpan}</p>` : ''}<div class="ruang"></div><div class="opsi">${daftar.map((h, i) => `<button type="button" data-i="${i}" ${mati.has(i) ? 'disabled style="opacity:.4;text-decoration:line-through"' : ''}>${h}</button>`).join('')}</div><div class="${pakaiUlt ? 'dua' : ''}" style="display:${pakaiUlt ? 'grid' : 'contents'}"><button class="play ok" type="button">${tombol}</button>${pakaiUlt ? '<button class="play ult" type="button">ULTIMATE</button>' : ''}</div>`;
+      let n = awal; const pakaiUlt = ult && ult(); this.isi.innerHTML = mat(`<p class="judulS">${judul}</p>${titik ? `<p class="titik">${titik}</p>` : ''}${ket ? `<p class="ket boleh">${ket}</p>` : ''}${umpan ? `<p class="umpan salah">${umpan}</p>` : ''}<div class="ruang"></div><div class="opsi">${daftar.map((h, i) => `<button type="button" data-i="${i}" ${mati.has(i) ? 'disabled style="opacity:.4;text-decoration:line-through"' : ''}>${h}</button>`).join('')}</div><div class="${pakaiUlt ? 'dua' : ''}" style="display:${pakaiUlt ? 'grid' : 'contents'}"><button class="play ok" type="button">${tombol}</button>${pakaiUlt ? '<button class="play ult" type="button">ULTIMATE</button>' : ''}</div>`);
       const ok = this.isi.querySelector('.ok'), u = this.isi.querySelector('.ult'), segar = () => { this.isi.querySelectorAll('.opsi button').forEach((b, i) => b.classList.toggle('pilih', i === n)); ok.disabled = n < 0; if (u) u.disabled = n < 0 || u.dataset.tutup; }; segar();
       if (this.isi.scrollHeight > this.isi.clientHeight + 1) this.isi.querySelectorAll('.ket').forEach(e => e.remove());   // panel sempit: keterangan tambahan dilepas
       this.isi.querySelector('.opsi').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { n = +b.dataset.i; segar(); } };
@@ -31,13 +31,13 @@ class Panel {
     });
   }
   tombol(judul, html, L) {   // L: [[tulisan, nilai]]
-    return new Promise(res => { this.isi.innerHTML = `<p class="judulS">${judul}</p><div class="cerita">${html}</div><div class="ruang"></div><div class="${L.length > 1 ? 'dua' : ''}" ${L.length > 1 ? '' : 'style="display:contents"'}>${L.map(([t], i) => `<button class="play" type="button" data-i="${i}">${t}</button>`).join('')}</div>`; this.isi.querySelectorAll('.play').forEach(b => { b.onclick = () => { this.kunci(); res(L[+b.dataset.i][1]); }; }); });
+    return new Promise(res => { this.isi.innerHTML = mat(`<p class="judulS">${judul}</p><div class="cerita">${html}</div><div class="ruang"></div><div class="${L.length > 1 ? 'dua' : ''}" ${L.length > 1 ? '' : 'style="display:contents"'}>${L.map(([t], i) => `<button class="play" type="button" data-i="${i}">${t}</button>`).join('')}</div>`); this.isi.querySelectorAll('.play').forEach(b => { b.onclick = () => { this.kunci(); res(L[+b.dataset.i][1]); }; }); });
   }
   /* Hitung cepat dengan waktu sendiri. Hasil: benar atau tidak. */
   hitung({ judul, op, soal, waktu, ket = '', tiap, tanpaKombo }) {
     return new Promise(res => {
       const q = soal || soalQte(op), t0 = G.t, batas = waktu * G.tingkat.waktu * 1000;
-      this.isi.innerHTML = `<p class="judulS">${judul}</p><div class="soal">${q.teks}</div><div class="waktu"><i></i></div><div class="jawab" style="grid-template-columns:1fr 1fr">${q.opts.map((v, j) => `<button type="button" data-j="${j}">${angka(v)}</button>`).join('')}</div><p class="umpan">${ket}</p>`; this.q = q;
+      this.isi.innerHTML = mat(`<p class="judulS">${judul}</p><div class="soal">${q.teks}</div><div class="waktu"><i></i></div><div class="jawab" style="grid-template-columns:1fr 1fr">${q.opts.map((v, j) => `<button type="button" data-j="${j}">${angka(v)}</button>`).join('')}</div><p class="umpan">${ket}</p>`); this.q = q;
       const w = this.isi.querySelector('.waktu i'), jawab = j => {
         this.jam = null; const benar = j >= 0 && q.opts[j] === q.ans; this.p.stat[benar ? 'hitungBenar' : 'hitungSalah']++; if (!tanpaKombo) kombo(this.p, benar ? COMBAT.kombo.hitungBenar : COMBAT.kombo.hitungSalah);
         this.isi.querySelectorAll('.jawab button').forEach((b, k) => { b.disabled = true; if (q.opts[k] === q.ans) b.classList.add('ok'); else if (k === j) b.classList.add('no'); }); this.umpan(benar ? '✓ Benar!' : (j < 0 ? 'Waktu habis. ' : '') + q.why, benar ? 'benar' : 'salah'); res(benar);

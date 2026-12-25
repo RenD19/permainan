@@ -564,7 +564,7 @@ async function rajaDatang() {
 }
 async function ulangi(fase, dariSimpan) { isi.querySelectorAll('button').forEach(b => { b.disabled = true; }); G.gelapT = 1; await tunggu(420); mulai(fase, dariSimpan); }
 const NAMA_FASE = { direwolf: 'Dire Wolf', moonguard: 'Moon Guard', crossbow: 'Fase crossbow', cakar: 'Fase cakar', frenzy: 'Crimson Frenzy', pemurnian: 'Pemurnian' };
-const kartu = html => { isi.innerHTML = `<div class="selesai">${html}</div>`; };
+const kartu = html => { isi.innerHTML = mat(`<div class="selesai">${html}</div>`); };
 const judulHalaman = t => { const h = document.querySelector('header h1'); if (h) h.textContent = t; };
 function layarAwal() {
   /* Cerita mulai dari musuh pertama yang belum kalah, atau dari fase raja yang tersimpan. Raja baru bisa dituju langsung setelah Dire Wolf dan Moon Guard kalah, atau di mode pratinjau. */
