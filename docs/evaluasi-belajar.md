@@ -33,7 +33,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Dire Wolf dan Moon Guard** (2026-12-25, `duel-werewolf/kawanan.js`): dua musuh biasa Level 2 sebelum raja. Dire Wolf melatih tanda akar negatif, Moon Guard melatih sumbu simetri. Pilihan ganda bentuk akar, a selalu diberikan. Titik simpan per musuh, nyawa musuh tidak pulih saat tumbang.
 - **Werewolf King** (2026-12-24, boss Level 2, `duel-werewolf/`): menggantikan Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Kombo 0–8 (persamaan ±2, hitung cepat ±1); kombo 8 membuka ULTIMATE di Crescent Claw dengan 3 soal dari persamaan yang dipilih (jarak akar, jumlah akar, sumbu simetri). Sejak 2026-12-25: persamaan benar langsung 20 damage + 10 per bola, persamaan salah hanya 1 bola, nyawa raja tidak pulih saat tumbang, pengecoh tidak berpola.
 - **Werewolf King bersama** (2026-12-24, `multiplayer-werewolf/`): Co-op 2 sampai 4 pemain dan Time Attack 1 sampai 4 pemain di satu perangkat, untuk review. Di Time Attack siswa menyusun persamaan dari faktor, dan jam berhenti selama ia berpikir (60 detik per persamaan di Normal).
-- **Level 3 baru** (2026-12-24, `duel-gunung/`): latihan bentuk puncak (3 soal) sebelum Hawk dan satu soal terpandu mencari a sebelum Griffin, tanpa damage, sekali saja, bisa dilewati; lalu Mountain Hawk (memilih persamaan; dua soal pertama membaca puncak dan tanda, sesudahnya juga memeriksa besar a), Griffin (mengisi a; medannya digeser kekuatan wyvern tiap 2 siklus lewat Summit Tremor), Mountain Wyvern (a berubah bersama medan; bukitnya juga bisa naik turun sehingga puncaknya pindah). Melawan Griffin dan Wyvern, kira-kira tiap dua giliran puncaknya tidak diberikan dan siswa membacanya dari sumbu. Setiap damage didahului gerak musuh sampai menyentuh pendekar. Sasaran satu titik puncak untuk katana dan crossbow. Persamaan tanpa batas waktu; hitung cepat hanya di Feather Volley dan Talon Rush.
+- **Level 3 baru** (2026-12-24, `duel-gunung/`): latihan bentuk puncak (3 soal) sebelum Hawk dan satu soal terpandu mencari a sebelum Griffin, tanpa damage, sekali saja, bisa dilewati; lalu Mountain Hawk (memilih persamaan; dua soal pertama membaca puncak dan tanda, sesudahnya juga memeriksa besar a), Griffin (mengisi a; medannya digeser kekuatan wyvern tiap 2 siklus lewat Summit Tremor), Mountain Wyvern (a berubah bersama medan; bukitnya juga bisa naik turun sehingga puncaknya pindah). Melawan Griffin dan Wyvern, kira-kira tiap dua giliran puncaknya tidak diberikan dan siswa membacanya dari sumbu. Kombo 0–8 seperti Level 2 (melawan Hawk paling banyak 4) membuka ULTIMATE di serangan katana dengan 3 soal dari persamaan siswa. Cerita menanyakan tingkat sebelum mulai, dan layar menang berisi rekap belajar. Setiap damage didahului gerak musuh sampai menyentuh pendekar. Sasaran satu titik puncak untuk katana dan crossbow. Persamaan tanpa batas waktu; hitung cepat hanya di Feather Volley dan Talon Rush.
 
 - **Origin Stone dan Busur Parabola** (2026-12-24, `bersama/`): ada di semua pertarungan baru. Batu tetap di (0, 0); setelah 2 kali salah langkah dihitung dari 0 (Werewolf King dan Level 3; Level 1 memakai bantuan Nenek). Gear selalu di belakang pendekar dan diam saat hitung cepat.
 
@@ -293,6 +293,22 @@ Sebelumnya memasukkan titik pijak ke empat pilihan menjawab 98% soal tanpa memba
 
 **Jalan pintas yang tersisa:** siswa yang memasukkan titik pijak, memeriksa arah lawan, lalu menghitung puncak tiap pilihan masih benar 74–98% di soal akar dan selam. Cara itu lebih panjang daripada membaca akarnya. Di Axis Lift, Origin Drift, dan soal ULTIMATE, titik pijak masih menyisakan dua pilihan.
 **Cara mengukur berikutnya:** minta 2–3 siswa menjelaskan dari mana mereka tahu tempat mendaratnya, dan catat tumbang per bagian.
+
+### 2026-12-25 · Level 3 tahap 4: kombo, ULTIMATE, rekap, dan pilihan tingkat
+
+Disetujui j ("Lanjut tahap 4"). Kombo memakai aturan Level 2. ULTIMATE hanya pada serangan katana, lalu 3 soal dari persamaan siswa sendiri: selisih x (penyebut a), selisih y (pembilang a), dan titik cerminan pijakan. Angka damage-nya usulan.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (nilai a dan simetri) | Menguat, karena soal charge adalah bagian rumus a. | Tiap soal menjelaskan perannya bila salah. Sumbu simetri digambar sesudah soal pertama. Pemahaman belum diamati pada siswa. | ⏳ |
+| Beban kognitif | Naik sebentar saat ULTIMATE, tetapi tidak wajib. | Tombol "Lompat!" tetap ada di sebelahnya. Belum diamati. | ⏳ |
+| Hitung cepat | Bertambah 3 soal tiap ULTIMATE. | Tepat 3, dengan 12 detik per soal di Normal. | ✅ |
+| Motivasi | Naik, crossbow mengisi kombo dan katana memakainya. | Crossbow memberi sampai +3 per giliran (penanda dan persamaan), katana +2. Apakah siswa menyadarinya belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Kuat 1–2 ULTIMATE per musuh, lemah jarang. | Mulai dari kombo 4: selalu benar 1,0 (Griffin) dan 1,5 (Wyvern); 65% benar 0,8 dan 0,5; 40% benar 0,2 dan 0,2. | ✅ |
+| Risiko: latihan persamaan berkurang | Dibatasi dengan damage setara dua tebasan katana (36–72). | Selalu benar: persamaan per pertarungan 10,6 → 8,8 (Griffin) dan sekitar 14 → 12,3 (Wyvern). Berkurang, dan 3 soal charge menggantikan sebagian. | ⚠️ |
+| Perangkat | Tombol dan rekap harus muat. | Rekap awalnya meluber sampai 88 px di 360×670, lalu dirapatkan. Sekarang semua layar muat di tujuh ukuran. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Cara mengukur berikutnya:** lihat apakah siswa memakai ULTIMATE saat kombo pertama kali penuh, dan apakah rekapnya mendorong mereka menekan tombol latihan.
 
 ### 2026-12-25 · Level 3 tahap 3: variasi soal Griffin dan Wyvern
 
@@ -1439,6 +1455,7 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 
 ## Pelajaran yang sudah terkumpul
 
+- Layar menang diuji dengan isi terpanjang (semua kemampuan, saran, dan tombol latihan), bukan hanya hasil permainan sempurna. *(Level 3 tahap 4)*
 - Pilihan yang jarang terbuka lebih sering disebabkan oleh medan daripada aturan pemilihan. Hitung dulu berapa tempat yang menyediakannya, baru ubah peluangnya. Serangan baru juga bisa menggusur serangan lama yang berisi soal kuadrat, jadi hitung keduanya. *(Level 3 tahap 3)*
 - Teks yang menimpa arena diuji dengan musuh tertinggi (Mountain Wyvern di tebing) dan terpendek, di layar tegak dan mendatar. *(percakapan musuh)*
 - Titik yang sudah tertulis di layar adalah petunjuk: bila hanya jawaban benar yang melewatinya, siswa cukup memasukkan titik itu. Buat semua pengecoh melewatinya. *(pilihan ganda Level 4)*

@@ -64,7 +64,7 @@ function siluet(s, warna) {   // seluruh strip dalam satu warna (kedip putih, ba
 }
 function tempel(sk, f, x, y, o = {}) {
   const s = ST[sk]; if (!s.img.naturalWidth) return;
-  const ax = s.axf && s.axf[f] || s.ax, ay = s.ayf && s.ayf[f] || s.ay, z = o.skala || 1, im = o.warna ? siluet(s, o.warna) : s.img;
+  const ax = s.axf && s.axf[f] || s.ax, ay = s.ayf && s.ayf[f] || s.ay, z = (o.skala || 1) * (s.z || 1), im = o.warna ? siluet(s, o.warna) : s.img;
   g.save(); g.translate(Math.round(SX(x)), Math.round(SY(y))); if (o.arah < 0) g.scale(-1, 1); if (o.putar) g.rotate(o.putar); if (z !== 1) g.scale(z, z); if (o.alpha != null) g.globalAlpha *= Math.max(0, o.alpha);
   if (o.napas) { const b = Math.round(s.h * 0.62); g.drawImage(im, f * s.w, b, s.w, s.h - b, -ax, b - ay, s.w, s.h - b); g.drawImage(im, f * s.w, 0, s.w, b, -ax, 1 - ay, s.w, b); }
   else g.drawImage(im, f * s.w, 0, s.w, s.h, -ax, -ay, s.w, s.h);
@@ -138,7 +138,7 @@ function tinggiBar(r) {   // bergeser halus saat Griffin hinggap atau terbang, s
 }
 function gambarBar() {
   const h = G.hero, r = G.musuh, I = COMBAT.musuh[G.lawan]; if (!G.bar || !h.s) return;
-  const L = [{ id: 'pemain', X: SX(h.x), Y: SY(h.y + 1.5), lebar: U, nyawa: h.hp, maks: COMBAT.pendekar.nyawa }];
+  const L = [{ id: 'pemain', X: SX(h.x), Y: SY(h.y + 1.5), lebar: U, nyawa: h.hp, maks: COMBAT.pendekar.nyawa, kombo: komboAktif() ? G.kombo : null, komboMaks: COMBAT.kombo.maks }];
   if (I.boss) r.bar = null; else if (!r.hilang) L.push({ id: 'musuh', X: SX(r.x), Y: SY(r.y + tinggiBar(r)), lebar: U * 1.2, nyawa: r.hp, maks: I.nyawa, warna: BarNyawa.WARNA.musuh });
   barNyawa.gambar(g, { t: G.t, K: KC, W: WR }, L);
 }
@@ -157,7 +157,7 @@ function gambar() {
   if (G.batu) tempel('batu', Math.floor(G.t / 90) % 4, G.batu.x, G.batu.y);
   for (const p of G.pecah) { const a = GUNUNG[p.n]; g.save(); g.translate(Math.round(SX(p.x)), Math.round(SY(p.y))); g.rotate(p.putar); g.drawImage(a, -a.naturalWidth / 2, -a.naturalHeight / 2); g.restore(); }
   for (const e of G.fx) if (!e.belakang) gambarFx(e);
-  gambarBar(); batuAsal.gambarDepan(g, oBatu()); gambarTitik(); batuAsal.panah(g, { ...oBatu(), alpha: G.gridA }, WR);
+  gambarKilat(); gambarBar(); batuAsal.gambarDepan(g, oBatu()); gambarTitik(); batuAsal.panah(g, { ...oBatu(), alpha: G.gridA }, WR);
   BarNyawa.gambarAngka(g, G.angka, { t: G.t, K: KC, W: WR, SX, SY, atas: G.judul ? 33 * Math.max(1, KC) : 0 });
   if (G.judul) { const u = Math.min(1, (G.t - G.judul.t0) / 160, (G.judul.sampai - G.t) / 200); g.save(); g.globalAlpha = Math.max(0, u); label(G.judul.teks, WR / 2, 18 * Math.max(1, KC), '#b8742c', 19); g.restore(); }
   g.restore();
@@ -203,26 +203,28 @@ const ekor = q => q ? ` ${q < 0 ? '−' : '+'} ${Math.abs(q)}` : '';
 const rumus = ([a, p, q]) => `<span class="rm">y = ${a === 1 ? '' : a === -1 ? '−' : angka(a)}${kurung(p)}²${ekor(q)}</span>`;
 const rumusA = ([, p, q]) => `<span class="rm">y = a${kurung(p)}²${ekor(q)}</span>`;
 const acak = L => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
-const DATA = { pilihSalah: 0, pilihBenar: 0, qteBenar: 0, qteSalah: 0, ulang: 0, katana: 0, crossbow: 0 };
+const DATA = { pilihSalah: 0, pilihBenar: 0, qteBenar: 0, qteSalah: 0, ulang: 0, katana: 0, crossbow: 0, ultimate: 0, charge: 0 };
+/* Baris tombol di bawah soal. ultimate: dipanggil bila tombol ULTIMATE yang ditekan; tombolnya hanya ada bila diisi. */
+const tombolAksi = (tombol, ultimate) => `<div class="aksi"><button class="play" id="ok" type="button" disabled>${tombol}</button>${ultimate ? '<button class="play ult" id="ult" type="button" disabled>ULTIMATE</button>' : ''}</div>`;
 /* Pilihan ganda tanpa batas waktu. daftar: [{html, benar, mati}] → indeks yang dipilih. */
-function pilihan({ judul, ket, titik = '', daftar, tombol, umpan = '', kelas = '' }) {
+function pilihan({ judul, ket, titik = '', daftar, tombol, ultimate, umpan = '', kelas = '' }) {
   return new Promise(res => {
     let p = -1;
-    isi.innerHTML = `<p class="judulS">${judul}</p><p class="ket">${ket}</p>${titik ? `<p class="titik">${titik}</p>` : ''}<div class="opsi" role="radiogroup">${daftar.map((o, i) => `<button type="button" role="radio" aria-checked="false" data-i="${i}" class="${o.mati ? 'salah' : ''}" ${o.mati ? 'disabled' : ''}${Q.get('uji') && o.benar ? ' data-benar="1"' : ''}><span class="h">${'ABCD'[i]}</span>${o.html}</button>`).join('')}</div><button class="play" id="ok" type="button" disabled>${tombol}</button><p class="umpan ${kelas}" id="umpan">${umpan}</p>`;
-    const pilih = i => { if (daftar[i] && !daftar[i].mati) { p = i; isi.querySelectorAll('.opsi button').forEach((b, k) => b.setAttribute('aria-checked', k === i)); $('ok').disabled = false; } };
+    isi.innerHTML = `<p class="judulS">${judul}</p><p class="ket">${ket}</p>${titik ? `<p class="titik">${titik}</p>` : ''}<div class="opsi" role="radiogroup">${daftar.map((o, i) => `<button type="button" role="radio" aria-checked="false" data-i="${i}" class="${o.mati ? 'salah' : ''}" ${o.mati ? 'disabled' : ''}${Q.get('uji') && o.benar ? ' data-benar="1"' : ''}><span class="h">${'ABCD'[i]}</span>${o.html}</button>`).join('')}</div>${tombolAksi(tombol, ultimate)}<p class="umpan ${kelas}" id="umpan">${umpan}</p>`;
+    const pilih = i => { if (daftar[i] && !daftar[i].mati) { p = i; isi.querySelectorAll('.opsi button').forEach((b, k) => b.setAttribute('aria-checked', k === i)); $('ok').disabled = false; if (ultimate) $('ult').disabled = false; } };
     const ok = () => { if (p < 0) return; G.tekan = null; isi.querySelectorAll('button').forEach(b => { b.disabled = true; }); res(p); };
-    isi.querySelector('.opsi').onclick = e => { const b = e.target.closest('button'); if (b) pilih(+b.dataset.i); }; $('ok').onclick = ok;
+    isi.querySelector('.opsi').onclick = e => { const b = e.target.closest('button'); if (b) pilih(+b.dataset.i); }; $('ok').onclick = ok; if (ultimate) $('ult').onclick = () => { if (p >= 0) { ultimate(); ok(); } };
     G.tekan = k => { const i = '1234'.includes(k) ? +k - 1 : 'abcd'.indexOf(k.toLowerCase()); if (k === 'Enter') ok(); else if (k.length === 1 && i >= 0) pilih(i); };
   });
 }
 /* Isian nilai a: ketuk tanda, pembilang, penyebut. Tanpa papan ketik dan tanpa batas waktu. → nilai a */
-function isiA({ judul, ket, titik, soal, tombol, umpan = '', kelas = '', benar }) {
+function isiA({ judul, ket, titik, soal, tombol, ultimate, umpan = '', kelas = '', benar }) {
   return new Promise(res => {
     const v = { t: -1, n: 0, d: 1 }, baris = (k, L, nama) => `<div class="chip" data-k="${k}" role="radiogroup" aria-label="${nama}">${L.map(([x, h]) => `<button type="button" role="radio" data-v="${x}">${h}</button>`).join('')}</div>`, [bn, bd] = pecahan(benar);
-    isi.innerHTML = `<p class="judulS">${judul}</p><p class="ket">${ket}</p><p class="titik">${titik}</p><p class="bentuk"><span>${rumusA(soal)}</span><span>a = <b id="nilaiA"></b></span></p><div class="isian"${Q.get('uji') ? ` data-isi="${Math.sign(benar)},${bn},${bd}"` : ''}><div><span class="cap">tanda</span>${baris('t', [[-1, '−'], [1, '+']], 'Tanda')}</div><div><span class="cap">pembilang</span>${baris('n', [1, 2, 3, 4].map(x => [x, x]), 'Pembilang')}</div><div class="lebar"><span class="cap">penyebut</span>${baris('d', [1, 2, 3, 4, 5, 6, 7, 8, 9].map(x => [x, x]), 'Penyebut')}</div></div><button class="play" id="ok" type="button" disabled>${tombol}</button><p class="umpan ${kelas}" id="umpan">${umpan}</p>`;
-    const segar = () => { isi.querySelectorAll('.chip button').forEach(b => b.setAttribute('aria-checked', String(v[b.parentNode.dataset.k]) === b.dataset.v)); $('nilaiA').innerHTML = (v.t < 0 ? '−' : '') + (v.n ? v.d === 1 ? v.n : `<span class="pc"><span>${v.n}</span><span>${v.d}</span></span>` : '?'); $('ok').disabled = !v.n; };
+    isi.innerHTML = `<p class="judulS">${judul}</p><p class="ket">${ket}</p><p class="titik">${titik}</p><p class="bentuk"><span>${rumusA(soal)}</span><span>a = <b id="nilaiA"></b></span></p><div class="isian"${Q.get('uji') ? ` data-isi="${Math.sign(benar)},${bn},${bd}"` : ''}><div><span class="cap">tanda</span>${baris('t', [[-1, '−'], [1, '+']], 'Tanda')}</div><div><span class="cap">pembilang</span>${baris('n', [1, 2, 3, 4].map(x => [x, x]), 'Pembilang')}</div><div class="lebar"><span class="cap">penyebut</span>${baris('d', [1, 2, 3, 4, 5, 6, 7, 8, 9].map(x => [x, x]), 'Penyebut')}</div></div>${tombolAksi(tombol, ultimate)}<p class="umpan ${kelas}" id="umpan">${umpan}</p>`;
+    const segar = () => { isi.querySelectorAll('.chip button').forEach(b => b.setAttribute('aria-checked', String(v[b.parentNode.dataset.k]) === b.dataset.v)); $('nilaiA').innerHTML = (v.t < 0 ? '−' : '') + (v.n ? v.d === 1 ? v.n : `<span class="pc"><span>${v.n}</span><span>${v.d}</span></span>` : '?'); $('ok').disabled = !v.n; if (ultimate) $('ult').disabled = !v.n; };
     const ok = () => { if (!v.n) return; G.tekan = null; isi.querySelectorAll('button').forEach(b => { b.disabled = true; }); res(v.t * v.n / v.d); };
-    isi.querySelector('.isian').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { v[b.parentNode.dataset.k] = +b.dataset.v; segar(); } }; $('ok').onclick = ok; G.tekan = k => { if (k === 'Enter') ok(); }; segar();
+    isi.querySelector('.isian').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { v[b.parentNode.dataset.k] = +b.dataset.v; segar(); } }; $('ok').onclick = ok; if (ultimate) $('ult').onclick = () => { if (v.n) { ultimate(); ok(); } }; G.tekan = k => { if (k === 'Enter') ok(); }; segar();
   });
 }
 const teksPanel = (judul, ket, kelas = '') => { isi.innerHTML = `<p class="judulS">${judul}</p><p class="umpan ${kelas}" id="umpan">${ket}</p>`; };
@@ -245,13 +247,13 @@ function soalQte(op) {
   const o = op === '×' ? '·' : op, why = op === '×' || op === ':' ? `Tanda ${sama ? 'sama hasilnya positif' : 'berbeda hasilnya negatif'}: ${T(x)} ${o} ${par(y)} = ${T(ans)}.` : y < 0 ? `${T(x)} ${op} ${par(y)} = ${T(x)} ${op === '+' ? '−' : '+'} ${ay} = ${T(ans)}.` : `${T(x)} ${op} ${ay} = ${T(ans)}.`;
   return { teks: `${T(x)} ${o} ${par(y)} = ?`, ans, opts: acak(opts), why };
 }
-/* o: judul, ket, op, waktu (detik), tiap(u) dipanggil tiap langkah dengan u = bagian waktu yang terpakai */
+/* o: judul, ket, op (atau soal yang sudah jadi), waktu (detik), atas (html di atas soal), tanpaKombo, tiap(u) dipanggil tiap langkah dengan u = bagian waktu yang terpakai */
 function qte(o) {
   return new Promise(res => {
-    G.tenang = true; const q = soalQte(o.op), t0 = G.t, batas = o.waktu * G.tingkat.waktu * 1000;
-    isi.innerHTML = `<p class="judulS">${o.judul}</p><div class="soal">${q.teks}</div><div class="waktu"><i id="waktu"></i></div><div class="jawab">${q.opts.map((v, j) => `<button type="button" data-tekan-cepat data-j="${j}">${T(v)}</button>`).join('')}</div><p class="umpan" id="umpan">${o.ket || ''}</p>`;
+    G.tenang = true; const q = o.soal || soalQte(o.op), t0 = G.t, batas = o.waktu * G.tingkat.waktu * 1000;
+    isi.innerHTML = `<p class="judulS">${o.judul}</p>${o.atas || ''}<div class="soal">${q.teks}</div><div class="waktu"><i id="waktu"></i></div><div class="jawab">${q.opts.map((v, j) => `<button type="button" data-tekan-cepat data-j="${j}"${Q.get('uji') && v === q.ans ? ' data-benar="1"' : ''}>${T(v)}</button>`).join('')}</div><p class="umpan" id="umpan">${o.ket || ''}</p>`;
     const jawab = j => {
-      G.jam = null; G.tekan = null; G.tenang = false; const benar = j >= 0 && q.opts[j] === q.ans; DATA[benar ? 'qteBenar' : 'qteSalah']++;
+      G.jam = null; G.tekan = null; G.tenang = false; const benar = j >= 0 && q.opts[j] === q.ans; DATA[benar ? 'qteBenar' : 'qteSalah']++; if (!o.tanpaKombo) komboHitungan(benar);
       isi.querySelectorAll('.jawab button').forEach((b, k) => { b.disabled = true; if (q.opts[k] === q.ans) b.classList.add('ok'); else if (k === j) b.classList.add('no'); });
       setUmpan(benar ? '✓ Benar!' : (j < 0 ? 'Waktu habis. ' : '') + q.why, benar ? 'benar' : 'salah'); res({ benar, q });
     };

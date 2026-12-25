@@ -25,6 +25,10 @@ Tiga pertarungan di puncak gunung untuk bentuk puncak y = a(x − p)² + q. Leve
 - **Rising Peak:** bukit sisi dan bukit wyvern bisa naik atau turun, dan jarak pijakannya 3 atau 4. `susunanBukit` hanya memilih ketinggian yang nilai a-nya rapi, dan diutamakan yang berbeda dari sebelumnya.
 - **Talon Rush** bisa dari tanah atau dari udara bila pendekar berdiri di atas pijakan, dan tidak pernah dua siklus berturut-turut.
 - **Pilihan senjata:** sasaran yang bisa diserang dengan kedua senjata didahulukan (`bebasSenjata`). Medan awal Griffin dipilih yang menyediakan sasaran seperti itu. Kamera babak keduanya berhenti di tengah kedua tebing (`tengahTebing`).
+- **Kombo** (`COMBAT.kombo`): persamaan ±2, hitungan ±1 (hitung cepat, membaca puncak, penanda crossbow), penuh di 8. Melawan Hawk paling banyak 4. Terbawa ke lawan berikutnya selama halaman tidak ditutup, menjadi 4 setelah tumbang, dan tidak dipakai di penutup Staff of Vertex.
+- **ULTIMATE** (`COMBAT.ultimate`): tombolnya muncul di soal katana saat kombo penuh. Persamaan benar → 3 soal charge (selisih x, selisih y, titik cerminan) → terjang, terjang balik, dan meteor di sepanjang lengkung persamaan itu. Damage 36 sampai 72. Persamaan salah → kombo turun ke 4.
+- **Rekap** (`rekap.js`): soal yang benar pada percobaan pertama, per kemampuan. Di cerita disimpan di `permainan.duel.rekap.gunung` dan mulai lagi dari kosong saat melawan Hawk.
+- **Tingkat di cerita:** ditanyakan sekali setiap cerita dibuka, kecuali alamatnya berisi `?kesulitan=`. Pilihan terakhir (`permainan.duel.tingkat`) dipakai bersama Level 1.
 - **Bantuan isian:** setelah 2 kali salah, isian a diganti langkah hitung dan pilihan jawaban.
 - Titik simpan di awal tiap babak. Penutup Wyvern tidak memberi damage.
 
@@ -37,6 +41,7 @@ Tiga pertarungan di puncak gunung untuk bentuk puncak y = a(x − p)² + q. Leve
 
 - `angka-combat.js`: semua angka combat, satu baris per serangan, dengan pengali Mudah/Normal/Sulit.
 - `soal.js`: medan, pijakan, dan pembuat soal. Tidak menyentuh kanvas.
+- `kombo.js`: meteran kombo, soal charge, dan gerak ULTIMATE. `rekap.js`: rekap belajar dan pilihan tingkat.
 - `latihan.js`: latihan bentuk puncak dan menghitung a. Dengan `?uji=1` tidak muncul, kecuali ditambah `?latihan=1`.
 - `uji-soal.js`: `node uji-soal.js` menelusuri semua tempat yang bisa dicapai pendekar dan memeriksa tiap soalnya, termasuk persen soal yang tertebak tanpa menghitung. Jalankan setiap kali medan diubah. Semuanya ±3 menit; lebih cepat bila bagian `0`, `1`, `2`, dan `getar` dijalankan bersamaan (`node uji-soal.js 0`, dan seterusnya, ±1 menit).
 - `pose.js`: letak jangkar tiap pose musuh (dibuat skrip).
@@ -45,6 +50,6 @@ Tiga pertarungan di puncak gunung untuk bentuk puncak y = a(x − p)² + q. Leve
 
 ## Alamat
 
-`?musuh=hawk|griffin|wyvern` (atau `?lawan=`), `?fase=2` (Wyvern juga 3), `?cerita=1` (lanjut ke lawan yang belum dikalahkan), `?kesulitan=mudah|normal|sulit`. Tanpa parameter: menu tiga lawan. Untuk uji: `?variasi=0..7`, `?cepat=1`, `?uji=1`.
+`?musuh=hawk|griffin|wyvern` (atau `?lawan=`), `?fase=2` (Wyvern juga 3), `?cerita=1` (lanjut ke lawan yang belum dikalahkan), `?kesulitan=mudah|normal|sulit`. Tanpa parameter: menu tiga lawan. Untuk uji: `?kombo=8` (mulai dengan kombo terisi), `?variasi=0..7`, `?cepat=1`, `?uji=1`.
 
 Kemajuan di localStorage: `permainan.duelGunung` (JSON), `permainan.duel.<lawan>` = '1', dan `permainan.selesai.level3` = '1' setelah Wyvern.
