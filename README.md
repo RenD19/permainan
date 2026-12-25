@@ -43,7 +43,7 @@ Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-c
 
 ## Pengaturan dan layout
 
-Tombol roda gigi di lobby dan di Level 1 sampai 4 membuka satu menu Pengaturan: bahasa, layout layar lebar, dan (hanya di lobby) papan pintar serta kemajuan. Isinya modular: lihat `bersama/setelan/README.md`. Dua layout layar lebar, Melayang dan Panel samping, dijelaskan di `bersama/layout/README.md`.
+Tombol roda gigi di lobby dan di Level 1 sampai 4 membuka satu menu Pengaturan: bahasa, layout layar lebar, adegan cerita (aktif atau nonaktif), dan (hanya di lobby) papan pintar serta kemajuan. Isinya modular: lihat `bersama/setelan/README.md`. Dua layout layar lebar, Melayang dan Panel samping, dijelaskan di `bersama/layout/README.md`.
 
 ## Gear dan Weapon Swap
 
