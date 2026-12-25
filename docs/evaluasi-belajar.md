@@ -1643,10 +1643,6 @@ Untuk mempercepat review (permintaan j). Pilihannya di menu Pengaturan, bawaan S
 
 **Cara mengukur berikutnya:** tanyakan apakah tanda ✓ membantu saat guru membahas soal di papan pintar. Belum diuji di vivo Y21 dan Smartboard asli.
 
-## Pelajaran yang sudah terkumpul
-
-- Tombol keyboard bisa terlambat dan jatuh ke soal berikutnya. Bila satu tekanan langsung menjawab, beri jeda singkat sesudah soal baru muncul dan abaikan tombol yang ditahan. *(pintasan keyboard)*
-
 ### 2026-12-25 · Layar penuh di menu Pengaturan
 
 Permintaan j: mode layar penuh yang diatur lewat menu Pengaturan. Bagian "Layar penuh" (Aktif/Nonaktif, bawaan Nonaktif) menggantikan tombol ⛶ di lobby dan Level 1–3; Level 4 sebelumnya belum punya layar penuh. Mini Games dan Co-op belum punya menu Pengaturan, jadi tombolnya tetap.
@@ -1663,8 +1659,23 @@ Permintaan j: mode layar penuh yang diatur lewat menu Pengaturan. Bagian "Layar 
 **Bug lama yang ditemukan:** layar penuh kadang tidak kembali setelah pindah halaman, karena halaman baru masih membaca `display-mode: fullscreen` dari halaman sebelumnya dan mengira dirinya aplikasi terpasang.
 **Cara mengukur berikutnya:** di Smartboard dan vivo Y21, aktifkan di lobby, masuk ke tiap level, dan catat apakah layar penuh kembali pada ketukan pertama.
 
+### 2026-12-25 · Pintasan keyboard, tanda jawaban benar, dan layar penuh digabung
+
+Ketiganya dibuat terpisah, lalu digabung dalam satu PR (permintaan j). Entri ini hanya mencatat efek gabungannya.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci, hitung cepat | Tetap | Soal, waktu, dan damage tidak diubah. 15 pertarungan Level 1–4 menang dengan menekan jawaban bertanda ✓, pilihannya lewat tombol angka | ✅ |
+| Beban kognitif | Risiko angka 1–4 dan ✓ berebut tempat | Angka di kiri atas, ✓ di kanan atas. Di 900×560 Level 1, kotak ✓ menyentuh ujung rumus 1 px tetapi rumusnya tetap terbaca; hanya di mode pratinjau | ⚠️ |
+| Perangkat | Tidak diprediksi: menu Pengaturan jadi lebih panjang | Isi menu tidak bisa digulir, sehingga pilihan terbawah keluar layar di 1366×768, 1180×820, dan ukuran lebih kecil. Diperbaiki, semua pilihan terjangkau di enam ukuran | ❌ |
+
+**Belum diuji:** tombol Esc di layar penuh pada browser sungguhan, dan perangkat asli.
+**Cara mengukur berikutnya:** di laptop, tekan Esc saat menu Pengaturan terbuka dalam layar penuh, lalu catat apakah menu dan layar penuh tertutup bersamaan.
+
 ## Pelajaran yang sudah terkumpul
 
+- Menu yang bertambah panjang diuji sampai pilihan terakhir di layar pendek. Fitur yang lolos sendiri-sendiri bisa gagal sesudah digabung. *(gabungan tiga fitur)*
+- Tombol keyboard bisa terlambat dan jatuh ke soal berikutnya. Bila satu tekanan langsung menjawab, beri jeda singkat sesudah soal baru muncul dan abaikan tombol yang ditahan. *(pintasan keyboard)*
 - Ruang tambahan tidak selalu membesarkan arena: di ponsel tegak arena dibatasi lebar layar. Ukur per orientasi. *(layar penuh)*
 - Elemen yang tadinya menimpa arena memakan tinggi arena bila dipindah ke luar. Ukur arena di tiap level, karena cara menggambarnya bisa berbeda. *(bar boss Level 4)*
 - Layar menang diuji dengan isi terpanjang (semua kemampuan, saran, dan tombol latihan), bukan hanya hasil permainan sempurna. *(Level 3 tahap 4)*
