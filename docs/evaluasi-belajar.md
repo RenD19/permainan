@@ -121,6 +121,17 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-25 · Level 1: QTE melayang di bawah petarung (cabang `claude/project-thread-87dwot`)
+
+**Perubahan:** j memilih "A. Sebaris" dari tiga preview. Hanya layar lebar: kotak hitung cepat berdiri di bawah kaki kedua petarung, panel berganti menjadi gambar tanah selama soal tampil. Letak kotak dikunci per soal. Soal, angka, dan waktu tidak berubah; ponsel tidak berubah. Kode: `duel-pertama/melayang.js`.
+
+| Aspek | Prediksi | Hasil |
+|---|---|---|
+| Beban kognitif, hitung cepat | Turun, terutama siswa lemah | Jalur mata di Smartboard (petarung, soal, empat jawaban, kembali) 144 → 111 cm, dihitung dari letak benda di preview; siswa ⏳ |
+| Motivasi | Adegan tidak terpotong panel | ⏳ |
+| Risiko: tombol lebih sempit | Salah sentuh | 19 → 13 cm lebar di Smartboard, tinggi tetap; siswa ⏳ |
+| Risiko: kotak menutupi petarung | Soal charge dan penjelasan panjang | ✅ paling dekat 17 px di bawah garis lantai pada 1000×581 sampai 1920×1080, Indonesia dan Inggris |
+
 ### 2026-12-25 · Hal yang dicari ditandai di teks soal
 
 Lanjutan opsi C di percakapan: perintah soal di Level 1 sampai 4, Co-op, dan Time Attack menyebut yang dicari secara lengkap ("Isi nilai *a*", bukan "Isi a") dan menandainya tebal kuning dengan tanda `*…*` (`bersama/cari.js`). Satu tanda per perintah, tidak pernah pada angka jawaban.
