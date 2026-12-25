@@ -28,7 +28,11 @@ Soal selalu di bawah arena dengan urutan: tugas, persamaan serangan, pilihan, um
 
 Tiap gema mengikuti urutan jurus boss aslinya (`babak` dan `siklus` di `data-kawah.js`). Jawaban salah tidak diulang: serangan berikutnya datang dengan angka baru sampai salah satu nyawa habis.
 
-Pendekar hanya berpindah karena serangannya sendiri, dan soal berikutnya dimulai dari tempat ia mendarat. Menembak dengan crossbow atau menjawab salah = tetap di pijakan. Pijakan bisa naik turun (Rising Peak). Pada fase berserk Ren yang bergerak, jadi koordinat berubah walau pendekar diam. `uji-skala.js` memeriksa bahwa tidak ada perpindahan tanpa alasan.
+Pendekar hanya berpindah karena serangannya sendiri, dan soal berikutnya dimulai dari tempat ia mendarat. Menembak dengan crossbow atau menjawab salah = tetap di pijakan. Pijakan hanya naik turun saat lawan terlihat menggerakkannya (Rising Peak Gema Wyvern). Pada fase berserk Ren hanya bergeser saat Origin Drift, dan sekali lagi saat terhuyung sebelum serangan terakhir; koordinat berubah walau pendekar diam.
+
+Lawan juga hanya berpindah karena menyerang atau terpental. Ia menunggu di x = 5,5 atau −5,5 kotak (`RUMAH` di `soal.js`), tempat tetap supaya letaknya tidak membocorkan jawaban. `gambar.sisi` = sisi datangnya serangan (1 kanan, −1 kiri); lawan berganti sisi hanya bila serangan susulannya melewati pendekar. Karena itu soal berikutnya (`G.nanti`) sudah dibuat sebelum serangan susulan digambar.
+
+Kamera: `jendela` di `soal.js` memilih jendela selebar ponsel yang memuat seluruh soal, dan `kamera` di `index.html` hanya bergeser bila jendela itu keluar layar. Di layar lebar kamera diam; di ponsel ia bergeser hanya saat lawan berganti sisi. `uji-skala.js` memeriksa bahwa tidak ada perpindahan tanpa alasan.
 
 ## Pilihan jawaban
 
@@ -68,9 +72,9 @@ Death throes Ren, fase keempat level 4-4, dibuka setelah fase berserk. Ren disel
 
 Cut-in Origin Eclipse memakai modul `bersama/cut-in`. Halaman coba memuat semua `../` dari foldernya sendiri.
 
-## Gerak tiga gema
+## Gerak lawan
 
-`gema.js` memindahkan pose dan urutan serangan boss Level 1–3 ke arena ini; soal, nyawa, dan damage tetap di `index.html` dan `angka-combat.js`. Lawan menunggu di tepi layar sampai soal dijawab, lalu bola, gelombang, batu, atau tubuhnya bergerak tepat di sepanjang persamaan soal (`SERANG`, satu fungsi per jenis soal). Jawaban salah memutar serangan yang sama sampai mengenai pendekar. Strip boss yang sudah diwarnai ada di `sprite/gema/`; strip pendekar dan efek dibaca dari `../duel-pertama/`, `../duel-werewolf/`, dan `../duel-gunung/`. Bila strip boss asli berubah, warnai ulang.
+`gema.js` memindahkan pose dan urutan serangan boss Level 1–3 ke arena ini; soal, nyawa, dan damage tetap di `index.html` dan `angka-combat.js`. Ren ksatria, naga, dan Skyfall memakai cara yang sama dengan posenya sendiri (`POSE`); hanya fase berserk yang digambar di `index.html`. Lawan menunggu di `RUMAH` sampai soal dijawab, lalu bola, gelombang, batu, atau tubuhnya bergerak tepat di sepanjang persamaan soal (`SERANG`, satu fungsi per jenis soal). Jawaban salah memutar serangan yang sama sampai mengenai pendekar. Strip boss yang sudah diwarnai ada di `sprite/gema/`; strip pendekar dan efek dibaca dari `../duel-pertama/`, `../duel-werewolf/`, dan `../duel-gunung/`. Bila strip boss asli berubah, warnai ulang.
 
 ## Berkas
 

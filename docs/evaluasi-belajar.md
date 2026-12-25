@@ -129,6 +129,20 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-26 · Level 4: tidak ada lagi perpindahan tanpa alasan (cabang `claude/project-thread-m22llx`)
+
+**Perubahan:** lawan menunggu di tempat tetap dan hanya berpindah lewat serangannya; kamera diam di layar lebar; Ren ksatria, naga, dan Skyfall punya gerakan menyerang; pijakan naik turun hanya karena Rising Peak; Ren berserk bergeser hanya saat Origin Drift dan saat terhuyung sebelum serangan terakhir.
+
+| Prediksi | Hasil |
+|---|---|
+| Pemahaman naik: arah datang lawan sama dengan arah persamaannya | ✅ secara aturan: lawan tidak lagi menunggu di sisi yang salah (dulu 74% pada Savage Lunge). ⚠️ Pemahaman siswa belum diukur |
+| Beban kognitif turun | ✅ kamera di layar lebar bergeser pada 0% pergantian soal (dulu 69–96%); di ponsel 24–50%, selalu bersama lawan yang berganti sisi. Pijakan naik turun tanpa sebab 0% (dulu 41–57%) |
+| Hitung cepat dan kesulitan tetap | ✅ angka combat tidak berubah |
+| Risiko: letak lawan membocorkan jawaban | ✅ menebak dari titik dan arah 38% (dulu 37%) |
+| Tidak diprediksi: soal kurang beragam | ❌ aturan sisi memangkas soal: Gema Werewolf jenis jatuh 78 → 24 jawaban, ksatria jatuh 42 → 26. Memilih angka terbesar di soal itu kini berhasil 38–41% (dulu 9–18%). Jawaban berulang dalam satu bagian 8% (dulu 5%). Origin Drift dan retakan sudah diberi variasi baru |
+
+Diuji: tamat di 360×670, 740×340, dan 1366×768 dengan 30% jawaban salah, bahasa Inggris, panduan Nenek, dan tanda jawaban benar. ⚠️ Belum: vivo Y21, Smartboard, siswa.
+
 ### 2026-12-25 · Pilihan Adegan cerita di menu Pengaturan
 
 Permintaan j. Bagian baru dengan pilihan Aktif (bawaan) dan Nonaktif. Nonaktif menyembunyikan gambar di balik percakapan dan perjalanan antar pertarungan; percakapannya tetap tampil.
@@ -1705,4 +1719,5 @@ Ketiganya dibuat terpisah, lalu digabung dalam satu PR (permintaan j). Entri ini
 - Boss bertingkat: uji kalah di setiap fase, karena titik simpan per fase adalah jalan keluar siswa lemah. *(Goblin Shaman Duel Pertama)*
 - Hadiah beruntun (kombo) dihitung dari peluang siswa lemah mencapainya, dan HP musuh disetel ulang tiap kali ada sumber kerusakan baru. *(ultimate Duel Pertama)*
 - Untuk fitur yang mengganti cara menjawab (slider, pilihan): uji bahwa jawaban benar bisa dicapai lewat kontrol baru di semua bentuk soal (pecahan, cermin kiri, kelas jauh), bukan hanya bahwa UI-nya tampil. *(PR #32)*
+- Aturan gerak yang membatasi letak soal juga memangkas ragam soal. Hitung jumlah jawaban berbeda per jenis soal sebelum dan sesudah, bukan hanya gerakannya. *(gerak Level 4)*
 - **Tampilan pertarungan mengalah pada koordinat soal.** Bar, angka damage, dan kombo digambar di bawah label titik; periksa soal yang titiknya rendah dan dekat kepala pendekar.
