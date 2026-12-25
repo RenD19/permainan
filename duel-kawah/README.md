@@ -34,9 +34,17 @@ Pendekar hanya berpindah karena serangannya sendiri, dan soal berikutnya dimulai
 
 Semua pilihan melewati titik yang sudah tertulis di layar (pijakan atau crystal), jadi memasukkan titik itu tidak menjawab soal; tempat mendarat atau puncak harus dibaca dari persamaan serangan. Bila tugas menyebut tinggi puncak, dua pilihan setinggi itu. Pada `naik`, `geser`, dan `akhir` dua pilihan melewati pijakan, karena dua lainnya mewakili sumbu lama atau akar bertanda salah. `uji-skala.js` memeriksa ketiganya. `salah` pada tiap pilihan berisi akibatnya, sambungan dari "Lengkungmu …".
 
-## Serangan pertama 4-1
+## Staff of Vertex
 
-Dikerjakan bersama Nenek (`Panduan.susun`): akar serangan, nilai kurung di puncak, a, lalu penjabaran; siswa mengalikan a dan memilih sendiri. Tanpa kehilangan nyawa, dan jawaban salah boleh diulang. Muncul sekali (`belajar` di `permainan.duelKawah`), tetapi selalu muncul di mode tinjau.
+Dipakai di Boulder Toss, Flame Burst, dan retakan sayap: serangan yang titik puncaknya harus dicari. Setelah persamaan tepat, dua soal Vertex Charge muncul **sebelum** pendekar melompat, karena sesudahnya puncak dan tempat mendarat tertulis di arena: sumbu simetri (−b dibagi 2a dari persamaan serangan), lalu titik cerminan pijakan. Pada retakan sayap puncaknya sudah disebut, jadi soal pertama diganti selisih x. Damage = `staff.dasar` + `staff.charge` tiap jawaban benar (24, 30, 36; 36 = Apex Critical). Charge yang keliru tidak mengurangi nyawa. Summit Dive adalah terjangan, jadi ditangkis katana.
+
+Karena damage-nya berubah-ubah, nyawa Ren berserk ditahan di `sisaPenutup` sampai serangan terakhir, supaya soal penutup selalu muncul.
+
+## Serangan pertama 4-1 dan 4-3
+
+Serangan pertama 4-3 (`Panduan.susunPuncak`, disimpan sebagai `belajarPuncak`): x puncak dari −b dibagi 2a, y puncak, nilai a dari pijakan, lalu penjabaran bentuk puncak. Aturannya sama dengan 4-1.
+
+Serangan pertama 4-1 dikerjakan bersama Nenek (`Panduan.susun`): akar serangan, nilai kurung di puncak, a, lalu penjabaran; siswa mengalikan a dan memilih sendiri. Tanpa kehilangan nyawa, dan jawaban salah boleh diulang. Muncul sekali (`belajar` di `permainan.duelKawah`), tetapi selalu muncul di mode tinjau.
 
 ## Sumbu yang pindah
 

@@ -1,5 +1,7 @@
 /* Bantuan Nenek Parabela dan soal hitung cepat Level 4. Nenek hanya memandu cara membaca keadaan; persamaan balasan tetap dipilih siswa.
    susun(soal, acak) = seluruh langkah untuk serangan pertama 4-1.
+   susunPuncak(soal, acak) = seluruh langkah untuk serangan pertama 4-3.
+   vertexCharge(soal, acak) = dua soal hitung Staff of Vertex dari persamaan yang sedang dikerjakan.
    langkah(soal, acak) → [{ tanya, pilihan: [teks], benar: indeks, jawab }]   hitung(aturan, operasi, acak) → { tanya, pilihan, benar } */
 'use strict';
 const Panduan = (() => {
@@ -24,6 +26,20 @@ const Panduan = (() => {
       angka(r, `Di puncak, y = ${n(py)}. Jadi ${n(py)} = a(${n(d)}). Berapa *nilai a*?`, a, [-a, a * d, d], `a = ${n(a)}.`),
       soal(r, `Jabarkan ${kurung(p)}${kurung(q)}.`, tri(S, P), [tri(-S, P), tri(S, -P), tri(P, S), tri(S - 1, P)], `Sekarang kalikan ${tri(S, P)} dengan ${n(a)}, lalu pilih balasanmu.`)];
   }
+  /* Serangan pertama 4-3: membaca puncak serangan, lalu menyusun balasan dari bentuk puncak. */
+  function susunPuncak(o, r = Math.random) {
+    const [a] = o.balasan, [[x0, y0], [h, k]] = o.wajib, d = (x0 - h) ** 2, suku = v => `${v < 0 ? '−' : '+'} ${Math.abs(v)}`, tri = (s, t) => `x² ${s < 0 ? '−' : '+'} ${Math.abs(s) === 1 ? '' : Math.abs(s)}x + ${t}`;
+    return [...langkah(o, r),
+      angka(r, `Balasanmu berpuncak di titik yang sama: y = a${kurung(h)}² ${suku(k)}. Masukkan pijakanmu (${n(x0)}, ${n(y0)}): ${n(y0)} = a(${d}) ${suku(k)}. Berapa *nilai a*?`, a, [-a, y0 - k, y0 + k], `a = ${n(a)}.`),
+      soal(r, `Jabarkan ${kurung(h)}².`, tri(-2 * h, h * h), [`x² + ${h * h}`, tri(2 * h, h * h), tri(-h, h * h)], `Kalikan ${tri(-2 * h, h * h)} dengan ${n(a)}, tambahkan ${n(k)}, lalu pilih balasanmu.`)];
+  }
+  /* Vertex Charge: sumbu simetri, lalu titik cerminan pijakan. Bila puncaknya sudah disebut di soal, yang pertama diganti selisih x. */
+  function vertexCharge(o, r = Math.random) {
+    const [[x0], [h]] = o.wajib, k = v => v < 0 ? `(${n(v)})` : n(v), c = 2 * h - x0, L = [];
+    if (o.serangan) { const [a, b] = o.serangan; L.push({ nama: 'sumbu simetri', ...angka(r, `${n(-b)} : ${k(2 * a)} = ?`, h, [-h, 2 * h, -2 * h], `Sumbu simetri: x = −b dibagi 2a = ${n(h)}.`) }); }
+    else L.push({ nama: 'selisih x', ...angka(r, `${n(h)} − ${k(x0)} = ?`, h - x0, [x0 - h, h + x0, -h - x0], `Jarak mendatar dari pijakan ke puncak: ${n(h - x0)}.`) });
+    L.push({ nama: 'titik cerminan', ...angka(r, `2 · ${k(h)} − ${k(x0)} = ?`, c, [2 * h + x0, -c, h - x0], `Cerminan pijakanmu ada di x = ${n(c)}.`) }); return L;
+  }
   function langkah(o, r = Math.random) {
     const a = o.gambar;
     if (['akar', 'selam'].includes(o.jenis)) return [akar(r, o.serangan), besarA(r, o)];
@@ -42,6 +58,6 @@ const Panduan = (() => {
     if (op === '×') { const p = bil(kali), q = bil(kali); return angka(r, `${n(p)} · ${k(q)} = ?`, p * q, [-p * q, p * q + p, p * q - q]); }
     const p = bil(tambah), q = bil(tambah); return angka(r, `${n(p)} + ${k(q)} = ?`, p + q, [-(p + q), p - q, q - p]);
   }
-  return { langkah, susun, hitung };
+  return { langkah, susun, susunPuncak, vertexCharge, hitung };
 })();
 if (typeof module !== 'undefined') module.exports = Panduan;
