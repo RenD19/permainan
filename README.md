@@ -2,6 +2,8 @@
 
 Kumpulan game pendidikan matematika berbahasa Indonesia tentang fungsi kuadrat. Buka `index.html` di browser untuk masuk ke layar **pilihan level**.
 
+Game fungsi kuadrat bisa dimainkan dalam bahasa Indonesia (bawaan) atau Inggris. Pilihannya ada di lobby, di bawah judul. Cara menambah terjemahan: `bersama/bahasa/README.md`.
+
 Game trigonometri Fase E **Ekspedisi Pengukur** ada di folder terpisah: buka `trigonometri/index.html`. Cara memakainya di kelas ada di `trigonometri/README.md`.
 
 | Level | Game | Topik | Berkas |

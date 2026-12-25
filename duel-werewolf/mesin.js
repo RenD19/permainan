@@ -228,21 +228,24 @@ const rumus = (a, p, q) => `<span class="rm">y = ${a === 1 ? '' : a === -1 ? '�
 const fungsi = ([a, p, q]) => x => a * (x - p) * (x - q);
 const acak = L => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
 const DATA = { pilihSalah: 0, pilihBenar: 0, qteBenar: 0, qteSalah: 0, ulang: 0, ultimate: 0, charge: 0 };
+/* Tulisan matematika di panel: variabel x dan y miring berkait (kelas .v) supaya tidak tertukar dengan tanda kali, dan hitungan tidak
+   terpotong baris. Bagian di dalam tag HTML tidak disentuh. */
+const mat = html => tandaiCari(String(html).split(/(<[^>]*>)/).map((s, i) => i % 2 ? s : s.replace(/ ([=+−:]) /g, '\u00a0$1\u00a0').replace(/([\d)]) · (?=[\d(−])/g, '$1\u00a0·\u00a0').replace(/\b[xy]\b/g, '<i class="v">$&</i>')).join(''));
 /* Pilihan ganda tanpa batas waktu. daftar: [{html, benar, mati}] → indeks yang dipilih. ultimate: dipanggil bila tombol ULTIMATE yang ditekan (tombolnya hanya ada bila diisi). */
 function pilihan({ judul, ket, titik = '', daftar, tombol, ultimate, umpan = '', kelas = '' }) {
   return new Promise(res => {
     let p = -1;
-    isi.innerHTML = `<p class="judulS">${judul}</p><p class="ket">${ket}</p>${titik ? `<p class="titik">${titik}</p>` : ''}<div class="opsi" role="radiogroup">${daftar.map((o, i) => `<button type="button" role="radio" aria-checked="false" data-i="${i}" class="${o.mati ? 'salah' : ''}" ${o.mati ? 'disabled' : ''}${Q.get('uji') && o.benar ? ' data-benar="1"' : ''}><span class="h">${'ABCD'[i]}</span>${o.html}</button>`).join('')}</div><div class="aksi"><button class="play" id="ok" type="button" disabled>${tombol}</button>${ultimate ? '<button class="play ult" id="ult" type="button" disabled>ULTIMATE</button>' : ''}</div><p class="umpan ${kelas}" id="umpan">${umpan}</p>`;
+    isi.innerHTML = mat(`<p class="judulS">${judul}</p><p class="ket">${ket}</p>${titik ? `<p class="titik">${titik}</p>` : ''}<div class="opsi" role="radiogroup">${daftar.map((o, i) => `<button type="button" role="radio" aria-checked="false" data-i="${i}" class="${o.mati ? 'salah' : ''}" ${o.mati ? 'disabled' : ''}${Q.get('uji') && o.benar ? ' data-benar="1"' : ''}><span class="h">${'ABCD'[i]}</span>${o.html}</button>`).join('')}</div><div class="aksi"><button class="play" id="ok" type="button" disabled>${tombol}</button>${ultimate ? '<button class="play ult" id="ult" type="button" disabled>ULTIMATE</button>' : ''}</div><p class="umpan ${kelas}" id="umpan">${umpan}</p>`);
     const pilih = i => { if (daftar[i] && !daftar[i].mati) { p = i; isi.querySelectorAll('.opsi button').forEach((b, k) => b.setAttribute('aria-checked', k === i)); $('ok').disabled = false; if (ultimate) $('ult').disabled = false; } };
     const ok = () => { if (p < 0) return; G.tekan = null; isi.querySelectorAll('button').forEach(b => { b.disabled = true; }); res(p); };
     isi.querySelector('.opsi').onclick = e => { const b = e.target.closest('button'); if (b) pilih(+b.dataset.i); }; $('ok').onclick = ok; const ult = () => { if (p >= 0 && ultimate) { ultimate(); ok(); } }; if (ultimate) $('ult').onclick = ult;
     G.tekan = k => { const i = '1234'.includes(k) ? +k - 1 : 'abcd'.indexOf(k.toLowerCase()); if (k === 'Enter') ok(); else if (k.toLowerCase() === 'u') ult(); else if (k.length === 1 && i >= 0) pilih(i); };
   });
 }
-const teksPanel = (judul, ket, kelas = '') => { isi.innerHTML = `<p class="judulS">${judul}</p><p class="umpan ${kelas}" id="umpan">${ket}</p>`; };
-const setUmpan = (html, kelas) => { const u = $('umpan'); if (u) { u.className = 'umpan ' + (kelas || ''); u.innerHTML = html; } };
+const teksPanel = (judul, ket, kelas = '') => { isi.innerHTML = mat(`<p class="judulS">${judul}</p><p class="umpan ${kelas}" id="umpan">${ket}</p>`); };
+const setUmpan = (html, kelas) => { const u = $('umpan'); if (u) { u.className = 'umpan ' + (kelas || ''); u.innerHTML = mat(html); } };
 function dialog(nama, teks, tombol = 'Lanjut') {
-  return new Promise(res => { isi.innerHTML = `<p class="judulS">${nama}</p><p class="cerita">${teks}</p><button class="play" id="ok" type="button">${tombol}</button>`; const ok = () => { G.tekan = null; $('ok').disabled = true; res(); }; $('ok').onclick = ok; G.tekan = k => { if (k === 'Enter' || k === ' ') ok(); }; });
+  return new Promise(res => { isi.innerHTML = mat(`<p class="judulS">${nama}</p><p class="cerita">${teks}</p><button class="play" id="ok" type="button">${tombol}</button>`); const ok = () => { G.tekan = null; $('ok').disabled = true; res(); }; $('ok').onclick = ok; G.tekan = k => { if (k === 'Enter' || k === ' ') ok(); }; });
 }
 /* ---------- Hitung cepat (bilangan negatif, satu operasi) ---------- */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), sgn = () => Math.random() < 0.5 ? -1 : 1, par = v => v < 0 ? `(−${-v})` : String(v);
@@ -254,15 +257,15 @@ function soalQte(op) {
   const ax = Math.abs(x), ay = Math.abs(y), w = op === '+' ? x - y : x + y;
   const cand = op === '+' || op === '−' ? [-ans, w, -w, ans + 2, ans - 2] : op === '×' ? [-ans, ans + (ans < 0 ? -ay : ay), x + y, ans + 1] : [-ans, ans + 1, ans - 1, y];
   const opts = [ans]; for (const c of cand) if (c !== 0 && !opts.includes(c) && opts.length < 4) opts.push(c); for (let d = 2; opts.length < 4; d++) if (!opts.includes(ans + d)) opts.push(ans + d);
-  const sama = (x < 0) === (y < 0);
-  const why = op === '×' || op === ':' ? `Tanda ${sama ? 'sama hasilnya positif' : 'berbeda hasilnya negatif'}: ${T(x)} ${op} ${par(y)} = ${T(ans)}.` : y < 0 ? `${T(x)} ${op} ${par(y)} = ${T(x)} ${op === '+' ? '−' : '+'} ${ay} = ${T(ans)}.` : `${T(x)} ${op} ${ay} = ${T(ans)}.`;
-  return { teks: `${T(x)} ${op} ${par(y)} = ?`, ans, opts: acak(opts), why };
+  const sama = (x < 0) === (y < 0), tanda = op === '×' ? '·' : op;   // kali ditulis 7 · (−3), supaya tidak tertukar dengan variabel x
+  const why = op === '×' || op === ':' ? `Tanda ${sama ? 'sama hasilnya positif' : 'berbeda hasilnya negatif'}: ${T(x)} ${tanda} ${par(y)} = ${T(ans)}.` : y < 0 ? `${T(x)} ${op} ${par(y)} = ${T(x)} ${op === '+' ? '−' : '+'} ${ay} = ${T(ans)}.` : `${T(x)} ${op} ${ay} = ${T(ans)}.`;
+  return { teks: `${T(x)} ${tanda} ${par(y)} = ?`, ans, opts: acak(opts), why };
 }
 /* o: judul, ket, op (atau soal yang sudah jadi), waktu (detik), tanpaKombo, tiap(u) dipanggil tiap langkah dengan u = bagian waktu yang terpakai */
 function qte(o) {
   return new Promise(res => {
     const q = o.soal || soalQte(o.op), t0 = G.t, batas = o.waktu * G.tingkat.waktu * 1000;
-    isi.innerHTML = `<p class="judulS">${o.judul}</p>${o.atas || ''}<div class="soal">${q.teks}</div><div class="waktu"><i id="waktu"></i></div><div class="jawab">${q.opts.map((v, j) => `<button type="button" data-tekan-cepat data-j="${j}"${Q.get('uji') && v === q.ans ? ' data-benar="1"' : ''}>${angka(v)}</button>`).join('')}</div><p class="umpan" id="umpan">${o.ket || ''}</p>`;
+    isi.innerHTML = mat(`<p class="judulS">${o.judul}</p>${o.atas || ''}<div class="soal">${q.teks}</div><div class="waktu"><i id="waktu"></i></div><div class="jawab">${q.opts.map((v, j) => `<button type="button" data-tekan-cepat data-j="${j}"${Q.get('uji') && v === q.ans ? ' data-benar="1"' : ''}>${angka(v)}</button>`).join('')}</div><p class="umpan" id="umpan">${o.ket || ''}</p>`);
     const jawab = j => {
       G.jam = null; G.tekan = null; const benar = j >= 0 && q.opts[j] === q.ans; DATA[benar ? 'qteBenar' : 'qteSalah']++; if (!o.tanpaKombo) tambahKombo(benar ? KB.hitungBenar : KB.hitungSalah);
       isi.querySelectorAll('.jawab button').forEach((b, k) => { b.disabled = true; if (q.opts[k] === q.ans) b.classList.add('ok'); else if (k === j) b.classList.add('no'); });

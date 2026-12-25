@@ -33,7 +33,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Dire Wolf dan Moon Guard** (2026-12-25, `duel-werewolf/kawanan.js`): dua musuh biasa Level 2 sebelum raja. Dire Wolf melatih tanda akar negatif, Moon Guard melatih sumbu simetri. Pilihan ganda bentuk akar, a selalu diberikan. Titik simpan per musuh, nyawa musuh tidak pulih saat tumbang.
 - **Werewolf King** (2026-12-24, boss Level 2, `duel-werewolf/`): menggantikan Raja Kobold. Pilihan ganda bentuk akar tanpa batas waktu + hitung cepat. Jawaban salah tidak diulang, selalu lanjut ke serangan berikutnya. Kombo 0–8 (persamaan ±2, hitung cepat ±1); kombo 8 membuka ULTIMATE di Crescent Claw dengan 3 soal dari persamaan yang dipilih (jarak akar, jumlah akar, sumbu simetri). Sejak 2026-12-25: persamaan benar langsung 20 damage + 10 per bola, persamaan salah hanya 1 bola, nyawa raja tidak pulih saat tumbang, pengecoh tidak berpola.
 - **Werewolf King bersama** (2026-12-24, `multiplayer-werewolf/`): Co-op 2 sampai 4 pemain dan Time Attack 1 sampai 4 pemain di satu perangkat, untuk review. Di Time Attack siswa menyusun persamaan dari faktor, dan jam berhenti selama ia berpikir (60 detik per persamaan di Normal).
-- **Level 3 baru** (2026-12-24, `duel-gunung/`): Mountain Hawk (memilih persamaan; dua soal pertama membaca puncak dan tanda, sesudahnya juga memeriksa besar a), Griffin (mengisi a; medannya digeser kekuatan wyvern tiap 2 siklus lewat Summit Tremor), Mountain Wyvern (a berubah bersama medan). Setiap damage didahului gerak musuh sampai menyentuh pendekar. Sasaran satu titik puncak untuk katana dan crossbow. Persamaan tanpa batas waktu; hitung cepat hanya di Feather Volley dan Talon Rush.
+- **Level 3 baru** (2026-12-24, `duel-gunung/`): latihan bentuk puncak (3 soal) sebelum Hawk dan satu soal terpandu mencari a sebelum Griffin, tanpa damage, sekali saja, bisa dilewati; lalu Mountain Hawk (memilih persamaan; dua soal pertama membaca puncak dan tanda, sesudahnya juga memeriksa besar a), Griffin (mengisi a; medannya digeser kekuatan wyvern tiap 2 siklus lewat Summit Tremor), Mountain Wyvern (a berubah bersama medan; bukitnya juga bisa naik turun sehingga puncaknya pindah). Melawan Griffin dan Wyvern, kira-kira tiap dua giliran puncaknya tidak diberikan dan siswa membacanya dari sumbu. Kombo 0–8 seperti Level 2 (melawan Hawk paling banyak 4) membuka ULTIMATE di serangan katana dengan 3 soal dari persamaan siswa. Cerita menanyakan tingkat sebelum mulai, dan layar menang berisi rekap belajar. Setiap damage didahului gerak musuh sampai menyentuh pendekar. Sasaran satu titik puncak untuk katana dan crossbow. Persamaan tanpa batas waktu; hitung cepat hanya di Feather Volley dan Talon Rush.
 
 - **Origin Stone dan Busur Parabola** (2026-12-24, `bersama/`): ada di semua pertarungan baru. Batu tetap di (0, 0); setelah 2 kali salah langkah dihitung dari 0 (Werewolf King dan Level 3; Level 1 memakai bantuan Nenek). Gear selalu di belakang pendekar dan diam saat hitung cepat.
 
@@ -42,6 +42,8 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Level 4** (2026-12-24, `duel-kawah/`, dibuka dari papan Gunung Api di lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Serangan pertama dikerjakan bersama Nenek. Jawaban salah tidak diulang. Ren punya tiga fase, fase kebal, dan penutup Skyfall.
 
 - **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss penuh di tepi atas layar. Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
+
+- **Pilihan bahasa** (2026-12-25, `bersama/bahasa/`): Indonesia (bawaan) atau Inggris, dipilih di lobby dan diingat di perangkat. Berlaku untuk lobby, Level 1–4, percakapan, dan Mini Games. Soal, angka, dan waktu sama di kedua bahasa.
 
 ## Dimensi yang dinilai
 
@@ -133,6 +135,19 @@ Permintaan j: adegan yang sesuai dengan lore dan percakapan. 19 adegan di 20 bag
 
 **Pelajaran:** uji lapisan baru di dalam tiap level, bukan hanya di halaman coba. Aturan CSS `canvas` milik Level 4 mengecilkan adegan, dan itu hanya terlihat di dalam level.
 
+### 2026-12-25 · Hal yang dicari ditandai di teks soal
+
+Lanjutan opsi C di percakapan: perintah soal di Level 1 sampai 4, Co-op, dan Time Attack menyebut yang dicari secara lengkap ("Isi nilai *a*", bukan "Isi a") dan menandainya tebal kuning dengan tanda `*…*` (`bersama/cari.js`). Satu tanda per perintah, tidak pernah pada angka jawaban.
+
+| Dimensi | Prediksi | Hasil |
+|---|---|---|
+| Pemahaman | Siswa tahu dulu apa yang dicari sebelum memilih; salah karena mengisi besaran lain berkurang | ⚠️ perlu siswa. Bandingkan jawaban salah yang sebenarnya nilai besaran lain di soal yang sama |
+| Beban kognitif | Mata langsung ke kata kunci; terlalu banyak tanda malah mengganggu | ✅ di layar uji satu tanda per perintah; umpan balik memakai "nilai a" tanpa tanda |
+| Siswa lemah vs kuat | Lebih menolong siswa yang melewati teks; siswa kuat tidak terganggu | ⚠️ perlu siswa |
+| Perangkat | Kalimat sedikit lebih panjang, tetap muat | ✅ headless: tidak ada teks meluber di 360×670, 800×360, 1366×768 dalam dua bahasa pada kombinasi yang diuji. ⚠️ belum di vivo Y21 dan Smartboard |
+
+Risiko: tanda kuning sama dengan warna titik koordinat, jadi siswa bisa mengira keduanya sejenis. Pantau saat siswa mencoba.
+
 ### 2026-12-25 · Hal yang dicari ditandai di percakapan
 
 Catatan j: nilai yang dicari kurang menonjol. j memilih opsi C: disebut lengkap ("nilai *a*" / "the value of *a*"), tebal kuning, variabel miring.
@@ -146,6 +161,43 @@ Catatan j: nilai yang dicari kurang menonjol. j memilih opsi C: disebut lengkap 
 | Perangkat | Teks tetap muat. | Muat di 360×670, 800×360, dan 1366×768 dalam dua bahasa. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
 
 **Pelajaran:** nama variabel satu huruf jangan ditulis sendirian di tengah kalimat. Sebut jenisnya ("nilai *a*") dan bedakan hurufnya.
+
+### 2026-12-25 · Level 1: panel soal di dekat arena (cabang `claude/project-thread-87dwot`)
+
+**Perubahan:** pilihan j "Coba di Level 1 dulu". Layar lebar (Smartboard, laptop, iPad mendatar): panel pindah dari kanan ke bawah arena, empat jawaban sebaris, hitung cepat tepat di bawah kedua petarung. Ponsel tegak: judul soal ke baris atas, jawaban naik, empat angka hitung cepat sebaris. Ponsel mendatar tidak berubah. Soal, angka, dan waktu tidak berubah.
+
+| Aspek | Prediksi | Hasil |
+|---|---|---|
+| Beban kognitif | Turun, titik di grafik dan jawaban berdekatan | Jarak bolak-balik per soal: Smartboard 261 → 105 cm, vivo Y21 13,1 → 10,4 cm (letak benda, bukan gerak mata); siswa ⏳ |
+| Hitung cepat | Waktu habis berkurang di Smartboard | Jarak 127 → 48 cm; siswa ⏳ |
+| Risiko: tokoh mengecil | Arena lebih pendek | ✅ sprite memakai 3 piksel di antara ukuran 2 dan 4, tidak lagi mengecil separuh |
+| Risiko: jawaban sempit | Pecahan tidak muat sebaris | ✅ muat di 1366×768, 1180×740, 1024×680; cerita penuh tanpa panel meluber |
+
+### 2026-12-25 · Level 1: tulisan perkalian tanpa tanda × (cabang `claude/project-thread-87dwot`)
+
+**Perubahan:** keputusan j untuk semua level. Bilangan dengan bilangan memakai titik tengah, −5 · (−3), dan huruf dengan bilangan memakai kurung, a(−4). Tanda × tidak tampil lagi di latihan, hitung cepat, dan penjelasan jawaban salah. Variabel x dan y miring berkait seperti di Level 4. Hitungan tidak terpotong baris. Soal, angka, dan waktu tidak berubah.
+
+| Aspek | Prediksi | Hasil |
+|---|---|---|
+| Pemahaman | Tanda kali tidak lagi mirip huruf x | ⏳ minta siswa membacakan satu soal |
+| Hitung cepat | Siswa yang belum biasa dengan titik melambat di soal pertama | ⏳ bandingkan soal kali dengan soal bagi |
+| Risiko | Titik terbaca sebagai titik desimal, terutama siswa lemah di ponsel | Titik berspasi dan terbaca di 360×670 dan 1366×768 (gambar); siswa ⏳ |
+| Perangkat | Tidak ada baris yang terpotong atau panel yang meluber | ✅ 160 soal hitung (40 kali) di dua layar, Indonesia dan Inggris; cerita penuh tamat |
+
+### 2026-12-25 · Pilihan bahasa Indonesia / Inggris di lobby
+
+Diperiksa dengan memainkan Level 1–4, Co-op, Time Attack, dan Jejak Parabola secara otomatis dalam bahasa Inggris sampai selesai.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral: soal dan pengecoh tidak berubah. | Teks diterjemahkan saat tampil, pembuat soal tidak disentuh. Pemahaman istilah (roots, vertex, axis of symmetry) belum diamati. | ⏳ |
+| Beban kognitif | Mode Indonesia sama; mode Inggris lebih berat bagi yang belum terbiasa. | Mode Indonesia tidak memuat kamus dan teksnya tetap. Beban mode Inggris belum diamati. | ⏳ |
+| Hitung cepat | Waktu tetap; desimal 0.5 di mode Inggris. | Waktu tidak diubah. Desimal, pasangan titik, dan tanda bagi (÷) mengikuti penulisan Inggris. | ✅ |
+| Siswa lemah vs kuat | Risiko bahasa terganti tanpa sengaja. | Kedua pilihan selalu tertulis dengan nama bahasanya sendiri, jadi bisa dikembalikan tanpa membaca bahasa lain. | ✅ |
+| Perangkat | Risiko kalimat Inggris lebih panjang dan melebar. | Tidak ada panel melebar di 360×670 (Level 1–4), 800×360 dan 1366×768 (Co-op). Satu masalah ditemukan di Time Attack: tombol "Ready" mendorong baris persamaan 3–6 px, diganti "OK". Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Cara mengukur berikutnya:** di kelas bilingual, bandingkan jumlah percobaan per soal di kedua bahasa, dan tanya siswa arti roots dan vertex.
+**Pelajaran:** teks yang disusun dari potongan kode hanya terlihat saat dimainkan. Setiap teks baru perlu entri di kamus, lalu dimainkan sekali dalam bahasa Inggris.
 
 ### 2026-12-25 · Percakapan dipasang di Level 1–4 (Kotak bawah), bahasa Indonesia dan Inggris
 
@@ -191,6 +243,8 @@ Soal dan angka combat tidak berubah. Diperiksa dengan main otomatis kode asli.
 | Perangkat | Lebih mudah dibaca, tanpa meluber. | Semua soal, menu, dan layar akhir muat di 11 tampilan (360×670 sampai 1600×900). Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
 | Risiko: selesai lewat latihan | Level 2 tidak boleh tercatat selesai dari jalur latihan. | Terbukti aman. Bila tingkat diganti di tengah, bintang mengikuti tingkat termudah. | ✅ |
 
+**Revisi 2026-12-25 (j):** aturan tulisan kali dari Level 4 dipakai juga di sini. Hitung cepat menulis 7 · (−3), bukan 7 × (−3), variabel x dan y miring berkait, dan hitungan tidak terpotong baris, termasuk di Co-op dan Time Attack karena soalnya dibuat di berkas yang sama. Bilangan dan pengecohnya tidak berubah.
+
 **Pelajaran untuk kerangka:** layar akhir ikut diperiksa di layar terpendek. Rekap empat baris pada awalnya meluber sampai 68 px, lalu muat setelah dibuat dua kolom.
 
 ### 2026-12-25 · Level 2: fase crossbow lebih adil dan pengecoh raja tidak berpola
@@ -224,6 +278,19 @@ Permintaan j: dua musuh biasa bertema kawanan raja. Cerita Level 2 menjadi Dire 
 
 **Cara mengukur berikutnya:** catat jumlah persamaan tiap siswa sebelum bertemu raja. Bila banyak yang lebih dari 15, turunkan nyawa kedua musuh dari 90 ke 60 di `angka-combat.js`.
 
+### 2026-12-25 · Level 4: soal dan pilihan di bawah arena
+
+Diminta j setelah pengukuran jarak pandang. Di layar lebar panel pindah ke bawah arena: yang diketahui, persamaan serangan, empat jawaban sebaris, lalu tombol. Di ponsel tegak ruang kosong di bawah arena dihapus dan empat pilihan hitung cepat sebaris. Ponsel mendatar tetap berdampingan karena tingginya tidak cukup.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Beban kognitif | Bolak-balik pandangan antara arena dan panel turun sekitar separuh di Smartboard. | Per soal 202 → 93 cm (4-1) dan 238 → 103 cm (4-4). Ponsel 15,3 → 11,4 dan 16,2 → 13,1 cm. Yang diukur letak benda, bukan gerak mata. | ✅ |
+| Hitung cepat | Turun paling banyak karena soalnya berwaktu. | Smartboard 156 → 51 cm, ponsel 9,5 → 5,1 cm. Pengaruhnya pada jawaban siswa belum diukur. | ⏳ |
+| Perangkat | Arena di Smartboard sedikit mengecil, tidak ada layar yang meluap. | Arena −5%. Main penuh di enam ukuran (360×560 sampai 1366×768) tanpa luapan. vivo Y21 dan Smartboard asli belum. | ⚠️ |
+| Motivasi, lemah vs kuat | Tetap. | Belum diukur. | ⏳ |
+
+**Risiko:** di Smartboard, siswa yang pendek menjangkau jawaban lebih mudah, tetapi yang duduk di belakang bisa terhalang teman di depan papan. Tanyakan saat uji coba.
+
 ### 2026-12-25 · Level 4: pengecoh baru dan soal terpandu di awal 4-1
 
 Sebelumnya memasukkan titik pijak ke empat pilihan menjawab 98% soal tanpa membaca serangan. Sekarang semua pilihan melewati titik itu. Serangan pertama 4-1 dikerjakan bersama Nenek: akar, a, penjabaran, lalu siswa memilih sendiri.
@@ -236,10 +303,67 @@ Sebelumnya memasukkan titik pijak ke empat pilihan menjawab 98% soal tanpa memba
 | Siswa lemah vs kuat | Lemah bisa lebih sering tumbang. | Simulasi memakai peluang benar andaian, jadi tidak bisa menunjukkan perubahan ini. | ⏳ |
 | Perangkat | Persamaan panjang dan langkah harus muat di 360 px. | Main penuh di 360×670, 740×340, dan 1366×768 tanpa luberan dan tanpa galat. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
 
-**Revisi 2026-12-25 (j):** x dan tanda kali sulit dibedakan di petunjuk Nenek. Variabel x dan y sekarang miring dan berkait di seluruh teks soal, dan langkah mencari a memakai kata "dikali". Prediksi: beban membaca turun, hal lain tetap (⏳, tanya siswa).
+**Revisi 2026-12-25 (j):** x dan tanda kali sulit dibedakan di petunjuk Nenek. Variabel x dan y sekarang miring dan berkait di seluruh teks soal, dan tanda × tidak dipakai lagi: huruf dengan bilangan ditulis berkurung, 8 = a(−4), bilangan dengan bilangan memakai titik tengah, 7 · (−3). Prediksi: beban membaca turun, hal lain tetap (⏳, tanya siswa).
 
 **Jalan pintas yang tersisa:** siswa yang memasukkan titik pijak, memeriksa arah lawan, lalu menghitung puncak tiap pilihan masih benar 74–98% di soal akar dan selam. Cara itu lebih panjang daripada membaca akarnya. Di Axis Lift, Origin Drift, dan soal ULTIMATE, titik pijak masih menyisakan dua pilihan.
 **Cara mengukur berikutnya:** minta 2–3 siswa menjelaskan dari mana mereka tahu tempat mendaratnya, dan catat tumbang per bagian.
+
+### 2026-12-25 · Level 3 tahap 4: kombo, ULTIMATE, rekap, dan pilihan tingkat
+
+Disetujui j ("Lanjut tahap 4"). Kombo memakai aturan Level 2. ULTIMATE hanya pada serangan katana, lalu 3 soal dari persamaan siswa sendiri: selisih x (penyebut a), selisih y (pembilang a), dan titik cerminan pijakan. Angka damage-nya usulan.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (nilai a dan simetri) | Menguat, karena soal charge adalah bagian rumus a. | Tiap soal menjelaskan perannya bila salah. Sumbu simetri digambar sesudah soal pertama. Pemahaman belum diamati pada siswa. | ⏳ |
+| Beban kognitif | Naik sebentar saat ULTIMATE, tetapi tidak wajib. | Tombol "Lompat!" tetap ada di sebelahnya. Belum diamati. | ⏳ |
+| Hitung cepat | Bertambah 3 soal tiap ULTIMATE. | Tepat 3, dengan 12 detik per soal di Normal. | ✅ |
+| Motivasi | Naik, crossbow mengisi kombo dan katana memakainya. | Crossbow memberi sampai +3 per giliran (penanda dan persamaan), katana +2. Apakah siswa menyadarinya belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Kuat 1–2 ULTIMATE per musuh, lemah jarang. | Mulai dari kombo 4: selalu benar 1,0 (Griffin) dan 1,5 (Wyvern); 65% benar 0,8 dan 0,5; 40% benar 0,2 dan 0,2. | ✅ |
+| Risiko: latihan persamaan berkurang | Dibatasi dengan damage setara dua tebasan katana (36–72). | Selalu benar: persamaan per pertarungan 10,6 → 8,8 (Griffin) dan sekitar 14 → 12,3 (Wyvern). Berkurang, dan 3 soal charge menggantikan sebagian. | ⚠️ |
+| Perangkat | Tombol dan rekap harus muat. | Rekap awalnya meluber sampai 88 px di 360×670, lalu dirapatkan. Sekarang semua layar muat di tujuh ukuran. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Cara mengukur berikutnya:** lihat apakah siswa memakai ULTIMATE saat kombo pertama kali penuh, dan apakah rekapnya mendorong mereka menekan tombol latihan.
+
+### 2026-12-25 · Level 3 tahap 3: variasi soal Griffin dan Wyvern
+
+Disetujui j ("Lanjut tahap 3"). Sebelumnya h dan k selalu tertulis di isian, Wyvern babak 1 hanya punya tiga jawaban, Talon Rush hampir tidak pernah muncul, dan pilihan senjata jarang bebas.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (bentuk puncak) | Menguat: h dan k dibaca sendiri dari sumbu. | Membaca puncak sendiri muncul 1–2 kali melawan Griffin dan 3 kali melawan Wyvern. Pengecohnya tanda p terbalik dan q meleset satu. Pemahaman belum diamati pada siswa. | ⏳ |
+| Variasi | Jawaban Wyvern babak 1 lebih beragam. | Nilai a dari Rising Peak: tiga menjadi enam (−1/9, −1/8, −2/9, −1/4, −1/3, −4/9). | ✅ |
+| Beban kognitif | Naik satu langkah di giliran membaca. | Hanya muncul bila sumbu y terlihat dan p bukan 0, salah tidak memberi damage. Belum diamati. | ⏳ |
+| Hitung cepat | Bertambah sekitar satu kali di Griffin. | Talon Rush 0 menjadi 1–1,5 kali per pertarungan (dua hitungan tiap kali). Versi pertama muncul 2–2,4 kali dan memangkas Sky Pounce dari 1,8 menjadi 0,8, jadi Talon Rush kini hanya dipakai bila Sky Pounce tidak mungkin. | ⚠️ |
+| Motivasi | Pilihan katana atau crossbow lebih sering bebas. | Naik dari 0,5 ke 1,6–2,3 giliran, tetapi bukan karena aturan memilih sasaran (tetap 0,5). Yang menentukan letak batu dan tebingnya, jadi tiga medan awal Griffin diganti. | ⚠️ |
+| Siswa lemah vs kuat | Siswa lemah lebih sering tumbang karena Talon Rush. | Meleset. Pemain otomatis dengan 40% persamaan benar tumbang 0,1 kali (sebelumnya 0,6), dan dengan 15% benar 2,0 kali pada 3 pertarungan (sebelumnya 5,9 pada 10). Wyvern dengan 20% benar sebanding: 5,4 dan 6,0. | ❌ |
+| Risiko: Griffin terlalu panjang | Durasi naik. | Waktu gerak 0,8 menjadi 1,0 menit bila semua benar, belum termasuk waktu berpikir. | ✅ |
+| Perangkat | Tetap muat. | Main penuh di tujuh ukuran layar tanpa luberan dan tanpa galat. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Cara mengukur berikutnya:** bandingkan pilihan pertama di "Baca puncaknya" pada giliran pertama dan terakhir (salah tanda p atau salah tinggi), dan tanya siswa mengapa memilih katana atau crossbow.
+
+### 2026-12-25 · Level 3: tampilan kali tanpa tanda ×
+
+Permintaan j untuk semua level: 7 · (−3) untuk angka dengan angka, a(−4) untuk huruf dengan angka.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Beban kognitif | Turun: tanda kali tidak tertukar dengan variabel x. Risiko: titik tengah dikira pemisah. | Semua tanda × di Feather Volley, Talon Rush, dan latihan diganti. Pemisah titik tengah di teks soal diganti koma supaya tidak dibaca sebagai kali. Variabel x dan y kini miring berkait, dan hitungan tidak terpotong baris. Belum diamati pada siswa. | ⏳ |
+| QTE dan perangkat | Tidak berubah. | Isi soal hitung cepat sama; pemain otomatis menang di semua musuh. | ✅ |
+
+### 2026-12-25 · Level 3 tahap 2: latihan bentuk puncak dan soal a terpandu
+
+Disetujui j ("Lanjut tahap 2 setelah reset"). Sebelumnya bentuk puncak muncul tanpa perkenalan, dan soal hitung a pertama hanya punya satu kesempatan dengan 12 damage.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci (bentuk puncak) | Salah tanda dalam kurung berkurang di soal awal Hawk. | Setiap pilihan salah digerakkan atau digambar, misalnya (x + 3)² terlihat bergeser ke kiri. Efek pada siswa belum diamati. | ⏳ |
+| Beban kognitif | Turun di Sky Pounce pertama, karena cara hitung dan tombol isian sudah dikenal. | Langkah terakhir memakai isian yang sama dengan pertarungan. Setelah dua kali salah, isiannya disebutkan. Belum diamati. | ⏳ |
+| QTE | Tidak berubah. | Kode hitung cepat tidak disentuh. | ✅ |
+| Motivasi dan alur | Pertarungan mulai sekitar satu menit lebih lambat. | Waktu gerak bila semua pilihan salah dicoba dulu: 33 detik (Hawk) dan 18 detik (Griffin), belum termasuk waktu membaca dan berpikir. | ⏳ |
+| Siswa lemah vs kuat | Lemah paling terbantu, kuat bisa bosan. | Tombol "Lewati latihan" ada di setiap langkah. Siapa yang memakainya belum diamati. | ⏳ |
+| Perangkat | Risiko teks terlalu panjang di 360×670. | Semua langkah, termasuk umpan balik terpanjang, muat di tujuh ukuran layar. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Cara mengukur berikutnya:** bandingkan jawaban pertama yang benar pada soal ketiga Hawk dan Sky Pounce pertama, antara siswa yang menyelesaikan latihan dan yang melewatinya.
 
 ### 2026-12-25 · Level 3: angin searah, balasan musuh terlihat, dan Summit Tremor
 
@@ -1345,6 +1469,8 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 
 ## Pelajaran yang sudah terkumpul
 
+- Layar menang diuji dengan isi terpanjang (semua kemampuan, saran, dan tombol latihan), bukan hanya hasil permainan sempurna. *(Level 3 tahap 4)*
+- Pilihan yang jarang terbuka lebih sering disebabkan oleh medan daripada aturan pemilihan. Hitung dulu berapa tempat yang menyediakannya, baru ubah peluangnya. Serangan baru juga bisa menggusur serangan lama yang berisi soal kuadrat, jadi hitung keduanya. *(Level 3 tahap 3)*
 - Teks yang menimpa arena diuji dengan musuh tertinggi (Mountain Wyvern di tebing) dan terpendek, di layar tegak dan mendatar. *(percakapan musuh)*
 - Titik yang sudah tertulis di layar adalah petunjuk: bila hanya jawaban benar yang melewatinya, siswa cukup memasukkan titik itu. Buat semua pengecoh melewatinya. *(pilihan ganda Level 4)*
 - Pengecoh yang disusun dengan rumus tetap membuat jawaban benar punya ciri tetap. Uji selalu cara menebak tanpa menghitung (a tengah, terkecil, terbesar, paling mirip pilihan lain, besar a kembar); hasilnya harus mendekati tebakan acak. *(pilihan ganda Level 1)*

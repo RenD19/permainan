@@ -38,9 +38,9 @@ const masukkan = V => { const [x, y] = V.titik, [a, p, q] = V.opsi[0], v = n => 
 const ALASAN_COOP = {
   tengah: (V, o) => `Pilihanmu menaruh raja di x = ${T(o[2])}. Raja ada di tengah kalian: jumlahkan kedua posisi lalu bagi dua, hasilnya x = ${T(V.r)}.`,
   tanda: (V, o) => `Tanda akarnya terbalik: ${faktor(o[2])} berakar x = ${T(o[2])}, sedangkan raja ada di x = ${T(V.r)}.`,
-  arah: V => V.opsi[0][0] < 0 ? 'Bola melambung seperti bukit, jadi a harus negatif.' : 'Bola menyelam seperti lembah, jadi a harus positif.',
+  arah: V => V.opsi[0][0] < 0 ? 'Bola melambung seperti bukit, jadi nilai a harus negatif.' : 'Bola menyelam seperti lembah, jadi nilai a harus positif.',
   jarak: (V, o) => `Akar x = ${T(o[1])} berjarak ${Math.abs(o[1] - V.h)} satuan darimu, sedangkan raja mendarat ${Math.abs(V.j - V.h)} satuan di belakangmu, di x = ${T(V.j)}.`,
   pemain: (V, o) => `Akar x = ${T(o[1])} adalah tempatmu berdiri. Raja mendarat di belakangmu, di x = ${T(V.j)}.`,
   'tanda-akar': (V, o) => `Tanda akarnya terbalik. Raja melompat dari x = ${T(V.r)} ke x = ${T(V.j)}.`,
 };
-function alasanTitik(V, o) { const y = Math.max(0, fungsi(o)(V.titik[0])); return o[2] !== V.r ? `Akar x = ${T(o[2])} bukan tempat mendarat. Kalian harus mendarat di x = ${T(V.r)}.` : `Di x = ${T(V.titik[0])}, tinggi lompatanmu ${angka(y)}, padahal harus ${V.titik[1]}. Hitung a: ${masukkan(V)}.`; }
+function alasanTitik(V, o) { const y = Math.max(0, fungsi(o)(V.titik[0])); return o[2] !== V.r ? `Akar x = ${T(o[2])} bukan tempat mendarat. Kalian harus mendarat di x = ${T(V.r)}.` : `Di x = ${T(V.titik[0])}, tinggi lompatanmu ${angka(y)}, padahal harus ${V.titik[1]}. Hitung nilai a: ${masukkan(V)}.`; }

@@ -228,7 +228,7 @@ async function jatuhSalah(n) {
 /* ---------- Hitung cepat ---------- */
 /* Satu soal dengan waktu. Nenek tidak berbicara di sini. */
 async function tanyaHitung(q, { judul, ket = '', atas = '', detik }) {
-  G.mode = 'qte'; G.tenang = true;
+  G.mode = 'qte'; G.tenang = true; letakHitung();
   panel(judul, `${atas}<div class="soal">${q.teks}</div><div class="waktu"><i id="waktu"></i></div>
     <div class="jawab">${q.opts.map((v, j) => `<button type="button" data-j="${j}"${Q.get('uji') && v === q.ans ? ' data-benar="1"' : ''}>${typeof v === 'number' ? neg(v) : v}</button>`).join('')}</div><p class="umpan" id="umpan">${ket}</p>`);
   const mulai = G.nyata, batas = detik * TINGKAT.waktu * 1000;
@@ -240,7 +240,7 @@ async function tanyaHitung(q, { judul, ket = '', atas = '', detik }) {
   G.jawabQte = null; G.tenang = false;
   const benar = j >= 0 && q.opts[j] === q.ans;
   isi.querySelectorAll('.jawab button').forEach((b, k) => { b.disabled = true; if (q.opts[k] === q.ans) b.classList.add('ok'); else if (k === j) b.classList.add('no'); });
-  const U = $('umpan'); U.className = 'umpan ' + (benar ? 'benar' : 'salah'); if (!benar) U.textContent = (j < 0 ? 'Waktu habis. ' : '') + q.why;
+  const U = $('umpan'); U.className = 'umpan ' + (benar ? 'benar' : 'salah'); if (!benar) U.textContent = rapat((j < 0 ? 'Waktu habis. ' : '') + q.why);
   return { benar, habis: j < 0 };
 }
 const pips = (n, hasil) => `<div class="pips">${Array.from({ length: n }, (_, j) => `<span class="${hasil[j] == null ? '' : hasil[j] ? 'ok' : 'no'}"></span>`).join('')}</div>`;
@@ -293,7 +293,7 @@ async function lawanPetarung({ geser = false, ulang = false } = {}) {
   siapkanLawan(); G.soal = soalBaru('petarung', 0);
   panel('Hutan Perbatasan', '<p class="umpan" id="umpan">Pendekar membangunkan Origin Stone. Titik (0, 0) ada di sana.</p>');
   await bukaArena(G.soal.p, { geser }); await musuhMasuk();
-  if (ulang || !await percakapan('petarung', 'sebelum')) await dialog('Goblin Petarung', 'Ini aku, lewat Origin Stone. Kakimu dan kaki goblin adalah kedua akarnya, sekarang cari a.', { potret: 'menjelaskan', tombol: 'Hadapi!' });
+  if (ulang || !await percakapan('petarung', 'sebelum')) await dialog('Goblin Petarung', 'Ini aku, lewat Origin Stone. Kakimu dan kaki goblin adalah kedua akarnya, sekarang cari *nilai a*.', { potret: 'menjelaskan', tombol: 'Hadapi!' });
   while (!await giliranLompat(G.soal));
   if (CERITA && Percakapan.boleh('petarung', 'sesudah')) { await tunggu(850); G.gob.paksa = { kunci: 'g_tumbang', f: 8 }; }   // goblin tetap terbaring supaya bisa bicara, tidak langsung lenyap
   await tunggu(600); G.mode = 'cerita'; G.soal = null; await percakapan('petarung', 'sesudah'); G.gob.paksa = null; await tunggu(300);

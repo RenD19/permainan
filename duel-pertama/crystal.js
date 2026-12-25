@@ -75,7 +75,7 @@ async function adeganCrystal({ nenek = true } = {}) {
   C.tenang = true; C.kuat = 0; C.gelap = 0; pose('p_crystal', 5); for (let i = 8; i < 12; i++) { C.murni = i; await tunggu(120); } C.murni = null; Object.assign(N, { s: 'n_lari', f: 5 });
   isiGear(C); C.x = null; await tunggu(900);
   await percakapan('shaman', 'sesudah');
-  await dialog('Curve Crystal didapat!', 'Ia menyimpan energi kombomu. Namanya dari nilai a, pembentuk lengkung: makin jauh a dari 0, makin sempit lengkungnya.', { potret: 'bangga', tombol: 'Pulang ke halaman' });
+  await dialog('Curve Crystal didapat!', 'Ia menyimpan energi kombomu. Namanya dari nilai a, pembentuk lengkung: makin jauh nilainya dari 0, makin sempit lengkungnya.', { potret: 'bangga', tombol: 'Pulang ke halaman' });
   G.crystal = null; pasangCrystal(); siagaHero();
 }
 

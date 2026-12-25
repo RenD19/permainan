@@ -27,7 +27,7 @@ function selesaiBagian(b) { if (!CERITA) return; simpanan.tulis(kunciBagian(b));
    ini supaya tetap utuh bila siswa berhenti di tengah; Mini Games hanya menghitung satu kali main. */
 const KEMAMPUAN = {
   akar: { nama: 'Membaca akar', saran: 'Goblin Archer', tautan: '?lawan=archer' },
-  a:    { nama: 'Menghitung a', saran: 'Goblin Petarung', tautan: '?lawan=petarung' },
+  a:    { nama: 'Menghitung nilai a', saran: 'Goblin Petarung', tautan: '?lawan=petarung' },
   baca: { nama: 'Membaca lintasan', saran: 'Goblin Shaman fase sihir', tautan: '?lawan=shaman&mulai=sihir' },
 };
 const teksSimpanan = { baca: k => { try { return localStorage.getItem(k); } catch { return null; } }, tulis: (k, v) => { try { localStorage.setItem(k, v); } catch { /* penyimpanan dimatikan */ } } };
@@ -69,7 +69,7 @@ $('lewati').onclick = () => {
 };
 function layarAkhir(judul, teks, tombol) {   // tombol: [[teks, fungsi], …]; yang pertama utama
   G.mode = 'akhir'; hud({ sembunyi: true });
-  isi.innerHTML = `<div class="selesai"><h2>${judul}</h2><div class="ket">${teks}</div>${tombol.map(([t], i) => `<button class="${i ? 'ganti' : 'play'}" type="button" data-i="${i}">${t}</button>`).join('')}</div>`;
+  isi.innerHTML = mat(`<div class="selesai"><h2>${judul}</h2><div class="ket">${teks}</div>${tombol.map(([t], i) => `<button class="${i ? 'ganti' : 'play'}" type="button" data-i="${i}">${t}</button>`).join('')}</div>`);
   return new Promise(r => { isi.querySelectorAll('button').forEach(b => { b.onclick = () => r(tombol[+b.dataset.i][1]()); }); });
 }
 const keLobby = ['Kembali ke lobby', () => { location.href = LOBBY; }];
@@ -84,14 +84,14 @@ async function lawan(jalankan, saran) {
     await layarAkhir('Pendekar tumbang', saran + s, [['Coba lagi', () => 0], keLobby]);
   }
 }
-const SARAN = 'Masukkan titik celah ke x dan y, lalu hitung a. Tombol "Tanya Nenek" boleh dipakai kapan saja.';
+const SARAN = 'Masukkan titik celah ke x dan y, lalu hitung *nilai a*. Tombol "Tanya Nenek" boleh dipakai kapan saja.';
 const MAIN = {
   latihan: async () => { await mainLatihan(); },
   archer: async lanjut => { await lawanArcher({ lanjut }); },
   petarung: async () => { let g1 = false; await lawan(async ulang => { await lawanPetarung({ geser: g1 && !ulang, ulang }); }, SARAN); },
   shaman: async lanjut => {
     let mulai = ['sihir', 'murka'].includes(Q.get('mulai')) ? Q.get('mulai') : FASE_MELEE;
-    await lawan(async ulang => { if (ulang) mulai = G.simpan; await lawanShaman({ mulai, geser: lanjut && !ulang }); }, 'Baca kedua akar di lantai, lalu pakai titik yang diketahui untuk menghitung a.');
+    await lawan(async ulang => { if (ulang) mulai = G.simpan; await lawanShaman({ mulai, geser: lanjut && !ulang }); }, 'Baca kedua akar di lantai, lalu pakai titik yang diketahui untuk menghitung *nilai a*.');
     await adeganCrystal({ nenek: CERITA });
   },
   kombo: async () => { await tutorialKombo(); },
@@ -112,7 +112,7 @@ async function mulaiCerita() {
     }
     if (b === 'archer') { lanjut = false; if (!await percakapan('archer', 'sesudah')) await dialog('Nenek Parabela', 'Bagus. Pergilah ke hutan, dan suaraku akan menemanimu lewat Origin Stone.', { potret: 'bangga', tombol: 'Berangkat' }); await jalan(XMAKS + 0.8); }
     if (b === 'petarung') pulihkanPendekar();
-    if (b === 'petarung') await dialog('Goblin Petarung tumbang!', 'Kamu menemukan a dari titik yang dilewati. Di depan ada shaman, dan nyawamu sudah kupulihkan.', { potret: 'bangga', tombol: 'Lanjut berjalan' });
+    if (b === 'petarung') await dialog('Goblin Petarung tumbang!', 'Kamu menemukan nilai a dari titik yang dilewati. Di depan ada shaman, dan nyawamu sudah kupulihkan.', { potret: 'bangga', tombol: 'Lanjut berjalan' });
   }
   const R = layarRekap(); return layarAkhir('Level 1 selesai!', 'Crystal-mu menyala dan Level 2 menunggu.' + R.html, [keLobby, ...tombolLatih(R.lemah)]);
 }
