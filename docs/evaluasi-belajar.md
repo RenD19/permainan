@@ -213,6 +213,19 @@ Permintaan j: dua musuh biasa bertema kawanan raja. Cerita Level 2 menjadi Dire 
 
 **Cara mengukur berikutnya:** catat jumlah persamaan tiap siswa sebelum bertemu raja. Bila banyak yang lebih dari 15, turunkan nyawa kedua musuh dari 90 ke 60 di `angka-combat.js`.
 
+### 2026-12-25 · Level 4: soal dan pilihan di bawah arena
+
+Diminta j setelah pengukuran jarak pandang. Di layar lebar panel pindah ke bawah arena: yang diketahui, persamaan serangan, empat jawaban sebaris, lalu tombol. Di ponsel tegak ruang kosong di bawah arena dihapus dan empat pilihan hitung cepat sebaris. Ponsel mendatar tetap berdampingan karena tingginya tidak cukup.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Beban kognitif | Bolak-balik pandangan antara arena dan panel turun sekitar separuh di Smartboard. | Per soal 202 → 93 cm (4-1) dan 238 → 103 cm (4-4). Ponsel 15,3 → 11,4 dan 16,2 → 13,1 cm. Yang diukur letak benda, bukan gerak mata. | ✅ |
+| Hitung cepat | Turun paling banyak karena soalnya berwaktu. | Smartboard 156 → 51 cm, ponsel 9,5 → 5,1 cm. Pengaruhnya pada jawaban siswa belum diukur. | ⏳ |
+| Perangkat | Arena di Smartboard sedikit mengecil, tidak ada layar yang meluap. | Arena −5%. Main penuh di enam ukuran (360×560 sampai 1366×768) tanpa luapan. vivo Y21 dan Smartboard asli belum. | ⚠️ |
+| Motivasi, lemah vs kuat | Tetap. | Belum diukur. | ⏳ |
+
+**Risiko:** di Smartboard, siswa yang pendek menjangkau jawaban lebih mudah, tetapi yang duduk di belakang bisa terhalang teman di depan papan. Tanyakan saat uji coba.
+
 ### 2026-12-25 · Level 4: pengecoh baru dan soal terpandu di awal 4-1
 
 Sebelumnya memasukkan titik pijak ke empat pilihan menjawab 98% soal tanpa membaca serangan. Sekarang semua pilihan melewati titik itu. Serangan pertama 4-1 dikerjakan bersama Nenek: akar, a, penjabaran, lalu siswa memilih sendiri.
