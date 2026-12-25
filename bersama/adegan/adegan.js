@@ -18,14 +18,14 @@ const PENGHUBUNG = {
   masukHutan:  { level: 1, lama: 5.6, tempat: ['Hutan Perbatasan', 'Border Forest'] },        // sesudah Goblin Archer, sebelum Goblin Petarung
   keRuin:      { level: 1, lama: 6,   tempat: ['Reruntuhan di Tebing', 'Cliffside Ruins'] },  // akhir Level 1
   masukRuin:   { level: 2, lama: 5.8, tempat: ['Reruntuhan di Tebing', 'Cliffside Ruins'] },  // sebelum Dire Wolf
-  gerbangRaja: { level: 2, lama: 5.2 },                                                       // sesudah Moon Guard, sebelum Werewolf King
+  gerbangRaja: { level: 2, lama: 5.6 },                                                       // sesudah Moon Guard, sebelum Werewolf King
   lihatVertex: { level: 2, lama: 6.2, tempat: ['Vertex Mount', 'Vertex Mount'] },             // akhir Level 2
   kakiGunung:  { level: 3, lama: 5.6, tempat: ['Vertex Mount', 'Vertex Mount'] },             // sebelum Mountain Hawk
   mendaki:     { level: 3, lama: 5.4 },                                                       // sebelum Griffin
   kePuncak:    { level: 3, lama: 5.6 },                                                       // sebelum Mountain Wyvern
   lihatKawah:  { level: 3, lama: 6.4, tempat: ['Kawah Mahkota', 'Crown Crater'] },            // akhir Level 3
   masukKawah:  { level: 4, lama: 5.6 },                                                       // sebelum Ren
-  pulang:      { level: 4, lama: 7,   tempat: ['Halaman Nenek Parabela', "Grandma Parabela's Yard"] },   // akhir cerita, sesudah Quadratic Codex utuh
+  pulang:      { level: 4, lama: 8.6,   tempat: ['Halaman Nenek Parabela', "Grandma Parabela's Yard"] },   // akhir cerita, sesudah Quadratic Codex utuh
 };
 const ADEGAN = {
   'archer.sebelum': { 0: 'cahaya' }, 'archer.sesudah': { 2: 'batuUngu' },
@@ -259,11 +259,12 @@ const AdeganCerita = (() => {
       s.taruh('pilar', 30 + g, 4); s.taruh('pilarRebah', 43 + g, -140); s.taruh('pilarRebah', 97 + g, -140, { c: true }); pejalan(s, -40, 6, { isi: 1, jalan }); s.taruh('pilar', 110 + g, 4);
     } },
     /* Moon Guard membuka gerbang takhta. Cahaya merah keluar dari dalam, dan pendekar masuk. */
-    gerbangRaja: { lebar: 290, tinggi: 178, diam: 2.8, gambar(s, t) {
-      const u = antara(t, .8, 2.2), masuk = antara(t, 2.6, 4.7), d = .5 + .5 * Math.sin(t * 3), x = -118 + 118 * masuk, y = -112 - 104 * u + (t > .8 && t < 2.2 ? Math.floor(t * 30) % 2 : 0); LATAR.kastil(s, { bulan: -96, merah: .5 * u }); s.taruh('panji', -84, 2);
-      s.kotak(-60, -142, 120, 144, '#5661a4'); s.kotak(-44, -112, 88, 116, '#1a1026'); s.sinar(0, -46, 34 + 18 * d, '#ff3a3a', 1.6 * u); s.taruh('takhta', 0, 0, { a: u }); s.taruh('takhta', 0, 0, { sil: '#5a0a18', a: .45 }); s.sinar(0, -50, 12 + 4 * d, '#ff6a5a', 1.6 * u);
-      s.g.save(); s.g.beginPath(); s.g.rect(Math.round(s.W / 2) - 44, s.Y - 112, 88, 116); s.g.clip(); for (let i = 0; i < 6; i++) { s.kotak(-40 + i * 15, y, 5, 116, '#2c3266'); s.kotak(-40 + i * 15, y, 1, 116, '#8c98dc'); } for (let i = 0; i < 4; i++) s.kotak(-44, y + 16 + i * 28, 88, 4, '#2c3266'); s.g.restore();
-      s.taruh('pilar', -52, 4); s.taruh('pilar', 52, 4); s.taruh('pilarRebah', -34, -140); s.taruh('pilarRebah', 34, -140, { c: true }); s.taruh(t > .4 ? 'penjaga1' : 'penjaga', 112, 6); pejalan(s, x, 8, { isi: 1, jalan: masuk > 0 && masuk < 1, a: 1 - antara(t, 4.2, 4.7) });
+    gerbangRaja: { lebar: 290, tinggi: 214, diam: 3.6, gambar(s, t) {
+      const u = antara(t, .8, 2.2), masuk = antara(t, 2.4, 3.8), dalam = antara(t, 3.8, 4.9), d = .5 + .5 * Math.sin(t * 3), naik = -100 * u + (t > .8 && t < 2.2 ? Math.floor(t * 30) % 2 : 0); LATAR.kastil(s, { bulan: -112, merah: .5 * u }); s.taruh('panji', -112, 2);
+      s.kotak(-42, -150, 84, 152, '#14143a'); s.taruh('aula', 0, 2); s.kotak(-42, -150, 84, 152, `rgba(10,10,36,${.55 * (1 - u)})`);
+      for (const x of [-27, 26]) s.sinar(x, -64, 9 + 3 * Math.sin(t * 9 + x), '#5aa0ff', 1.4); s.sinar(0, -58, 16 + 12 * d, '#ff3a3a', 1.5 * u);
+      s.g.save(); s.g.beginPath(); s.g.rect(Math.round(s.W / 2) - 44, s.Y - 166, 88, 172); s.g.clip(); s.taruh('jeruji', 0, 3 + naik); s.g.restore();
+      s.taruh('gerbang', 0, 4); s.taruh(t > .4 ? 'penjaga1' : 'penjaga', 112, 6); pejalan(s, campur(-124, 0, masuk), 8 - 34 * dalam, { isi: 1, jalan: masuk > 0 && dalam < 1, a: 1 - antara(t, 4.4, 4.9) });
     } },
     /* Fajar di bibir tebing kastil. Raja menunjuk Vertex Mount, dan Root Crystal di gear bergetar ke arah puncaknya. */
     lihatVertex: { lebar: 330, tinggi: 170, diam: 4.6, gambar(s, t) {
@@ -312,13 +313,14 @@ const AdeganCerita = (() => {
       s.sinar(82, -58 + c, 60 + 16 * d, '#ff4a2a', 1.4 * antara(t, 2, 3.4)); s.taruh('pijakanApi', 82, 35 + c); s.taruh('ren', 82, -4 + c, { sil: '#1c0810', a: 1 - .85 * antara(t, 3.6, 4.4) }); s.taruh('ren', 82, -4 + c, { a: antara(t, 3.6, 4.4) });
       T.forEach(([a, b], i) => s.taruh(i === 1 ? 'pijakanApiS' : 'pijakanApi', a, b + (i === 1 ? 31 : 40) + c)); pejalan(s, x, y + 3 + c, { isi: 3, nama: udara ? 'lompat' : mendarat ? 'mendarat' : null });
     } },
-    /* Griffin mengantar pulang. Ren berjalan ke rumah gurunya, dan Nenek menyambutnya. */
-    pulang: { lebar: 290, tinggi: 160, diam: 5.8, gambar(s, t) {
-      const tiba = antara(t, 0, 1.9), terbang = t < 1.9, gx = campur(270, 92, tiba), gy = campur(-90, 6, tiba), jalan = antara(t, 2.5, 4.9), rx = campur(74, 14, jalan), sambut = antara(t, 3, 4.6), nx = campur(-52, -34, sambut);
-      LATAR.halaman(s, { malam: .42 }); s.sinar(-96, -36, 84, '#ffd070', .9); s.taruh('rumahTerang', -100, 0); s.sinar(138, -8, 32 + 3 * Math.sin(t * 2), '#7fe8ff', .8); s.taruh('batu', 138, 4);
+    /* Griffin mengantar pulang. Ren berjalan ke rumah gurunya dan menyerahkan Quadratic Codex. Nenek memeluknya. */
+    pulang: { lebar: 290, tinggi: 160, diam: 7.4, gambar(s, t) {
+      const tiba = antara(t, 0, 1.9), terbang = t < 1.9, gx = campur(270, 98, tiba), gy = campur(-90, 6, tiba), jalan = jepit((t - 2.3) / 2.1), rx = campur(74, 8, jalan), lari = antara(t, 5, 6.1), nx = campur(-97, -26, lari), peluk = t >= 6.1;
+      LATAR.halaman(s, { malam: .42 }); s.sinar(-96, -36, 84, '#ffd070', .9); s.taruh('rumahTerang', -100, 0); s.sinar(142, -8, 32 + 3 * Math.sin(t * 2), '#7fe8ff', .8); s.taruh('batu', 142, 4);
       if (terbang) s.taruh('murid', gx + 14, gy - 36, { c: true, potong: 26 }); s.taruh(terbang ? giliran(t, ['griffinT0', 'griffinT1', 'griffinT2', 'griffinT1'], .14) : 'griffin', gx, gy, { c: true });
-      if (terbang) s.taruh('pendekar', gx - 6, gy - 38, { c: true, potong: 18 }); else s.taruh('pendekar', 40 + 10 * antara(t, 1.9, 2.5), 10, { c: true });
-      const melangkah = jalan > 0 && jalan < 1; s.taruh(t < 3 ? 'duduk0' : t < 5 ? 'nenekTanpa' : 'nenekUlur', nx, 10 - (sambut > 0 && sambut < 1 ? Math.floor(t * 4) % 2 : 0), { c: true }); if (!terbang) s.taruh(t > 5.2 ? 'muridLutut' : 'murid', rx, 13 - (melangkah ? Math.floor(t * 4) % 2 : 0), { c: true });
+      if (terbang) s.taruh('pendekar', gx - 6, gy - 38, { c: true, potong: 18 }); else s.taruh('pendekar', 40 + 14 * antara(t, 1.9, 2.5), 8, { c: true });
+      if (!peluk) s.taruh(t < 5 ? 'nenekKaget' : 'nenekSambut', nx, 3 + 9 * lari - (lari > 0 && lari < 1 ? 2 * (Math.floor(t * 7) % 2) : 0), { c: true, a: antara(t, 1.5, 1.9) });
+      if (peluk) { s.sinar(-6, -36, 40 + 12 * antara(t, 6.1, 7), '#ffe0a0', .9); s.taruh('peluk', -5, 12, { c: true }); } else if (!terbang) { if (t < 2.3) s.taruh('murid', rx, 12, { c: true }); else if (jalan < 1) s.taruh(kedip(t, 'renJalan0', 'renJalan1', .22), rx + (Math.floor(t / .22) % 2 ? 0 : 5), 12, { c: true }); else s.taruh('renBuku', rx + 2, 12, { c: true }); }
       for (let i = 0; i < 10; i++) s.titik(-130 + 28 * i + 8 * Math.sin(t * .8 + i * 2), -24 - 60 * acak(i) + 6 * Math.cos(t + i), 2, '#ffe88a', .5 + .5 * Math.sin(t * 3 + i * 1.7));
     } },
   };

@@ -44,8 +44,13 @@ def gear(isi):   # gear di belakang pendekar, berisi 0-3 crystal: ungu kiri, bir
         for i, (x, y) in enumerate([(10, 36), (38, 36), (24, 9)][:isi]): im.alpha_composite(k.crop((i * 16, 0, i * 16 + 16, 24)), (x - 8, y - 23 + 16))
         im.alpha_composite(sel(7 if isi else 6), (0, 16)); return im
     return f
-L_ = os.path.join(R, 'lobby', 'gambar')
+def bersih(im, tepi=(26, 16, 20, 255)):   # sisa magenta di garis tepi menjadi warna garis tepi
+    return petakan(im, lambda x, y, p: tepi if min(p[0], p[2]) - p[1] > 24 and max(p[:3]) < 130 else p)
+
+L_ = os.path.join(R, 'lobby', 'gambar'); A = os.path.join(R, 'bersama', 'adegan', 'sprite')   # A: gambar yang dibuat khusus untuk adegan
 DAFTAR = {
+  **{n: (A, b, 1, 0, bersih) for n, b in {'renJalan0': 'ren-jalan-1', 'renJalan1': 'ren-jalan-2', 'renBuku': 'ren-buku', 'nenekKaget': 'nenek-kaget', 'nenekSambut': 'nenek-sambut', 'peluk': 'peluk'}.items()},
+  'gerbang': (A, 'gerbang-raja', 1, 0, lambda im: bersih(im, (28, 26, 82, 255))), 'jeruji': (A, 'jeruji', 1, 0, lambda im: bersih(im, (28, 26, 82, 255))), 'aula': (A, 'aula-raja', 1, 0),
   **{f'gear{i}': (P, 'diam', 1, 0, gear(i)) for i in range(4)}, **{f'jalan{i}': (P, 'jalan', 8, i * 2) for i in range(4)}, 'mendarat': (P, 'lompat', 14, 2),
   'batang': (P, 'hutan-batang'), 'lentera': (P, 'hutan-lentera'), 'gapura': (G, 'gapura-batu'), 'menara': (G, 'menara-batu'), 'tembok': (W, 'lair-tembok-rendah'), 'puing': (W, 'lair-puing'), 'pilarRebah': (W, 'lair-pilar-rebah'),
   'pijakanApi': (K, 'pijakan-M'), 'pijakanApiS': (K, 'pijakan-S'), 'pijakanL': (G, 'platform-L-a'),

@@ -121,6 +121,16 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-25 · Gambar baru untuk adegan `pulang` dan `gerbangRaja`
+
+Gambar pinjaman diganti dengan gambar dari ChatGPT (lembar 1 dan 2). Soal, angka, dan urutan permainan tidak berubah.
+
+- Prediksi: ide kunci dan QTE tetap; beban kognitif tetap karena tanpa teks; motivasi naik sedikit, karena akhir cerita (Nenek memeluk Ren) dan pintu masuk boss lebih jelas. Siswa lemah dan kuat sama. ⏳
+- Risiko: atlas bertambah dari 706 KB ke 821 KB; adegan `pulang` lebih lama (8,6 detik), tetapi tetap bisa dilewati.
+- Diperiksa: 360×670 dan 800×410 (gerbang juga 1366×768), sekali tampil lalu permainan lanjut, ±30 bingkai/detik pada CPU 6× lebih lambat. ✅
+- Cara mengukur: tanya siswa apa yang terjadi pada Ren di akhir cerita; catat berapa yang menekan Lewati.
+- Belum: vivo Y21 dan Smartboard asli.
+
 ### 2026-12-25 · 11 adegan penghubung antar pertarungan dan level
 
 Permintaan j: evaluasi adegan sebelum dan setelah tiap pertarungan, supaya ada penghubung dari tiap level. Temuan: percakapan sudah ada di semua pertarungan, tetapi perjalanannya tidak pernah terlihat. Ditambahkan 11 perjalanan tanpa kata (daftar di `bersama/adegan/README.md`).
