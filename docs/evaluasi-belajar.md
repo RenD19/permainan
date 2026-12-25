@@ -182,6 +182,8 @@ Diperiksa dengan memainkan Level 1–4, Co-op, Time Attack, dan Jejak Parabola s
 | Siswa lemah vs kuat | Risiko bahasa terganti tanpa sengaja. | Kedua pilihan selalu tertulis dengan nama bahasanya sendiri, jadi bisa dikembalikan tanpa membaca bahasa lain. | ✅ |
 | Perangkat | Risiko kalimat Inggris lebih panjang dan melebar. | Tidak ada panel melebar di 360×670 (Level 1–4), 800×360 dan 1366×768 (Co-op). Satu masalah ditemukan di Time Attack: tombol "Ready" mendorong baris persamaan 3–6 px, diganti "OK". Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
 
+**Susulan (Level 3 tahap 4):** latihan, kombo, dan rekap diterjemahkan. Di 800×360 rekap berbahasa Inggris mendorong tombol kembali ke lobby keluar panel; kalimatnya dipendekkan dan diuji lagi, sekarang muat.
+
 **Cara mengukur berikutnya:** di kelas bilingual, bandingkan jumlah percobaan per soal di kedua bahasa, dan tanya siswa arti roots dan vertex.
 **Pelajaran:** teks yang disusun dari potongan kode hanya terlihat saat dimainkan. Setiap teks baru perlu entri di kamus, lalu dimainkan sekali dalam bahasa Inggris.
 
