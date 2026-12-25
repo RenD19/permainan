@@ -29,7 +29,7 @@ const COMBAT = {
     featherVolley: { nama: 'Feather Volley', damage: 7,  waktu: 9, operasi: ['−', '×'] },
     diveStrike:    { nama: 'Dive Strike',    damage: 12, balas: 12 },            // balas: damage ke musuh bila tertangkis
     // --- Griffin ---
-    talonRush:     { nama: 'Talon Rush',     damage: 8,  waktu: 9, operasi: ['+', ':'], balas: 14 },
+    talonRush:     { nama: 'Talon Rush',     damage: 8,  waktu: 9, operasi: ['+', ':'], balas: 14 },            // dari tanah, atau dari udara bila pendekar di atas pijakan
     wingGust:      { nama: 'Wing Gust' },                                        // hanya mendorong
     skyPounce:     { nama: 'Sky Pounce',     damage: 12, balas: 14 },
     summitTremor:  { nama: 'Summit Tremor', siklus: 2 },                         // kekuatan wyvern dari puncak: medan berubah tiap sekian siklus (1 siklus = serangan Griffin + serangan pendekar)
@@ -45,6 +45,8 @@ const COMBAT = {
     crossbow:      { nama: 'Lunar Volley',   damage: [10, 10, 10], penanda: 6 }, // penanda: bonus bila titik penanda langsung benar
   },
   soalBaca: 2,        // Hawk: banyaknya soal yang cukup membaca puncak dan tanda a, sebelum besar a ikut diuji
+  bacaSendiri: 2,     // Griffin dan Wyvern: tiap sekian giliran serang, puncaknya tidak diberikan dan siswa membacanya dari sumbu
+  bebasSenjata: 0.8,  // peluang mendahulukan sasaran yang bisa diserang dengan katana maupun crossbow
   boulderKena: 0.4,   // bagian lemparan Boulder Toss yang tepat mengarah ke pendekar
   bantuanLangkah: 2,  // setelah salah sebanyak ini, langkah dari Origin Stone ke x puncak dihitungkan di lantai
   bantuanIsian: 2,   // setelah salah sebanyak ini, isian nilai a diganti langkah hitung + pilihan

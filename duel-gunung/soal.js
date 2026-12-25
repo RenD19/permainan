@@ -20,10 +20,14 @@ const MEDAN = {
   ],
   griffin: [
     { c: -2, mulai: [-6, 2], benda: [['platform-S-b', -6, 2], ['tebing-L', 2, 2], ['tebing-L', 10, 2]] },
-    { c: -2, mulai: [-4, 2], benda: [['platform-S-b', -4, 2], ['tebing-L', 2, 2], ['tebing-L', 10, 2]] },
-    { c: -2, mulai: [-2, 2], benda: [['platform-S-b', -2, 2], ['tebing-L', 2, 2], ['tebing-L', 10, 2]] },
+    { c: -2, mulai: [-4, 2], benda: [['platform-S-b', -4, 2], ['tebing-L', 3, 2], ['tebing-L', 11, 2]] },
+    { c: -2, mulai: [-4, 1], benda: [['platform-S-b', -4, 1], ['tebing-L', 3, 1], ['tebing-L', 11, 1]] },
+    { c: -2, mulai: [-5, 1], benda: [['platform-S-b', -5, 1], ['tebing-L', 2, 1], ['tebing-L', 10, 1]] },
   ],
-  wyvern: [{ c: 2, mulai: [-1, 1], benda: [['bukit-S', -1, 1], ['bukit-L', 2, 4], ['bukit-S', 5, 1]] }],
+  wyvern: [
+    { c: 2, mulai: [-1, 1], benda: [['bukit-S', -1, 1], ['bukit-L', 2, 4], ['bukit-S', 5, 1]] },
+    { c: 2, mulai: [-2, 1], benda: [['bukit-S', -2, 1], ['bukit-L', 2, 4], ['bukit-S', 6, 1]] },
+  ],
   wyvern2: [{ c: 2, mulai: [-1, 1], benda: [['platform-L-b', -2, 1], ['platform-L-a', 6, 1]] }],
 };
 const pasangMedan = (S, geser = 0, cermin = false) => { const f = x => (cermin ? 2 * S.c - x : x) + geser; return { c: S.c + geser, mulai: [f(S.mulai[0]), S.mulai[1]], benda: S.benda.map(([n, x, y]) => ({ n, x: f(x), y })) }; };
@@ -86,6 +90,8 @@ function terdorong(M, m, [x, y], s, opsi) {
   for (const d of [1, 2, 3]) { const X = x + s * d, Y = pijakanDi(M, X, y); if (Y == null || X < kiriArena(M) || X > kananArena(M)) continue; if (giliranSerang(M, m, [X, Y], opsi).length) return [X, Y]; }
   return [x, y];
 }
+/* Tengah arena babak kedua Griffin: di antara kedua tebing, jadi susunannya selalu sama berapa pun letak tebing pertama. */
+const tengahTebing = M => (M.benda[1].x + M.benda[2].x) / 2;
 /* Medan Griffin setelah gunung bergetar (Summit Tremor): platform dan tebing yang terlihat berganti ketinggian, atau batu melayang di tengah muncul/runtuh.
    → daftar susunan benda; urutan benda lama tidak berubah, batu tengah selalu yang terakhir. */
 function susunanGetar(M) {
@@ -94,6 +100,13 @@ function susunanGetar(M) {
   if (!dasar.some(b => lihat(b) && b.n.startsWith('platform'))) L = L.flatMap(k => [k, ...[1, 2, 3, 4].map(y => [...k, { n: 'platform-S-a', x: M.c, y, tengah: true }])]);
   const kunci = B => B.map(b => b.y).join() + (B.some(b => b.tengah) ? 't' : ''), kini = kunci([...dasar, ...(tengah ? [tengah] : [])]); return L.filter(B => kunci(B) !== kini);
 }
+/* Rising Peak: ketinggian bukit sisi (y) dan bukit wyvern (t) yang memberi soal rapi dari bukit sisi. → [{ y, t, a }] */
+function susunanBukit(M) {
+  const L = [], [A, B] = M.benda; for (const t of [3, 4]) for (const y of [1, 2, 3]) { const N = { ...M, benda: M.benda.map((b, i) => ({ ...b, y: i === 1 ? t : y })) }, V = giliranSerang(N, 'wyvern', [A.x, y], { p: [B.x], q: [t + 1] })[0]; if (V && V.katana) L.push({ y, t, a: V.katana.soal[0] }); }
+  return L;
+}
+/* Membaca puncak sendiri: 2 × 2 pilihan (x dan y puncak), pengecohnya tanda terbalik di dalam kurung dan tinggi yang meleset satu. */
+function pilihanBaca([a, p, q]) { const P = p ? -p : 1, K = q > 3 ? q - 1 : q + 1; return [[p, q], [P, q], [p, K], [P, K]].map(([x, y]) => [a, x, y]); }
 /* Tempat pendekar sesudah medannya menjadi B: ikut naik atau turun bersama pijakannya. null bila ia tidak muat di sana. */
 function ikutMedan(M, B, [x, y]) {
   const i = y ? M.benda.findIndex(b => { const k = kotakMedan(b); return b.y === y && x > k.kiri && x < k.kanan; }) : -1; if (y && (i < 0 || M.benda[i].tengah && !B.some(b => b.tengah))) return null;
@@ -143,4 +156,4 @@ function pilihanPuncak([a, p, q], [x1, y1], hitung = false) {
 }
 /* Tiga nilai a untuk bantuan: benar, tanda terbalik, lupa mengkuadratkan. */
 function pilihanA([a, p, q], [x1, y1]) { const L = [a, -a]; for (const v of [(y1 - q) / Math.abs(x1 - p), 1 / a, a * 2, a / 2]) if (rapi(v) && L.length < 3 && !L.some(k => Math.abs(k - v) < 1e-9)) L.push(v); return L; }
-if (typeof module !== 'undefined') module.exports = { MEDAN, pasangMedan, giliranSerang, terdorong, susunanGetar, ikutMedan, soalTukik, soalTerkam, soalBatu, pilihanPuncak, pilihanA, pijakanDi, pendaratan, puncakF, caraSerang, terlindung, kotakMedan, rapi };
+if (typeof module !== 'undefined') module.exports = { MEDAN, pasangMedan, giliranSerang, terdorong, susunanGetar, ikutMedan, tengahTebing, susunanBukit, pilihanBaca, soalTukik, soalTerkam, soalBatu, pilihanPuncak, pilihanA, pijakanDi, pendaratan, puncakF, caraSerang, terlindung, kotakMedan, rapi };

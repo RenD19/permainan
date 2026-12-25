@@ -21,6 +21,10 @@ Tiga pertarungan di puncak gunung untuk bentuk puncak y = a(x − p)² + q. Leve
 - **Dorongan searah:** `terdorong` tidak pernah berbalik arah. Wing Gust memilih arah lemparan yang sah dulu, lalu Griffin meniup dari sisi seberangnya, dari udara bila tidak ada tempat berdiri.
 - **Summit Tremor:** tiap 2 siklus (1 siklus = serangan Griffin + serangan pendekar, `summitTremor.siklus`) kekuatan wyvern menggeser medan Griffin: tebing atau platform naik turun, batu melayang muncul atau runtuh. Tanpa damage, selalu di antara dua soal, dan tidak pada siklus yang sama dengan Wing Gust.
 - **Tampilan kali** (keputusan j, sama di semua level): angka dengan angka memakai titik tengah berspasi, 7 · (−3); huruf dengan angka memakai kurung, a(−4). Karena itu titik tengah tidak dipakai sebagai pemisah di teks soal. Variabel x dan y ditulis miring berkait, dan hitungan tidak terpotong baris (`rapikanTulisan` di `mesin.js`).
+- **Baca puncaknya** (`bacaSendiri`): melawan Griffin dan Wyvern, kira-kira tiap dua giliran serang, label puncaknya ditutup. Siswa membaca letaknya dari sumbu dan memilih y = a(x − p)² + q dari 2 × 2 pilihan (tanda p terbalik, q meleset satu), lalu baru menghitung a. Salah tidak memberi damage. Hanya bila sumbu y terlihat dan p bukan 0, supaya angkanya tidak tertutup musuh.
+- **Rising Peak:** bukit sisi dan bukit wyvern bisa naik atau turun, dan jarak pijakannya 3 atau 4. `susunanBukit` hanya memilih ketinggian yang nilai a-nya rapi, dan diutamakan yang berbeda dari sebelumnya.
+- **Talon Rush** bisa dari tanah atau dari udara bila pendekar berdiri di atas pijakan, dan tidak pernah dua siklus berturut-turut.
+- **Pilihan senjata:** sasaran yang bisa diserang dengan kedua senjata didahulukan (`bebasSenjata`). Medan awal Griffin dipilih yang menyediakan sasaran seperti itu. Kamera babak keduanya berhenti di tengah kedua tebing (`tengahTebing`).
 - **Bantuan isian:** setelah 2 kali salah, isian a diganti langkah hitung dan pilihan jawaban.
 - Titik simpan di awal tiap babak. Penutup Wyvern tidak memberi damage.
 

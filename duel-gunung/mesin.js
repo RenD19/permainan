@@ -122,7 +122,7 @@ function kurva() {
 function gambarTitik() {
   const z = Math.max(1, KC * 0.8);
   for (const t of G.titik) { const y = t.y || 0; g.fillStyle = t.warna; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(SX(t.x), SY(y), 4.5 * z, 0, 7); g.fill(); g.stroke(); label(t.teks || `(${T(t.x)}, ${T(y)})`, SX(t.x), SY(y) + (t.atas ? -20 * z : 14 + 18 * z), t.warna); }
-  if (G.sasaran) { const [x, y] = G.sasaran.titik, r = (11 + Math.sin(G.t / 200) * 1.5) * Math.min(1.5, z), X = SX(x), Y = SY(y); g.save(); g.translate(X, Y); g.rotate(G.t / 1500); for (const [w, c] of [[5, 'rgba(20,10,30,.8)'], [2, '#ffe14a']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.beginPath(); g.moveTo(-r * 1.4, 0); g.lineTo(r * 1.4, 0); g.moveTo(0, -r * 1.4); g.lineTo(0, r * 1.4); g.stroke(); } g.restore(); label(G.sasaran.teks || `puncak (${T(x)}, ${T(y)})`, X, Y - 26 * z); }
+  if (G.sasaran) { const [x, y] = G.sasaran.titik, r = (11 + Math.sin(G.t / 200) * 1.5) * Math.min(1.5, z), X = SX(x), Y = SY(y); g.save(); g.translate(X, Y); g.rotate(G.t / 1500); for (const [w, c] of [[5, 'rgba(20,10,30,.8)'], [2, '#ffe14a']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.beginPath(); g.moveTo(-r * 1.4, 0); g.lineTo(r * 1.4, 0); g.moveTo(0, -r * 1.4); g.lineTo(0, r * 1.4); g.stroke(); } g.restore(); label(G.sasaran.teks || (G.sasaran.tutup ? 'puncak (?, ?)' : `puncak (${T(x)}, ${T(y)})`), X, Y - 26 * z); }
 }
 function gambarMusuh() {
   const r = G.musuh; if (!r.s || r.hilang) return; const f = frame(r), o = { arah: r.arah, putar: r.putar };
