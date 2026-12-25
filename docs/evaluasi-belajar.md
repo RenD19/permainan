@@ -123,6 +123,14 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-25 · Arena Level 4 selebar layar, gambar tanah dan lava (cabang `claude/project-thread-sjd80n`)
+
+| Aspek | Prediksi | Hasil |
+|---|---|---|
+| Pemahaman konsep | Tidak berubah: hiasan saja, soal dan serangan tetap. | ✅ Kode soal tidak disentuh, tokoh dan jarak antarkotak sama besar. Sumbu x kini terlihat lebih panjang di kedua arah. |
+| Beban kognitif | Risiko: latar ramai mengganggu kotak hitung cepat. | ⏳ Kotaknya berlatar gelap dan tetap terbaca di tangkapan layar. Belum dilihat siswa. |
+| Perangkat | Celah kiri dan kanan hilang di laptop dan iPad mendatar. | ✅ Celah 249–444 px menjadi tepi biasa ±15 px, di kedua layout, 4-1 sampai 4-4. Ponsel dan iPad tegak tidak berubah lebarnya. ⏳ Kanvas lebih besar, jadi kelancaran di Smartboard asli perlu dicek. |
+
 ### 2026-12-25 · Level 4: Vertex Charge dan panduan mencari puncak (cabang `claude/project-thread-kljv2y`)
 
 Pilihan j "Pasang inti dan panduan Nenek". Sebelumnya soal Charge acak, tidak mengubah damage, dan yang keliru mengurangi nyawa. Sekarang dua soal Charge diambil dari persamaan yang sedang dikerjakan, damage 24/30/36, Summit Dive ditangkis katana, dan serangan pertama 4-3 dipandu Nenek. "Simulasi" memakai andaian peluang benar, bukan data siswa.
