@@ -121,6 +121,17 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-25 · Level 1: panel soal di dekat arena (cabang `claude/project-thread-87dwot`)
+
+**Perubahan:** pilihan j "Coba di Level 1 dulu". Layar lebar (Smartboard, laptop, iPad mendatar): panel pindah dari kanan ke bawah arena, empat jawaban sebaris, hitung cepat tepat di bawah kedua petarung. Ponsel tegak: judul soal ke baris atas, jawaban naik, empat angka hitung cepat sebaris. Ponsel mendatar tidak berubah. Soal, angka, dan waktu tidak berubah.
+
+| Aspek | Prediksi | Hasil |
+|---|---|---|
+| Beban kognitif | Turun, titik di grafik dan jawaban berdekatan | Jarak bolak-balik per soal: Smartboard 261 → 105 cm, vivo Y21 13,1 → 10,4 cm (letak benda, bukan gerak mata); siswa ⏳ |
+| Hitung cepat | Waktu habis berkurang di Smartboard | Jarak 127 → 48 cm; siswa ⏳ |
+| Risiko: tokoh mengecil | Arena lebih pendek | ✅ sprite memakai 3 piksel di antara ukuran 2 dan 4, tidak lagi mengecil separuh |
+| Risiko: jawaban sempit | Pecahan tidak muat sebaris | ✅ muat di 1366×768, 1180×740, 1024×680; cerita penuh tanpa panel meluber |
+
 ### 2026-12-25 · Level 1: tulisan perkalian tanpa tanda × (cabang `claude/project-thread-87dwot`)
 
 **Perubahan:** keputusan j untuk semua level. Bilangan dengan bilangan memakai titik tengah, −5 · (−3), dan huruf dengan bilangan memakai kurung, a(−4). Tanda × tidak tampil lagi di latihan, hitung cepat, dan penjelasan jawaban salah. Variabel x dan y miring berkait seperti di Level 4. Hitungan tidak terpotong baris. Soal, angka, dan waktu tidak berubah.

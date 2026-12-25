@@ -58,7 +58,7 @@ function angka(v) {
 }
 /* Tulisan matematika (sama di semua level): bilangan · bilangan memakai titik tengah, huruf dengan bilangan memakai kurung, tidak ada tanda ×.
    rapat: spasi di sekitar tanda hitung tidak boleh menjadi ganti baris. mat: rapat + variabel x dan y miring berkait (di luar tag HTML). */
-const rapat = t => String(t).replace(/(?<=[\d)xy]|<\/span>) ([·:+−=]) (?=[(\d−?]|<span class="pc")/g, '\u00a0$1\u00a0');
+const rapat = t => String(t).replace(/(?<=[\d)xy]|<\/span>) ([·:+−=]) (?=[(\d−?]|<span class="pc")/g, '\u00a0$1\u00a0').replace(/−(?=<span class="pc")/g, '−\u2060');
 const mat = t => rapat(t).replace(/<i class="v">.<\/i>|<[^>]*>|&\w+;|(?<![A-Za-z])[xy](?![A-Za-z])/g, m => m.length > 1 ? m : `<i class="v">${m}</i>`);
 const faktor = r => Math.abs(r) < 1e-9 ? 'x' : `(x ${r > 0 ? '−' : '+'} ${angka(Math.abs(r))})`;
 const kaliA = a => Math.abs(a - 1) < 1e-9 ? '' : Math.abs(a + 1) < 1e-9 ? '−' : angka(a);

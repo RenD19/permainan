@@ -228,7 +228,7 @@ async function jatuhSalah(n) {
 /* ---------- Hitung cepat ---------- */
 /* Satu soal dengan waktu. Nenek tidak berbicara di sini. */
 async function tanyaHitung(q, { judul, ket = '', atas = '', detik }) {
-  G.mode = 'qte'; G.tenang = true;
+  G.mode = 'qte'; G.tenang = true; letakHitung();
   panel(judul, `${atas}<div class="soal">${q.teks}</div><div class="waktu"><i id="waktu"></i></div>
     <div class="jawab">${q.opts.map((v, j) => `<button type="button" data-j="${j}"${Q.get('uji') && v === q.ans ? ' data-benar="1"' : ''}>${typeof v === 'number' ? neg(v) : v}</button>`).join('')}</div><p class="umpan" id="umpan">${ket}</p>`);
   const mulai = G.nyata, batas = detik * TINGKAT.waktu * 1000;
