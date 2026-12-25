@@ -2,6 +2,8 @@
    Aturan menulis:
    - Satu giliran paling banyak 14 kata, satu percakapan paling banyak 4 giliran.
    - Baris terakhir sebelum bertarung menunjuk ide kunci, tanpa menyebut angka jawaban.
+   - Hal yang dicari disebut lengkap dan ditandai: *nilai _a_*, bukan "a". Satu tanda per giliran, tidak pernah angka jawaban.
+     *…* = tebal berwarna, _x_ = variabel (huruf miring).
    - Dire Wolf, Mountain Hawk, dan Mountain Wyvern hanya bersuara, tidak berbicara.
    - Istilah di game: "crystal", "Origin Stone", "akar", "titik puncak", "a".
    Satu baris = [siapa, teks, wajah]. wajah hanya untuk Nenek: tenang, menjelaskan, petunjuk, bangga, khawatir, ayo. */
@@ -13,7 +15,7 @@ const NASKAH = {
       ['archer', 'Ssst… cahaya batu itu terlihat sampai ke hutan.'],
       ['pendekar', 'Kenapa kamu mengintai halaman Nenek?'],
       ['archer', 'Perintah Shaman! Siapa pun yang membangunkan Origin Stone harus dihentikan.'],
-      ['nenek', 'Tenang, sama seperti boneka jerami. Kakimu dan kakinya adalah dua akar.', 'ayo'],
+      ['nenek', 'Tenang, sama seperti boneka jerami. Cari *kedua akar*: kakimu dan kakinya.', 'ayo'],
     ],
     sesudah: [
       ['archer', 'Aduh! Lompatanmu lebih tepat daripada panahku.'],
@@ -28,11 +30,11 @@ const NASKAH = {
       ['petarung', 'Berhenti! Jalan ini milik goblin!'],
       ['pendekar', 'Aku hanya mau bertemu Shaman.'],
       ['petarung', 'Lompat saja kalau berani. Golokku di bawah, jebakan di atas!'],
-      ['nenek', 'Lewati celah di antaranya. Dua akar dan satu titik cukup untuk mencari a.', 'menjelaskan'],
+      ['nenek', 'Lewati celahnya. Dua akar dan satu titik cukup untuk mencari *nilai _a_*.', 'menjelaskan'],
     ],
     sesudah: [
       ['petarung', 'Kau lewat tepat di celahnya. Itu bukan kebetulan.'],
-      ['pendekar', 'Bukan. Aku menghitung a dari titik yang harus kulewati.'],
+      ['pendekar', 'Bukan. Aku menghitung *nilai _a_* dari titik yang harus kulewati.'],
       ['petarung', 'Kalau begitu, hentikan Shaman. Batu itu membuatnya lupa pada kami.'],
     ],
   },
@@ -42,7 +44,7 @@ const NASKAH = {
       ['shaman', 'Jadi kau yang membangunkan batu tua itu.'],
       ['pendekar', 'Crystal di tongkatmu bukan milikmu!'],
       ['shaman', 'Ksatria merah memberikannya padaku. Sekarang semua lengkungan tunduk padaku!'],
-      ['nenek', 'Titiknya kini bisa ada di lereng, bukan di puncak. Cara mencari a tetap sama.', 'petunjuk'],
+      ['nenek', 'Titiknya kini bisa ada di lereng, bukan di puncak. Cara mencari *nilai _a_* tetap sama.', 'petunjuk'],
     ],
     sesudah: [
       ['shaman', 'Kepalaku ringan… Batu itu terus berbisik, meminta lebih.'],
@@ -56,7 +58,7 @@ const NASKAH = {
     sebelum: [
       ['direwolf', 'Auuuuu!'],
       ['pendekar', 'Matanya merah, dan kalungnya berlambang mahkota.'],
-      ['nenek', 'Ia bisa mendarat di kiri angka nol. Akar −1 ditulis (x + 1).', 'petunjuk'],
+      ['nenek', 'Ia bisa mendarat di kiri nol. Perhatikan *tanda akarnya*: −1 ditulis (_x_ + 1).', 'petunjuk'],
     ],
     sesudah: [
       ['direwolf', 'Hng…'],
@@ -70,7 +72,7 @@ const NASKAH = {
       ['moonguard', 'Berhenti. Raja sedang sakit dan tidak menerima tamu.'],
       ['pendekar', 'Biarkan aku menolongnya.'],
       ['moonguard', 'Tamu terakhir juga berkata begitu, lalu ia meninggalkan crossbow terkutuk itu.'],
-      ['nenek', 'Perisainya setengah bulan. Kedua ujungnya sama jauh dari penjaga.', 'petunjuk'],
+      ['nenek', 'Kedua ujung perisainya sama jauh dari penjaga. Cari *ujung yang tertutup kabut*.', 'petunjuk'],
     ],
     sesudah: [
       ['moonguard', 'Punggungku terbuka, tetapi kau menahan pedangmu.'],
@@ -84,7 +86,7 @@ const NASKAH = {
       ['raja', 'Bulan ini milikku… atau milik crystal itu?'],
       ['pendekar', 'Yang Mulia, lepaskan crossbow itu!'],
       ['raja', 'Tidak bisa. Lari… sebelum ia menyuruhku menembak!'],
-      ['nenek', 'Ia masih melawan dari dalam. Baca kedua akar bolanya, lalu tangkis.', 'khawatir'],
+      ['nenek', 'Ia masih melawan dari dalam. Baca *kedua akar* bolanya, lalu tangkis.', 'khawatir'],
     ],
     sesudah: [
       ['raja', 'Sunyi sekali. Suara di kepalaku hilang.'],
@@ -98,7 +100,7 @@ const NASKAH = {
     sebelum: [
       ['hawk', 'Kiiik!'],
       ['pendekar', 'Ia menjaga sarangnya. Batu-batu di sini bergerak sendiri!'],
-      ['nenek', 'Sambarannya turun lalu naik lagi. Cari titik terendahnya, lalu pikirkan tanda a.', 'petunjuk'],
+      ['nenek', 'Sambarannya turun lalu naik lagi. Cari titik terendahnya, lalu tentukan *tanda nilai _a_*.', 'petunjuk'],
     ],
     sesudah: [
       ['hawk', 'Kik.'],
@@ -112,7 +114,7 @@ const NASKAH = {
       ['griffin', 'Pathfinder. Ren bilang kalian datang untuk merampas langitku.'],
       ['pendekar', 'Ren juga bilang crossbow terkutuk itu hadiah persahabatan.'],
       ['griffin', 'Kata-kata mudah dibuat. Buktikan dengan lompatanmu!'],
-      ['nenek', 'Pijakannya berganti-ganti. Puncak dan satu pijakan cukup untuk menghitung a.', 'menjelaskan'],
+      ['nenek', 'Pijakannya berganti-ganti. Puncak dan satu pijakan cukup untuk menghitung *nilai _a_*.', 'menjelaskan'],
     ],
     sesudah: [
       ['griffin', 'Setiap lompatanmu jujur. Berarti Ren yang menipuku.'],
@@ -126,7 +128,7 @@ const NASKAH = {
       ['wyvern', 'GRAAAAR!'],
       ['pendekar', 'Retakan di tubuhnya menyala. Ia menelan crystalnya!'],
       ['nenek', 'Dulu ia menggendong murid-muridku ke puncak ini. Tolong tenangkan dia.', 'khawatir'],
-      ['nenek', 'Medannya akan berubah-ubah. Setiap kali berubah, hitung lagi nilai a.', 'petunjuk'],
+      ['nenek', 'Medannya akan berubah-ubah. Setiap kali berubah, hitung lagi *nilai _a_*.', 'petunjuk'],
     ],
     sesudah: [
       ['pendekar', 'Retakannya padam. Nek, tongkat tua ini milik siapa?'],
@@ -141,7 +143,7 @@ const NASKAH = {
       ['ren', 'Kau membawa ketiga crystal kepadaku. Terima kasih.'],
       ['pendekar', 'Goblin Shaman? Bukankah ia sudah pulih?'],
       ['nenek', 'Itu hanya gema, ingatan di dalam Curve Crystal. Shaman yang asli aman.', 'tenang'],
-      ['nenek', 'Ren mengubah skala Origin Stone. Baca angkanya dulu sebelum menghitung.', 'petunjuk'],
+      ['nenek', 'Ren mengubah skala Origin Stone. Baca *skala barunya* dulu sebelum menghitung.', 'petunjuk'],
     ],
     sesudah: [
       ['ren', 'Satu gema padam. Crystalmu masih mengingat yang lain.'],
@@ -153,7 +155,7 @@ const NASKAH = {
     sebelum: [
       ['ren', 'Raja itu memanggilku sahabat. Lucu, bukan?'],
       ['pendekar', 'Ia sungguh mempercayaimu, Ren.'],
-      ['nenek', 'Baca kedua akarnya, lalu kalikan faktornya sampai menjadi bentuk umum.', 'petunjuk'],
+      ['nenek', 'Baca kedua akarnya, lalu kalikan faktornya sampai menjadi *bentuk umum*.', 'petunjuk'],
     ],
     sesudah: [
       ['ren', 'Satu salah hitung saja, dan kau akan jatuh. Kenapa tidak berhenti?'],
@@ -165,7 +167,7 @@ const NASKAH = {
     sebelum: [
       ['ren', 'Di gunung itu aku belajar bahwa semua yang naik pasti jatuh.'],
       ['pendekar', 'Bukan jatuh yang salah, Ren.'],
-      ['nenek', 'Baca titik puncaknya, lalu jabarkan kuadratnya menjadi bentuk umum.', 'petunjuk'],
+      ['nenek', 'Baca titik puncaknya, lalu jabarkan kuadratnya menjadi *bentuk umum*.', 'petunjuk'],
     ],
     sesudah: [
       ['ren', 'Cukup dengan gema. Datanglah ke dalam kawah.'],
@@ -178,7 +180,7 @@ const NASKAH = {
       ['ren', 'Curve, Root, Vertex. Bisakah kau menyatukan ketiganya?'],
       ['pendekar', 'Nenek menunggumu pulang, Ren.'],
       ['ren', 'Pulang? Aku sedang membuat langit tempat tidak ada yang jatuh!'],
-      ['nenek', 'a, b, dan c. Kamu sudah mengenal semuanya. Aku percaya padamu.', 'ayo'],
+      ['nenek', 'Cari *nilai _a_, _b_, dan _c_*. Kamu sudah mengenal semuanya. Aku percaya padamu.', 'ayo'],
     ],
     /* Sudah ada di game sebagai adegan Skyfall (duel-kawah/index.html). Disalin supaya cerita terbaca utuh. */
     sesudah: [

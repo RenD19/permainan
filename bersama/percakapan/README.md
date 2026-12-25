@@ -25,6 +25,7 @@ Percakapan sesudah Ren sudah ada sebagai adegan Skyfall, jadi `ren.sesudah` tida
 ## Aturan
 
 - Tidak ada soal, waktu, atau damage selama percakapan.
+- Hal yang dicari disebut lengkap dan ditandai di naskah: `*nilai _a_*`. `*…*` = tebal kuning, `_x_` = variabel miring. Satu tanda per giliran, tidak pernah angka jawaban. `uji-naskah.js` memeriksa tanda kedua bahasa.
 - Ketuk, Enter, atau Spasi: teks langsung penuh, lalu giliran berikutnya. Tombol Lewati atau Esc: langsung selesai.
 - Tampil sekali saja (`localStorage` `permainan.duel.percakapan`). Tidak diulang setelah tumbang, dan tidak ada di Replay. "Ulangi cerita Level 1" menampilkannya lagi.
 - Bila percakapan sudah pernah tampil, pengantar pendek yang lama dipakai.

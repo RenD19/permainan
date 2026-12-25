@@ -3,7 +3,8 @@
   --huruf: clamp(16px, 3.5cqmin, 46px); --tepi: clamp(3px, .5cqmin, 6px); color: #2a1c12; font: 400 var(--huruf)/1.32 "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; }
 .pc-lapis * { box-sizing: border-box; }
 .pc-lapis [hidden] { display: none; }
-.pc-teks { margin: 0; text-wrap: pretty; } .pc-teks i { font-style: normal; visibility: hidden; }
+.pc-teks { margin: 0; text-wrap: pretty; } .pc-teks i { font-style: inherit; visibility: hidden; }
+.pc-cari { font-weight: 700; color: var(--cari, #ffd84a); } .pc-var { font: italic 700 1.12em/0 "STIX Two Text", "Noto Serif", Georgia, "Times New Roman", serif; } .pc-balon { --cari: #9c3a00; }   /* hal yang dicari dan variabel */
 .pc-nama { font: 700 calc(var(--huruf) * .92)/1 "Pixelify Sans", "Courier New", monospace; }
 .pc-potret { display: block; image-rendering: pixelated; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
 .pc-kanan .pc-potret, .pc-potret.pc-cermin { transform: scaleX(-1); }

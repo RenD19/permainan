@@ -1,5 +1,5 @@
 /* NASKAH PERCAKAPAN BAHASA INGGRIS. Pasangan naskah.js: urutan dan jumlah giliran harus sama (periksa: node bersama/percakapan/uji-naskah.js).
-   Pembicara dan wajah hanya ditulis di naskah.js. Aturannya sama: paling banyak 14 kata per giliran.
+   Pembicara dan wajah hanya ditulis di naskah.js. Aturannya sama: paling banyak 14 kata per giliran, dan tanda *…* serta _x_ di giliran yang sama. Jangan tulis "a" sendirian: terbaca sebagai kata sandang.
    Istilah: akar = roots, titik puncak = vertex, pijakan = foothold, bentuk umum = standard form. */
 'use strict';
 const NASKAH_EN = {
@@ -9,7 +9,7 @@ const NASKAH_EN = {
       'Shh… that stone’s light can be seen all the way from the forest.',
       'Why are you spying on Grandma’s yard?',
       'Shaman’s orders! Whoever wakes the Origin Stone must be stopped.',
-      'Stay calm, just like the straw dummy. Your feet and his are the two roots.',
+      'Stay calm, just like the straw dummy. Find *both roots*: your feet and his.',
     ],
     sesudah: [
       'Ouch! Your jump is more accurate than my arrows.',
@@ -24,11 +24,11 @@ const NASKAH_EN = {
       'Halt! This road belongs to the goblins!',
       'I only want to meet the Shaman.',
       'Jump if you dare. My blade is below, and the trap is above!',
-      'Go through the gap between them. Two roots and one point will give you a.',
+      'Go through the gap. Two roots and one point give you *the value of _a_*.',
     ],
     sesudah: [
       'You went right through the gap. That was no accident.',
-      'It wasn’t. I found a from the point I had to pass through.',
+      'It wasn’t. I found *the value of _a_* from the point in the gap.',
       'Then stop the Shaman. That stone has made him forget us.',
     ],
   },
@@ -38,7 +38,7 @@ const NASKAH_EN = {
       'So you are the one who woke that old stone.',
       'The crystal on your staff isn’t yours!',
       'The red knight gave it to me. Now every curve obeys me!',
-      'The point may now be on the slope. You still find a the same way.',
+      'The point may be on the slope. Find *the value of _a_* the same way.',
     ],
     sesudah: [
       'My head feels light… That stone kept whispering, asking for more.',
@@ -52,7 +52,7 @@ const NASKAH_EN = {
     sebelum: [
       'Awoooo!',
       'Its eyes are red, and there is a crown on its collar.',
-      'It can land to the left of zero. The root −1 is written (x + 1).',
+      'It can land left of zero. Watch *the root’s sign*: −1 becomes (_x_ + 1).',
     ],
     sesudah: [
       'Hnn…',
@@ -66,7 +66,7 @@ const NASKAH_EN = {
       'Halt. The King is ill and will see no guests.',
       'Let me help him.',
       'The last guest said that too, then left that cursed crossbow behind.',
-      'The shield is a half-moon. Both ends are equally far from the guard.',
+      'Both ends of the shield are equally far from the guard. Find *the hidden end*.',
     ],
     sesudah: [
       'My back was open, yet you held back your sword.',
@@ -80,7 +80,7 @@ const NASKAH_EN = {
       'Is this moon mine… or does it belong to the crystal?',
       'Your Majesty, let go of that crossbow!',
       'I can’t. Run… before it orders me to shoot!',
-      'He is still fighting it inside. Read both roots of the orb, then deflect it.',
+      'He is still fighting it inside. Read *both roots* of the orb, then deflect it.',
     ],
     sesudah: [
       'It’s so quiet. The voice in my head is gone.',
@@ -94,7 +94,7 @@ const NASKAH_EN = {
     sebelum: [
       'Kreee!',
       'It’s guarding its nest. The rocks here move on their own!',
-      'It swoops down, then up. Find the lowest point, then consider the sign of a.',
+      'It swoops down, then up. Find the lowest point, then *the sign of _a_*.',
     ],
     sesudah: [
       'Kree.',
@@ -108,7 +108,7 @@ const NASKAH_EN = {
       'Pathfinder. Ren says your kind has come to steal my sky.',
       'Ren also said that cursed crossbow was a gift of friendship.',
       'Words are easy. Prove it with your jumps!',
-      'The footholds keep changing. The vertex and one foothold are enough to find a.',
+      'The footholds keep changing. The vertex and one foothold give you *the value of _a_*.',
     ],
     sesudah: [
       'Every jump you made was honest. So it was Ren who tricked me.',
@@ -122,7 +122,7 @@ const NASKAH_EN = {
       'GRAAAAR!',
       'The cracks in its body are glowing. It swallowed the crystal!',
       'It used to carry my students up to this summit. Please calm it down.',
-      'The terrain will keep shifting. Each time it does, work out a again.',
+      'The terrain will keep shifting. Each time, work out *the value of _a_* again.',
     ],
     sesudah: [
       'The cracks have gone dark. Grandma, whose old staff is this?',
@@ -137,7 +137,7 @@ const NASKAH_EN = {
       'You brought all three crystals to me. Thank you.',
       'The Goblin Shaman? Hasn’t he recovered?',
       'It’s only an echo, a memory inside the Curve Crystal. The real Shaman is safe.',
-      'Ren changed the Origin Stone’s scale. Read the numbers before you calculate.',
+      'Ren changed the Origin Stone’s scale. Read *the new scale* before you calculate.',
     ],
     sesudah: [
       'One echo fades. Your crystals still remember the others.',
@@ -149,7 +149,7 @@ const NASKAH_EN = {
     sebelum: [
       'That King called me his friend. Funny, isn’t it?',
       'He truly trusted you, Ren.',
-      'Read both roots, then multiply the factors out into standard form.',
+      'Read both roots, then multiply the factors out into *standard form*.',
     ],
     sesudah: [
       'One wrong calculation and you will fall. Why won’t you stop?',
@@ -161,7 +161,7 @@ const NASKAH_EN = {
     sebelum: [
       'On that mountain I learned that everything that rises must fall.',
       'Falling was never the mistake, Ren.',
-      'Read the vertex, then expand the square into standard form.',
+      'Read the vertex, then expand the square into *standard form*.',
     ],
     sesudah: [
       'Enough with echoes. Come into the crater.',
@@ -174,7 +174,7 @@ const NASKAH_EN = {
       'Curve, Root, Vertex. Can you unite all three?',
       'Grandma is waiting for you to come home, Ren.',
       'Home? I am building a sky where nothing ever falls!',
-      'a, b, and c. You know them all by now. I believe in you.',
+      'Find *the values of _a_, _b_, and _c_*. You know them. I believe in you.',
     ],
     sesudah: [
       'You did fall, Ren. But this time I calculated where you would land.',

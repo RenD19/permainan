@@ -34,6 +34,9 @@ const Percakapan = (() => {
   /* Baris naskah dalam bahasa yang dipilih. Siapa dan wajah selalu dari naskah.js, jadi keduanya tidak bisa berbeda. */
   const naskah = (id, saat) => NASKAH[id][saat].map(([siapa, teks, wajah], i) => [siapa, inggris() ? NASKAH_EN[id][saat][i] : teks, wajah]);
 
+  /* Tanda di naskah: *yang dicari* dan _variabel_ (boleh di dalam yang dicari). Hasil: [teks, dicari, variabel]. */
+  const urai = s => s.split('*').flatMap((bagian, j) => bagian.split('_').map((t, k) => [t, j % 2 === 1, k % 2 === 1])).filter(p => p[0]);
+
   function putar(wadah, baris, { gaya = 'kotak', lawan, titik = {}, layar, kaki, letak, gambar = SUMBER + 'potret/' } = {}) {
     if (letak) ({ titik, kaki } = letak());
     if (!GAYA.includes(gaya)) throw new Error('Gaya percakapan tidak dikenal: ' + gaya);
@@ -48,7 +51,7 @@ const Percakapan = (() => {
       const isi = el('div', 'pc-isi', lapis), potret = gaya === 'dua' ? null : el('img', 'pc-potret', isi), kata = el('div', 'pc-kata', isi), nama = el('div', 'pc-nama', kata), teks = el('p', 'pc-teks', kata);
       if (gaya === 'kotak') isi.append(nama);
       el('span', 'pc-lanjut', isi); const ekor = gaya === 'balon' ? el('span', 'pc-ekor', isi) : null; teks.setAttribute('aria-live', 'polite');
-      let i = -1, jam = 0, penuh = true;
+      let i = -1, jam = 0, penuh = true, potongan = [], panjang = 0;
 
       if (kiri) { kiri.alt = kanan.alt = ''; const b = baris.find(b => SEKUTU.includes(b[0])); if (b) kiri.src = alamat(b[0], b[2]); if (lawan) kanan.src = alamat(lawan); else kanan.hidden = true; }
 
@@ -68,17 +71,21 @@ const Percakapan = (() => {
         const kiriX = samping ? (x - l - 90 > 6 ? x - l - 90 : x + 130) : x - l / 2, kiriBalon = Math.max(6, Math.min(W - l - 6, kiriX)), bawah = samping ? Math.max(t + batas, y + t * .8) : Math.max(t + batas, y - celah);
         isi.style.left = kiriBalon + 'px'; isi.style.top = bawah + 'px'; ekor.hidden = !!samping || !p; ekor.style.left = Math.max(24, Math.min(l - 24, x - kiriBalon)) + 'px';
       }
-      function tulis(n) { const s = baris[i][1]; teks.textContent = s.slice(0, n); if (n < s.length) el('i', '', teks, s.slice(n)); penuh = n >= s.length; lapis.classList.toggle('pc-ketik', !penuh); }   // sisa kalimat tetap memakan tempat, jadi kotak tidak bergeser
+      function tulis(n) {
+        teks.textContent = ''; let mulai = 0;
+        for (const [s, cari, variabel] of potongan) { const k = Math.max(0, n - mulai), kelas = [cari && 'pc-cari', variabel && 'pc-var'].filter(Boolean).join(' '), induk = kelas ? el('span', kelas, teks) : teks; induk.append(s.slice(0, k)); if (k < s.length) el('i', '', induk, s.slice(k)); mulai += s.length; }
+        penuh = n >= panjang; lapis.classList.toggle('pc-ketik', !penuh);
+      }   // sisa kalimat tetap memakan tempat, jadi kotak tidak bergeser
       function tampil() {
         const [siapa, s, wajah] = baris[i], musuh = !SEKUTU.includes(siapa); lapis.dataset.siapa = siapa; lapis.classList.toggle('pc-musuh', musuh); lapis.classList.toggle('pc-kanan', musuh);
-        nama.textContent = namaTokoh(siapa);
+        nama.textContent = namaTokoh(siapa); potongan = urai(s); panjang = potongan.reduce((j, p) => j + p[0].length, 0);
         if (potret) { potret.src = alamat(siapa, wajah); potret.alt = ''; }
         else { const p = musuh ? kanan : kiri; p.hidden = false; p.src = alamat(siapa, wajah); kiri.classList.toggle('pc-diam', musuh); kanan.classList.toggle('pc-diam', !musuh); }
-        tulis(cepat ? s.length : 0); kamera(); tempatkan(siapa); clearInterval(jam);
-        if (!cepat) { const t0 = performance.now(); jam = setInterval(() => { tulis(Math.min(s.length, Math.ceil((performance.now() - t0) / 1000 * HURUF_PER_DETIK))); if (penuh) clearInterval(jam); }, 30); }
+        tulis(cepat ? panjang : 0); kamera(); tempatkan(siapa); clearInterval(jam);
+        if (!cepat) { const t0 = performance.now(); jam = setInterval(() => { tulis(Math.min(panjang, Math.ceil((performance.now() - t0) / 1000 * HURUF_PER_DETIK))); if (penuh) clearInterval(jam); }, 30); }
       }
       function tutup(utuh) { clearInterval(jam); removeEventListener('keydown', tombol, true); removeEventListener('resize', ubah); removeEventListener('resize', lurus, true); lapis.remove(); lurus(); selesai(utuh); }
-      function maju() { if (!penuh) { clearInterval(jam); return tulis(baris[i][1].length); } if (++i >= baris.length) return tutup(true); tampil(); }
+      function maju() { if (!penuh) { clearInterval(jam); return tulis(panjang); } if (++i >= baris.length) return tutup(true); tampil(); }
       const lurus = () => { if (layar) layar.style.transition = layar.style.transform = ''; };   // game mengukur kanvasnya dari kotak yang tampak, jadi pembesaran dilepas dulu
       const ubah = () => { if (letak) ({ titik, kaki } = letak()); kamera(); tempatkan(baris[i][0]); };
       function tombol(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); tutup(false); } else if ((e.key === 'Enter' || e.key === ' ') && document.activeElement !== lewati) { e.preventDefault(); e.stopPropagation(); maju(); } }

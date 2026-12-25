@@ -119,6 +119,20 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-25 · Hal yang dicari ditandai di percakapan
+
+Catatan j: nilai yang dicari kurang menonjol. j memilih opsi C: disebut lengkap ("nilai *a*" / "the value of *a*"), tebal kuning, variabel miring.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Siswa lebih cepat tahu apa yang harus dicari. | Tiap petunjuk sebelum bertarung (13) dan satu kalimat Pendekar menandai satu hal. Pengaruh ke siswa belum diamati. Ukur: tanya "apa yang harus kamu cari?" setelah percakapan ditutup. | ⏳ |
+| Beban kognitif | Lebih ringan di bahasa Inggris, karena "a" sendirian terbaca sebagai kata sandang. | Tidak ada lagi "a" tanpa "value of" atau "sign of". Panjang giliran tetap paling banyak 15 kata. | ⚠️ |
+| Hitung cepat | Tidak berubah. | Tidak ada soal atau waktu yang disentuh. | ✅ |
+| Siswa lemah vs kuat | Risiko: siswa hanya membaca bagian kuning. | Hanya satu tanda per giliran dan tidak pernah angka jawaban. Belum diamati di siswa. | ⏳ |
+| Perangkat | Teks tetap muat. | Muat di 360×670, 800×360, dan 1366×768 dalam dua bahasa. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Pelajaran:** nama variabel satu huruf jangan ditulis sendirian di tengah kalimat. Sebut jenisnya ("nilai *a*") dan bedakan hurufnya.
+
 ### 2026-12-25 · Percakapan dipasang di Level 1–4 (Kotak bawah), bahasa Indonesia dan Inggris
 
 j memilih tata letak Kotak bawah, lalu meminta versi bahasa Inggris. Prediksinya sama dengan entri di bawah ini; di sini hasil setelah dipasang. Diperiksa dengan memainkan cerita tiap level secara otomatis dari awal sampai akhir.
