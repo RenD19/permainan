@@ -19,7 +19,14 @@ const COMBAT = {
   },
   pendekar: { nyawa: 100 },   // penuh lagi di awal tiap bagian
 
-  pukulan: 30,   // damage tiap persamaan balasan yang tepat, sama untuk semua senjata
+  /* Katana dan crossbow: damage = dasar, ditambah bila hitung cepatnya (tebas atau isi) benar. Keliru tidak mengurangi nyawa karena lawan tidak
+     sedang menyerang. Nyawa hanya hilang di hitungan menghindar: 'hindar' dan susulan lawan. */
+  pukulan: { dasar: 28, tepat: 4 },
+  /* Staff of Vertex: damage = dasar, ditambah tiap soal Vertex Charge yang benar. Soalnya diambil dari persamaan yang sedang dikerjakan
+     (vertexCharge di panduan.js). Keliru tidak mengurangi nyawa karena lawan tidak sedang menyerang. */
+  staff: { dasar: 24, charge: [6, 6], waktu: 12 },
+
+  sisaPenutup: 12,   // nyawa yang tersisa bila pukulan biasa cukup untuk mengalahkan lawan yang masih punya serangan penutup (Ren berserk)
 
   /* Musuh. Serangan berjalan terus sampai nyawanya habis; batas babak tiap gema ada di data-kawah.js (sampai). */
   musuh: {
@@ -29,7 +36,7 @@ const COMBAT = {
     ren:     { nama: 'Ren', nyawa: 300, boss: true },
   },
   bagian: {
-    // mulai, sampai: bagian nyawa musuh di awal dan akhir bagian. salah: persamaan balasan keliru. balas: satu soal hitung cepat keliru.
+    // mulai, sampai: bagian nyawa musuh di awal dan akhir bagian. salah: persamaan balasan keliru. balas: satu soal menghindar keliru.
     shaman:  { musuh: 'shaman', mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
     raja:    { musuh: 'raja',   mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
     wyvern:  { musuh: 'wyvern', mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
@@ -39,14 +46,14 @@ const COMBAT = {
     skyfall: { musuh: 'ren',    mulai: 0,   sampai: 0,   salah: 10, balas: 0, crystal: 3 },   // crystal: jumlah yang direbut; soal terakhir tanpa damage
   },
 
-  /* Senjata menurut jenis soal. saat: hitung cepat milik pendekar, sebelum (hindar) atau sesudah persamaannya tepat. Sesudah itu lawan
+  /* Senjata menurut jenis soal. saat: hitung cepat milik pendekar: sebelum memilih (hindar), sebelum melompat (charge), atau sesudah persamaannya tepat. Sesudah itu lawan
      membalas satu kali (susulan di data-kawah.js). Terjangan hanya bisa ditangkis katana; dengan crossbow pendekar menghindar dulu. */
   senjata: {
     akar:    { pakai: 'katana',   saat: 'tebas' },
     selam:   { pakai: 'katana',   saat: 'tebas' },
     jatuh:   { pakai: 'crossbow', saat: 'isi' },
     puncak:  { pakai: 'staff',    saat: 'charge' },
-    tukik:   { pakai: 'staff',    saat: 'charge' },
+    tukik:   { pakai: 'katana',   saat: 'tebas' },    // terjangan: hanya katana
     naik:    { pakai: 'katana',   saat: 'tebas' },
     terjang: { pakai: 'katana',   saat: 'tebas' },
     tembak:  { pakai: 'crossbow', saat: 'hindar' },
@@ -54,7 +61,7 @@ const COMBAT = {
     geser:   { pakai: 'katana',   saat: 'tebas' },
     retak:   { pakai: 'staff',    saat: 'charge' },
     tolong:  { pakai: 'katana' },   // soal terakhir Skyfall
-    akhir:   { pakai: 'ultimate', saat: 'ultimate', hitung: 3 },   // tiga crystal, satu soal per crystal
+    akhir:   { pakai: 'ultimate', saat: 'ultimate', hitung: 3 },   // tiga crystal; crystal terisi bila hitungannya benar, keliru diganti soal baru tanpa kehilangan nyawa
   },
   imbalanKebal: 1,   // crystal ULTIMATE yang langsung terisi bila semua lompatan saat Ren kebal tepat; tiap crystal terisi = satu soal ULTIMATE berkurang
   hitungCepat: { waktu: 9, tambah: [2, 12], kali: [2, 9], operasi: ['+', '×'] },   // menjumlah dan mengalikan dua akar

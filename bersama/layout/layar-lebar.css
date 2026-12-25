@@ -1,0 +1,19 @@
+/* LAYOUT "MELAYANG" untuk layar lebar (Smartboard, laptop, iPad mendatar), dipakai Level 1 sampai 3.
+   Dipasang dengan <link data-layout="melayang">, jadi hanya aktif bila pilihan itu dipakai (bersama/setelan/daftar-setelan.js).
+   Panel di BAWAH arena: titik yang diketahui → empat jawaban sebaris → tombol di tengah, supaya pandangan tidak bolak-balik jauh.
+   Tinggi panel tetap, jadi arena tidak berubah ukuran di tengah pertarungan. Kotak hitung cepat: melayang.css.
+   Yang khas tiap level ada di <style data-layout="melayang"> halamannya. */
+@media (orientation: landscape) and (min-height: 581px) and (min-width: 1000px) {
+  .app { position: relative; max-width: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) 200px; gap: 8px; }
+  .panel { padding: 8px 12px; } #isi { width: 100%; max-width: 1150px; margin: 0 auto; gap: 6px; } #isi > .judulS { font-size: 16px; }
+  #isi:is(:has(.opsi), :has(.cetak)) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 3fr); grid-template-rows: auto auto auto; align-content: start; gap: 8px 22px; }
+  #isi:is(:has(.opsi), :has(.cetak)) > .judulS { grid-area: 1 / 1; white-space: nowrap; } #isi:is(:has(.opsi), :has(.cetak)) > .titik { grid-area: 1 / 2; justify-self: center; font-size: 17px; line-height: 1.2; white-space: nowrap; }
+  #isi:is(:has(.opsi), :has(.cetak)) > .ket { grid-area: 3 / 1; font-size: 15px; line-height: 1.3; } #isi > .ket.singkat { display: none !important; }
+  #isi:is(:has(.opsi), :has(.cetak)) > .aksi { grid-area: 3 / 2; align-self: start; flex-wrap: nowrap; } #isi:is(:has(.opsi), :has(.cetak)) > :is(.nenek, .umpan) { grid-area: 3 / 3; align-self: start; } #isi > .nenek .umpan, #isi > .umpan { min-height: 0; line-height: 1.3; font-size: 15px; }
+  .opsi { grid-area: 2 / 1 / 3 / 4; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } .opsi button { min-height: 58px; padding: 4px 8px; font-size: clamp(15px, 1.45vw, 20px); }
+  .jawab { grid-template-columns: repeat(4, minmax(0, 1fr)); } .jawab button { min-height: 60px; }
+}
+/* iPad mendatar kecil: judul serangan yang panjang tidak boleh menyentuh daftar titik di sebelahnya. */
+@media (orientation: landscape) and (min-height: 581px) and (min-width: 1000px) and (max-width: 1199px) {
+  #isi > .judulS { font-size: 14px; } #isi:is(:has(.opsi), :has(.cetak)) > .titik { grid-area: 1 / 2 / 2 / 4; justify-self: start; font-size: 16px; }
+}

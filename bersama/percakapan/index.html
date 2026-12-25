@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coba percakapan musuh</title>
+<meta name="claude:search" content="Halaman coba percakapan sebelum dan sesudah pertarungan dalam game pixel art fungsi kuadrat. Pilih bahasa Indonesia atau Inggris, pilih musuh, lalu ketuk untuk membaca. Teks dan potret menimpa gambar arena.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="percakapan.css">
+<style>
+/* Halaman coba: membaca semua percakapan dalam dua bahasa. Tata letak lain masih bisa dilihat dengan ?gaya=balon|dua|film. Latar = foto dari pertarungan sebenarnya (coba/), bukan pertarungan yang berjalan. */
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1d21; color: #f1e3c6; font: 16px/1.4 "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; }
+body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; }
+.alat { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px; background: #17292e; border-bottom: 2px solid #2f4c53; }
+.alat > div { display: flex; gap: 4px; } .bahasa { flex: 0 1 260px; } .pilih { flex: 1 1 300px; }
+.alat button, .alat select { flex: 1; min-width: 0; min-height: 40px; padding: 4px 8px; font: 700 15px "Pixelify Sans", "Courier New", monospace; color: #f1e3c6; background: #1f363c; border: 2px solid #2f4c53; cursor: pointer; white-space: nowrap; }
+.alat select { flex: 2; } .alat button[aria-pressed="true"] { color: #14181a; background: #e8c040; border-color: #e8c040; }
+.alat :focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.meja { position: relative; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.layar { position: relative; overflow: hidden; background: #000; width: 100%; height: 100%; } .layar.ponsel { width: auto; height: 100%; aspect-ratio: 360 / 670; }
+.layar > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; image-rendering: pixelated; }
+.usai { position: absolute; z-index: 30; left: 50%; bottom: 8%; translate: -50% 0; display: flex; gap: 8px; } .usai button { min-height: 48px; padding: 6px 16px; font: 700 17px "Pixelify Sans", monospace; color: #14181a; background: #e8c040; border: 3px solid #000; cursor: pointer; white-space: nowrap; }
+@media (max-width: 700px) { #ponsel { display: none; } .alat button, .alat select { font-size: 14px; padding: 4px; } }
+</style>
+</head>
+<body>
+<div class="alat">
+  <div class="bahasa" role="group" aria-label="Bahasa percakapan"><button type="button" data-k="id" lang="id">Indonesia</button><button type="button" data-k="en" lang="en">English</button></div>
+  <div class="pilih"><select id="musuh" aria-label="Musuh"></select><button id="waktu" type="button"></button><button id="ponsel" type="button" aria-pressed="false">Lihat di ponsel</button></div>
+</div>
+<div class="meja"><div class="layar" id="layar"><img id="latar" alt=""><div class="usai" id="usai" hidden><button id="lagi" type="button">Putar lagi</button><button id="terus" type="button"></button></div></div></div>
+<script src="naskah.js"></script>
+<script src="naskah-en.js"></script>
+<script src="../adegan/atlas.js"></script>
+<script src="../adegan/adegan.js"></script>
+<script src="percakapan.js"></script>
+<script src="coba/titik.js"></script>
+<script>
+'use strict';
+const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), IDS = Object.keys(NASKAH);
+window.Bahasa = { kode: Q.get('bahasa') === 'en' ? 'en' : 'id' };   // hanya untuk halaman ini; pilihan bahasa di game tidak berubah
+const LAWAN = { gemaShaman: 'ren', gemaRaja: 'ren', gemaWyvern: 'ren' };   // di Level 4 yang berbicara adalah Ren, lewat gema
+const K = { gaya: ['balon', 'dua', 'film'].includes(Q.get('gaya')) ? Q.get('gaya') : 'kotak', id: NASKAH[Q.get('musuh')] ? Q.get('musuh') : 'archer', saat: Q.get('saat') === 'sesudah' ? 'sesudah' : 'sebelum' };
+document.querySelectorAll('.bahasa button').forEach(b => { b.onclick = () => { Bahasa.kode = b.dataset.k; mulai(); }; });
+for (const id of IDS) $('musuh').add(new Option(`Level ${NASKAH[id].level} · ${NASKAH[id].nama}`, id));
+let sesi = 0;
+function berikut() { if (K.saat === 'sebelum') return [K.id, 'sesudah']; return [IDS[(IDS.indexOf(K.id) + 1) % IDS.length], 'sebelum']; }
+async function mulai() {
+  const ini = ++sesi, L = $('layar'), img = $('latar'); document.querySelectorAll('.pc-lapis').forEach(e => e.dispatchEvent(new Event('hapus'))); $('usai').hidden = true;
+  document.querySelectorAll('.bahasa button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === Bahasa.kode)); $('musuh').value = K.id; $('waktu').textContent = K.saat === 'sebelum' ? 'Sebelum' : 'Sesudah'; $('waktu').setAttribute('aria-label', 'Sebelum atau sesudah pertarungan');
+  const tegak = L.clientHeight > L.clientWidth, f = `${tegak ? 'p' : 'l'}-${K.id}-${K.saat}`, T = TITIK[f]; img.style.transition = 'none'; img.style.transform = ''; img.src = `coba/${f}.webp`; try { await img.decode(); } catch (e) { /* gambar gagal: percakapan tetap jalan */ } if (ini !== sesi) return;
+  /* foto memenuhi layar (object-fit: cover, rata bawah): titik ikut diskalakan */
+  const W = L.clientWidth, H = L.clientHeight, s = Math.max(W / T.w, H / T.h), dx = (W - T.w * s) / 2, dy = H - T.h * s, p = ([x, y]) => [x * s + dx, y * s + dy], lawan = K.id === 'ren' && K.saat === 'sesudah' ? 'renManusia' : LAWAN[K.id] || K.id;
+  await Percakapan.putar(L, Percakapan.naskah(K.id, K.saat), { gaya: K.gaya, adegan: `${K.id}.${K.saat}`, lawan, layar: img, kaki: p([0, T.kaki])[1], titik: { pendekar: p(T.pendekar), [lawan]: p(T.lawan), ...(T.nenek && { nenek: p(T.nenek) }) } });
+  if (ini !== sesi) return; const [id, saat] = berikut(); $('terus').textContent = saat === 'sesudah' ? 'Lanjut: sesudah' : `Lanjut: ${NASKAH[id].nama}`; $('usai').hidden = false;
+}
+$('musuh').onchange = e => { K.id = e.target.value; K.saat = 'sebelum'; mulai(); }; $('waktu').onclick = () => { K.saat = K.saat === 'sebelum' ? 'sesudah' : 'sebelum'; mulai(); }; $('lagi').onclick = mulai; $('terus').onclick = () => { [K.id, K.saat] = berikut(); mulai(); };
+$('ponsel').onclick = () => { const a = $('layar').classList.toggle('ponsel'); $('ponsel').setAttribute('aria-pressed', a); mulai(); };
+let u = 0; addEventListener('resize', () => { clearTimeout(u); u = setTimeout(mulai, 200); }); mulai();
+</script>
+</body>
+</html>

@@ -56,15 +56,15 @@ function calonAkar(tepat, lain, jumlah, dilarang = []) {   // akar tepat + penge
 }
 /* lompat = pilih nilai a dan akar mendarat; selain itu pilih dua faktor. Hasil: [a, p, q, 'rakit']. */
 function susunPersamaan(V, lompat, o) {
-  const [a, p, q] = V.opsi[0], akar = lompat ? calonAkar([q], [q + V.s, (q - V.s - V.titik[0]) * V.s > 0 ? q - V.s : q + 2 * V.s], 4, [p]) : calonAkar([p, q], V.h != null ? [V.h] : [], 6), nilaiA = lompat ? acak([V.a, V.rendah, V.tinggi]) : [];
+  const [a, p, q] = V.opsi[0], akar = lompat ? calonAkar([q], [q + V.s, (q - V.s - V.titik[0]) * V.s > 0 ? q - V.s : q + 2 * V.s], 4, [p]) : calonAkar([p, q], V.h != null ? [V.h] : [], 6), nilaiA = lompat ? acak([V.a, ...V.lain]) : [];
   return new Promise(res => {
     let pa = null, pk = [];
-    isi.innerHTML = `<p class="judulS">${o.judul}</p><p class="titik">${o.titik}</p>${o.ket ? `<p class="ket longgar">${o.ket.replace("Pilih persamaannya", "Susun persamaannya")}</p>` : ''}<div class="ruang"></div><div class="susun"><span class="y"></span><button class="play" id="ok" type="button" disabled>Siap</button></div>
-      ${lompat ? `<div class="rakit" data-j="a" style="--kol:3">${nilaiA.map((v, i) => `<button type="button" data-i="${i}">a = ${angka(v)}</button>`).join('')}</div>` : ''}<div class="rakit ${lompat ? '' : 'enam'}" data-j="k" ${lompat ? 'style="--kol:4"' : ''}>${akar.map((v, i) => `<button type="button" data-i="${i}">${faktor(v)}</button>`).join('')}</div>`;
+    isi.innerHTML = mat(`<p class="judulS">${o.judul}</p><p class="titik">${o.titik}</p>${o.ket ? `<p class="ket longgar">${o.ket.replace("Pilih *persamaannya*", "Susun *persamaannya*")}</p>` : ''}<div class="ruang"></div><div class="susun"><span class="y"></span><button class="play" id="ok" type="button" disabled>Siap</button></div>
+      ${lompat ? `<div class="rakit" data-j="a" style="--kol:3">${nilaiA.map((v, i) => `<button type="button" data-i="${i}">a = ${angka(v)}</button>`).join('')}</div>` : ''}<div class="rakit ${lompat ? '' : 'enam'}" data-j="k" ${lompat ? 'style="--kol:4"' : ''}>${akar.map((v, i) => `<button type="button" data-i="${i}">${faktor(v)}</button>`).join('')}</div>`);
     if (isi.scrollHeight > isi.clientHeight + 1) isi.querySelectorAll('.ket').forEach(e => e.remove());   // panel sempit: keterangan tambahan dilepas
     const kotak = v => `<u>${v == null ? '?' : v}</u>`, tulisA = v => v === 1 ? '' : v === -1 ? '−' : angka(v);
     const segar = () => {
-      isi.querySelector('.y').innerHTML = lompat ? `y = ${kotak(pa == null ? null : tulisA(nilaiA[pa]) || '1')}${faktor(p)}${kotak(pk.length ? faktor(akar[pk[0]]) : null)}` : `y = ${tulisA(a)}${kotak(pk.length ? faktor(akar[pk[0]]) : null)}${kotak(pk.length > 1 ? faktor(akar[pk[1]]) : null)}`;
+      isi.querySelector('.y').innerHTML = mat(lompat ? `y = ${kotak(pa == null ? null : tulisA(nilaiA[pa]) || '1')}${faktor(p)}${kotak(pk.length ? faktor(akar[pk[0]]) : null)}` : `y = ${tulisA(a)}${kotak(pk.length ? faktor(akar[pk[0]]) : null)}${kotak(pk.length > 1 ? faktor(akar[pk[1]]) : null)}`);
       isi.querySelectorAll('.rakit button').forEach(b => { const j = b.parentNode.dataset.j, i = +b.dataset.i; b.classList.toggle('pilih', j === 'a' ? pa === i : pk.includes(i)); });
       $('ok').disabled = lompat ? pa == null || !pk.length : pk.length < 2;
     };
@@ -134,7 +134,7 @@ async function lomba() {
 }
 function selesai() {
   L.usai = true; const s = L.stat; kirim({ jenis: 'selesai', ms: Math.round(L.ms), stat: s });
-  isi.innerHTML = `<p class="judulS">Selesai: ${mmss(L.ms)}</p><p class="cerita">Persamaan tepat ${s.persamaanBenar} dari ${s.persamaanBenar + s.persamaanSalah}${s.persamaanSalah ? `, lalu ${s.diperbaiki} diperbaiki` : ''}.<br>Hitung cepat tepat ${s.hitungBenar} dari ${s.hitungBenar + s.hitungSalah}.</p>${+Q.get('jumlah') > 1 ? '<p class="ket">Menunggu pemain lain…</p>' : ''}`;
+  isi.innerHTML = mat(`<p class="judulS">Selesai: ${mmss(L.ms)}</p><p class="cerita">Persamaan tepat ${s.persamaanBenar} dari ${s.persamaanBenar + s.persamaanSalah}${s.persamaanSalah ? `, lalu ${s.diperbaiki} diperbaiki` : ''}.<br>Hitung cepat tepat ${s.hitungBenar} dari ${s.hitungBenar + s.hitungSalah}.</p>${+Q.get('jumlah') > 1 ? '<p class="ket">Menunggu pemain lain…</p>' : ''}`);
 }
 
 /* ---------- Ukuran, putaran, mulai ---------- */
@@ -149,7 +149,8 @@ function putarLomba(n) {
   laluL = n; bingkai++; const diam = !G.tw.length && !G.jam;   // saat hanya menunggu jawaban, gambar lebih jarang supaya empat arena tetap ringan
   if (bingkai % (diam ? 4 : +Q.get('jumlah') > 2 ? 2 : 1) === 0) gambar(); requestAnimationFrame(putarLomba);
 }
-G.tingkat = COMBAT.tingkat[TK]; SR.crimsonVolley.jumlahBola = LB.bolaPerVolley; $('siapa').textContent = `${SAYA.tanda} ${(Q.get('nama') || 'P' + (KE + 1)).slice(0, 10)}`; $('ke').textContent = `0/${JUMLAH}`;
+G.tingkat = COMBAT.tingkat[TK]; SR.crimsonVolley.jumlahBola = SR.crimsonVolley.bolaSaatSalah = LB.bolaPerVolley;   // salah tidak boleh mengurangi jumlah soal
+ $('siapa').textContent = `${SAYA.tanda} ${(Q.get('nama') || 'P' + (KE + 1)).slice(0, 10)}`; $('ke').textContent = `0/${JUMLAH}`;
 siapkan('crossbow', 1); H.x = awalX; R.x = awalX + 6; ukuranPanel(); teksPanel('Bersiap…', 'Semua pemain mulai bersamaan.');
 const mulaiLomba = () => { if (!L.jalan) { L.jalan = true; lomba(); } };
 addEventListener('message', e => { if (e.source === parent && e.data === 'mulai') mulaiLomba(); });

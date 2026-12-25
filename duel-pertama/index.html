@@ -2,12 +2,15 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<script src="../bersama/bahasa/bahasa.js" data-kamus="umum level1"></script>
+<script src="../bersama/cari.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Level 1 · Pathfinder dan Goblin Shaman</title>
 <script src="../bersama/papan-pintar.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
 <link rel="stylesheet" href="../lobby/lobby-bersama.css">
+<link rel="stylesheet" href="../bersama/percakapan/percakapan.css">
 <style>
 /* LEVEL 1: latihan di halaman Nenek Parabela, Goblin Archer, Goblin Petarung, Goblin Shaman, tutorial kombo.
    Alamat dan urutan: alur.js. Angka pertarungan: angka-combat.js. Uji: ?uji=1, ?cepat=1, ?soal=ketik. */
@@ -61,6 +64,7 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
 :root { --f-angka: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; }
 .titik, .rm, .soal, .jawab button, .cetak, .pratinjau, .umpan { font-family: var(--f-angka); font-variant-numeric: tabular-nums; }
 .titik { font-weight: 400; } .titik b { font-weight: 700; }
+.v { font: italic 700 1.06em/0 "STIX Two Text", "Noto Serif", Georgia, "Times New Roman", serif; }   /* variabel x dan y, sama dengan Level 4 */
 .rm { font-weight: 700; font-size: 1.05em; white-space: nowrap; }
 .titik b { white-space: nowrap; }
 .soal, .jawab button { font-weight: 700; }
@@ -103,6 +107,12 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
   .opsi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .opsi button { font-size: 12px; padding: 2px 4px; gap: 4px; min-height: 42px; } .opsi .h { min-width: 18px; } .opsi .rm { letter-spacing: -.2px; }
   .potret { width: 48px; height: 48px; background-size: 288px 48px; background-position-x: calc(var(--p, 0) * -48px); }
 }
+/* Ponsel tegak: jawaban naik mendekati arena. Judul soal pindah ke baris atas (kecuali saat tombol Lewati memakai tempat itu), keterangan turun ke bawah tombol. */
+@media (orientation: portrait) and (max-width: 560px) {
+  .app { position: relative; } .app:has(.lewati[hidden]):has(#isi > :is(.opsi, .cetak, .waktu)) h1 { visibility: hidden; }
+  .app:has(.lewati[hidden]):has(#isi > :is(.opsi, .cetak, .waktu)) #isi > .judulS { position: absolute; top: calc(var(--kepala, 8px) + 15px); right: 12px; transform: translateY(-50%); max-width: calc(100vw - 186px); font-size: 12px; line-height: 1.15; text-align: right; text-wrap: balance; }
+  #isi:is(:has(.opsi), :has(.cetak)) > .ket { order: 2; } #isi:is(:has(.opsi), :has(.cetak)) > .nenek { order: 3; } #isi:has(.waktu) > .soal { margin: 0; } #isi:has(.waktu) > .jawab { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } #isi > .pips { order: 1; } #isi:has(.waktu) > .umpan { order: 2; }
+}
 /* Ponsel mendatar (pendek): panel lebih sempit, huruf lebih kecil. */
 @media (orientation: landscape) and (max-height: 580px) {
   .app { grid-template-columns: minmax(0, 1fr) 334px; gap: 6px; }
@@ -126,10 +136,27 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
   .aksi:has(#ganti) { flex-wrap: nowrap; gap: 5px; } .aksi:has(#ganti) .play { font-size: 15px; padding-left: 4px; padding-right: 4px; } .aksi:has(#ganti) .ganti { font-size: 12px; padding: 4px 6px; }   /* tiga tombol satu baris */
 }
 </style>
+<link rel="stylesheet" href="../bersama/layout/layar-lebar.css" data-layout="melayang">
+<link rel="stylesheet" href="../bersama/layout/melayang.css">
+<style data-layout="melayang">
+/* Layar lebar, layout "melayang": tambahan khas Level 1 untuk bersama/layout/layar-lebar.css (ketik sendiri, Nenek, latihan, layar akhir). */
+@media (orientation: landscape) and (min-height: 581px) and (min-width: 1000px) {
+  .potret { width: 44px; height: 44px; background-size: 264px 44px; background-position-x: calc(var(--p, 0) * -44px); }
+  #isi > .cetak { grid-area: 2 / 1 / 3 / 2; justify-content: flex-start; flex-wrap: nowrap; } #isi > .papan { grid-area: 2 / 2 / 3 / 4; grid-template-columns: repeat(15, minmax(0, 1fr)); } #isi > .papan button { min-height: 48px; padding: 0; } #isi > .pratinjau { display: none; }
+  .jawab.langkah { grid-template-columns: repeat(3, minmax(0, 1fr)); } .jawab.langkah button { min-height: 50px; } #isi > .soal.kecil { margin: 0; }
+  #isi:has(.geserA) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-content: start; gap: 8px 16px; } #isi:has(.geserA) > :is(.judulS, .soal, .nenek) { grid-column: 1 / -1; } .geserA button { min-height: 50px; }
+  .tingkat { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .tingkat button { flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; } #isi:has(.tingkat) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; gap: 10px 22px; } #isi:has(.tingkat) > :is(.judulS, .tingkat) { grid-column: 1 / -1; } #isi:has(.tingkat) > .aksi { order: 1; }
+  .selesai { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); grid-template-rows: auto repeat(3, auto) 1fr; gap: 6px 22px; align-items: start; } .selesai h2 { grid-column: 1; font-size: 20px; } .selesai > .ket { grid-area: 2 / 1 / 6 / 2; } .selesai > button { grid-column: 2; } .selesai > button:first-of-type { grid-row: 1 / 3; } .selesai .ket { font-size: 14px; line-height: 1.3; }
+  .selesai .rekap { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 6px 0; } .selesai .rekap li { flex-direction: column; gap: 0; align-items: center; } .selesai .ringkas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+<link rel="stylesheet" href="../bersama/setelan/setelan.css">
+<script src="../bersama/setelan/setelan.js"></script>
+<script src="../bersama/setelan/daftar-setelan.js"></script>
 </head>
 <body>
 <main class="app">
-  <header><a class="back" href="../index.html">◀ Lobby</a><h1>Level 1</h1><button class="lewati" id="lewati" type="button" hidden>Lewati</button></header>
+  <header><a class="back" href="../index.html">◀ Lobby</a><button class="back tb-setelan" type="button" data-setelan aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 1h4v3l2 1 2-2 3 3-2 2 1 2h3v4h-3l-1 2 2 2-3 3-2-2-2 1v3h-4v-3l-2-1-2 2-3-3 2-2-1-2H1v-4h3l1-2-2-2 3-3 2 2 2-1zm2 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button><h1>Level 1</h1><button class="lewati" id="lewati" type="button" hidden>Lewati</button></header>
   <section class="arena" aria-label="Arena"><canvas id="cv" aria-hidden="true"></canvas></section>
   <section class="panel window" id="panel" aria-live="polite">
     <div id="isi"></div>
@@ -140,6 +167,11 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
 <script src="../bersama/kemajuan.js"></script>
 <script src="../bersama/bar-nyawa/bar-nyawa.js"></script>
 <script src="../bersama/cut-in/cut-in.js"></script>
+<script src="../bersama/percakapan/naskah.js"></script>
+<script src="../bersama/percakapan/naskah-en.js"></script>
+<script src="../bersama/adegan/atlas.js"></script>
+<script src="../bersama/adegan/adegan.js"></script>
+<script src="../bersama/percakapan/percakapan.js"></script>
 <script src="angka-combat.js"></script>
 <script src="soal.js"></script>
 <script src="game.js"></script>
@@ -149,6 +181,8 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
 <script src="bos.js"></script>
 <script src="latihan.js"></script>
 <script src="crystal.js"></script>
+<script src="../bersama/layout/melayang.js"></script>
+<script src="melayang.js"></script>
 <script src="alur.js"></script>
 </body>
 </html>

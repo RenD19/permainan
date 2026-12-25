@@ -131,7 +131,7 @@ async function latihan2() {
   await dialog(judulLatihan(2), 'Lompatan menyentuh lantai di 1 dan 5. Kedua angka itu disebut akar.', { potret: 'bangga' });
   G.labelLantai = null; G.jejak = null; await loncat(2); pasangBoneka(5);
   for (let L = [5, -5, 3, 7], salah = '';;) {   // melengkapi satu akar
-    const opsi = acak(L), j = await pilihan(judulLatihan(2), `<p class="soal kecil">y = ${angka(a)}(x − 2)(x − <span class="kosongAkar">?</span>)</p>`, opsi.map(neg), 'jawab', salah || 'Akar pertama sudah ada. Isi akar kedua supaya kamu mendarat di kaki boneka.', salah ? 'petunjuk' : 'menjelaskan'), q = opsi[j];
+    const opsi = acak(L), j = await pilihan(judulLatihan(2), `<p class="soal kecil">y = ${angka(a)}(x − 2)(x − <span class="kosongAkar">?</span>)</p>`, opsi.map(neg), 'jawab', salah || 'Akar pertama sudah ada. Isi *akar kedua* supaya kamu mendarat di kaki boneka.', salah ? 'petunjuk' : 'menjelaskan'), q = opsi[j];
     if (q > 2) { await lompatLatihan({ a, p: 2, q }, q); await tunggu(500); }
     if (q === 5) { ucap('Tepat! (x − 5) karena boneka berdiri di 5.', 'bangga', 'benar'); await tunggu(1300); break; }
     G.jejakLama = G.jejak; G.jejak = null; await loncat(2); L = L.filter(v => v !== q);
@@ -148,14 +148,14 @@ async function latihan2() {
 async function latihan3() {
   const L = [-1/4, -1/2, -3/4, -1, -5/4, -3/2], p = 1, q = 5, x = 3, sasaran = acak([-3/4, -1]);   // a = −1/2 disimpan untuk hitungA()
  
-  G.tahap = null; await loncat(p); pasangBoneka(q); let i = 0, teks = 'Kedua akar tetap 1 dan 5. Ubah a supaya lompatanmu mengenai sasaran gantung.', potret = 'menjelaskan';
+  G.tahap = null; await loncat(p); pasangBoneka(q); let i = 0, teks = 'Kedua akar tetap 1 dan 5. Ubah *nilai a* supaya lompatanmu mengenai sasaran gantung.', potret = 'menjelaskan';
   for (const [n, target] of sasaran.entries()) {
     G.sasaran = { x, y: nilai({ a: target, p, q }, x) }; if (n) i = L.indexOf(target) > 2 ? 0 : 5;
     for (;;) {
       await new Promise(r => {
-        const isiA = () => { $('rumusA').innerHTML = rumus({ a: L[i], p, q }); $('kurang').disabled = i === L.length - 1; $('tambah').disabled = i === 0; };
+        const isiA = () => { $('rumusA').innerHTML = mat(rumus({ a: L[i], p, q })); $('kurang').disabled = i === L.length - 1; $('tambah').disabled = i === 0; };
         G.mode = 'pilihan';
-        panel(`${judulLatihan(3)} · sasaran ${n + 1}`, `<p class="soal kecil" id="rumusA"></p><div class="geserA"><button type="button" id="tambah">a dekat 0</button><button type="button" id="kurang">a jauh dari 0</button></div><div class="aksi"><button class="play" id="lompat" type="button">Lompat!</button></div>` + nenekHtml(teks, potret));
+        panel(`${judulLatihan(3)} · sasaran ${n + 1}`, `<p class="soal kecil" id="rumusA"></p><div class="geserA"><button type="button" id="tambah">nilai a dekat 0</button><button type="button" id="kurang">nilai a jauh dari 0</button></div><div class="aksi"><button class="play" id="lompat" type="button">Lompat!</button></div>` + nenekHtml(teks, potret));
         isiA(); $('tambah').onclick = () => { i--; isiA(); }; $('kurang').onclick = () => { i++; isiA(); };
         $('lompat').onclick = () => { isi.querySelectorAll('button').forEach(b => { b.disabled = true; }); r(); };
       });
@@ -168,7 +168,7 @@ async function latihan3() {
     teks = 'Sasarannya pindah. Kamu perlu lebih tinggi atau lebih rendah?'; potret = 'petunjuk';
   }
   G.sasaran = null; G.jejakLama = null;
-  await dialog(judulLatihan(3), 'Makin jauh a dari 0, makin tinggi dan sempit lompatanmu. Akarnya tidak berubah.', { potret: 'bangga' });
+  await dialog(judulLatihan(3), 'Makin jauh nilai a dari 0, makin tinggi dan sempit lompatanmu. Akarnya tidak berubah.', { potret: 'bangga' });
   await hitungA();
 }
 /* Soal terpandu sebelum Goblin Petarung: a dihitung dari satu titik, langkah demi langkah, tanpa damage dan tanpa waktu.
@@ -176,15 +176,15 @@ async function latihan3() {
 const LANGKAH_A = [
   { soal: 'y = a(x − 1)(x − 5)', tanya: 'Sasarannya di (3, 2). Masukkan x = 3 dan y = 2 ke persamaan.', benar: 'Betul, x diganti 3 dan y diganti 2.', opsi: [
     ['2 = a(3 − 1)(3 − 5)'], ['3 = a(2 − 1)(2 − 5)', 'Itu tertukar. Di titik (3, 2), angka pertama x dan angka kedua y.'], ['0 = a(3 − 1)(3 − 5)', 'y = 0 hanya di lantai, padahal sasarannya setinggi 2.']] },
-  { soal: '2 = a(3 − 1)(3 − 5)', tanya: 'Hitung isi tiap kurung, lalu kalikan.', benar: 'Betul, 2 × (−2) = −4.', opsi: [
+  { soal: '2 = a(3 − 1)(3 − 5)', tanya: 'Hitung isi tiap kurung, lalu kalikan.', benar: 'Betul, 2 · (−2) = −4.', opsi: [
     ['2 = −4a'], ['2 = 4a', '3 − 5 = −2, jadi hasil kalinya negatif.'], ['2 = 0a', 'Kedua kurung dikalikan, bukan dijumlahkan.']] },
-  { soal: '2 = −4a', tanya: 'Berapa a? Bagi kedua ruas dengan −4.', benar: `Betul, a = ${angka(-1/2)}. Sekarang buktikan!`, opsi: [
-    [angka(-1/2)], [angka(-2), 'Coba periksa: −4 × (−2) = 8, bukan 2.'], [angka(1/2), `Coba periksa: −4 × ${angka(1/2)} = −2, bukan 2.`]] },
+  { soal: '2 = −4a', tanya: 'Berapa *nilai a*? Bagi kedua ruas dengan −4.', benar: `Betul, a = ${angka(-1/2)}. Sekarang buktikan!`, opsi: [
+    [angka(-1/2)], [angka(-2), 'Coba periksa: −4 · (−2) = 8, bukan 2.'], [angka(1/2), `Coba periksa: −4 · ${angka(1/2)} = −2, bukan 2.`]] },
 ];
 async function hitungA() {
-  const o = { a: -1/2, p: 1, q: 5 }, x = 3, y = nilai(o, x), judul = 'Latihan 3 · menghitung a';
+  const o = { a: -1/2, p: 1, q: 5 }, x = 3, y = nilai(o, x), judul = 'Latihan 3 · menghitung nilai a';
   G.sasaran = { x, y }; G.labelTitik = [x, y]; G.labelLantai = [o.p, o.q]; await loncat(o.p);
-  await dialog(judul, 'Tidak perlu menebak a. Satu titik yang kamu lewati sudah cukup untuk menghitungnya.', { potret: 'menjelaskan', tombol: 'Tunjukkan' });
+  await dialog(judul, 'Tidak perlu menebak *nilai a*. Satu titik yang kamu lewati sudah cukup untuk menghitungnya.', { potret: 'menjelaskan', tombol: 'Tunjukkan' });
   for (const [n, k] of LANGKAH_A.entries()) {
     let L = acak(k.opsi), teks = k.tanya, potret = 'menjelaskan';
     for (;;) {
@@ -243,7 +243,7 @@ async function lawanArcher({ lanjut = false } = {}) {
   if (lanjut) { h.x = x; G.batu = 3; G.gridA = 1; await jalan(G.soal.p); } else await bukaArena(G.soal.p);
   const gx = S().gx, xa = Math.min(gx + 1.6, XMAKS - 0.4); Object.assign(go, { x: xa, y: 0.4, tampil: true, alpha: 1, hadap: 1, paksa: null }); main(go, 'g_hindar');
   await gerak(620, u => { go.x = lerp(xa, gx, u); go.y = 0.4 * (1 - u) + 1.3 * Math.sin(Math.PI * u); }); go.y = 0; debu(gx); await tunggu(200); main(go, 'g_siaga'); G.rune = { t: G.t, x: gx, y: 0 };
-  await dialog('Goblin Archer', 'Lompati panahnya dan mendaratlah di kakinya, sama seperti melawan boneka.', { potret: 'ayo', tombol: 'Hadapi!' });
+  if (!await percakapan('archer', 'sebelum')) await dialog('Goblin Archer', 'Lompati panahnya dan mendaratlah di kakinya, sama seperti melawan boneka.', { potret: 'ayo', tombol: 'Hadapi!' });
   for (let i = 0; i < C.lompatan; i++) {
     G.giliran = i; main(go, 'g_charge'); await selesaikan(G.soal, aksiArcher);
     ucap('Mendarat tepat di kakinya!', 'bangga', 'benar'); await tunggu(500);

@@ -1,0 +1,59 @@
+/* PERCAKAPAN: semua gaya menimpa arena. Ukuran mengikuti wadahnya (cqw/cqh), jadi sama di ponsel, laptop, dan papan pintar. */
+.pc-lapis { position: absolute; inset: 0; z-index: 40; container-type: size; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  --huruf: clamp(16px, 3.5cqmin, 46px); --tepi: clamp(3px, .5cqmin, 6px); color: #2a1c12; font: 400 var(--huruf)/1.32 "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; }
+.pc-lapis * { box-sizing: border-box; }
+.pc-lapis [hidden] { display: none; }
+.pc-teks { margin: 0; text-wrap: pretty; } .pc-teks i { font-style: inherit; visibility: hidden; }
+.pc-cari { font-weight: 700; color: var(--cari, #ffd84a); } .pc-var { font: italic 700 1.12em/0 "STIX Two Text", "Noto Serif", Georgia, "Times New Roman", serif; } .pc-balon { --cari: #9c3a00; }   /* hal yang dicari dan variabel */
+.pc-nama { font: 700 calc(var(--huruf) * .92)/1 "Pixelify Sans", "Courier New", monospace; }
+.pc-potret { display: block; image-rendering: pixelated; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
+.pc-kanan .pc-potret, .pc-potret.pc-cermin { transform: scaleX(-1); }
+.pc-lanjut { position: absolute; right: .55em; bottom: .3em; width: .62em; height: .42em; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); animation: pc-kedip 1s steps(2, jump-none) infinite; }
+.pc-ketik .pc-lanjut { visibility: hidden; }
+@keyframes pc-kedip { to { opacity: .15; } }
+.pc-lewati { position: absolute; z-index: 5; top: max(8px, env(safe-area-inset-top, 0px)); right: 8px; min-height: 44px; padding: 6px 14px; font: 700 clamp(15px, 2.4cqmin, 28px) "Pixelify Sans", "Courier New", monospace; color: #f1e3c6; background: #17292ee6; border: 2px solid #f1e3c6; cursor: pointer; }
+.pc-lewati:focus-visible { outline: 3px solid #e8c040; outline-offset: 2px; }
+/* adegan cerita di balik kotak */
+.pc-lapis .pc-adegan { position: absolute; left: 0; top: 0; display: block; margin: 0; border: 0; outline: 0; background: none; max-width: none; max-height: none; aspect-ratio: auto; image-rendering: pixelated; opacity: 0; transition: opacity .26s; pointer-events: none; } .pc-lapis .pc-adegan.pc-ada { opacity: 1; }
+/* warna pembicara: sekutu emas, Nenek hijau, musuh merah */
+.pc-lapis { --warna: #ffd34a; } .pc-lapis[data-siapa="nenek"] { --warna: #6fd8c4; } .pc-lapis.pc-musuh { --warna: #ff9c86; }
+
+/* A. BALON: gelembung di atas kepala pembicara, potret kecil di dalamnya */
+.pc-balon .pc-isi { position: absolute; width: min(94cqw, 23em); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .1em .6em; align-items: end; padding: .5em 1em .6em .5em; background: #fff8e6; border: var(--tepi) solid #1a120c; box-shadow: inset 0 0 0 var(--tepi) #e6cf9f; transform: translateY(-100%); }
+.pc-balon.pc-kanan .pc-isi { grid-template-columns: minmax(0, 1fr) auto; padding: .5em .5em .6em 1em; } .pc-balon.pc-kanan .pc-potret { order: 2; }
+.pc-balon .pc-potret { width: 4em; height: 3.9em; margin: 0 0 -.3em; align-self: end; }
+.pc-balon .pc-kata { align-self: center; min-height: 3.6em; } .pc-balon .pc-nama { color: #8c2f1e; margin-bottom: .2em; } .pc-balon[data-siapa="nenek"] .pc-nama { color: #17695c; } .pc-balon[data-siapa="pendekar"] .pc-nama { color: #7a5200; }
+.pc-balon .pc-ekor { position: absolute; top: 100%; width: 1.5em; height: 1.05em; margin: -1px 0 0 -.75em; background: #1a120c; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.pc-balon .pc-ekor::after { content: ""; position: absolute; inset: calc(var(--tepi) * -1) var(--tepi) calc(var(--tepi) * 1.9); background: #e6cf9f; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+
+/* B. KOTAK BAWAH: satu kotak selebar layar, potret di ujung kotak dan sedikit menonjol. Tidak menutupi kedua tokoh. */
+.pc-kotak .pc-isi { position: absolute; left: 2cqw; right: 2cqw; bottom: max(2cqh, env(safe-area-inset-bottom, 0px)); min-height: calc(var(--huruf) * 5.5); padding: 1.15em 1.4em 1em; color: #f1e3c6; background: #14262bf2; border: var(--tepi) solid #000; box-shadow: 0 0 0 var(--tepi) var(--warna), inset 0 0 0 var(--tepi) #2f4c53; }
+.pc-kotak .pc-nama { position: absolute; top: -.85em; left: 1em; padding: .3em .7em; color: #14181a; background: var(--warna); border: var(--tepi) solid #000; } .pc-kotak.pc-kanan .pc-nama { left: auto; right: 1em; }
+.pc-kotak .pc-potret { position: absolute; bottom: 0; left: .5em; width: 8.4em; height: 7.4em; } .pc-kotak.pc-kanan .pc-potret { left: auto; right: .5em; }
+@container (min-aspect-ratio: 1/1) { .pc-kotak .pc-isi { padding-left: 10.4em; } .pc-kotak.pc-kanan .pc-isi { padding-left: 1.6em; padding-right: 10.4em; } .pc-kotak .pc-nama { left: 9.6em; } .pc-kotak.pc-kanan .pc-nama { right: 9.6em; } .pc-kotak.pc-kanan .pc-lanjut { right: 9.8em; } }
+@container (max-aspect-ratio: 1/1) { .pc-kotak .pc-isi { min-height: calc(var(--huruf) * 6.6); padding: 1.1em .9em .9em 7em; } .pc-kotak.pc-kanan .pc-isi { padding: 1.1em 7em .9em .9em; } .pc-kotak .pc-potret { left: .2em; width: 6.6em; height: 6.2em; } .pc-kotak.pc-kanan .pc-potret { right: .2em; } .pc-kotak .pc-nama { left: 6.8em; } .pc-kotak.pc-kanan .pc-nama { right: 6.8em; } .pc-kotak.pc-kanan .pc-lanjut { right: 6.6em; } }
+
+/* C. DUA POTRET: kedua tokoh berhadapan, yang diam meredup; arena ikut meredup; teks di pita bawah */
+.pc-dua { background: #0a121699; }
+.pc-dua .pc-potret { position: absolute; bottom: calc(var(--huruf) * 5.4); width: 47cqw; height: min(46cqh, 44cqw); transition: filter .16s, translate .16s; }
+.pc-dua .pc-potret.pc-ki { left: 0; object-position: 0 100%; } .pc-dua .pc-potret.pc-ka { right: 0; object-position: 0 100%; transform: scaleX(-1); }
+.pc-dua .pc-potret.pc-diam { filter: brightness(.42) saturate(.6); translate: 0 5%; }
+.pc-dua .pc-isi { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--huruf) * 5.4 + var(--tepi)); padding: .8em max(1.2em, 12cqw); color: #f1e3c6; background: #14262bf7; border-top: var(--tepi) solid var(--warna); text-align: center; display: grid; align-content: center; justify-items: center; gap: .35em; }
+.pc-dua .pc-nama { color: var(--warna); }
+@container (max-aspect-ratio: 1/1) { .pc-dua .pc-isi { padding: .6em 1.1em; height: calc(var(--huruf) * 6.6 + var(--tepi)); } .pc-dua .pc-potret { bottom: calc(var(--huruf) * 6.6); } }
+
+/* D. PITA FILM: dua pita hitam tipis, teks seperti takarir, potret kecil di samping nama */
+.pc-film::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7cqh; background: #06090b; }
+.pc-film .pc-isi { position: absolute; left: 0; right: 0; bottom: 0; min-height: calc(var(--huruf) * 4.3); padding: .6em 1.2em .7em; color: #f7efdd; background: #06090bf5; display: grid; grid-template-columns: auto minmax(0, 34em); justify-content: center; align-items: center; gap: .8em; }
+.pc-film .pc-potret { width: 3.4em; height: 3.2em; } .pc-film .pc-nama { color: var(--warna); margin-bottom: .2em; }
+@media (prefers-reduced-motion: reduce) { .pc-lanjut { animation: none; } .pc-dua .pc-potret, .pc-lapis .pc-adegan { transition: none; } }
+
+/* Selama percakapan di level, arena mengisi seluruh layar. */
+.pc-penuh { position: fixed !important; inset: 0; z-index: 50; width: auto !important; height: auto !important; max-width: none !important; max-height: none !important; aspect-ratio: auto !important; margin: 0; border: 0 !important; outline: 0 !important; }
+.pc-penuh .bossHp { display: none !important; }
+
+/* Adegan penghubung: perjalanan tanpa kata, selayar penuh, nama tempat di kiri atas. */
+.pc-penghubung { background: #05080c; transition: opacity .22s; } .pc-penghubung.pc-selayar { position: fixed; z-index: 60; } .pc-penghubung.pc-usai { opacity: 0; }
+.pc-tempat { position: absolute; z-index: 5; left: 8px; top: max(8px, env(safe-area-inset-top, 0px)); min-height: 44px; display: grid; align-items: center; max-width: calc(100cqw - 8em); padding: .25em .7em; font: 700 calc(var(--huruf) * 1.1)/1.1 "Pixelify Sans", "Courier New", monospace; color: #14181a; background: #ffd34a; border: var(--tepi) solid #000; animation: pc-tiba .5s .5s both; }
+@keyframes pc-tiba { from { opacity: 0; translate: -1em 0; } }
+@media (prefers-reduced-motion: reduce) { .pc-tempat { animation: none; } .pc-penghubung { transition: none; } }

@@ -18,13 +18,43 @@ Gambar disusun dalam kotak: Y = AX² + BX + C. Bila 1 kotak = `sx` satuan mendat
 
 4-1 Gema Shaman, 4-2 Gema Werewolf, 4-3 Gema Wyvern, 4-4 Ren (tiga fase + Skyfall). Bagian terbuka setelah bagian sebelumnya tamat. Yang sudah tamat bisa diulang. Tombol "Buka semua" hanya ada di mode tinjau, dan tidak berlaku di luar mode itu. Mode pratinjau lobby (`../index.html?pratinjau=1`, `bersama/kemajuan.js`) juga membuka semua bagian dan tidak menulis kemajuan.
 
+Tombol "Jawaban" di samping Lanjut (atau `?tinjau=1&kunci=1`) menandai jawaban benar dengan garis teal dan centang, juga di petunjuk Nenek dan hitung cepat. Hanya ada di mode tinjau; di game tandanya tidak ditulis ke halaman sama sekali.
+
+## Tata letak
+
+Soal selalu di bawah arena dengan urutan: tugas, persamaan serangan, pilihan, umpan balik, tombol. Persamaan tepat di atas pilihan supaya mudah dibandingkan. Hanya ponsel mendatar (tinggi sampai 500 px) yang berdampingan. Mode tinjau memakai tata letak yang sama, ditambah tabel kelipatan di bawah layar. `#main[data-mode]` = `G.mode`, dipakai CSS. Perkalian ditulis a(−4) dan 7 · (−3), tanpa ×.
+
 ## Serangan berjalan terus
 
 Tiap gema mengikuti urutan jurus boss aslinya (`babak` dan `siklus` di `data-kawah.js`). Jawaban salah tidak diulang: serangan berikutnya datang dengan angka baru sampai salah satu nyawa habis.
 
 Pendekar hanya berpindah karena serangannya sendiri, dan soal berikutnya dimulai dari tempat ia mendarat. Menembak dengan crossbow atau menjawab salah = tetap di pijakan. Pijakan bisa naik turun (Rising Peak). Pada fase berserk Ren yang bergerak, jadi koordinat berubah walau pendekar diam. `uji-skala.js` memeriksa bahwa tidak ada perpindahan tanpa alasan.
 
+## Pilihan jawaban
+
+Semua pilihan melewati titik yang sudah tertulis di layar (pijakan atau crystal), jadi memasukkan titik itu tidak menjawab soal; tempat mendarat atau puncak harus dibaca dari persamaan serangan. Bila tugas menyebut tinggi puncak, dua pilihan setinggi itu. Pada `naik`, `geser`, dan `akhir` dua pilihan melewati pijakan, karena dua lainnya mewakili sumbu lama atau akar bertanda salah. `uji-skala.js` memeriksa ketiganya. `salah` pada tiap pilihan berisi akibatnya, sambungan dari "Lengkungmu …".
+
+## Hitung cepat dan nyawa
+
+Nyawa hanya hilang di hitungan menghindar (`menghindar`: Hindari terjangan dan susulan lawan) dan pada persamaan yang keliru. Hitungan pada serangan pendekar sendiri (`hitungCepat`: Tebasan, Isi crossbow, ULTIMATE) tidak mengurangi nyawa. Katana dan crossbow: damage `pukulan.dasar` 28, atau 32 bila hitungannya benar (`pukulan.tepat`). ULTIMATE: crystal terisi hanya bila benar, keliru diganti soal baru.
+
+28 dipilih dari simulasi: dengan 24, satu hitungan keliru sudah menambah satu persamaan, sehingga siswa lemah justru lebih sering tumbang. Jalankan `uji-combat.js` setiap kali angkanya diubah.
+
+## Staff of Vertex
+
+Dipakai di Boulder Toss, Flame Burst, dan retakan sayap: serangan yang titik puncaknya harus dicari. Setelah persamaan tepat, dua soal Vertex Charge muncul **sebelum** pendekar melompat, karena sesudahnya puncak dan tempat mendarat tertulis di arena: sumbu simetri (−b dibagi 2a dari persamaan serangan), lalu titik cerminan pijakan. Pada retakan sayap puncaknya sudah disebut, jadi soal pertama diganti selisih x. Damage = `staff.dasar` + `staff.charge` tiap jawaban benar (24, 30, 36; 36 = Apex Critical). Charge yang keliru tidak mengurangi nyawa. Summit Dive adalah terjangan, jadi ditangkis katana.
+
+Karena damage-nya berubah-ubah, nyawa Ren berserk ditahan di `sisaPenutup` sampai serangan terakhir, supaya soal penutup selalu muncul.
+
+## Serangan pertama 4-1 dan 4-3
+
+Serangan pertama 4-3 (`Panduan.susunPuncak`, disimpan sebagai `belajarPuncak`): x puncak dari −b dibagi 2a, y puncak, nilai a dari pijakan, lalu penjabaran bentuk puncak. Aturannya sama dengan 4-1.
+
+Serangan pertama 4-1 dikerjakan bersama Nenek (`Panduan.susun`): akar serangan, nilai kurung di puncak, a, lalu penjabaran; siswa mengalikan a dan memilih sendiri. Tanpa kehilangan nyawa, dan jawaban salah boleh diulang. Muncul sekali (`belajar` di `permainan.duelKawah`), tetapi selalu muncul di mode tinjau.
+
 ## Sumbu yang pindah
+
+Origin Stone (`bersama/origin-stone/`) ada di (0, 0) sejak 4-1. Di fase naga batu, sumbu x, dan angkanya naik bersama selama satu detik (`G.batu` = kotak yang belum ditempuh) sebelum soal muncul. Di fase berserk batunya ada di dada Ren.
 
 Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = tinggi sumbu x di atas pijakan (kotak). Fase 2: hanya c berubah. Fase 3: Ren adalah titik asal, jadi b dan c berubah saat ia bergeser. Ia selalu di tengah layar; pijakan, pendekar, dan latar yang bergeser. Batu di dadanya digambar tepat di (0, 0) (`BATU` di `index.html`), dan sasaran di sayapnya ada di `RETAKAN` (`soal.js`). Ubah keduanya bila gambarnya diganti.
 
@@ -46,7 +76,7 @@ Cut-in Origin Eclipse memakai modul `bersama/cut-in`. Halaman coba memuat semua 
 
 - `skala.js`: mesin skala dengan pecahan eksak (`cari`, `syTerkecil`, `terapkan`, `dariPuncak`, `tulis`).
 - `data-kawah.js`: empat level kecil dan urutan wajibnya (`LEVEL_KECIL`), bagian, babak, dan siklus jurus (`CHECKPOINT`), kelipatan yang boleh, dan batas besar angka. Ganti di sini.
-- `soal.js`: menyusun rangkaian serangan (`rangkaian(cp).berikut(...)`): gambar, skala, dan empat pilihan (dua koefisien × dua nilai).
+- `soal.js`: menyusun rangkaian serangan (`rangkaian(cp).berikut(...)`): gambar, skala, dan empat pilihan (dua letak × dua nilai a).
 - `uji-skala.js`: `node uji-skala.js [jumlah]`. Jalankan setiap kali data atau soal diubah.
 - `angka-combat.js`: nyawa, damage, senjata, waktu, dan bantuan Nenek. USULAN, dipakai halaman coba.
 - `panduan.js`: pertanyaan panduan Nenek dan soal hitung cepat.

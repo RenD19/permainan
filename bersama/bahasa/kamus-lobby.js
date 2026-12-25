@@ -1,0 +1,33 @@
+/* Kamus lobby: peta level, kartu level, Mini Games, koleksi crystal. */
+Bahasa.kamus({
+  "Petualangan Matematika": "Math Adventure", "Petualangan": "Math", "Matematika": "Adventure", "Peta level": "Level map", "Menu": "Menu",
+  "Koleksi": "Collection", "Busur Parabola": "Parabola Arc", 
+
+  "Mulai di sini": "Start here", "Belum selesai": "Not finished", "Pratinjau: semua level terbuka": "Preview: all levels unlocked", "Tutup kartu level": "Close level card",
+  "Selesaikan {0} dulu untuk membuka level ini.": "Finish {0} first to unlock this level.", "Masuk": "Enter",
+  "Hutan": "Forest", "Reruntuhan": "Ruins", "Puncak": "Summit", "Gunung Api": "Volcano",
+  "Hutan Perbatasan": "Border Forest", "Reruntuhan di Tebing": "Cliffside Ruins", "Kawah Mahkota": "Crown Crater",
+  "{0}: {1}. {2}": "{0}: {1}. {2}",
+  "Koefisien a": "Coefficient a", "Koefisien a.": "Coefficient a.",
+  "Tanda a menentukan arah buka parabola, besar a menentukan lebarnya.": "The sign of a decides which way the parabola opens, and the size of a decides its width.",
+  "Akar dan sumbu simetri": "Roots and axis of symmetry", "Akar dan sumbu simetri.": "Roots and axis of symmetry.",
+  "Dua akar memberi tahu di mana lintasan menyentuh tanah. Puncaknya tepat di tengah.": "The two roots tell you where the path touches the ground. The vertex is exactly halfway between them.",
+  "Puncak dan nilai maksimum": "Vertex and maximum value", "Puncak dan nilai maksimum.": "Vertex and maximum value.",
+  "Bentuk puncak langsung menunjukkan titik tertinggi lintasan.": "Vertex form shows the highest point of the path directly.",
+  "Bentuk umum": "Standard form", "Bentuk umum.": "Standard form.",
+  "Bentuk umum menyatukan arah buka, akar, dan puncak.": "Standard form brings together the opening direction, the roots, and the vertex.",
+  "tenaga kombo dan ULTIMATE": "powers combos and ULTIMATE", "Nilai a: arah buka dan lebar lengkung": "The value of a: opening direction and width of the curve",
+  "tenaga Magic Crossbow": "powers the Magic Crossbow", "Dua akar p dan q": "The two roots p and q", "tenaga Staff of Vertex": "powers the Staff of Vertex", "Titik puncak (h, k)": "The vertex (h, k)",
+  "Belum didapat": "Not collected yet", "kalahkan {0}": "defeat {0}",
+  "Latihan Nenek": "Grandma's Training", "Latihan Kombo": "Combo Training", "Goblin Petarung": "Goblin Fighter",
+  "Mulai dari": "Start from", "Awal": "Start", "Cakar": "Claw", "Pemurnian": "Purification", "Fase 2": "Phase 2",
+  "Mandiri": "Solo", "Bersama": "Together", "Ulangi musuh pilihan": "Fight an enemy again", "Jejak Parabola": "Parabola Trail", "Latihan lintasan": "Path practice",
+  "Kenai semua sasaran": "Hit every target", "Terbang sebagai Hawk dan Griffin": "Fly as the Hawk and the Griffin",
+  "2–4 pemain lawan Werewolf King": "2–4 players against the Werewolf King", "Berlomba melawan Werewolf King": "Race against the Werewolf King",
+  "Bagus, tepat sasaran!": "Good, right on target!", "Ya, begitu!": "Yes, that's it!", "Terlalu jauh. Maju selangkah.": "Too far. Take one step forward.", "Perhatikan jarakmu dulu.": "Watch your distance first.",
+  "Kembali ke Mini Games": "Back to Mini Games", "Tutup Mini Games": "Close Mini Games", "{0}, terkunci": "{0}, locked",
+  "Selesaikan Level {0} dulu untuk membuka musuh Level {1}.": "Finish Level {0} first to unlock the Level {1} enemies.",
+  "Lawan {0} diulang dari menu {1}.": "Replay the {0} opponents from the {1} menu.", "Musuh {0} belum tersedia.": "{0} enemies are not available yet.",
+  "Buka {0}": "Open {0}", "{0}, {n1} dari 3 bintang": "{0}, {n1} of 3 stars", "Pertarungan level ini segera hadir.": "The fights in this level are coming soon.",
+  "Mulai {0}": "Start {0}", "Lawan {0}": "Fight {0}"
+});

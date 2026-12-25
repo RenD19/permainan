@@ -65,19 +65,34 @@ const SoalKawah = (() => {
   /* Jendela selebar layar yang memuat semua letak dan sumbu y (c dibaca di x = 0). */
   function jendela(g) { if (g.tengah) return g.pijak[0] && Math.abs(g.pijak[0]) <= 4 && g.jangka.every(x => Math.abs(x) <= 5) ? -LEBAR / 2 : null; const a = Math.min(0, ...g.jangka) - 0.9, b = Math.max(0, ...g.jangka) + 0.9; return b - a > LEBAR ? null : (a + b - LEBAR) / 2; }
   const cocok = (k, wajib) => wajib.every(([x, y]) => K.nilai(k, x) === y);
-  /* Empat pilihan = dua koefisien × dua nilai, supaya tiap nilai muncul sama sering. Nilai kedua berasal dari kesalahan yang umum. */
-  function pilihan([a, b, c], sx, wajib, r, lama = []) {
-    const beda = [];   // [indeks, nilai keliru, nama kesalahan]
-    beda.push([1, -b, 'tanda b'], [2, -c, 'tanda c']); if (sx > 1 && sx <= 5) beda.push([1, b * sx, 'lupa skala x']); if (sx === 2 || sx === 3) beda.push([0, a * sx * sx, 'lupa skala x']);   // pada sx besar, angka yang keliru terlalu besar dan mudah dicoret
-    if (Math.abs(a) > 1) { if (b % a === 0) beda.push([1, Math.sign(b) * Math.abs(b / a), 'b lupa dikali a']); if (c % a === 0) beda.push([2, Math.sign(c) * Math.abs(c / a), 'c lupa dikali a']); }
-    if (b % 2 === 0) beda.push([1, b / 2, 'b setengah']);
-    if (!c) beda.push([0, -a, 'tanda a'], [0, 2 * a, 'besar a']);
-    beda.push(...lama);
-    let pasang = []; for (const p of beda) for (const q of beda) if (p[0] < q[0] && p[1] && q[1]) pasang.push([p, q]);
-    if (lama.length) pasang = pasang.filter(L => L.some(p => lama.includes(p)));   // siswa yang masih memakai sumbu lama harus menemukan jawabannya di antara pilihan
-    for (const [p, q] of aduk(r, pasang)) { const L = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => { const k = [a, b, c]; if (i) k[p[0]] = p[1]; if (j) k[q[0]] = q[1]; return { k, salah: [...new Set([i && p[2], j && q[2]].filter(Boolean))] }; });
-      if (new Set(L.map(o => o.k.join())).size === 4 && L.filter(o => cocok(o.k, wajib)).length === 1) return aduk(r, L); }
-    return null;
+  /* Empat pilihan = dua letak × dua nilai a (2×2), supaya tidak ada pilihan yang tampak paling mirip dengan yang lain.
+     Semua pilihan melewati titik yang sudah tertulis di layar (pijakan, atau crystal), jadi memasukkan titik itu saja tidak menjawab soal:
+     letak akar atau puncak serangan harus dibaca. Bila tinggi puncak disebut, dua pilihan setinggi itu.
+     salah = akibat pilihan itu, ditulis sebagai sambungan "Lengkungmu …". */
+  const tulisN = v => String(v).replace('-', '−'), desimal = v => tulisN(Math.round(v * 100) / 100).replace('.', ','), bukan0 = k => k.every(v => Number.isInteger(v) && v);
+  const susun = (B, r, kunci) => { const L = B.map(k => ({ k, salah: kunci(k) })); return new Set(B.map(k => k.join())).size === 4 && L.filter(o => !o.salah.length).length === 1 ? aduk(r, L) : null; };
+  function pilihan(jenis, g, balasan, serangan, { sx, sy }, maks, r) {
+    const [a, b, c] = balasan, [x0, y0] = [g.wajib[0][0] * sx, g.wajib[0][1] * sy], lewat = (a, b) => [a, b, y0 - a * x0 * x0 - b * x0], p = -b / (2 * a), puncak = ([a, b, c]) => [-b / (2 * a), c - b * b / (4 * a)], y = puncak(balasan)[1];
+    const batas = k => Math.abs(k[0]) <= Math.max(12, maks[0]) && Math.abs(k[1]) <= 2 * maks[1] && Math.abs(k[2]) <= 2 * maks[2] && puncak(k)[1] <= 12 * sy;
+    const aLain = aduk(r, [2 * a, 3 * a, a / 2, a / 3, a + 1, a - 1, a + 2, a - 2, a * 4, a / 4]).filter(v => Number.isInteger(v) && v < 0 && v !== a);
+    const calon = (A, buat4, kunci) => A.map(buat4).filter(B => B.every(k => batas(k) && k[0] && k.every(Number.isInteger) && (g.nol || bukan0(k)))).map(B => susun(B, r, kunci)).filter(Boolean);
+    /* Urutan besar angka jawaban benar diundi dulu, supaya "pilih angka terkecil" atau "terbesar" tidak menguntungkan.
+       Jawaban berangka terkecil paling sering muncul sendiri, jadi sebagian soalnya ditolak dan buat() mencari soal lain. */
+    const besarAngka = k => k.reduce((n, v) => n + Math.abs(v), 0), undi = L => { if (!L.length) return null; const per = [[], [], [], []]; for (const q of L) { const n = besarAngka(balasan); per[q.filter(o => besarAngka(o.k) < n).length].push(q); } const q = ambil(r, per.filter(q => q.length)); return q === per[0] && r() < .6 ? null : ambil(r, q); }, cari = (...v) => undi(calon(...v));
+    /* Sumbu naik: bentuk lompatan tetap dan hanya c yang berubah. Pengecoh: c lama, atau lompatan lain dari pijakan yang sama. */
+    if (jenis === 'naik') return cari(aLain, v => { const b2 = b + (a - v) * x0; return [balasan, [a, b, serangan[2]], [v, b2, c], [v, b2, serangan[2]]]; }, k => [k[2] !== c && `masih memakai nilai c yang lama (${tulisN(k[2])})`, k[0] !== a && 'bentuknya berbeda'].filter(Boolean));
+    /* Titik asal bergeser: a tetap. Pengecoh: b lama, atau c yang tidak cocok dengan pijakan. */
+    if (jenis === 'geser') return cari([serangan[1]], v => { const c2 = lewat(a, v)[2]; return [balasan, [a, v, c2], [a, b, c2], [a, v, c]]; }, k => [k[1] !== b && 'masih memakai nilai b yang lama', K.nilai(k, x0) !== y0 && 'tidak melewati pijakanmu'].filter(Boolean));
+    /* Tiga titik: satu pengecoh juga melewati titik kedua atau ketiga. */
+    if (jenis === 'lompat') { const T = g.wajib.map(([x, y]) => [x * sx, y * sy]), [m] = T[1 + Math.floor(r() * 2)]; return cari(aduk(r, [a - 1, a + 1, a - 2, a + 2, a - 3, a + 3]).filter(v => v < 0), v => { const b2 = b + (a - v) * (m + x0); return [balasan, lewat(v, b2), lewat(a, b2), lewat(v, b)]; }, k => T.filter(([x, y]) => K.nilai(k, x) !== y).slice(0, 1).map(([x, y]) => `tidak melewati (${tulisN(x)}, ${tulisN(y)})`)); }
+    if (jenis === 'akhir') return cari(aLain, v => [balasan, [v, b / a * v, 0], [a, -b, 0], [v, -b / a * v, 0]], k => [-k[1] / k[0] !== x0 && 'tidak melewati pijakanmu', puncak(k)[1] !== y && `memuncak setinggi y = ${desimal(puncak(k)[1])}`].filter(Boolean));
+    /* Soal lain: letak puncak (atau tempat mendarat) lain yang masih di garis kotak. */
+    const d = p - x0, letak = aduk(r, [-3, -2.5, -2, -1.5, -1, -.5, .5, 1, 1.5, 2, 2.5, 3].map(v => v * sx)).filter(v => v !== d && Math.abs(x0 + 2 * v) <= 9 * sx), searah = letak.filter(v => v * d > 0);
+    const kunci = k => { const [u, v] = puncak(k), geser = u !== p, beda = Math.abs(v - y) > 1e-9; return g.tinggi ? [geser && `${g.crystal ? 'jatuh' : 'mendarat'} di x = ${tulisN(2 * u - x0)}`, beda && `memuncak setinggi y = ${desimal(v)}`].filter(Boolean) : geser || beda ? [`memuncak di x = ${desimal(u)}, y = ${desimal(v)}`] : []; }, empat = (e, v) => [[a, d], [v, d], [a, e], [v, e]].map(([a, d]) => lewat(a, -2 * a * (x0 + d)));
+    const coba = (E, A) => E.flatMap(e => calon(A(e), v => empat(e, v), kunci));
+    if (!g.tinggi) return undi(coba([...searah.slice(0, 4), ...letak.filter(v => v * d < 0).slice(0, 1)], () => aLain.slice(0, 4)));
+    /* Dua pilihan setinggi puncak yang disebut: mendarat di sisi yang sama dengan a lain, atau cerminannya di sisi seberang. */
+    const sama = coba(searah, e => [a * d * d / (e * e)].filter(v => v !== a)); return undi(sama.length && r() < .5 ? sama : [...sama, ...coba([-d], () => aLain)]);
   }
   function buat(aturan, r = Math.random, sebelum = null, x = null) {
     for (let n = 0; n < 5000; n++) {
@@ -86,7 +101,7 @@ const SoalKawah = (() => {
       if (kam === null || g.q && g.q.join() === g.t.join() || dua.some(k => !k[1][0] || !g.nol && !k[2][0])) continue;   // b dan c tidak boleh 0, kecuali serangan terakhir
       const S = K.cari(dua, { sx: aturan.sx, sy: aturan.sy ?? SKALA_Y, maks: aturan.maks }); if (!S.length) { if (aturan.sama && sebelum) return null; continue; }
       const per = aturan.sx.map(x => S.filter(s => s.sx === x)).filter(L => L.length), s = ambil(r, ambil(r, per).slice(0, 2)), wajib = g.wajib.map(([x, y]) => [x * s.sx, y * s.sy]), balasan = s.persamaan[dua.length - 1], serangan = g.q ? s.persamaan[0] : null;
-      const lama = (g.lama || []).filter(i => serangan[i] !== balasan[i]).map(i => [i, serangan[i], naik && jenis === 'naik' ? 'sumbu x sudah naik' : 'titik asal sudah bergeser']), P = pilihan(balasan, s.sx, wajib, r, lama); if (!P) continue;
+      const P = pilihan(jenis, g, balasan, serangan, s, aturan.maks, r); if (!P || P.filter(o => cocok(o.k, wajib)).length !== 1) continue;
       return { jurus: aturan.jurus, sama: !!aturan.sama, jenis, sx: s.sx, sy: s.sy, naik, serangan, balasan, pilihan: P, wajib, gambar: g, kam, ...(aturan.kebal && { kebal: true, hancur: aturan.hancur }) };
     }
     return null;

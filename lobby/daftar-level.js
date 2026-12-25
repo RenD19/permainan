@@ -21,7 +21,7 @@
         ide: "Bentuk umum menyatukan arah buka, akar, dan puncak.", tautan: "duel-kawah/index.html" }
     ],
 
-    /* Crystal hadiah level: koleksi di menu Lainnya dan tanda selesai di peta. gear = nama crystal di bersama/gear. */
+    /* Crystal hadiah level: menu Koleksi dan tanda selesai di peta. gear = nama crystal di bersama/gear. */
     CRYSTAL: [
       { id: "level1", nama: "Curve Crystal", gear: "ungu", dari: "Goblin Shaman", guna: "tenaga kombo dan ULTIMATE", ide: "Nilai a: arah buka dan lebar lengkung", rumus: "y = <u>a</u>(x − p)(x − q)" },
       { id: "level2", nama: "Root Crystal", gear: "biru", dari: "Werewolf King", guna: "tenaga Magic Crossbow", ide: "Dua akar p dan q", rumus: "y = a(x − <u>p</u>)(x − <u>q</u>)" },
@@ -39,6 +39,8 @@
         { id: "kombo", nama: "Latihan Kombo", tautan: "duel-pertama/index.html?lawan=kombo", tamat: duel("kombo"), pilihan: [tingkat("tingkat")] }
       ],
       2: [
+        { id: "direwolf", nama: "Dire Wolf", tautan: "duel-werewolf/index.html?lawan=direwolf", tamat: duel("direwolf"), pilihan: [tingkat("kesulitan")] },
+        { id: "moonguard", nama: "Moon Guard", tautan: "duel-werewolf/index.html?lawan=moonguard", tamat: duel("moonguard"), pilihan: [tingkat("kesulitan")] },
         { id: "werewolf", nama: "Werewolf King", boss: true, bintang: true, tautan: "duel-werewolf/index.html", tamat: () => baca("permainan.bintang.werewolf") != null,
           pilihan: [tingkat("kesulitan"), { kunci: "fase", nama: "Mulai dari", awal: "crossbow", isi: [["crossbow", "Awal"], ["cakar", "Cakar"], ["frenzy", "Frenzy"], ["pemurnian", "Pemurnian"]] }] }
       ],

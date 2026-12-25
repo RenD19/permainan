@@ -79,11 +79,12 @@ function soalQte(op) {
   for (let d = 2; opts.length < 4; d++) if (!opts.includes(ans + d)) opts.push(ans + d);
   opts.sort(() => Math.random() - 0.5);
   let why;
-  if (op === '×' || op === ':') { const same = (x < 0) === (y < 0); why = `${op === '×' ? 'Perkalian' : 'Pembagian'} dua bilangan bertanda ${same ? 'sama hasilnya positif' : 'berbeda hasilnya negatif'}: ${neg(x)} ${op} ${par(y)} = ${neg(ans)}.`; }
+  const kali = op === '×', tanda = kali ? '·' : op;   // yang tampil titik tengah, supaya tidak mirip huruf x
+  if (kali || op === ':') { const same = (x < 0) === (y < 0); why = `${kali ? 'Perkalian' : 'Pembagian'} dua bilangan bertanda ${same ? 'sama hasilnya positif' : 'berbeda hasilnya negatif'}: ${neg(x)} ${tanda} ${par(y)} = ${neg(ans)}.`; }
   else if (op === '+' && y < 0) why = `Menambah bilangan negatif sama dengan mengurangi: ${neg(x)} + ${par(y)} = ${neg(x)} − ${ay} = ${neg(ans)}.`;
   else if (op === '−' && y < 0) why = `Mengurangi bilangan negatif sama dengan menambah: ${neg(x)} − ${par(y)} = ${neg(x)} + ${ay} = ${neg(ans)}.`;
   else why = `${neg(x)} ${op} ${y} = ${neg(ans)}.`;
-  return { teks: `${neg(x)} ${op} ${op === '+' && y > 0 ? y : par(y)} = ?`, ans, opts, why };
+  return { teks: `${neg(x)} ${tanda} ${op === '+' && y > 0 ? y : par(y)} = ?`, ans, opts, why };
 }
 const buatSoalQte = () => ['+', '−', '×', ':'].sort(() => Math.random() - 0.5).map(soalQte);
 
@@ -114,8 +115,8 @@ const kunciMusuh = anim => KUNCI[G.musuh] ? KUNCI[G.musuh](anim) : anim;
 /* ---------- UI panel ---------- */
 const $ = id => document.getElementById(id);
 const isi = $('isi');
-/* Nyawa: pendekar dan musuh biasa di atas sprite (gambarBar), Goblin Shaman di tepi atas layar. */
-function perbaruiHp() { const C = COMBAT.shaman; BarNyawa.boss(G.hud && G.hud.musuh && G.musuh === 'shaman' ? { nama: 'Goblin Shaman', nyawa: G.hpG, maks: C.nyawa, batas: [C.faseSihir, C.faseMurka] } : null); }
+/* Nyawa: pendekar dan musuh biasa di atas sprite (gambarBar), Goblin Shaman di bar di atas arena. */
+function perbaruiHp() { const C = COMBAT.shaman; BarNyawa.boss(G.hud && G.hud.musuh && G.musuh === 'shaman' ? { nama: 'Goblin Shaman', wajah: 'shaman', nyawa: G.hpG, maks: C.nyawa, batas: [C.faseSihir, C.faseMurka] } : null); }
 function hud(o = {}) {   // bagian HUD yang tampil: nyawa musuh dan kombo disembunyikan selama latihan
   G.hud = o.sembunyi ? null : { musuh: !o.tanpaMusuh, kombo: !o.tanpaKombo }; perbaruiHp();
 }
@@ -123,8 +124,8 @@ function hud(o = {}) {   // bagian HUD yang tampil: nyawa musuh dan kombo disemb
 const NENEK = { tenang: 0, menjelaskan: 1, petunjuk: 2, bangga: 3, khawatir: 4, ayo: 5 };
 const POSE_DUDUK = [0, 3, 2, 4, 5, 3];   // potret → pose Nenek yang duduk di halaman
 const nenekHtml = (teks, potret = 'tenang', kelas = '') => (G.nenekPose = POSE_DUDUK[NENEK[potret]], `<div class="nenek"><i class="potret" id="potret" style="--p:${NENEK[potret]}" role="img" aria-label="Nenek Parabela"></i><p class="umpan ${kelas}" id="umpan">${teks}</p></div>`);
-function ucap(teks, potret = 'tenang', kelas = '') { const u = $('umpan'); if (!u) return; u.innerHTML = teks; u.className = 'umpan ' + kelas; if ($('potret')) $('potret').style.setProperty('--p', NENEK[potret]); G.nenekPose = POSE_DUDUK[NENEK[potret]]; }
-const panel = (judul, badan = '') => { isi.innerHTML = `<p class="judulS">${judul}</p>${badan}`; };
+function ucap(teks, potret = 'tenang', kelas = '') { const u = $('umpan'); if (!u) return; u.innerHTML = mat(teks); u.className = 'umpan ' + kelas; if ($('potret')) $('potret').style.setProperty('--p', NENEK[potret]); G.nenekPose = POSE_DUDUK[NENEK[potret]]; }
+const panel = (judul, badan = '') => { isi.innerHTML = mat(`<p class="judulS">${judul}</p>${badan}`); };
 /* Dialog satu tombol; selesai saat tombol ditekan. Tombol kedua (opsional) mengembalikan false. */
 function dialog(judul, teks, { potret = 'tenang', tombol = 'Lanjut', tombol2 = '' } = {}) {
   G.mode = 'cerita';
@@ -162,30 +163,30 @@ function tampilRencana(teks, kelas, potret) {
     teks = tb > 0 ? petunjuk(s, tb) : G.tahap === 'murka' ? AJAKAN[1] : AJAKAN[G.giliran % AJAKAN.length]; potret = tb > 0 ? 'menjelaskan' : 'tenang';
   }
   const musuh = { latihan: 'boneka', kombo: 'boneka', archer: 'archer', petarung: 'goblin' }[G.tahap] || 'shaman';
-  const ket = G.tahap === 'latihan' ? `Lompat dari kakimu ke kaki boneka. Nilai a = ${angka(s.a)}.` : s.polos ? 'Pilih persamaan yang melewati titiknya. Meteormu mengikuti lengkung itu.'
+  const ket = G.tahap === 'latihan' ? `Lompat dari kakimu ke kaki boneka. Nilai a = ${angka(s.a)}.` : s.polos ? 'Pilih *persamaan yang melewati titiknya*. Meteormu mengikuti lengkung itu.'
     : s.jenis === 'akar' ? `Panah datang! Lompat dari kakimu dan mendaratlah di kaki archer. Nilai a = ${angka(s.a)}.`
     : s.api ? 'Shaman tergeletak! Lewati celah di antara api arwah dan jebakan, lalu mendarat di kakinya.'
-    : s.selam ? 'Bola menukik menembus tanah, lalu muncul di kakimu. Pilih persamaan lintasannya, lalu tangkis.'
+    : s.selam ? 'Bola menukik menembus tanah, lalu muncul di kakimu. Pilih *persamaan lintasannya*, lalu tangkis.'
     : s.jenis === 'a' ? `Lewati celah di antara gelombang dan jebakan, lalu mendarat di kaki ${musuh}.`
-    : 'Bola arwah meluncur di lintasan ungu. Pilih persamaan lintasannya, lalu tangkis.';
-  const singkat = G.tahap === 'latihan' ? `Lompat ke kaki boneka, a = ${angka(s.a)}.` : s.polos ? 'Pilih persamaan yang melewati titiknya.'   // satu baris untuk ponsel tegak
+    : 'Bola arwah meluncur di lintasan ungu. Pilih *persamaan lintasannya*, lalu tangkis.';
+  const singkat = G.tahap === 'latihan' ? `Lompat ke kaki boneka, a = ${angka(s.a)}.` : s.polos ? 'Pilih *persamaan yang melewati titiknya*.'   // satu baris untuk ponsel tegak
     : s.jenis === 'akar' ? `Mendaratlah di kaki archer, a = ${angka(s.a)}.` : s.jenis === 'a' ? `Lewati celah, lalu mendarat di kaki ${musuh}.`
-    : s.selam ? 'Pilih lintasan bola yang menembus tanah.' : 'Pilih persamaan lintasan bola arwah.';
+    : s.selam ? 'Pilih *lintasan bola* yang menembus tanah.' : 'Pilih *persamaan lintasan* bola arwah.';
   const titikDitulis = s.jenis === 'a' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · ${s.polos ? 'titik' : 'celah'} <b>${titikTeks(s.titik)}</b> · ${musuh} <b>${titikTeks([s.q, 0])}</b>`
-    : s.jenis === 'baca' ? `${s.selam ? 'tangan shaman' : 'puncak'} <b>${titikTeks(s.titik)}</b> · ${s.selam || G.giliran === 0 ? 'kedua akar baca di lantai' : 'satu akar di kakimu, cari yang lain'}` : G.giliran === 0 && G.tahap === 'archer' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · archer <b>${titikTeks([s.q, 0])}</b>` : 'kedua akar baca di lantai';
+    : s.jenis === 'baca' ? `${s.selam ? 'tangan shaman' : 'puncak'} <b>${titikTeks(s.titik)}</b> · ${s.selam || G.giliran === 0 ? 'baca *kedua akar* di lantai' : 'satu akar di kakimu, cari *akar yang lain*'}` : G.giliran === 0 && G.tahap === 'archer' ? `kakimu <b>${titikTeks([s.p, 0])}</b> · archer <b>${titikTeks([s.q, 0])}</b>` : 'baca *kedua akar* di lantai';
   const kepala = `<p class="judulS">${NAMA_TAHAP[G.tahap]}${s.polos ? '' : ` · ${G.tahap === 'latihan' ? 'lompatan' : 'giliran'} ${G.giliran + 1}`}</p><p class="ket">${ket}</p><p class="ket singkat">${singkat}</p><p class="titik">${titikDitulis}</p>`;
   const tombol = s.polos ? 'ULTIMATE!' : s.magic ? 'Tangkis!' : 'Lompat!';
   const aksi = mati => `<div class="aksi"><button class="play" id="lompat" type="button" ${mati ? 'disabled' : ''}>${tombol}</button><button class="ganti" id="tanya" type="button">Tanya Nenek</button><button class="ganti" id="ganti" type="button">${G.ketik ? 'Pilihan ganda' : 'Ketik sendiri'}</button></div>`;
   if (G.ketik) {
-    isi.innerHTML = kepala + `<div class="cetak" role="group" aria-label="Isi a, p, q">y = ${kotakHtml('a')}(x − ${kotakHtml('p')})(x − ${kotakHtml('q')})</div>
+    isi.innerHTML = mat(kepala + `<div class="cetak" role="group" aria-label="Isi a, p, q">y = ${kotakHtml('a')}(x − ${kotakHtml('p')})(x − ${kotakHtml('q')})</div>
     <p class="pratinjau" id="pratinjau"></p>
     <div class="papan" id="papan">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '−', ',', '/', '⌫', '▶'].map(t =>
-      `<button type="button" data-k="${t}" aria-label="${{ '/': 'pecahan', '⌫': 'hapus', '▶': 'kotak berikutnya', '−': 'minus', ',': 'koma' }[t] || t}">${t === '/' ? '<span class="ikon-pc"><i></i><i></i></span>' : t}</button>`).join('')}</div>${aksi(true)}${nenekHtml(teks, potret, kelas)}`;
+      `<button type="button" data-k="${t}" aria-label="${{ '/': 'pecahan', '⌫': 'hapus', '▶': 'kotak berikutnya', '−': 'minus', ',': 'koma' }[t] || t}">${t === '/' ? '<span class="ikon-pc"><i></i><i></i></span>' : t}</button>`).join('')}</div>${aksi(true)}${nenekHtml(teks, potret, kelas)}`);
     isi.querySelector('.cetak').onclick = e => { const b = e.target.closest('[data-kotak]'); if (b) { G.aktif = b.dataset.kotak; segarKetik(); } };
     $('papan').onclick = e => { const b = e.target.closest('button'); if (b) tekanTombol(b.dataset.k); };
     segarKetik();
   } else {
-    isi.innerHTML = kepala + `<div class="opsi" role="radiogroup">${s.opsi.map((o, i) => `<button type="button" role="radio" data-i="${i}" aria-checked="${i === G.pilih}" class="${G.salah.includes(i) ? 'salah' : ''}"${G.salah.includes(i) ? ' disabled' : ''}><span class="h">${'ABCD'[i]}</span>${rumus(o)}</button>`).join('')}</div>${aksi(G.pilih < 0)}${nenekHtml(teks, potret, kelas)}`;
+    isi.innerHTML = mat(kepala + `<div class="opsi" role="radiogroup">${s.opsi.map((o, i) => `<button type="button" role="radio" data-i="${i}" aria-checked="${i === G.pilih}" class="${G.salah.includes(i) ? 'salah' : ''}"${G.salah.includes(i) ? ' disabled' : ''}><span class="h">${'ABCD'[i]}</span>${rumus(o)}</button>`).join('')}</div>${aksi(G.pilih < 0)}${nenekHtml(teks, potret, kelas)}`);
     isi.querySelector('.opsi').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) pilih(+b.dataset.i); };
   }
   $('ganti').onclick = () => { G.ketik = !G.ketik; tampilRencana(); };
@@ -233,7 +234,7 @@ function segarKetik() {
     b.classList.toggle('aktif', n === G.aktif); b.classList.toggle('kosong', !G.kotak[n]);
   }
   const o = opsiKetik(); $('lompat').disabled = !o;
-  $('pratinjau').innerHTML = o ? `Lintasanmu: ${rumus(o)}` : '&nbsp;';
+  $('pratinjau').innerHTML = o ? mat(`Lintasanmu: ${rumus(o)}`) : '&nbsp;';
 }
 function pilih(i) {
   if (G.mode !== 'rencana' || G.salah.includes(i)) return;
@@ -278,8 +279,8 @@ function ukur() {
   ox = (W - sk * (XMAKS - XMIN)) / 2 - XMIN * sk; oy = H - ((H - sk * (YMAKS - YMIN)) / 2) + YMIN * sk;
   oyDasar = oy; oy -= Math.round(G.turun * sk);   // kamera turun: tanah naik, bagian bawah tanah terlihat (fase murka)
   // tinggi pendekar ≈ 1,3 satuan. Piksel rinci (goblin) = px/2, jadi px dibulatkan ke bilangan genap agar keduanya tetap tajam.
-  const pr = sk * 1.3 / 68; px = pr >= 1 ? 2 * Math.round(pr) : 2 * pr;
-  latar = null;
+  const pr = sk * 1.3 / 68; px = pr >= 2 ? 2 * Math.round(pr) : pr >= 1 ? Math.round(2 * pr) : 2 * pr;   // di antara 1 dan 2 boleh ganjil (3): kalau tidak, tokoh mengecil separuh di layar lebar
+  latar = null; document.documentElement.style.setProperty('--kepala', Math.round(document.querySelector('header').getBoundingClientRect().top) + 'px');   // judul soal di baris atas (ponsel)
 }
 const SX = x => ox + x * sk, SY = y => oy - y * sk;
 addEventListener('resize', ukur);
@@ -431,11 +432,12 @@ function gambarBar() {
   const o = G.hud, h = G.hero, go = G.gob; if (!o) return;
   const L = [{ id: 'pemain', X: SX(h.x), Y: SY(h.y + 1.5), lebar: sk, nyawa: G.hpP, maks: COMBAT.pendekar.nyawa, kombo: o.kombo ? G.kombo : null, komboMaks: COMBAT.kombo.maks, alpha: h.alpha }];
   if (o.musuh && TINGGI_BAR[G.musuh] && go.tampil !== false && !(G.hpG <= 0 && G.t - go.t0 > 900)) L.push({ id: G.musuh, X: SX(go.x), Y: SY(go.y + TINGGI_BAR[G.musuh]), lebar: sk, nyawa: G.hpG, maks: G.hpMaks, warna: BarNyawa.WARNA.musuh, alpha: go.alpha });
-  barNyawa.gambar(g, { t: G.t, K: DPR, W }, L);
+  if (!G.bicara) barNyawa.gambar(g, { t: G.t, K: DPR, W }, L);
 }
 function gambar() {
   if (!W) ukur();
   if (!latar) latar = buatLatar();
+  letakMelayang();
   g.imageSmoothingEnabled = false;
   g.save();
   if (G.goyang > G.t) g.translate((Math.random() - 0.5) * sk * 0.08, (Math.random() - 0.5) * sk * 0.08);
@@ -512,7 +514,7 @@ function langkah(dt) {   // G.nyata = jam pemain, G.t = jam adegan (melambat saa
   const siapN = G.tungguNyata.filter(w => G.nyata >= w.akhir); G.tungguNyata = G.tungguNyata.filter(w => G.nyata < w.akhir); siapN.forEach(w => w.r());
 }
 function putar(now) {
-  if (lalu != null) langkah(Math.min(50, now - lalu) * LAJU);
+  if (lalu != null && !Setelan.terbuka) langkah(Math.min(50, now - lalu) * LAJU);   // menu Pengaturan menghentikan jam
   lalu = now;
   gambar();
   requestAnimationFrame(putar);

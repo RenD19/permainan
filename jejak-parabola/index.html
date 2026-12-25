@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<script src="../bersama/bahasa/bahasa.js" data-kamus="umum jejak"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../bersama/papan-pintar.js"></script>
 <title>Jejak Parabola</title>
@@ -840,7 +841,7 @@ function journalText() {
   return t;
 }
 $('copyBtn').addEventListener('click', () => {
-  const txt = journalText();
+  const txt = journalText().split('\n').map(Bahasa.t).join('\n');
   const fb = () => { const ta = $('copyFallback'); ta.value = txt; ta.hidden = false; ta.select(); $('copyBtn').textContent = 'Pilih teks di bawah lalu salin'; };
   try { navigator.clipboard.writeText(txt).then(() => { $('copyBtn').textContent = 'Tersalin!'; }, fb); } catch (e) { fb(); }
 });
