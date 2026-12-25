@@ -122,7 +122,7 @@ function kurva() {
 function gambarTitik() {
   const z = Math.max(1, KC * 0.8);
   for (const t of G.titik) { const y = t.y || 0; g.fillStyle = t.warna; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(SX(t.x), SY(y), 4.5 * z, 0, 7); g.fill(); g.stroke(); label(t.teks || `(${T(t.x)}, ${T(y)})`, SX(t.x), SY(y) + (t.atas ? -20 * z : 14 + 18 * z), t.warna); }
-  if (G.sasaran) { const [x, y] = G.sasaran.titik, r = (11 + Math.sin(G.t / 200) * 1.5) * Math.min(1.5, z), X = SX(x), Y = SY(y); g.save(); g.translate(X, Y); g.rotate(G.t / 1500); for (const [w, c] of [[5, 'rgba(20,10,30,.8)'], [2, '#ffe14a']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.beginPath(); g.moveTo(-r * 1.4, 0); g.lineTo(r * 1.4, 0); g.moveTo(0, -r * 1.4); g.lineTo(0, r * 1.4); g.stroke(); } g.restore(); label(G.sasaran.teks || `puncak (${T(x)}, ${T(y)})`, X, Y - 26 * z); }
+  if (G.sasaran) { const [x, y] = G.sasaran.titik, r = (11 + Math.sin(G.t / 200) * 1.5) * Math.min(1.5, z), X = SX(x), Y = SY(y); g.save(); g.translate(X, Y); g.rotate(G.t / 1500); for (const [w, c] of [[5, 'rgba(20,10,30,.8)'], [2, '#ffe14a']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.beginPath(); g.moveTo(-r * 1.4, 0); g.lineTo(r * 1.4, 0); g.moveTo(0, -r * 1.4); g.lineTo(0, r * 1.4); g.stroke(); } g.restore(); label(G.sasaran.teks || (G.sasaran.tutup ? 'puncak (?, ?)' : `puncak (${T(x)}, ${T(y)})`), X, Y - 26 * z); }
 }
 function gambarMusuh() {
   const r = G.musuh; if (!r.s || r.hilang) return; const f = frame(r), o = { arah: r.arah, putar: r.putar };
@@ -186,6 +186,15 @@ function langkah(dt) {
 
 /* ---------- Panel ---------- */
 const isi = $('isi');
+/* Tulisan matematika di panel: x dan y miring berkait (.v) supaya tidak tertukar dengan tanda kali, dan hitungan tidak terpotong baris. */
+function rapikanTulisan() {
+  const J = document.createTreeWalker(isi, NodeFilter.SHOW_TEXT), L = []; while (J.nextNode()) if (!J.currentNode.parentNode.closest('.v')) L.push(J.currentNode);
+  for (const n of L) {
+    const t = n.data.replace(/ ([=·+−:]) /g, '\u00a0$1\u00a0').replace(/(\(−?[\d/]+,) (?=−?\d)/g, '$1\u00a0'), B = t.split(/(?<![A-Za-z])([xy])(?![A-Za-z])/); if (B.length < 2) { if (t !== n.data) n.data = t; continue; }
+    n.replaceWith(...B.map((b, i) => { if (i % 2 === 0) return b; const v = document.createElement('i'); v.className = 'v'; v.textContent = b; return v; }).filter(b => b !== ''));
+  }
+}
+new MutationObserver(rapikanTulisan).observe(isi, { childList: true, subtree: true });
 const fmt = v => (v < 0 ? '−' : '') + String(Math.abs(Math.round(v * 100) / 100)).replace('.', ',');
 function angka(v) { for (let d = 1; d <= 16; d++) { const n = Math.round(Math.abs(v) * d); if (Math.abs(Math.abs(v) * d - n) < 1e-6) return (v < 0 ? '−' : '') + (d === 1 ? n : `<span class="pc" aria-label="${n} per ${d}"><span>${n}</span><span>${d}</span></span>`); } return fmt(v); }
 const kurung = p => p === 0 ? 'x' : `(x ${p > 0 ? '−' : '+'} ${Math.abs(p)})`;
@@ -220,7 +229,8 @@ const setUmpan = (html, kelas) => { const u = $('umpan'); if (u) { u.className =
 function dialog(nama, teks, tombol = 'Lanjut') {
   return new Promise(res => { isi.innerHTML = `<p class="judulS">${nama}</p><p class="cerita">${teks}</p><button class="play" id="ok" type="button">${tombol}</button>`; const ok = () => { G.tekan = null; $('ok').disabled = true; res(); }; $('ok').onclick = ok; G.tekan = k => { if (k === 'Enter' || k === ' ') ok(); }; });
 }
-/* ---------- Hitung cepat (bilangan negatif, satu operasi) ---------- */
+/* ---------- Hitung cepat (bilangan negatif, satu operasi) ----------
+   Tampilan kali di semua soal: angka dengan angka memakai titik tengah, 7 · (−3); huruf dengan angka memakai kurung, a(−4). '×' hanya nama operasi di kode. */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), sgn = () => Math.random() < 0.5 ? -1 : 1, par = v => v < 0 ? `(−${-v})` : String(v);
 function pasang([lo, hi]) { let x, y; do { x = sgn() * rnd(lo, hi); y = sgn() * rnd(lo, hi); } while (x > 0 && y > 0); return [x, y]; }
 function soalQte(op) {
@@ -231,8 +241,8 @@ function soalQte(op) {
   const cand = op === '+' || op === '−' ? [-ans, w, -w, ans + 2, ans - 2] : op === '×' ? [-ans, ans + (ans < 0 ? -ay : ay), x + y, ans + 1] : [-ans, ans + 1, ans - 1, y];
   const opts = [ans]; for (const c of cand) if (c !== 0 && !opts.includes(c) && opts.length < 4) opts.push(c); for (let d = 2; opts.length < 4; d++) if (!opts.includes(ans + d)) opts.push(ans + d);
   const sama = (x < 0) === (y < 0);
-  const why = op === '×' || op === ':' ? `Tanda ${sama ? 'sama hasilnya positif' : 'berbeda hasilnya negatif'}: ${T(x)} ${op} ${par(y)} = ${T(ans)}.` : y < 0 ? `${T(x)} ${op} ${par(y)} = ${T(x)} ${op === '+' ? '−' : '+'} ${ay} = ${T(ans)}.` : `${T(x)} ${op} ${ay} = ${T(ans)}.`;
-  return { teks: `${T(x)} ${op} ${par(y)} = ?`, ans, opts: acak(opts), why };
+  const o = op === '×' ? '·' : op, why = op === '×' || op === ':' ? `Tanda ${sama ? 'sama hasilnya positif' : 'berbeda hasilnya negatif'}: ${T(x)} ${o} ${par(y)} = ${T(ans)}.` : y < 0 ? `${T(x)} ${op} ${par(y)} = ${T(x)} ${op === '+' ? '−' : '+'} ${ay} = ${T(ans)}.` : `${T(x)} ${op} ${ay} = ${T(ans)}.`;
+  return { teks: `${T(x)} ${o} ${par(y)} = ?`, ans, opts: acak(opts), why };
 }
 /* o: judul, ket, op, waktu (detik), tiap(u) dipanggil tiap langkah dengan u = bagian waktu yang terpakai */
 function qte(o) {
