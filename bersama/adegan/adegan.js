@@ -94,9 +94,9 @@ const AdeganCerita = (() => {
       for (let i = 0; i < 3; i++) { const l = s.W + 160; s.taruh('awan3', ((i * .37 + s.t * .006) % 1) * l - l / 2, -96 - i * 26 + turun / 2, { a: .75 }); }
       if (tanah) { s.ubin('u_lantai', -8, geser); s.baris('u_lantai', -1, 1, s.Y + 52, s.H); }
     },
-    kawah(s, { turun = 0 } = {}) {
+    kawah(s, { turun = 0, dalam = false } = {}) {   // dalam = di dalam kawah, tanpa gunung di kejauhan
       const { g } = s, tingkat = ['#381420', '#40161f', '#4a1a20', '#561d20', '#662220', '#7a2a1e']; tingkat.forEach((w, i) => { const y = i ? s.Y - 150 + i * 24 : 0; g.fillStyle = w; g.fillRect(0, y, s.W, s.H - y); });
-      s.ubin('gunungApi', -66 + turun, -s.t * 3); g.fillStyle = '#ffb638'; g.fillRect(0, s.Y + 11 + turun, s.W, 3); g.fillStyle = '#e8561c'; g.fillRect(0, s.Y + 14 + turun, s.W, s.H);
+      if (!dalam) { s.ubin('gunungApi', -66 + turun, -s.t * 3); g.fillStyle = '#ffb638'; g.fillRect(0, s.Y + 11 + turun, s.W, 3); g.fillStyle = '#e8561c'; g.fillRect(0, s.Y + 14 + turun, s.W, s.H); }
       for (let i = 0; i < 16; i++) s.titik(s.kiri + acak(i) * s.W + Math.sin(s.t + i) * 4, 10 - ((s.t * (9 + 10 * acak(i + 9)) + 170 * acak(i + 40)) % 170), 1 + i % 2, '#ff9a3c', .8);
     },
   };
@@ -310,8 +310,9 @@ const AdeganCerita = (() => {
     } },
     /* Turun ke dalam kawah, dari pijakan ke pijakan. Ren menunggu di dekat lava. */
     masukKawah: { lebar: 270, tinggi: 200, diam: 4.6, gambar(s, t) {
-      const T = [[-104, -128], [-40, -76], [-62, -18]], saat = [[.7, 1.5], [2, 2.9]], [x, y, udara, mendarat] = lompatan(t, T, saat, 26), c = 100 * (1 - antara(t, .6, 3.4)), d = .5 + .5 * Math.sin(t * 3); LATAR.kawah(s, { turun: 20 + c * .6 });
-      for (let i = 0; i < 9; i++) { const w = 26 + 20 * acak(i) + i * 3, h = 34; s.kotak(s.kiri, -290 + i * h + c, w, h + 1, i % 2 ? '#2a1018' : '#24101a'); s.kotak(s.kanan - w, -290 + i * h + c, w, h + 1, i % 2 ? '#24101a' : '#2a1018'); s.kotak(s.kiri, -290 + i * h + c, w, 2, '#6a2a26'); s.kotak(s.kanan - w, -290 + i * h + c, w, 2, '#6a2a26'); }
+      const T = [[-104, -128], [-40, -76], [-62, -18]], saat = [[.7, 1.5], [2, 2.9]], [x, y, udara, mendarat] = lompatan(t, T, saat, 26), c = 100 * (1 - antara(t, .6, 3.4)), d = .5 + .5 * Math.sin(t * 3), luar = Math.max(0, 32 - (s.W - 270) / 2); LATAR.kawah(s, { dalam: true });
+      s.sinar(0, 24 + c, 150, '#ff7a2a', .5); for (const x of [s.kiri, s.kanan - 18]) s.kotak(x, -s.Y, 18, s.Y + 30 + c, '#2a1018'); for (const [i, l] of [[2, 62], [1, 54], [0, 0]]) { const y = 30 + c - i * 168; s.taruh('dindingKiri', s.kiri + 53 - luar - l, y); s.taruh('dindingKanan', s.kanan - 53 + luar + l, y); }   // tiga susun tebing sampai bibir kawah
+      s.ubin('u_lava', 20 + c, t * 5); s.baris('u_lava', -2, 1, s.Y + 88 + c, s.H);
       s.sinar(82, -58 + c, 60 + 16 * d, '#ff4a2a', 1.4 * antara(t, 2, 3.4)); s.taruh('pijakanApi', 82, 35 + c); s.taruh('ren', 82, -4 + c, { sil: '#1c0810', a: 1 - .85 * antara(t, 3.6, 4.4) }); s.taruh('ren', 82, -4 + c, { a: antara(t, 3.6, 4.4) });
       T.forEach(([a, b], i) => s.taruh(i === 1 ? 'pijakanApiS' : 'pijakanApi', a, b + (i === 1 ? 31 : 40) + c)); pejalan(s, x, y + 3 + c, { isi: 3, nama: udara ? 'melompat' : mendarat ? 'mendarat' : null });
     } },

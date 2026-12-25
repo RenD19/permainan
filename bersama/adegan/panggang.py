@@ -51,6 +51,7 @@ L_ = os.path.join(R, 'lobby', 'gambar'); A = os.path.join(R, 'bersama', 'adegan'
 DAFTAR = {
   **{n: (A, b, 1, 0, bersih) for n, b in {'renJalan0': 'ren-jalan-1', 'renJalan1': 'ren-jalan-2', 'renBuku': 'ren-buku', 'nenekKaget': 'nenek-kaget', 'nenekSambut': 'nenek-sambut', 'peluk': 'peluk'}.items()},
   'gerbang': (A, 'gerbang-raja', 1, 0, lambda im: bersih(im, (28, 26, 82, 255))), 'jeruji': (A, 'jeruji', 1, 0, lambda im: bersih(im, (28, 26, 82, 255))), 'aula': (A, 'aula-raja', 1, 0),
+  'dindingKiri': (A, 'dinding-kiri', 1, 0, bersih), 'dindingKanan': (A, 'dinding-kanan', 1, 0, bersih), 'u_lava': (A, 'lava', 1, 0),
   'rajaTunjuk': (A, 'raja-tunjuk', 1, 0, bersih), 'rajaHormat': (A, 'raja-hormat', 1, 0, bersih),
   **{f'gear{i}': (P, 'diam', 1, 0, gear(i)) for i in range(4)}, **{f'jalan{i}': (A, f'pendekar-jalan-{i + 1}', 1, 0, bersih) for i in range(4)}, 'melompat': (A, 'pendekar-lompat', 1, 0, bersih), 'menunggang': (A, 'pendekar-tunggang', 1, 0, bersih),
   'batang': (P, 'hutan-batang'), 'lentera': (P, 'hutan-lentera'), 'gapura': (G, 'gapura-batu'), 'menara': (G, 'menara-batu'), 'tembok': (W, 'lair-tembok-rendah'), 'puing': (W, 'lair-puing'), 'pilarRebah': (W, 'lair-pilar-rebah'),
