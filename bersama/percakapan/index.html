@@ -32,6 +32,8 @@ body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); heigh
 <div class="meja"><div class="layar" id="layar"><img id="latar" alt=""><div class="usai" id="usai" hidden><button id="lagi" type="button">Putar lagi</button><button id="terus" type="button"></button></div></div></div>
 <script src="naskah.js"></script>
 <script src="naskah-en.js"></script>
+<script src="../adegan/atlas.js"></script>
+<script src="../adegan/adegan.js"></script>
 <script src="percakapan.js"></script>
 <script src="coba/titik.js"></script>
 <script>
@@ -50,7 +52,7 @@ async function mulai() {
   const tegak = L.clientHeight > L.clientWidth, f = `${tegak ? 'p' : 'l'}-${K.id}-${K.saat}`, T = TITIK[f]; img.style.transition = 'none'; img.style.transform = ''; img.src = `coba/${f}.webp`; try { await img.decode(); } catch (e) { /* gambar gagal: percakapan tetap jalan */ } if (ini !== sesi) return;
   /* foto memenuhi layar (object-fit: cover, rata bawah): titik ikut diskalakan */
   const W = L.clientWidth, H = L.clientHeight, s = Math.max(W / T.w, H / T.h), dx = (W - T.w * s) / 2, dy = H - T.h * s, p = ([x, y]) => [x * s + dx, y * s + dy], lawan = K.id === 'ren' && K.saat === 'sesudah' ? 'renManusia' : LAWAN[K.id] || K.id;
-  await Percakapan.putar(L, Percakapan.naskah(K.id, K.saat), { gaya: K.gaya, lawan, layar: img, kaki: p([0, T.kaki])[1], titik: { pendekar: p(T.pendekar), [lawan]: p(T.lawan), ...(T.nenek && { nenek: p(T.nenek) }) } });
+  await Percakapan.putar(L, Percakapan.naskah(K.id, K.saat), { gaya: K.gaya, adegan: `${K.id}.${K.saat}`, lawan, layar: img, kaki: p([0, T.kaki])[1], titik: { pendekar: p(T.pendekar), [lawan]: p(T.lawan), ...(T.nenek && { nenek: p(T.nenek) }) } });
   if (ini !== sesi) return; const [id, saat] = berikut(); $('terus').textContent = saat === 'sesudah' ? 'Lanjut: sesudah' : `Lanjut: ${NASKAH[id].nama}`; $('usai').hidden = false;
 }
 $('musuh').onchange = e => { K.id = e.target.value; K.saat = 'sebelum'; mulai(); }; $('waktu').onclick = () => { K.saat = K.saat === 'sebelum' ? 'sesudah' : 'sebelum'; mulai(); }; $('lagi').onclick = mulai; $('terus').onclick = () => { [K.id, K.saat] = berikut(); mulai(); };

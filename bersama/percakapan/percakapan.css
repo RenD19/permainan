@@ -13,6 +13,8 @@
 @keyframes pc-kedip { to { opacity: .15; } }
 .pc-lewati { position: absolute; z-index: 5; top: max(8px, env(safe-area-inset-top, 0px)); right: 8px; min-height: 44px; padding: 6px 14px; font: 700 clamp(15px, 2.4cqmin, 28px) "Pixelify Sans", "Courier New", monospace; color: #f1e3c6; background: #17292ee6; border: 2px solid #f1e3c6; cursor: pointer; }
 .pc-lewati:focus-visible { outline: 3px solid #e8c040; outline-offset: 2px; }
+/* adegan cerita di balik kotak */
+.pc-lapis .pc-adegan { position: absolute; left: 0; top: 0; display: block; margin: 0; border: 0; outline: 0; background: none; max-width: none; max-height: none; aspect-ratio: auto; image-rendering: pixelated; opacity: 0; transition: opacity .26s; pointer-events: none; } .pc-lapis .pc-adegan.pc-ada { opacity: 1; }
 /* warna pembicara: sekutu emas, Nenek hijau, musuh merah */
 .pc-lapis { --warna: #ffd34a; } .pc-lapis[data-siapa="nenek"] { --warna: #6fd8c4; } .pc-lapis.pc-musuh { --warna: #ff9c86; }
 
@@ -44,7 +46,7 @@
 .pc-film::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7cqh; background: #06090b; }
 .pc-film .pc-isi { position: absolute; left: 0; right: 0; bottom: 0; min-height: calc(var(--huruf) * 4.3); padding: .6em 1.2em .7em; color: #f7efdd; background: #06090bf5; display: grid; grid-template-columns: auto minmax(0, 34em); justify-content: center; align-items: center; gap: .8em; }
 .pc-film .pc-potret { width: 3.4em; height: 3.2em; } .pc-film .pc-nama { color: var(--warna); margin-bottom: .2em; }
-@media (prefers-reduced-motion: reduce) { .pc-lanjut { animation: none; } .pc-dua .pc-potret { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pc-lanjut { animation: none; } .pc-dua .pc-potret, .pc-lapis .pc-adegan { transition: none; } }
 
 /* Selama percakapan di level, arena mengisi seluruh layar. */
 .pc-penuh { position: fixed !important; inset: 0; z-index: 50; width: auto !important; height: auto !important; max-width: none !important; max-height: none !important; aspect-ratio: auto !important; margin: 0; border: 0 !important; outline: 0 !important; }

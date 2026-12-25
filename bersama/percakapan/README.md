@@ -22,6 +22,8 @@ Terpasang di cerita Level 1 sampai 4 dengan tata letak **Kotak bawah**, dalam ba
 
 Percakapan sesudah Ren sudah ada sebagai adegan Skyfall, jadi `ren.sesudah` tidak ditampilkan. Naskahnya disimpan supaya cerita terbaca utuh.
 
+Beberapa giliran menampilkan adegan cerita di balik kotak: lihat `bersama/adegan/README.md`.
+
 ## Aturan
 
 - Tidak ada soal, waktu, atau damage selama percakapan.

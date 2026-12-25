@@ -6,6 +6,8 @@
      titik: { pendekar: [x, y], petarung: [x, y], … },   // atas kepala, px CSS di dalam wadah; kosongkan nenek bila hanya suaranya
      layar: kanvas, kaki: y,                       // kamera mendekat ke kedua tokoh; kaki = garis tanah, px CSS (boleh kosong)
      gambar: 'potret/',                            // folder potret
+     adegan: 'petarung.sebelum',                   // adegan cerita di balik kotak (bersama/adegan/adegan.js), boleh kosong
+     dari: 0,                                      // nomor giliran pertama di baris, bila baris hanya sebagian percakapan
    });                                             // true = selesai dibaca, false = dilewati
 
    await Percakapan.adegan('petarung', 'sebelum', {    // dipakai di level: gaya kotak, layar penuh, sekali saja
@@ -37,7 +39,7 @@ const Percakapan = (() => {
   /* Tanda di naskah: *yang dicari* dan _variabel_ (boleh di dalam yang dicari). Hasil: [teks, dicari, variabel]. */
   const urai = s => s.split('*').flatMap((bagian, j) => bagian.split('_').map((t, k) => [t, j % 2 === 1, k % 2 === 1])).filter(p => p[0]);
 
-  function putar(wadah, baris, { gaya = 'kotak', lawan, titik = {}, layar, kaki, letak, gambar = SUMBER + 'potret/' } = {}) {
+  function putar(wadah, baris, { gaya = 'kotak', lawan, titik = {}, layar, kaki, letak, adegan, dari = 0, gambar = SUMBER + 'potret/' } = {}) {
     if (letak) ({ titik, kaki } = letak());
     if (!GAYA.includes(gaya)) throw new Error('Gaya percakapan tidak dikenal: ' + gaya);
     const alamat = (siapa, wajah) => `${gambar}${siapa === 'nenek' && wajah ? 'nenek-' + wajah : TOKOH[siapa][1]}.png`;
@@ -54,6 +56,9 @@ const Percakapan = (() => {
       let i = -1, jam = 0, penuh = true, potongan = [], panjang = 0;
 
       if (kiri) { kiri.alt = kanan.alt = ''; const b = baris.find(b => SEKUTU.includes(b[0])); if (b) kiri.src = alamat(b[0], b[2]); if (lawan) kanan.src = alamat(lawan); else kanan.hidden = true; }
+
+      /* Adegan cerita (bersama/adegan/): gambar di balik kotak untuk giliran tertentu. Tanahnya tepat di atas kotak dan potret. */
+      const cerita = adegan && gaya === 'kotak' && typeof AdeganCerita !== 'undefined' ? AdeganCerita.buat(lapis, adegan, { tenang: cepat, alas: () => isi.offsetTop + (lapis.clientHeight > lapis.clientWidth ? Math.min(0, potret.offsetTop) : 0) - 4 }) : null;
 
       /* Kamera: kedua tokoh didekatkan sampai mengisi sekitar 60% lebar. Kaki diangkat ke atas kotak teks, dan celah di bawahnya tertutup kotak itu. */
       let kam = { z: 1, tx: 0, ty: 0 };
@@ -81,13 +86,13 @@ const Percakapan = (() => {
         nama.textContent = namaTokoh(siapa); potongan = urai(s); panjang = potongan.reduce((j, p) => j + p[0].length, 0);
         if (potret) { potret.src = alamat(siapa, wajah); potret.alt = ''; }
         else { const p = musuh ? kanan : kiri; p.hidden = false; p.src = alamat(siapa, wajah); kiri.classList.toggle('pc-diam', musuh); kanan.classList.toggle('pc-diam', !musuh); }
-        tulis(cepat ? panjang : 0); kamera(); tempatkan(siapa); clearInterval(jam);
+        tulis(cepat ? panjang : 0); kamera(); tempatkan(siapa); if (cerita) cerita.tampil(i + dari); clearInterval(jam);
         if (!cepat) { const t0 = performance.now(); jam = setInterval(() => { tulis(Math.min(panjang, Math.ceil((performance.now() - t0) / 1000 * HURUF_PER_DETIK))); if (penuh) clearInterval(jam); }, 30); }
       }
-      function tutup(utuh) { clearInterval(jam); removeEventListener('keydown', tombol, true); removeEventListener('resize', ubah); removeEventListener('resize', lurus, true); lapis.remove(); lurus(); selesai(utuh); }
+      function tutup(utuh) { clearInterval(jam); if (cerita) cerita.tutup(); removeEventListener('keydown', tombol, true); removeEventListener('resize', ubah); removeEventListener('resize', lurus, true); lapis.remove(); lurus(); selesai(utuh); }
       function maju() { if (!penuh) { clearInterval(jam); return tulis(panjang); } if (++i >= baris.length) return tutup(true); tampil(); }
       const lurus = () => { if (layar) layar.style.transition = layar.style.transform = ''; };   // game mengukur kanvasnya dari kotak yang tampak, jadi pembesaran dilepas dulu
-      const ubah = () => { if (letak) ({ titik, kaki } = letak()); kamera(); tempatkan(baris[i][0]); };
+      const ubah = () => { if (letak) ({ titik, kaki } = letak()); kamera(); tempatkan(baris[i][0]); if (cerita) cerita.ukur(); };
       function tombol(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); tutup(false); } else if ((e.key === 'Enter' || e.key === ' ') && document.activeElement !== lewati) { e.preventDefault(); e.stopPropagation(); maju(); } }
       lapis.addEventListener('hapus', () => tutup(false));   // halaman pemanggil menghentikan percakapan
       lapis.onclick = maju; lewati.onclick = e => { e.stopPropagation(); tutup(false); };
@@ -107,7 +112,7 @@ const Percakapan = (() => {
     if (!boleh(id, saat)) return false; const kunci = `${id}.${saat}`;
     const segar = () => dispatchEvent(new Event('resize'));   // game mengukur ulang kanvasnya
     arena.classList.add('pc-penuh'); segar();
-    try { await putar(arena, naskah(id, saat), { lawan: 'lawan', layar, letak }); } finally { arena.classList.remove('pc-penuh'); segar(); }
+    try { await putar(arena, naskah(id, saat), { lawan: 'lawan', layar, letak, adegan: kunci }); } finally { arena.classList.remove('pc-penuh'); segar(); }
     SUDAH.add(kunci); if (!pratinjau()) tulis({ ...baca(), [kunci]: 1 });
     return true;
   }

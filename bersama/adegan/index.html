@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coba adegan cerita</title>
+<meta name="claude:search" content="Halaman coba adegan cerita bergerak dalam game pixel art fungsi kuadrat. Pilih adegan Level 1 sampai 4, pilih bahasa Indonesia atau Inggris, lalu ketuk untuk lanjut ke adegan berikutnya.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="../percakapan/percakapan.css">
+<style>
+/* Halaman coba: hanya giliran yang punya adegan, satu per satu. Di game, giliran lain menampilkan arena. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1d21; color: #f1e3c6; font: 16px/1.4 "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; }
+body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; }
+.alat { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px; background: #17292e; border-bottom: 2px solid #2f4c53; }
+.alat > div { display: flex; gap: 4px; } .bahasa { flex: 0 1 220px; } .pilih { flex: 1 1 320px; min-width: 0; }
+.alat button, .alat select { min-width: 0; min-height: 44px; padding: 4px 10px; font: 700 15px "Pixelify Sans", "Courier New", monospace; color: #f1e3c6; background: #1f363c; border: 2px solid #2f4c53; cursor: pointer; white-space: nowrap; }
+.bahasa button { flex: 1; } .alat select { flex: 1; } .alat button[aria-pressed="true"] { color: #14181a; background: #e8c040; border-color: #e8c040; }
+.alat :focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.meja { position: relative; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.layar { position: relative; overflow: hidden; background: #0a1216; width: 100%; height: 100%; } .layar.ponsel { width: auto; height: 100%; aspect-ratio: 360 / 670; }
+@media (max-width: 700px) { #ponsel { display: none; } }
+</style>
+</head>
+<body>
+<div class="alat">
+  <div class="bahasa" role="group" aria-label="Bahasa percakapan"><button type="button" data-k="id" lang="id">Indonesia</button><button type="button" data-k="en" lang="en">English</button></div>
+  <div class="pilih"><button id="mundur" type="button" aria-label="Adegan sebelumnya">◀</button><select id="adegan" aria-label="Adegan"></select><button id="maju" type="button" aria-label="Adegan berikutnya">▶</button><button id="ponsel" type="button" aria-pressed="false">Lihat di ponsel</button></div>
+</div>
+<div class="meja"><div class="layar" id="layar"></div></div>
+<script src="../percakapan/naskah.js"></script>
+<script src="../percakapan/naskah-en.js"></script>
+<script src="atlas.js"></script>
+<script src="adegan.js"></script>
+<script src="../percakapan/percakapan.js"></script>
+<script>
+'use strict';
+const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search);
+window.Bahasa = { kode: Q.get('bahasa') === 'en' ? 'en' : 'id' };   // hanya untuk halaman ini
+const JUDUL = { cahaya: 'Cahaya Origin Stone', batuUngu: 'Batu ungu Shaman', lupa: 'Goblin yang terlupakan', hadiahUngu: 'Ren memberi crystal', benciJatuh: 'Ren membenci jatuh', jejakKastil: 'Cahaya dari kastil', tamu: 'Tamu meninggalkan crossbow', hadiahRaja: 'Hadiah persahabatan', muridku: 'Ren, murid Nenek', puncak: 'Batu melayang di puncak', kabarPalsu: 'Kebohongan kepada Griffin', gendong: 'Wyvern menggendong murid', tancap: 'Tongkat ditancapkan', minus: 'Tanda minus yang terlupa', terbangKawah: 'Terbang ke Kawah Mahkota', shamanAman: 'Shaman yang asli aman', sumpah: 'Sumpah Ren', nenekMenunggu: 'Nenek menunggu', langitTanpaJatuh: 'Langit tanpa jatuh' };
+/* Giliran berurutan dengan adegan yang sama menjadi satu butir. */
+const D = []; for (const id in NASKAH) for (const saat of ['sebelum', 'sesudah']) { const o = ADEGAN[`${id}.${saat}`] || {}; for (const i in o) { const a = D[D.length - 1]; if (a && a.kunci === `${id}.${saat}` && a.nama === o[i]) a.n++; else D.push({ id, saat, kunci: `${id}.${saat}`, dari: +i, n: 1, nama: o[i] }); } }
+D.forEach((d, i) => $('adegan').add(new Option(`L${NASKAH[d.id].level} · ${JUDUL[d.nama]}`, i)));
+let k = Math.max(0, D.findIndex(d => d.nama === Q.get('adegan'))), sesi = 0;
+async function mulai() {
+  const ini = ++sesi, d = D[k]; document.querySelectorAll('.pc-lapis').forEach(e => e.dispatchEvent(new Event('hapus'))); $('adegan').value = k; document.querySelectorAll('.bahasa button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === Bahasa.kode));
+  await Percakapan.putar($('layar'), Percakapan.naskah(d.id, d.saat).slice(d.dari, d.dari + d.n), { adegan: d.kunci, dari: d.dari }); if (ini === sesi) ke(k + 1);
+}
+function ke(i) { k = (i + D.length) % D.length; mulai(); }
+document.querySelectorAll('.bahasa button').forEach(b => { b.onclick = () => { Bahasa.kode = b.dataset.k; mulai(); }; });
+$('adegan').onchange = e => { ke(+e.target.value); e.target.blur(); }; $('mundur').onclick = e => { ke(k - 1); e.currentTarget.blur(); }; $('maju').onclick = e => { ke(k + 1); e.currentTarget.blur(); };
+$('ponsel').onclick = e => { e.currentTarget.setAttribute('aria-pressed', $('layar').classList.toggle('ponsel')); e.currentTarget.blur(); mulai(); };
+mulai();
+</script>
+</body>
+</html>

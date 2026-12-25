@@ -119,6 +119,20 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-25 · Adegan cerita di balik percakapan (Level 1–4)
+
+Permintaan j: adegan yang sesuai dengan lore dan percakapan. 19 adegan di 20 bagian percakapan; teksnya tidak berubah.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral. Kalimat petunjuk Nenek tetap menampilkan arena. | Terpenuhi untuk semua kalimat petunjuk sebelum bertarung. Satu adegan menunjukkan a < 0 menjadi a > 0 karena tanda minus terlupa. Pengaruh ke siswa belum diamati. | ⏳ |
+| Beban kognitif | Cerita lebih mudah diikuti. Risiko: siswa menonton gambar dan melewatkan teks. | Belum diamati. Ukur: tanya "siapa yang memberi crystal itu?" setelah Level 1. | ⏳ |
+| Hitung cepat | Tidak berubah. | Tidak ada soal atau waktu selama adegan. | ✅ |
+| Siswa lemah vs kuat | Pembaca lambat terbantu; siswa cepat tetap bisa melewati. | Ketuk dan Lewati bekerja seperti sebelumnya. Belum diamati di siswa. | ⏳ |
+| Perangkat | Ringan di vivo Y21. | 30 gambar per detik dengan CPU 6× lambat di peramban uji, kurang dari 1 ms skrip per gambar. Satu berkas gambar ±570 KB. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+
+**Pelajaran:** uji lapisan baru di dalam tiap level, bukan hanya di halaman coba. Aturan CSS `canvas` milik Level 4 mengecilkan adegan, dan itu hanya terlihat di dalam level.
+
 ### 2026-12-25 · Hal yang dicari ditandai di percakapan
 
 Catatan j: nilai yang dicari kurang menonjol. j memilih opsi C: disebut lengkap ("nilai *a*" / "the value of *a*"), tebal kuning, variabel miring.
