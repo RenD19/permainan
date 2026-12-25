@@ -431,7 +431,7 @@ function gambarBar() {
   const o = G.hud, h = G.hero, go = G.gob; if (!o) return;
   const L = [{ id: 'pemain', X: SX(h.x), Y: SY(h.y + 1.5), lebar: sk, nyawa: G.hpP, maks: COMBAT.pendekar.nyawa, kombo: o.kombo ? G.kombo : null, komboMaks: COMBAT.kombo.maks, alpha: h.alpha }];
   if (o.musuh && TINGGI_BAR[G.musuh] && go.tampil !== false && !(G.hpG <= 0 && G.t - go.t0 > 900)) L.push({ id: G.musuh, X: SX(go.x), Y: SY(go.y + TINGGI_BAR[G.musuh]), lebar: sk, nyawa: G.hpG, maks: G.hpMaks, warna: BarNyawa.WARNA.musuh, alpha: go.alpha });
-  barNyawa.gambar(g, { t: G.t, K: DPR, W }, L);
+  if (!G.bicara) barNyawa.gambar(g, { t: G.t, K: DPR, W }, L);
 }
 function gambar() {
   if (!W) ukur();

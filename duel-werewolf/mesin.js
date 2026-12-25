@@ -158,11 +158,12 @@ function gambarLorong() {   // galian bola yang menyelam
 /* Busur Parabola: selalu melayang di belakang pendekar, diam selama hitung cepat (bersama/gear). */
 const gear = GearParabola.buat({ crystal: ['ungu'] });
 function gambarGear() { gear.gambar(g, G.hero, { t: G.t, SX, SY, tenang: !!G.jam, batas: [0, WR] }); }
-/* Bar nyawa pendekar + kombo di atas kepalanya. Nyawa raja ada di tepi atas layar. */
+/* Bar nyawa pendekar + kombo di atas kepalanya. Nyawa raja ada di tepi atas layar, nyawa Dire Wolf dan Moon Guard di atas badannya. */
 const barNyawa = BarNyawa.buat();
 function gambarBar() {
   const h = G.hero; if (!G.bar || !h.s) return;
-  barNyawa.gambar(g, { t: G.t, K: KC, W: WR }, [{ id: 'pemain', X: SX(h.x), Y: SY(h.y + 1.5), lebar: U, nyawa: h.hp, maks: COMBAT.pendekar.nyawa, kombo: komboAktif() ? G.kombo : null, komboMaks: COMBAT.kombo.maks }]);
+  const M = COMBAT.kawanan[G.fase], R_ = G.raja, musuh = M && R_.hp > 0 && R_.s ? [{ id: G.fase, X: SX(R_.x), Y: SY(R_.y + R_.tinggi), lebar: U * 1.3, nyawa: R_.hp, maks: M.nyawa, warna: BarNyawa.WARNA.musuh }] : [];
+  barNyawa.gambar(g, { t: G.t, K: KC, W: WR }, [...musuh, { id: 'pemain', X: SX(h.x), Y: SY(h.y + 1.5), lebar: U, nyawa: h.hp, maks: COMBAT.pendekar.nyawa, kombo: komboAktif() ? G.kombo : null, komboMaks: COMBAT.kombo.maks }]);
 }
 function gambar() {
   g.setTransform(m, 0, 0, m, 0, 0); g.imageSmoothingEnabled = false; g.save();

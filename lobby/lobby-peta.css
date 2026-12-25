@@ -7,6 +7,11 @@
 .scene canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 .judul { position: absolute; left: 10px; top: 8px; margin: 0; font: 700 clamp(16px, 2vw, 26px)/1 var(--f-display); text-shadow: 2px 2px 0 #000, -1px 0 0 #000, 0 -1px 0 #000; pointer-events: none; }
 .judul span { color: var(--gold); }
+/* Pilihan bahasa: nama bahasa ditulis dalam bahasanya sendiri dan tidak ikut diterjemahkan. */
+.bahasa { position: absolute; left: 10px; top: calc(16px + clamp(16px, 2vw, 26px)); z-index: 3; display: flex; border: 2px solid #000; box-shadow: inset 0 0 0 2px var(--line); }
+.judul:has(small) + .bahasa { top: calc(36px + clamp(16px, 2vw, 26px)); }
+.bahasa button { min-height: 40px; padding: 4px 11px; border: 0; background: rgba(23, 41, 46, .92); color: var(--sand); font: 700 clamp(14px, 1.2vw, 18px)/1 var(--f-display); cursor: pointer; }
+.bahasa button[aria-pressed="true"] { background: var(--gold); color: var(--ink); } .bahasa button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 #layarPenuh { top: 8px; bottom: auto; right: 8px; }
 /* Papan nama: bingkai dari gambar ChatGPT, tulisan HTML supaya tajam. Bidang sentuh minimal 44 px. */
 .papan { position: absolute; display: grid; place-items: center; padding: 0; background: #2a2438 padding-box; color: #fff; cursor: pointer;
@@ -57,7 +62,7 @@
   .app { gap: 6px; padding-top: 4px; padding-bottom: 4px; grid-template-columns: minmax(0, 1fr) clamp(200px, 100vw - 150vh, 300px); } .samping { gap: 6px; } .menu { gap: 5px; }
   .kartu-level { padding: 8px; gap: 5px; } .kartu-level .kp img { width: 38px; height: 38px; } .kartu-level h2 { font-size: 17px; } .kartu-level .ide { font-size: 13px; line-height: 1.25; }
   .kartu-level .play { min-height: 40px; } .tb.utama { min-height: 44px; font-size: 17px; } .tb { min-height: 40px; font-size: 14px; padding: 2px; }
-  .judul { display: none; } .jendela { padding: 6px; } .jendela-box { padding: 10px; max-height: 100%; overflow: auto; }
+  .judul { display: none; } .judul + .bahasa { top: 6px; left: 6px; } .bahasa button { min-height: 36px; } .jendela { padding: 6px; } .jendela-box { padding: 10px; max-height: 100%; overflow: auto; }
   .lain-box { max-width: 680px; } .lain-box .isi { display: grid; grid-template-columns: 1fr auto; gap: 8px 18px; } .lain-box .tutup { grid-column: 1 / -1; }
   .lain-box .daftar-crystal { gap: 5px; } .lain-box .daftar-crystal li { font-size: 14px; }
 }

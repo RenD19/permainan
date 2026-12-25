@@ -56,7 +56,7 @@ function calonAkar(tepat, lain, jumlah, dilarang = []) {   // akar tepat + penge
 }
 /* lompat = pilih nilai a dan akar mendarat; selain itu pilih dua faktor. Hasil: [a, p, q, 'rakit']. */
 function susunPersamaan(V, lompat, o) {
-  const [a, p, q] = V.opsi[0], akar = lompat ? calonAkar([q], [q + V.s, (q - V.s - V.titik[0]) * V.s > 0 ? q - V.s : q + 2 * V.s], 4, [p]) : calonAkar([p, q], V.h != null ? [V.h] : [], 6), nilaiA = lompat ? acak([V.a, V.rendah, V.tinggi]) : [];
+  const [a, p, q] = V.opsi[0], akar = lompat ? calonAkar([q], [q + V.s, (q - V.s - V.titik[0]) * V.s > 0 ? q - V.s : q + 2 * V.s], 4, [p]) : calonAkar([p, q], V.h != null ? [V.h] : [], 6), nilaiA = lompat ? acak([V.a, ...V.lain]) : [];
   return new Promise(res => {
     let pa = null, pk = [];
     isi.innerHTML = `<p class="judulS">${o.judul}</p><p class="titik">${o.titik}</p>${o.ket ? `<p class="ket longgar">${o.ket.replace("Pilih persamaannya", "Susun persamaannya")}</p>` : ''}<div class="ruang"></div><div class="susun"><span class="y"></span><button class="play" id="ok" type="button" disabled>Siap</button></div>
@@ -149,7 +149,8 @@ function putarLomba(n) {
   laluL = n; bingkai++; const diam = !G.tw.length && !G.jam;   // saat hanya menunggu jawaban, gambar lebih jarang supaya empat arena tetap ringan
   if (bingkai % (diam ? 4 : +Q.get('jumlah') > 2 ? 2 : 1) === 0) gambar(); requestAnimationFrame(putarLomba);
 }
-G.tingkat = COMBAT.tingkat[TK]; SR.crimsonVolley.jumlahBola = LB.bolaPerVolley; $('siapa').textContent = `${SAYA.tanda} ${(Q.get('nama') || 'P' + (KE + 1)).slice(0, 10)}`; $('ke').textContent = `0/${JUMLAH}`;
+G.tingkat = COMBAT.tingkat[TK]; SR.crimsonVolley.jumlahBola = SR.crimsonVolley.bolaSaatSalah = LB.bolaPerVolley;   // salah tidak boleh mengurangi jumlah soal
+ $('siapa').textContent = `${SAYA.tanda} ${(Q.get('nama') || 'P' + (KE + 1)).slice(0, 10)}`; $('ke').textContent = `0/${JUMLAH}`;
 siapkan('crossbow', 1); H.x = awalX; R.x = awalX + 6; ukuranPanel(); teksPanel('Bersiap…', 'Semua pemain mulai bersamaan.');
 const mulaiLomba = () => { if (!L.jalan) { L.jalan = true; lomba(); } };
 addEventListener('message', e => { if (e.source === parent && e.data === 'mulai') mulaiLomba(); });

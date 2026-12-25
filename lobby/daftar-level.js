@@ -39,6 +39,8 @@
         { id: "kombo", nama: "Latihan Kombo", tautan: "duel-pertama/index.html?lawan=kombo", tamat: duel("kombo"), pilihan: [tingkat("tingkat")] }
       ],
       2: [
+        { id: "direwolf", nama: "Dire Wolf", tautan: "duel-werewolf/index.html?lawan=direwolf", tamat: duel("direwolf"), pilihan: [tingkat("kesulitan")] },
+        { id: "moonguard", nama: "Moon Guard", tautan: "duel-werewolf/index.html?lawan=moonguard", tamat: duel("moonguard"), pilihan: [tingkat("kesulitan")] },
         { id: "werewolf", nama: "Werewolf King", boss: true, bintang: true, tautan: "duel-werewolf/index.html", tamat: () => baca("permainan.bintang.werewolf") != null,
           pilihan: [tingkat("kesulitan"), { kunci: "fase", nama: "Mulai dari", awal: "crossbow", isi: [["crossbow", "Awal"], ["cakar", "Cakar"], ["frenzy", "Frenzy"], ["pemurnian", "Pemurnian"]] }] }
       ],

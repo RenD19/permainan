@@ -267,7 +267,7 @@ async function lawanShaman({ mulai = FASE_MELEE, geser = false } = {}) {
   siapkanLawan(); G.simpan = mulai; G.soal = soalBaru(mulai, 0);
   panel('Goblin Shaman', '<p class="umpan" id="umpan">Kabut ungu merayap di antara pohon.</p>');
   await bukaArena(G.soal.p, { geser }); await musuhMasuk();
-  if (mulai !== FASE_MURKA) await ucapan(mulai);
+  if (mulai !== FASE_MURKA && !(mulai === FASE_MELEE && await percakapan('shaman', 'sebelum'))) await ucapan(mulai);
   if (mulai === FASE_MELEE) {
     while (!await giliranLompat(G.soal, () => G.hpG <= C.faseSihir));
     G.mode = 'cerita'; G.simpan = FASE_SIHIR; G.tahap = FASE_SIHIR; G.giliran = 0; G.soal = soalBaru(FASE_SIHIR, 0); G.jejak = null;
