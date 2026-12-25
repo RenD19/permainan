@@ -39,9 +39,9 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Cut-in skill boss** (2026-12-24, `bersama/cut-in/`): Soul Dive, Crimson Frenzy, Crumble, dan Origin Eclipse diputar sekali tepat sebelum aturan pertarungan berganti, bisa dilewati dengan ketukan. Co-op dan Time Attack tidak memakainya.
 
-- **Level 4** (2026-12-24, `duel-kawah/`, dibuka dari papan Gunung Api di lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Serangan pertama dikerjakan bersama Nenek. Jawaban salah tidak diulang. Ren punya tiga fase, fase kebal, dan penutup Skyfall.
+- **Level 4** (2026-12-24, `duel-kawah/`, dibuka dari papan Gunung Api di lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Serangan pertama 4-1 dan 4-3 dikerjakan bersama Nenek. Jawaban salah tidak diulang. Staff of Vertex memakai dua soal Charge dari persamaan yang sama (damage 24, 30, atau 36). Ren punya tiga fase, fase kebal, dan penutup Skyfall.
 
-- **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss penuh di tepi atas layar. Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
+- **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss di bar selebar arena, tepat di atas arena dengan wajah boss di kirinya (sejak 2026-12-25, termasuk Ren di Level 4). Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
 
 - **Pilihan bahasa** (2026-12-25, `bersama/bahasa/`): Indonesia (bawaan) atau Inggris, dipilih di menu Pengaturan dan diingat di perangkat. Berlaku untuk lobby, Level 1–4, percakapan, dan Mini Games. Soal, angka, dan waktu sama di kedua bahasa.
 
@@ -161,6 +161,30 @@ Permintaan j: adegan yang sesuai dengan lore dan percakapan. 19 adegan di 20 bag
 | Perangkat | Ringan di vivo Y21. | 30 gambar per detik dengan CPU 6× lambat di peramban uji, kurang dari 1 ms skrip per gambar. Satu berkas gambar ±570 KB. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
 
 **Pelajaran:** uji lapisan baru di dalam tiap level, bukan hanya di halaman coba. Aturan CSS `canvas` milik Level 4 mengecilkan adegan, dan itu hanya terlihat di dalam level.
+
+### 2026-12-25 · Arena Level 4 selebar layar, gambar tanah dan lava (cabang `claude/project-thread-sjd80n`)
+
+| Aspek | Prediksi | Hasil |
+|---|---|---|
+| Pemahaman konsep | Tidak berubah: hiasan saja, soal dan serangan tetap. | ✅ Kode soal tidak disentuh, tokoh dan jarak antarkotak sama besar. Sumbu x kini terlihat lebih panjang di kedua arah. |
+| Beban kognitif | Risiko: latar ramai mengganggu kotak hitung cepat. | ⏳ Kotaknya berlatar gelap dan tetap terbaca di tangkapan layar. Belum dilihat siswa. |
+| Perangkat | Celah kiri dan kanan hilang di laptop dan iPad mendatar. | ✅ Celah 249–444 px menjadi tepi biasa ±15 px, di kedua layout, 4-1 sampai 4-4. Ponsel dan iPad tegak tidak berubah lebarnya. ⏳ Kanvas lebih besar, jadi kelancaran di Smartboard asli perlu dicek. |
+
+### 2026-12-25 · Level 4: Vertex Charge dan panduan mencari puncak (cabang `claude/project-thread-kljv2y`)
+
+Pilihan j "Pasang inti dan panduan Nenek". Sebelumnya soal Charge acak, tidak mengubah damage, dan yang keliru mengurangi nyawa. Sekarang dua soal Charge diambil dari persamaan yang sedang dikerjakan, damage 24/30/36, Summit Dive ditangkis katana, dan serangan pertama 4-3 dipandu Nenek. "Simulasi" memakai andaian peluang benar, bukan data siswa.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Pemahaman konsep | Naik: x = −b dibagi 2a dan simetri dipakai di setiap serangan tongkat. | Jawaban Charge selalu sama dengan sumbu dan tempat mendarat balasan (uji-combat.js). Pemahaman siswa belum diukur. | ⏳ |
+| Beban kognitif | Satu soal tambahan per giliran, masih tentang parabola yang sama. | Benar satu soal tambahan. Rasanya bagi siswa belum diketahui. | ⏳ |
+| Hitung cepat | Lebih sulit karena ada pembagian, waktu 12 detik. | Belum ada data waktu habis. | ⏳ |
+| Siswa lemah | Nyawa tidak hilang karena Charge, 4-3 bisa 1–2 persamaan lebih panjang. | Bila semua persamaan tepat: rata-rata 6,3 persamaan tanpa Charge benar, 5,3 dengan Charge 95% benar (dulu 5). Tumbang di 4-3 pada tingkat Sulit 64% menjadi 59% (simulasi). | ⚠️ |
+| Penebak | Tidak diprediksi. | Lolos 4-3 pada tingkat Normal 8% menjadi 6% (simulasi). | ⚠️ |
+| Perangkat | Letak soal tetap. | Main otomatis 4-3 sampai 4-4 di 360×670 dan 1366×768, dua bahasa: tidak ada teks keluar kotak. Perangkat asli belum. | ⚠️ |
+| Risiko: jawaban terlihat di arena | Label puncak dan tempat mendarat membocorkan Charge. | Charge dipindah ke sebelum lompatan; label belum tampil saat soal muncul. | ✅ |
+
+**Pelajaran:** soal hitung yang tidak mengubah apa pun terasa seperti hiasan. Periksa bahwa benar dan salah memberi akibat yang berbeda.
 
 ### 2026-12-25 · Level 4: Origin Stone di (0, 0) sejak 4-1
 
@@ -1534,8 +1558,33 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 **Revisi 2 (j):** jeda charge → dash dipersingkat lagi: soal charge terakhir benar 350 ms (sebelumnya 900 + 250), frame dash 0–1 (kuda-kuda) dilewati karena pose charge sudah menjadi ancang-ancang. Diuji pola 111, 100, 011 tanpa error.
 **Pelajaran untuk kerangka:** aturan hadiah beruntun ("salah → 0") perlu dihitung dari sisi peluang siswa lemah mencapainya, dan HP musuh harus disetel ulang setiap kali sumber kerusakan baru ditambahkan.
 
+### 2026-12-25 · Judul serangan tidak menutup label koordinat (Level 3)
+
+Perbaikan kecil. Di ponsel tegak, judul seperti "Boulder Toss" menutup label "puncak (x, y)" yang dibutuhkan untuk menjawab. Sekarang judul bergeser ke tempat kosong terdekat (`gambarJudul()` di `duel-gunung/mesin.js`).
+
+| Prediksi | Hasil |
+|---|---|
+| Siswa selalu bisa membaca puncak tanpa menunggu judul hilang. Risiko: judul melompat-lompat atau turun terlalu jauh. | Diperiksa dengan permainan otomatis sampai menang di 360x670: 8 judul menutup label sebelum perbaikan, 0 sesudahnya. Juga 0 di 740x360, 1366x768, dan 820x1080. Level 2 dan Co-op sudah 0 tanpa perubahan. Judul panjang ("ULTIMATE siap: katana") kadang turun ke bawah label dan menyentuh bar nyawa pendekar sebentar. Belum dicoba di perangkat asli atau bersama siswa. |
+
+### 2026-12-25 · Bar boss tepat di atas arena
+
+Permintaan j: di semua tampilan, bar boss berada tepat di atas arena dan di bawah baris atas. Sebelumnya bar ada di ujung atas layar; bar Ren digambar di dalam arena. Wajah boss di kiri bar dikaji dulu (24, 40, dan 52 px), lalu dipasang: lihat revisi di bawah.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral | Soal dan angka combat tidak diubah | ✅ |
+| Beban kognitif | Turun sedikit: nyawa boss menempel pada tempat bertarung | Jarak bar ke arena dari 40–45 px menjadi 3 px di Level 1–3. Apakah siswa lebih cepat membacanya: belum diamati | ⏳ |
+| Hitung cepat | Sama | Waktu dan tombol tidak berubah | ✅ |
+| Motivasi | Naik sedikit | Belum diamati | ⏳ |
+| Perangkat | Arena tidak mengecil | Meleset sedikit: Level 1–3 berkurang 3–5 px di layar mendatar dan tetap di layar tegak. Level 4 berkurang 21–27 px di layar mendatar karena bar Ren dulu menimpa arena. Tidak ada guliran di 7 ukuran × 4 level dan 4 ukuran Co-op | ⚠️ |
+
+**Diuji:** pertarungan sampai menang melawan Goblin Shaman, Werewolf King, dan Mountain Wyvern; bar Ren di fase ksatria, naga, dan berserk (kebal), serta Skyfall (tanpa bar). Belum diuji di vivo Y21, iPad, dan Smartboard asli.
+**Revisi (j, 14.04 WITA): wajah boss 40 px di kiri bar, nama tetap di dalam bar merah.** Wajah dipotong dari potret dan sprite yang ada; wajah Ren mengikuti wujudnya. Tinggi bar 40 px (ponsel tegak 36, ponsel mendatar 30). Arena berkurang lagi 12–16 px di layar mendatar dan tetap di layar tegak; tetap tanpa guliran di semua ukuran. Wajah 52 px yang menonjol tidak dipakai karena menutup angka sumbu y di ponsel. Tanda batas fase dipendekkan supaya tidak menyentuh nama.
+**Cara mengukur berikutnya:** di tengah pertarungan, minta siswa menyebut sisa nyawa boss dan catat apakah mereka mencarinya lebih dulu.
+
 ## Pelajaran yang sudah terkumpul
 
+- Elemen yang tadinya menimpa arena memakan tinggi arena bila dipindah ke luar. Ukur arena di tiap level, karena cara menggambarnya bisa berbeda. *(bar boss Level 4)*
 - Layar menang diuji dengan isi terpanjang (semua kemampuan, saran, dan tombol latihan), bukan hanya hasil permainan sempurna. *(Level 3 tahap 4)*
 - Pilihan yang jarang terbuka lebih sering disebabkan oleh medan daripada aturan pemilihan. Hitung dulu berapa tempat yang menyediakannya, baru ubah peluangnya. Serangan baru juga bisa menggusur serangan lama yang berisi soal kuadrat, jadi hitung keduanya. *(Level 3 tahap 3)*
 - Teks yang menimpa arena diuji dengan musuh tertinggi (Mountain Wyvern di tebing) dan terpendek, di layar tegak dan mendatar. *(percakapan musuh)*

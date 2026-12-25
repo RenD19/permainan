@@ -7,7 +7,7 @@ const arahKe = (a, b) => b > a ? 1 : -1;
 const fokus = (a, b) => { G.kamT = (a + b) / 2 - 5.4; };
 
 /* ---------- Nyawa ---------- */
-function perbaruiHp(catatan) { BarNyawa.boss(G.bar && !melawanKawanan() ? { nama: 'Werewolf King', nyawa: R.hp, maks: COMBAT.raja.nyawa, batas: [COMBAT.raja.nyawaFaseCakar], catatan } : null); }
+function perbaruiHp(catatan) { BarNyawa.boss(G.bar && !melawanKawanan() ? { nama: 'Werewolf King', wajah: 'raja', nyawa: R.hp, maks: COMBAT.raja.nyawa, batas: [COMBAT.raja.nyawaFaseCakar], catatan } : null); }
 function pulihkanHero(n) { if (n <= H.hp) return; angkaTerbang(H.x, H.y + 2.1, n - H.hp, 'pulih', 'pemain'); H.hp = n; }
 async function kenaHero(dasar, dorong = 0) {
   const n = Math.max(1, Math.round(dasar * G.tingkat.damageRaja)); H.hp -= n; perbaruiHp(); pose(H, 'pkena', [0, 1, 2, 3, 4, 5, 6], 75); H.putih = G.t + 120; goyang(240, 4); angkaTerbang(H.x, H.y + 2.1, n, 'pemain');
