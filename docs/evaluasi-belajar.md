@@ -135,6 +135,28 @@ Catatan j: nilai yang dicari kurang menonjol. j memilih opsi C: disebut lengkap 
 
 **Pelajaran:** nama variabel satu huruf jangan ditulis sendirian di tengah kalimat. Sebut jenisnya ("nilai *a*") dan bedakan hurufnya.
 
+### 2026-12-25 · Level 1: panel soal di dekat arena (cabang `claude/project-thread-87dwot`)
+
+**Perubahan:** pilihan j "Coba di Level 1 dulu". Layar lebar (Smartboard, laptop, iPad mendatar): panel pindah dari kanan ke bawah arena, empat jawaban sebaris, hitung cepat tepat di bawah kedua petarung. Ponsel tegak: judul soal ke baris atas, jawaban naik, empat angka hitung cepat sebaris. Ponsel mendatar tidak berubah. Soal, angka, dan waktu tidak berubah.
+
+| Aspek | Prediksi | Hasil |
+|---|---|---|
+| Beban kognitif | Turun, titik di grafik dan jawaban berdekatan | Jarak bolak-balik per soal: Smartboard 261 → 105 cm, vivo Y21 13,1 → 10,4 cm (letak benda, bukan gerak mata); siswa ⏳ |
+| Hitung cepat | Waktu habis berkurang di Smartboard | Jarak 127 → 48 cm; siswa ⏳ |
+| Risiko: tokoh mengecil | Arena lebih pendek | ✅ sprite memakai 3 piksel di antara ukuran 2 dan 4, tidak lagi mengecil separuh |
+| Risiko: jawaban sempit | Pecahan tidak muat sebaris | ✅ muat di 1366×768, 1180×740, 1024×680; cerita penuh tanpa panel meluber |
+
+### 2026-12-25 · Level 1: tulisan perkalian tanpa tanda × (cabang `claude/project-thread-87dwot`)
+
+**Perubahan:** keputusan j untuk semua level. Bilangan dengan bilangan memakai titik tengah, −5 · (−3), dan huruf dengan bilangan memakai kurung, a(−4). Tanda × tidak tampil lagi di latihan, hitung cepat, dan penjelasan jawaban salah. Variabel x dan y miring berkait seperti di Level 4. Hitungan tidak terpotong baris. Soal, angka, dan waktu tidak berubah.
+
+| Aspek | Prediksi | Hasil |
+|---|---|---|
+| Pemahaman | Tanda kali tidak lagi mirip huruf x | ⏳ minta siswa membacakan satu soal |
+| Hitung cepat | Siswa yang belum biasa dengan titik melambat di soal pertama | ⏳ bandingkan soal kali dengan soal bagi |
+| Risiko | Titik terbaca sebagai titik desimal, terutama siswa lemah di ponsel | Titik berspasi dan terbaca di 360×670 dan 1366×768 (gambar); siswa ⏳ |
+| Perangkat | Tidak ada baris yang terpotong atau panel yang meluber | ✅ 160 soal hitung (40 kali) di dua layar, Indonesia dan Inggris; cerita penuh tamat |
+
 ### 2026-12-25 · Pilihan bahasa Indonesia / Inggris di lobby
 
 Diperiksa dengan memainkan Level 1–4, Co-op, Time Attack, dan Jejak Parabola secara otomatis dalam bahasa Inggris sampai selesai.

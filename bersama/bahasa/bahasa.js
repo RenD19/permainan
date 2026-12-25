@@ -67,12 +67,12 @@
   const VAR = /<i class="v">([a-z])<\/i>/g;   // variabel miring (Level 4) dilepas dulu supaya kalimatnya utuh
   function teks(s) {
     let h = ingatan.get(s); if (h != null) return h;
-    let t = s.replace(/\u00a0(?=\S)/g, ' '); const nb = t !== s, miring = VAR.test(t); VAR.lastIndex = 0; if (miring) t = t.replace(VAR, '$1');
+    let t = s.replace(/\u2060/g, '').replace(/\u00a0(?=\S)/g, ' '); const nb = t !== s, miring = VAR.test(t); VAR.lastIndex = 0; if (miring) t = t.replace(VAR, '$1');
     h = t.split(BLOK).map((p, i) => i % 2 || !p ? p : potong(p)).join('');
     if (/</.test(h)) h = h.replace(ATRIBUT, (_, a, isi, z) => a + potong(isi) + z);
     if (miring) h = h.replace(/(<[^>]*>)|(?<![A-Za-z])[xy](?![A-Za-z])/g, (m, tag) => tag || `<i class="v">${m}</i>`);
     h = h.replace(/(?<![\d.,−-])1 (unit|step|player|time|attack|swoop|hint)s\b/g, '1 $1');
-    if (nb) h = h.replace(/\b([a-z]) = /g, '$1\u00a0=\u00a0');
+    if (nb) h = h.replace(/\b([a-z]) = /g, '$1\u00a0=\u00a0').replace(/(?<=[\d)]|<\/span>) ([·:÷+−=]) (?=[(\d−?]|<span class="pc")/g, '\u00a0$1\u00a0').replace(/−(?=<span class="pc")/g, '−\u2060');
     if (ingatan.size > 4000) ingatan.clear();
     ingatan.set(s, h); return h;
   }

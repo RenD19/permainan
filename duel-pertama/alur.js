@@ -69,7 +69,7 @@ $('lewati').onclick = () => {
 };
 function layarAkhir(judul, teks, tombol) {   // tombol: [[teks, fungsi], …]; yang pertama utama
   G.mode = 'akhir'; hud({ sembunyi: true });
-  isi.innerHTML = `<div class="selesai"><h2>${judul}</h2><div class="ket">${teks}</div>${tombol.map(([t], i) => `<button class="${i ? 'ganti' : 'play'}" type="button" data-i="${i}">${t}</button>`).join('')}</div>`;
+  isi.innerHTML = mat(`<div class="selesai"><h2>${judul}</h2><div class="ket">${teks}</div>${tombol.map(([t], i) => `<button class="${i ? 'ganti' : 'play'}" type="button" data-i="${i}">${t}</button>`).join('')}</div>`);
   return new Promise(r => { isi.querySelectorAll('button').forEach(b => { b.onclick = () => r(tombol[+b.dataset.i][1]()); }); });
 }
 const keLobby = ['Kembali ke lobby', () => { location.href = LOBBY; }];
