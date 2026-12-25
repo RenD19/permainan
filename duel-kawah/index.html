@@ -60,7 +60,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
 /* Layar bertarung (sama di game dan mode tinjau): soal, pilihan, dan tombol tepat di bawah arena supaya mata tidak bolak-balik jauh. Arena menyusut bila tingginya kurang. */
 #main { height: 100%; min-height: 0; grid-template-rows: auto minmax(0, 1fr); position: relative; } .tinjau #main { height: calc(100vh - 20px); height: calc(100dvh - 20px); } #main[hidden] + #rinci, body:not(.tinjau) #rinci { display: none; }
 .tab { position: absolute; right: 0; top: 0; flex-wrap: nowrap; }
-.main { display: flex; flex-direction: column; gap: 8px; min-height: 0; } .main canvas { flex: 0 1 auto; min-height: 0; height: calc((100vw - 28px) * 432 / 562); aspect-ratio: auto; object-fit: contain; object-position: top; border: 0; outline: 0; }
+.main { display: flex; flex-direction: column; gap: 8px; min-height: 0; } .main > canvas { flex: 0 1 auto; min-height: 0; height: calc((100vw - 28px) * 432 / 562); aspect-ratio: auto; object-fit: contain; object-position: top; border: 0; outline: 0; }
 .soal { flex: none; width: 100%; max-width: 1180px; margin: 0 auto; grid-template-columns: minmax(0, 1fr) 420px; gap: 6px 16px; align-content: start; min-height: 204px; } .soal > * { grid-column: 1 / -1; }
 #tugas, #nenek, #serang { text-align: center; } #tugas, #kata { font-size: 17px; line-height: 1.35; } #nenek { justify-content: center; grid-template-columns: 40px auto; } #nenek img { width: 40px; } #serang { font-size: 24px; }
 #pilih { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } #pilih button { text-align: center; min-height: 56px; font-size: 20px; padding: 4px 6px; }
@@ -73,7 +73,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
   body:not(.tinjau) .kartu { gap: 7px; margin: 0 !important; } body:not(.tinjau) .kartu article { grid-template: auto / 64px minmax(0, 1fr); } body:not(.tinjau) .kartu img { height: 56px; } body:not(.tinjau) .kartu .muka .gembok { height: 30px; }
   body:not(.tinjau) .kartu .isi { grid-template-columns: minmax(0, 1fr) 92px; gap: 0 8px; padding: 5px 8px; align-content: center; line-height: 1.3; } .kartu .isi > * { grid-column: 1; } body:not(.tinjau) .kartu h2 { font-size: 18px; } body:not(.tinjau) .kartu p { font-size: 14px; }
   body:not(.tinjau) .kartu .isi > button { grid-column: 2; grid-row: 1 / span 3; align-self: center; padding: 6px 4px; font-size: 15px; } body:not(.tinjau) .kartu .fase { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 5px; } body:not(.tinjau) .kartu .fase button { font-size: 13px; line-height: 1.15; padding: 4px 7px; }
-  #main { gap: 6px; } .tinjau #main { height: calc(100vh - 16px); height: calc(100dvh - 16px); } .tinjau main { padding: 8px 10px 28px; } .main { gap: 6px; } .main canvas { height: calc((100vw - 20px) * 432 / 562); border: 3px solid #000; outline: 2px solid var(--garis); background: #12080f; }
+  #main { gap: 6px; } .tinjau #main { height: calc(100vh - 16px); height: calc(100dvh - 16px); } .tinjau main { padding: 8px 10px 28px; } .main { gap: 6px; } .main > canvas { height: calc((100vw - 20px) * 432 / 562); border: 3px solid #000; outline: 2px solid var(--garis); background: #12080f; }
   .soal { gap: 6px; min-height: 0; } #tugas, #nenek, #serang { text-align: left; } #tugas, #kata, #umpan { font-size: 14px; line-height: 1.3; } #nenek { grid-template-columns: 48px minmax(0, 1fr); } #nenek img { width: 48px; } #serang { font-size: 18px; } #pilih { gap: 6px; } #pilih button { min-height: 44px; font-size: 15px; padding: 4px 8px; text-align: left; } [data-mode="hitung"] #pilih button { text-align: center; font-size: 17px; } .soal > #umpan { min-height: 2.6em; } .tinjau .aksi button { font-size: 14px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
@@ -81,7 +81,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
   body:not(.tinjau) button, .lobby, #main button { min-height: 40px; padding: 3px 8px; font-size: 14px; }
   body:not(.tinjau) .kartu { grid-template-columns: 1fr 1fr 1fr 1.7fr; gap: 8px; margin: 0 !important; } body:not(.tinjau) .kartu article { grid-template: auto 1fr / auto; } body:not(.tinjau) .kartu .muka { height: 72px; } body:not(.tinjau) .kartu img { height: 64px; } body:not(.tinjau) .kartu .muka .gembok { height: 30px; }
   body:not(.tinjau) .kartu .isi { padding: 6px 8px; gap: 3px; line-height: 1.25; } body:not(.tinjau) .kartu h2 { font-size: 17px; } body:not(.tinjau) .kartu p { font-size: 13px; } body:not(.tinjau) .kartu .fase { grid-template-columns: 1fr 1fr; } body:not(.tinjau) .kartu .fase button { font-size: 13px; line-height: 1.15; }
-  #main { gap: 5px; } .tinjau #main { height: calc(100vh - 12px); height: calc(100dvh - 12px); } .tinjau main { padding: 6px 10px 28px; } .main { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); } .main canvas { height: calc(100% - var(--turun, 0px)); border: 3px solid #000; outline: 2px solid var(--garis); background: #12080f; }
+  #main { gap: 5px; } .tinjau #main { height: calc(100vh - 12px); height: calc(100dvh - 12px); } .tinjau main { padding: 6px 10px 28px; } .main { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); } .main > canvas { height: calc(100% - var(--turun, 0px)); border: 3px solid #000; outline: 2px solid var(--garis); background: #12080f; }
   .soal { grid-template-columns: minmax(0, 1fr); gap: 5px; min-height: 0; max-height: 100%; overflow-y: auto; } .soal > #umpan, .soal > .aksi { grid-column: 1; } #tugas, #nenek, #serang { text-align: left; } #tugas, #kata, #umpan { font-size: 13px; line-height: 1.25; } #serang { font-size: 16px; } #nenek { grid-template-columns: 40px minmax(0, 1fr); } .soal > #umpan { min-height: 2.3em; } #main:not([data-mode="hitung"]) #pilih { grid-template-columns: 1fr 1fr; } #pilih { gap: 5px; } #main:not([data-mode="hitung"]) #pilih button { text-align: left; }
 }
 /* Ponsel: tab fase cukup angkanya, sebaris dengan judul. */
@@ -96,12 +96,12 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
 /* Layar bertarung selebar layar; soal tetap tidak lebih lebar dari 1180 px. */
 @media (orientation: landscape) and (min-height: 581px) and (min-width: 1000px) { main:has(> #main:not([hidden])) { max-width: none; } }
 /* Bar nyawa Ren di atas arena: arena turun setinggi bar, letak dan lebarnya dipasang letakBar(). */
-#main .bossHp { position: absolute; grid-area: auto; } .adaBoss .main canvas { margin-top: var(--bossH); --turun: var(--bossH); }
+#main .bossHp { position: absolute; grid-area: auto; } .adaBoss .main > canvas { margin-top: var(--bossH); --turun: var(--bossH); }
 </style>
 <style data-layout="samping">
 /* Layar lebar, layout "panel samping": arena setinggi layar, soal di kolom kanan. */
 @media (orientation: landscape) and (min-height: 581px) and (min-width: 1000px) {
-  main { max-width: 1500px; } .main { display: grid; grid-template-columns: minmax(0, 1fr) 390px; grid-template-rows: minmax(0, 1fr); gap: 14px; } .main canvas { height: calc(100% - var(--turun, 0px)); }
+  main { max-width: 1500px; } .main { display: grid; grid-template-columns: minmax(0, 1fr) 390px; grid-template-rows: minmax(0, 1fr); gap: 14px; } .main > canvas { height: calc(100% - var(--turun, 0px)); }
   .soal { grid-template-columns: minmax(0, 1fr); gap: 10px; min-height: 0; } .soal > #umpan, .soal > .aksi { grid-column: 1; } #tugas, #nenek, #serang { text-align: left; } #nenek { justify-content: start; grid-template-columns: 48px minmax(0, 1fr); } #nenek img { width: 48px; }
   #pilih { grid-template-columns: minmax(0, 1fr); gap: 8px; } [data-mode="hitung"] #pilih { grid-template-columns: 1fr 1fr; } [data-mode="hitung"] #pilih button { font-size: 24px; }
 }
@@ -193,7 +193,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
   let elBar = null; BarNyawa.pasangBoss = e => { elBar = e; cv.before(e); };
   function barRen(o) {
     const M_ = musuh(), n = Math.round(G.lawan), ada = M_.boss && cp().id !== 'skyfall' && !G.adegan;
-    BarNyawa.boss(ada ? { nama: M_.nama, nyawa: n, maks: M_.nyawa, batas: [.7, .3].map(p => p * M_.nyawa), kebal: !!o.kebal, catatan: o.kebal ? `Kebal · ${n}` : undefined } : null);
+    BarNyawa.boss(ada ? { nama: M_.nama, wajah: cp().id, nyawa: n, maks: M_.nyawa, batas: [.7, .3].map(p => p * M_.nyawa), kebal: !!o.kebal, catatan: o.kebal ? `Kebal · ${n}` : undefined } : null);
     if (ada) letakBar();
   }
   function letakBar() { const r = $('main').getBoundingClientRect(), p = parseFloat(getComputedStyle(cv).borderTopWidth) ? cv.getBoundingClientRect() : petak(); if (p.right > p.left) Object.assign(elBar.style, { left: p.left - r.left + 'px', top: `calc(${p.top - r.top}px - var(--bossH))`, width: p.right - p.left + 'px' }); }

@@ -89,7 +89,7 @@ const siaga = p => { if (p.lutut) pose(p.h, 'terhempas', 4); else pose(p.h, 'dia
 function siagaRaja() {
   if (G.fase === 'crossbow') { pose(R, 'xbow', [0, 1], 420, true); } else pose(R, G.fase === 'frenzy' ? 'amuk' : 'siaga', 0, 200, false, true);
 }
-function segarRaja(catatan = G.fase === 'frenzy' ? 'Dikuasai crystal' : undefined) { BarNyawa.boss({ nama: 'Werewolf King', nyawa: R.hp, maks: R.penuh, batas: [R.nyawaCakar], catatan }); }
+function segarRaja(catatan = G.fase === 'frenzy' ? 'Dikuasai crystal' : undefined) { BarNyawa.boss({ nama: 'Werewolf King', wajah: 'raja', nyawa: R.hp, maks: R.penuh, batas: [R.nyawaCakar], catatan }); }
 function lukaiRaja(n, batas = 0, x = R.x, y = 2.9, besar = false) { n = Math.min(Math.round(n), R.hp - batas); if (n > 0) { R.hp -= n; angkaTerbang(x, y, n, 'musuh', 'musuh', besar); segarRaja(); } R.putih = G.t + 90; goyang(160, 4); }
 function pulihkan(p, n) { if (n > p.hp) { angkaTerbang(p.h.x, p.h.y + 2.1, n - Math.max(0, p.hp), 'pulih', p); p.hp = n; } }
 async function lukaiHero(p, dasar, dorong = 0, sisa = 0) {   // sisa = nyawa terendah (Crossed Finish tidak menjatuhkan siapa pun)

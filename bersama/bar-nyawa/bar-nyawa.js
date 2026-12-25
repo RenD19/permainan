@@ -8,7 +8,7 @@
      K = piksel kanvas per piksel CSS; X = tengah, Y = tepi bawah bar; kombo/tanda boleh kosong
    BarNyawa.angka(daftar, { id, x, y, n, jenis: 'musuh' | 'pemain' | 'pulih', besar, t });
    BarNyawa.gambarAngka(g, daftar, { t, K, W, SX, SY, atas });   // atas = tepi bawah judul serangan, supaya angka tidak tertutup judul
-   BarNyawa.boss({ nama, nyawa, maks, batas: [nyawa di batas fase], catatan, kebal }) atau BarNyawa.boss(null)
+   BarNyawa.boss({ nama, nyawa, maks, batas: [nyawa di batas fase], catatan, kebal, wajah }) atau BarNyawa.boss(null)
      Bar dipasang tepat sebelum elemen .arena di dalam grid yang sama; arena turun setinggi --bossH selama bar tampil.
      Halaman tanpa .arena (Level 4) mengisi BarNyawa.pasangBoss = el => { … } dan mengatur letaknya sendiri. */
 'use strict';
@@ -68,30 +68,40 @@ const BarNyawa = (() => {
   }
 
   /* ---------- Bar boss: di bawah baris atas, menempel di atas arena dan selebar arena ---------- */
-  const CSS = `:root{--bossH:27px}
-.bossHp{position:relative;z-index:1;grid-row:2;grid-column:1;align-self:start;height:calc(var(--bossH) - 3px);box-sizing:border-box;border:2px solid #000;outline:3px solid var(--line,var(--garis));background:#000;pointer-events:none;font:700 15px/1 ${FONT};color:#fff}
+  const CSS = `:root{--bossH:43px}
+.bossHp{position:relative;z-index:1;grid-row:2;grid-column:1;align-self:start;height:calc(var(--bossH) - 3px);box-sizing:border-box;border:2px solid #000;outline:3px solid var(--line,var(--garis));background:#000;pointer-events:none;display:grid;grid-template-columns:auto minmax(0,1fr);font:700 15px/1 ${FONT};color:#fff}
 .bossHp[hidden]{display:none}
-.bossHp .rel{position:relative;height:100%;background:#33130f;overflow:hidden}
+.bossHp .wajah{display:block;width:auto;height:calc(var(--bossH) - 7px);aspect-ratio:1;margin:0;border:0;border-right:2px solid #000;outline:0;box-sizing:content-box;background:#3b2a3c}.bossHp .wajah[hidden]{display:none}
+.bossHp .rel{position:relative;grid-column:2;background:#33130f;overflow:hidden}
 .bossHp .rel i{position:absolute;inset:0 auto 0 0;width:100%}
 .bossHp .jejak{background:#ffe9c4;transition:width .7s ease-out .3s}.bossHp .isi{background:linear-gradient(#ee6a50,#b92f27);transition:width .15s}.bossHp.kebal .isi{background:linear-gradient(#a9b4c6,#6d7890)}
-.bossHp .fase{position:absolute;top:58%;bottom:0;width:3px;margin-left:-1.5px;background:#000;box-shadow:0 0 0 1px #ffd66e}
+.bossHp .fase{position:absolute;top:76%;bottom:0;width:3px;margin-left:-1.5px;background:#000;box-shadow:0 0 0 1px #ffd66e}
 .bossHp .tulis{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 10px;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 2px #000;font-variant-numeric:tabular-nums}
 .adaBoss .app>.arena:not(.pc-penuh){grid-row:2;grid-column:1;margin-top:var(--bossH)}
-@media (max-height:500px){:root{--bossH:21px}.bossHp{font-size:13px}}`;
+@media (max-width:560px){:root{--bossH:39px}}@media (max-height:500px){:root{--bossH:33px}.bossHp{font-size:13px}}`;
   const pasangBoss = e => document.querySelector('.arena').before(e);
+  /* Wajah boss: potongan persegi dari gambar yang sudah ada. [berkas, x, y, sisi, dicerminkan], piksel gambar. */
+  const SUMBER = document.currentScript ? new URL('..', document.currentScript.src).href : '', POTRET = 'percakapan/potret/', KAWAH = '../duel-kawah/sprite/';
+  const WAJAH = { shaman: [POTRET + 'goblin-shaman.png', 70, 28, 70], raja: [POTRET + 'werewolf-king.png', 82, 34, 68], wyvern: [POTRET + 'mountain-wyvern.png', 88, 26, 68],
+    ksatria: [KAWAH + 'ksatria.png', 10, 0, 50, true], naga: [POTRET + 'ren.png', 72, 14, 60], berserk: [KAWAH + 'berserk.png', 142, 6, 90] };
+  function gambarWajah(k, id) {
+    k.hidden = !id; if (!id) return; const [f, x, y, s, balik] = WAJAH[id], im = new Image();
+    im.onload = () => { if (k.dataset.id !== id) return; const n = k.width = k.height = s * 2, g = k.getContext('2d'); g.imageSmoothingEnabled = false; if (balik) { g.translate(n, 0); g.scale(-1, 1); } g.drawImage(im, x, y, s, s, 0, 0, n, n); }; k.dataset.id = id; im.src = new URL(f, SUMBER).href;
+  }
   let el = null, namaLalu = '', lalu = '';
   function boss(o) {
     if (!o && !el) return; const kini = JSON.stringify(o); if (kini === lalu) return; lalu = kini;
     if (!el) {
       const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
       el = document.createElement('div'); el.className = 'bossHp'; el.hidden = true; el.setAttribute('role', 'img');
-      el.innerHTML = '<div class="rel"><i class="jejak"></i><i class="isi"></i><span class="garis"></span><div class="tulis"><span></span><span></span></div></div>'; modul.pasangBoss(el);
+      el.innerHTML = '<canvas class="wajah" hidden></canvas><div class="rel"><i class="jejak"></i><i class="isi"></i><span class="garis"></span><div class="tulis"><span></span><span></span></div></div>'; modul.pasangBoss(el);
     }
     const tampil = !!o; if (el.hidden === tampil) { el.hidden = !tampil; document.body.classList.toggle('adaBoss', tampil); dispatchEvent(new Event('resize')); }   // arena ikut diukur ulang
     if (!o) { namaLalu = ''; return; }
     const n = Math.max(0, Math.round(o.nyawa)), persen = n / o.maks * 100 + '%', baru = namaLalu !== o.nama + o.maks, [nama, angka_] = el.querySelectorAll('.tulis span');
     if (baru) { namaLalu = o.nama + o.maks; el.querySelector('.garis').innerHTML = (o.batas || []).map(b => `<b class="fase" style="left:${b / o.maks * 100}%"></b>`).join(''); }
     for (const c of ['jejak', 'isi']) { const i = el.querySelector('.' + c); i.style.transition = baru ? 'none' : ''; i.style.width = persen; }
+    const k = el.querySelector('.wajah'); if ((o.wajah || '') !== (k.dataset.id || '')) gambarWajah(k, o.wajah);
     el.classList.toggle('kebal', !!o.kebal); nama.textContent = o.nama; angka_.textContent = o.catatan || n; el.setAttribute('aria-label', `Nyawa ${o.nama}: ${o.catatan || `${n} dari ${o.maks}`}`);
   }
   const modul = { buat, angka, gambarAngka, boss, pasangBoss, WARNA };

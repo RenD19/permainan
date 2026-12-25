@@ -116,7 +116,7 @@ const kunciMusuh = anim => KUNCI[G.musuh] ? KUNCI[G.musuh](anim) : anim;
 const $ = id => document.getElementById(id);
 const isi = $('isi');
 /* Nyawa: pendekar dan musuh biasa di atas sprite (gambarBar), Goblin Shaman di bar di atas arena. */
-function perbaruiHp() { const C = COMBAT.shaman; BarNyawa.boss(G.hud && G.hud.musuh && G.musuh === 'shaman' ? { nama: 'Goblin Shaman', nyawa: G.hpG, maks: C.nyawa, batas: [C.faseSihir, C.faseMurka] } : null); }
+function perbaruiHp() { const C = COMBAT.shaman; BarNyawa.boss(G.hud && G.hud.musuh && G.musuh === 'shaman' ? { nama: 'Goblin Shaman', wajah: 'shaman', nyawa: G.hpG, maks: C.nyawa, batas: [C.faseSihir, C.faseMurka] } : null); }
 function hud(o = {}) {   // bagian HUD yang tampil: nyawa musuh dan kombo disembunyikan selama latihan
   G.hud = o.sembunyi ? null : { musuh: !o.tanpaMusuh, kombo: !o.tanpaKombo }; perbaruiHp();
 }
