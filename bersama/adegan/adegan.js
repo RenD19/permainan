@@ -25,6 +25,7 @@ const PENGHUBUNG = {
   kePuncak:    { level: 3, lama: 5.6 },                                                       // sebelum Mountain Wyvern
   lihatKawah:  { level: 3, lama: 6.4, tempat: ['Kawah Mahkota', 'Crown Crater'] },            // akhir Level 3
   masukKawah:  { level: 4, lama: 5.6 },                                                       // sebelum Ren
+  pulang:      { level: 4, lama: 7,   tempat: ['Halaman Nenek Parabela', "Grandma Parabela's Yard"] },   // akhir cerita, sesudah Quadratic Codex utuh
 };
 const ADEGAN = {
   'archer.sebelum': { 0: 'cahaya' }, 'archer.sesudah': { 2: 'batuUngu' },
@@ -310,6 +311,15 @@ const AdeganCerita = (() => {
       for (let i = 0; i < 9; i++) { const w = 26 + 20 * acak(i) + i * 3, h = 34; s.kotak(s.kiri, -290 + i * h + c, w, h + 1, i % 2 ? '#2a1018' : '#24101a'); s.kotak(s.kanan - w, -290 + i * h + c, w, h + 1, i % 2 ? '#24101a' : '#2a1018'); s.kotak(s.kiri, -290 + i * h + c, w, 2, '#6a2a26'); s.kotak(s.kanan - w, -290 + i * h + c, w, 2, '#6a2a26'); }
       s.sinar(82, -58 + c, 60 + 16 * d, '#ff4a2a', 1.4 * antara(t, 2, 3.4)); s.taruh('pijakanApi', 82, 35 + c); s.taruh('ren', 82, -4 + c, { sil: '#1c0810', a: 1 - .85 * antara(t, 3.6, 4.4) }); s.taruh('ren', 82, -4 + c, { a: antara(t, 3.6, 4.4) });
       T.forEach(([a, b], i) => s.taruh(i === 1 ? 'pijakanApiS' : 'pijakanApi', a, b + (i === 1 ? 31 : 40) + c)); pejalan(s, x, y + 3 + c, { isi: 3, nama: udara ? 'lompat' : mendarat ? 'mendarat' : null });
+    } },
+    /* Griffin mengantar pulang. Ren berjalan ke rumah gurunya, dan Nenek menyambutnya. */
+    pulang: { lebar: 290, tinggi: 160, diam: 5.8, gambar(s, t) {
+      const tiba = antara(t, 0, 1.9), terbang = t < 1.9, gx = campur(270, 92, tiba), gy = campur(-90, 6, tiba), jalan = antara(t, 2.5, 4.9), rx = campur(74, 14, jalan), sambut = antara(t, 3, 4.6), nx = campur(-52, -34, sambut);
+      LATAR.halaman(s, { malam: .42 }); s.sinar(-96, -36, 84, '#ffd070', .9); s.taruh('rumahTerang', -100, 0); s.sinar(138, -8, 32 + 3 * Math.sin(t * 2), '#7fe8ff', .8); s.taruh('batu', 138, 4);
+      if (terbang) s.taruh('murid', gx + 14, gy - 36, { c: true, potong: 26 }); s.taruh(terbang ? giliran(t, ['griffinT0', 'griffinT1', 'griffinT2', 'griffinT1'], .14) : 'griffin', gx, gy, { c: true });
+      if (terbang) s.taruh('pendekar', gx - 6, gy - 38, { c: true, potong: 18 }); else s.taruh('pendekar', 40 + 10 * antara(t, 1.9, 2.5), 10, { c: true });
+      const melangkah = jalan > 0 && jalan < 1; s.taruh(t < 3 ? 'duduk0' : t < 5 ? 'nenekTanpa' : 'nenekUlur', nx, 10 - (sambut > 0 && sambut < 1 ? Math.floor(t * 4) % 2 : 0), { c: true }); if (!terbang) s.taruh(t > 5.2 ? 'muridLutut' : 'murid', rx, 13 - (melangkah ? Math.floor(t * 4) % 2 : 0), { c: true });
+      for (let i = 0; i < 10; i++) s.titik(-130 + 28 * i + 8 * Math.sin(t * .8 + i * 2), -24 - 60 * acak(i) + 6 * Math.cos(t + i), 2, '#ffe88a', .5 + .5 * Math.sin(t * 3 + i * 1.7));
     } },
   };
 

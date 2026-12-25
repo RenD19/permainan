@@ -238,7 +238,7 @@ body:not(.tinjau) #menu .gunung { flex: 0 1 230px; min-height: 0; height: auto; 
     await gerak(2200, u => { const v = Math.min(1, u / .6), w = u * u, x = lerp(x0, l, v), r = lerp(p0, l, w); G.u = v; G.hero = { x, y: f(x) }; G.ren = [r, q(r)]; }); G.gerak = false; G.hero = { x: l, y: 0 };
     await adegan('mendarat', 4400, [['Pendekar', 'Kau memang jatuh, Ren. Tapi kali ini aku sudah menghitung tempat mendaratmu.', ['bangun', 'ulur']], ['Ren', 'Dulu satu tanda minus membuat temanku cedera. Sejak itu aku berhenti menghitung.', ['lutut', 'ulur']], ['Nenek Parabela', 'Kesalahan hitung bukan alasan berhenti menghitung. Pulanglah, Ren.', ['terima', 'tarik']]]);
     await adegan('codex', 4200, [['Ren', 'Codex utuh lagi. Izinkan aku mengajar di Menara Puncak, supaya tidak ada yang berhenti menghitung.']]);
-    catatTamat(); tamatLevel(); G.mode = 'menang'; tampil(); $('main').dataset.mode = 'cerita'; $('serang').textContent = 'Ren selamat'; $('tugas').textContent = 'Pakta naga hancur dan Quadratic Codex utuh kembali. Level 4 selesai!'; }
+    catatTamat(); tamatLevel(); if (!TINJAU) await AdeganCerita.penghubung('pulang'); G.mode = 'menang'; tampil(); $('main').dataset.mode = 'cerita'; $('serang').textContent = 'Ren selamat'; $('tugas').textContent = 'Pakta naga hancur dan Quadratic Codex utuh kembali. Level 4 selesai!'; }
   function tampil() {
     $('main').dataset.mode = G.mode;
     const o = soal(), B = bagian(G.lv), L4 = D.LEVEL_KECIL[G.lv]; $('judul').textContent = `${L4.kode} ${L4.nama}`; $('tab').hidden = B.length < 2;

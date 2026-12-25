@@ -121,18 +121,18 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
-### 2026-12-25 · 10 adegan penghubung antar pertarungan dan level
+### 2026-12-25 · 11 adegan penghubung antar pertarungan dan level
 
-Permintaan j: evaluasi adegan sebelum dan setelah tiap pertarungan, supaya ada penghubung dari tiap level. Temuan: percakapan sudah ada di semua pertarungan, tetapi perjalanannya tidak pernah terlihat. Ditambahkan 10 perjalanan tanpa kata (daftar di `bersama/adegan/README.md`).
+Permintaan j: evaluasi adegan sebelum dan setelah tiap pertarungan, supaya ada penghubung dari tiap level. Temuan: percakapan sudah ada di semua pertarungan, tetapi perjalanannya tidak pernah terlihat. Ditambahkan 11 perjalanan tanpa kata (daftar di `bersama/adegan/README.md`).
 
 | Dimensi | Prediksi | Hasil | Status |
 |---|---|---|---|
 | Ide kunci | Tidak berubah. | Tidak ada soal, petunjuk, atau angka di dalam adegan. | ✅ |
-| Beban kognitif | Rendah: tanpa dialog, hanya nama tempat yang sudah ada. | Satu nama tempat di 6 dari 10 adegan. Belum diamati di siswa. | ⏳ |
+| Beban kognitif | Rendah: tanpa dialog, hanya nama tempat yang sudah ada. | Satu nama tempat di 7 dari 11 adegan. Belum diamati di siswa. | ⏳ |
 | Hitung cepat | Tidak berubah. | Tidak ada waktu berjalan selama adegan. | ✅ |
 | Motivasi | Tujuan level berikutnya terlihat sebelum levelnya dibuka. | Belum diamati. Ukur: tanya "sekarang pendekar mau ke mana, dan kenapa?" di akhir tiap level. | ⏳ |
-| Siswa cepat | Risiko terasa lama. | Tambahan paling lama 12 detik di Level 1, 17 detik di Level 2, 23 detik di Level 3, 6 detik di Level 4. Hanya sekali dan bisa dilewati. Belum diamati. | ⏳ |
-| Perangkat | Ringan. | 30 gambar per detik dengan CPU 6× lambat, paling berat 0,9 ms skrip per gambar. Berkas gambar naik dari 570 ke 710 KB. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
+| Siswa cepat | Risiko terasa lama. | Tambahan paling lama 12 detik di Level 1, 17 detik di Level 2, 23 detik di Level 3, 13 detik di Level 4. Hanya sekali dan bisa dilewati. Belum diamati. | ⏳ |
+| Perangkat | Ringan. | 30 gambar per detik dengan CPU 6× lambat, paling berat 1,2 ms skrip per gambar. Berkas gambar naik dari 570 ke 710 KB. Belum di vivo Y21 dan Smartboard asli. | ⚠️ |
 
 **Pelajaran:** letakkan perjalanan sebelum pertarungan berikutnya, bukan sesudah kartu hasil. Siswa yang berhenti lalu kembali esok hari tetap melihatnya.
 

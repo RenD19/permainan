@@ -7,7 +7,7 @@ Dua jenis adegan, keduanya memakai mesin gambar yang sama:
 
 | Berkas | Isi |
 |---|---|
-| `adegan.js` | `ADEGAN`: giliran mana menampilkan adegan apa. `PENGHUBUNG`: 10 perjalanan, lamanya, dan nama tempatnya. `ISI`: gambar 29 adegan, `LATAR`: latarnya |
+| `adegan.js` | `ADEGAN`: giliran mana menampilkan adegan apa. `PENGHUBUNG`: 11 perjalanan, lamanya, dan nama tempatnya. `ISI`: gambar 30 adegan, `LATAR`: latarnya |
 | `atlas.webp`, `atlas.js` | Semua gambar dalam satu berkas (±710 KB), dibuat oleh `panggang.py` dari `sprite/` tiap level |
 | `panggang.py` | `python3 bersama/adegan/panggang.py .` membuat ulang atlas (butuh Pillow) |
 | `index.html` | Halaman coba semua adegan, `?adegan=minus` langsung ke satu adegan |
@@ -28,6 +28,7 @@ Dipanggil oleh `bersama/percakapan/percakapan.js`; tiap level memuat `atlas.js` 
 | `kakiGunung`, `mendaki`, `kePuncak` | Level 3, sebelum Mountain Hawk, Griffin, Mountain Wyvern |
 | `lihatKawah` | akhir Level 3, sesudah kemajuan disimpan |
 | `masukKawah` | Level 4, sebelum Ren |
+| `pulang` | akhir Level 4, sesudah Quadratic Codex utuh dan kemajuan disimpan |
 
 - Tidak tampil di Replay, `?uji=1`, `?percakapan=0`, dan tinjau Level 4. "Ulangi cerita Level 1" menampilkannya lagi.
 - Yang sudah tampil dicatat bersama percakapan (`permainan.duel.percakapan`, kunci `jalan.<nama>`).
