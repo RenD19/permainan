@@ -107,10 +107,22 @@ function grid() {
   g.textBaseline = 'middle'; tulis('0', SX(0), SY(0) + batuAsal.ANGKA.nol);   // di dalam Origin Stone
   g.textAlign = 'right'; for (let y = ya; y <= yb; y++) if (y) tulis(T(y), SX(0) - 5, SY(y)); g.restore();
 }
+const kotakLabel = [];   // letak label dan sasaran di gambar yang sedang dibuat: [kiri, atas, kanan, bawah]
 function label(teks, x, y, garis = '#e8c040', css = 14) {   // kotak gelap, x/y = tengah, dijaga tetap di dalam layar
-  g.font = huruf(css); const w = g.measureText(teks).width + 10, h = css * KC + 7; x = Math.min(WR - w / 2 - 3, Math.max(w / 2 + 3, x)); y = Math.min(HR - h / 2 - 2, Math.max(h / 2 + 2, y));
+  g.font = huruf(css); const w = g.measureText(teks).width + 10, h = css * KC + 7; x = Math.min(WR - w / 2 - 3, Math.max(w / 2 + 3, x)); y = Math.min(HR - h / 2 - 2, Math.max(h / 2 + 2, y)); kotakLabel.push([x - w / 2, y - h / 2, x + w / 2, y + h / 2]);
   g.fillStyle = 'rgba(14,22,26,.92)'; g.strokeStyle = garis; g.lineWidth = 1.5; g.beginPath(); g.roundRect ? g.roundRect(x - w / 2, y - h / 2, w, h, 4) : g.rect(x - w / 2, y - h / 2, w, h); g.fill(); g.stroke();
   g.fillStyle = '#ffe14a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(teks, x, y + 0.5);
+}
+/* Judul serangan di tengah atas arena. Bila di sana ada label koordinat atau sasaran, judul bergeser ke kiri atau kanan, lalu ke bawah.
+   Letaknya diingat selama judul tampil, supaya tidak melompat-lompat. */
+function gambarJudul() {
+  const J = G.judul, z = Math.max(1, KC), css = 19; g.font = huruf(css); const w = g.measureText(J.teks).width + 10, h = css * KC + 7, sela = 3;
+  const bebas = ([x, y]) => x >= w / 2 + 3 && x <= WR - w / 2 - 3 && !kotakLabel.some(k => k[0] < x + w / 2 + sela && k[2] > x - w / 2 - sela && k[1] < y + h / 2 + sela && k[3] > y - h / 2 - sela);
+  if (!J.letak || !bebas(J.letak)) {
+    J.letak = [WR / 2, 18 * z];
+    cari: for (let y = 18 * z; y < HR * 0.6; y += 6) for (const x of [WR / 2, ...kotakLabel.flatMap(k => [k[0] - w / 2 - sela, k[2] + w / 2 + sela]).sort((a, b) => Math.abs(a - WR / 2) - Math.abs(b - WR / 2))]) if (bebas([x, y])) { J.letak = [x, y]; break cari; }
+  }
+  g.save(); g.globalAlpha = Math.max(0, Math.min(1, (G.t - J.t0) / 160, (J.sampai - G.t) / 200)); label(J.teks, ...J.letak, '#b8742c', css); g.restore();
 }
 function kurva() {
   for (const k of G.kurva) for (const [w, c] of [[4, 'rgba(20,16,30,.75)'], [2, k.warna]]) {
@@ -122,7 +134,7 @@ function kurva() {
 function gambarTitik() {
   const z = Math.max(1, KC * 0.8);
   for (const t of G.titik) { const y = t.y || 0; g.fillStyle = t.warna; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(SX(t.x), SY(y), 4.5 * z, 0, 7); g.fill(); g.stroke(); label(t.teks || `(${T(t.x)}, ${T(y)})`, SX(t.x), SY(y) + (t.atas ? -20 * z : 14 + 18 * z), t.warna); }
-  if (G.sasaran) { const [x, y] = G.sasaran.titik, r = (11 + Math.sin(G.t / 200) * 1.5) * Math.min(1.5, z), X = SX(x), Y = SY(y); g.save(); g.translate(X, Y); g.rotate(G.t / 1500); for (const [w, c] of [[5, 'rgba(20,10,30,.8)'], [2, '#ffe14a']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.beginPath(); g.moveTo(-r * 1.4, 0); g.lineTo(r * 1.4, 0); g.moveTo(0, -r * 1.4); g.lineTo(0, r * 1.4); g.stroke(); } g.restore(); label(G.sasaran.teks || (G.sasaran.tutup ? 'puncak (?, ?)' : `puncak (${T(x)}, ${T(y)})`), X, Y - 26 * z); }
+  if (G.sasaran) { const [x, y] = G.sasaran.titik, r = (11 + Math.sin(G.t / 200) * 1.5) * Math.min(1.5, z), X = SX(x), Y = SY(y); kotakLabel.push([X - r * 1.4, Y - r * 1.4, X + r * 1.4, Y + r * 1.4]); g.save(); g.translate(X, Y); g.rotate(G.t / 1500); for (const [w, c] of [[5, 'rgba(20,10,30,.8)'], [2, '#ffe14a']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.beginPath(); g.moveTo(-r * 1.4, 0); g.lineTo(r * 1.4, 0); g.moveTo(0, -r * 1.4); g.lineTo(0, r * 1.4); g.stroke(); } g.restore(); label(G.sasaran.teks || (G.sasaran.tutup ? 'puncak (?, ?)' : `puncak (${T(x)}, ${T(y)})`), X, Y - 26 * z); }
 }
 function gambarMusuh() {
   const r = G.musuh; if (!r.s || r.hilang) return; const f = frame(r), o = { arah: r.arah, putar: r.putar };
@@ -143,6 +155,7 @@ function gambarBar() {
   barNyawa.gambar(g, { t: G.t, K: KC, W: WR }, L);
 }
 function gambar() {
+  kotakLabel.length = 0;
   g.setTransform(m, 0, 0, m, 0, 0); g.imageSmoothingEnabled = false; g.save();
   if (G.goyang > G.t) g.translate(Math.round((Math.random() - 0.5) * 2 * G.kuat), Math.round((Math.random() - 0.5) * G.kuat));
   latar(); medan(); const h = G.hero, og = { t: G.t, SX, SY, skala: 1, tenang: G.tenang, batas: [0, WR] }; gear.gambar(g, h, og); tanah(); batuAsal.gambar(g, oBatu()); grid();
@@ -159,7 +172,7 @@ function gambar() {
   for (const e of G.fx) if (!e.belakang) gambarFx(e);
   gambarKilat(); gambarBar(); batuAsal.gambarDepan(g, oBatu()); gambarTitik(); batuAsal.panah(g, { ...oBatu(), alpha: G.gridA }, WR);
   BarNyawa.gambarAngka(g, G.angka, { t: G.t, K: KC, W: WR, SX, SY, atas: G.judul ? 33 * Math.max(1, KC) : 0 });
-  if (G.judul) { const u = Math.min(1, (G.t - G.judul.t0) / 160, (G.judul.sampai - G.t) / 200); g.save(); g.globalAlpha = Math.max(0, u); label(G.judul.teks, WR / 2, 18 * Math.max(1, KC), '#b8742c', 19); g.restore(); }
+  if (G.judul) gambarJudul();
   g.restore();
   cutIn.gambar();
   if (G.gelap > 0.01) { g.fillStyle = `rgba(12,8,20,${G.gelap})`; g.fillRect(0, 0, WR, HR); }

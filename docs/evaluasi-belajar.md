@@ -1519,6 +1519,14 @@ Permintaan j: kombo maksimal 8×; saat penuh ada opsi serangan "ultimate". Charg
 **Revisi 2 (j):** jeda charge → dash dipersingkat lagi: soal charge terakhir benar 350 ms (sebelumnya 900 + 250), frame dash 0–1 (kuda-kuda) dilewati karena pose charge sudah menjadi ancang-ancang. Diuji pola 111, 100, 011 tanpa error.
 **Pelajaran untuk kerangka:** aturan hadiah beruntun ("salah → 0") perlu dihitung dari sisi peluang siswa lemah mencapainya, dan HP musuh harus disetel ulang setiap kali sumber kerusakan baru ditambahkan.
 
+### 2026-12-25 · Judul serangan tidak menutup label koordinat (Level 3)
+
+Perbaikan kecil. Di ponsel tegak, judul seperti "Boulder Toss" menutup label "puncak (x, y)" yang dibutuhkan untuk menjawab. Sekarang judul bergeser ke tempat kosong terdekat (`gambarJudul()` di `duel-gunung/mesin.js`).
+
+| Prediksi | Hasil |
+|---|---|
+| Siswa selalu bisa membaca puncak tanpa menunggu judul hilang. Risiko: judul melompat-lompat atau turun terlalu jauh. | Diperiksa dengan permainan otomatis sampai menang di 360x670: 9 pasangan judul dan label bertumpuk sebelum perbaikan, 0 sesudahnya. Juga 0 di 740x360, 1366x768, dan 820x1080. Level 2 dan Co-op sudah 0 tanpa perubahan. Judul panjang ("ULTIMATE siap: katana") kadang turun ke bawah label dan menyentuh bar nyawa pendekar sebentar. Belum dicoba di perangkat asli atau bersama siswa. |
+
 ### 2026-12-25 · Bar boss tepat di atas arena
 
 Permintaan j: di semua tampilan, bar boss berada tepat di atas arena dan di bawah baris atas. Sebelumnya bar ada di ujung atas layar; bar Ren digambar di dalam arena. Wajah boss di kiri bar dikaji dulu (24, 40, dan 52 px), lalu dipasang: lihat revisi di bawah.
