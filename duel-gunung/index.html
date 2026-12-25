@@ -109,10 +109,31 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
   .isian { gap: 3px 8px; } .isian .cap { display: none; } .isian .lebar { border-top: 3px solid var(--gold); padding-top: 3px; } .bentuk { min-height: 28px; font-size: 14px; } .chip button { min-height: 40px; font-size: 16px; border-width: 2px; } .panel:has(.isian) .ket, .panel:has(.isian) .titik { display: none; } .play { padding-top: 5px; padding-bottom: 5px; } #isi { gap: 4px; } .panel:has(.isian) .umpan { font-size: 12px; line-height: 1.2; } .panel:has(.isian) .judulS { display: none; } .senjata button { min-height: 48px; font-size: 15px; } .musuh3 { gap: 5px; } .musuh3 button { min-height: 42px; padding: 2px 8px; font-size: 14px; } .musuh3 small { display: none; }
 }
 </style>
+<link rel="stylesheet" href="../bersama/layout/layar-lebar.css" data-layout="melayang">
+<link rel="stylesheet" href="../bersama/layout/melayang.css">
+<style data-layout="melayang">
+/* Layar lebar, layout "melayang": tambahan khas Level 3 untuk bersama/layout/layar-lebar.css (isian nilai a, pilih senjata, pilih lawan). */
+@media (orientation: landscape) and (min-height: 581px) and (min-width: 1000px) {
+  .cerita { font-size: 17px; max-width: 80ch; } #isi > .play { align-self: center; min-width: 340px; }
+  /* Layar awal, kalah, dan rekap: dua lajur. */
+  #isi:has(.selesai) { display: block; } .selesai { display: block; columns: 2; column-gap: 26px; text-align: left; } .selesai > * { break-inside: avoid; margin: 0 0 8px !important; } .selesai h2 { font-size: 21px; justify-content: flex-start; } .selesai .ket { font-size: 15px; line-height: 1.3; } .selesai > .play { width: calc(100% - 4px); } .selesai .linkbtn { min-height: 44px; }
+  .rekap { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 15px; }
+  .musuh3 { gap: 5px; } .musuh3 button { min-height: 44px; padding: 2px 10px; } .musuh3 small { font-size: 13px; }
+  .tingkat.lebar3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .senjata button { min-height: 72px; font-size: 19px; } .senjata small { font-size: 14px; }
+  /* Isian a tetap dua baris, pembilang di atas penyebut. */
+  #isi:has(.isian) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3fr); grid-template-rows: auto auto auto; align-content: start; gap: 6px 22px; }
+  #isi:has(.isian) > .judulS { grid-area: 1 / 1; } #isi:has(.isian) > .titik { grid-area: 1 / 2; font-size: 16px; line-height: 1.3; white-space: nowrap; align-self: center; } #isi:has(.isian) > .bentuk { grid-area: 1 / 3; min-height: 0; font-size: 18px; }
+  #isi:has(.isian) > .ket { grid-area: 2 / 1; font-size: 15px; line-height: 1.3; } #isi:has(.isian) > .umpan { grid-area: 2 / 3 / 4 / 4; } #isi:has(.isian) > .aksi { grid-area: 3 / 2; } #isi:has(.isian) > .aksi .play { min-height: 40px; padding-top: 2px; padding-bottom: 2px; }
+  .isian { grid-area: 2 / 2; gap: 4px 12px; } .isian .cap { display: none; } .isian .lebar { border-top: 3px solid var(--gold); padding-top: 4px; } .lebar .chip { grid-template-columns: repeat(9, 1fr); } .chip button { min-height: 44px; font-size: 20px; }
+}
+</style>
+<link rel="stylesheet" href="../bersama/setelan/setelan.css">
+<script src="../bersama/setelan/setelan.js"></script>
+<script src="../bersama/setelan/daftar-setelan.js"></script>
 </head>
 <body>
 <main class="app">
-  <header><a class="back" href="../index.html">◀ Level</a><h1 id="namaMusuh">Puncak Gunung</h1></header>
+  <header><a class="back" href="../index.html">◀ Level</a><button class="back tb-setelan" type="button" data-setelan aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 1h4v3l2 1 2-2 3 3-2 2 1 2h3v4h-3l-1 2 2 2-3 3-2-2-2 1v3h-4v-3l-2-1-2 2-3-3 2-2-1-2H1v-4h3l1-2-2-2 3-3 2 2 2-1zm2 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button><h1 id="namaMusuh">Puncak Gunung</h1></header>
   <section class="arena" aria-label="Arena puncak gunung"><canvas id="cv" aria-hidden="true"></canvas></section>
   <section class="panel window" id="panel" aria-live="polite">
     <div id="isi"></div>
@@ -134,5 +155,7 @@ header h1 .badge { vertical-align: 2px; margin-left: 4px; background: var(--gold
 <script src="rekap.js"></script>
 <script src="latihan.js"></script>
 <script src="pertarungan.js"></script>
+<script src="../bersama/layout/melayang.js"></script>
+<script src="melayang.js"></script>
 </body>
 </html>

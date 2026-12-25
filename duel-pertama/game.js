@@ -514,7 +514,7 @@ function langkah(dt) {   // G.nyata = jam pemain, G.t = jam adegan (melambat saa
   const siapN = G.tungguNyata.filter(w => G.nyata >= w.akhir); G.tungguNyata = G.tungguNyata.filter(w => G.nyata < w.akhir); siapN.forEach(w => w.r());
 }
 function putar(now) {
-  if (lalu != null) langkah(Math.min(50, now - lalu) * LAJU);
+  if (lalu != null && !Setelan.terbuka) langkah(Math.min(50, now - lalu) * LAJU);   // menu Pengaturan menghentikan jam
   lalu = now;
   gambar();
   requestAnimationFrame(putar);

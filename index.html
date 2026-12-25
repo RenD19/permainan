@@ -6,11 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Petualangan Matematika</title>
 <script src="bersama/papan-pintar.js"></script>
+<meta name="permainan-lobby" content="1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="Rumah Nenek Parabela: pilih level di peta, berlatih, dan ulangi pertarungan. Game pendidikan matematika tentang fungsi kuadrat.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
 <link rel="stylesheet" href="lobby/lobby-bersama.css">
 <link rel="stylesheet" href="lobby/lobby-peta.css">
+<link rel="stylesheet" href="bersama/setelan/setelan.css">
 </head>
 <body>
 <!-- LOBBY PETA: rumah Nenek Parabela di depan, empat level bersambung di belakangnya.
@@ -21,10 +23,6 @@
   <section class="scene" id="scene" aria-label="Peta level">
     <canvas id="cv" aria-hidden="true"></canvas>
     <h1 class="judul">Petualangan <span>Matematika</span></h1>
-    <div class="bahasa" id="bahasa" role="group" aria-label="Bahasa / Language" translate="no">
-      <button type="button" data-k="id" lang="id">Indonesia</button>
-      <button type="button" data-k="en" lang="en">English</button>
-    </div>
     <div id="papanLevel"></div>
     <p class="gelembung" id="gelembung" hidden></p>
     <div id="layarPenuh"></div>
@@ -33,18 +31,21 @@
     <section class="kartu-level" id="kartu" aria-live="polite"></section>
     <nav class="menu" aria-label="Menu">
       <button class="tb utama" id="bMini" type="button">Mini Games</button>
-      <button class="tb" id="bLain" type="button">Lainnya</button>
+      <button class="tb" id="bKoleksi" type="button">Koleksi</button>
+      <button class="tb tb-setelan" type="button" data-setelan><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 1h4v3l2 1 2-2 3 3-2 2 1 2h3v4h-3l-1 2 2 2-3 3-2-2-2 1v3h-4v-3l-2-1-2 2-3-3 2-2-1-2H1v-4h3l1-2-2-2 3-3 2 2 2-1zm2 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><span>Pengaturan</span></button>
     </nav>
   </aside>
 </main>
 
-<div class="jendela" id="dLain" role="dialog" aria-label="Lainnya" hidden><div class="jendela-box lain-box"><div class="isi">
+<div class="jendela" id="dKoleksi" role="dialog" aria-label="Koleksi" hidden><div class="jendela-box lain-box"><div class="isi">
   <div class="bagian"><b class="nm">Busur Parabola</b><div class="koleksi" id="koleksi"></div></div>
-  <div class="bagian"><b class="nm">Pengaturan</b>
-    <span id="papanSetelan"></span>
-    <button class="linkbtn" id="reset" type="button">Hapus kemajuan</button></div>
   <button class="play tutup" type="button">Tutup</button></div></div></div>
 
+<!-- Dipindahkan ke menu Pengaturan (bersama/setelan/daftar-setelan.js) -->
+<div hidden><span id="papanSetelan"></span><button class="linkbtn" id="reset" type="button">Hapus kemajuan</button></div>
+
+<script src="bersama/setelan/setelan.js"></script>
+<script src="bersama/setelan/daftar-setelan.js"></script>
 <script src="bersama/kemajuan.js"></script>
 <script src="lobby/daftar-level.js"></script>
 <script src="bersama/gear/gear.js"></script>
@@ -122,13 +123,12 @@ function kata(jenis, k) {
 }
 function nasihat() { const l = berikut() || LEVEL[0], g = $("gelembung"); g.textContent = l.ide; g.hidden = false; kataK = -1; nasihatSampai = performance.now() + 5000; }
 
-/* ---------- Lainnya ---------- */
+/* ---------- Koleksi ---------- */
 function tampil(d, on) { d.hidden = !on; if (on) d.querySelector("button, a").focus(); }
-$("dLain").addEventListener("click", e => { if (e.target === $("dLain") || e.target.closest(".tutup")) $("dLain").hidden = true; });
-document.addEventListener("keydown", e => { if (e.key === "Escape") $("dLain").hidden = true; });
-function bukaLain() { Lobby.koleksi($("koleksi")); tampil($("dLain"), true); }
-document.querySelectorAll("#bahasa button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.k === Bahasa.kode); b.onclick = () => { if (b.dataset.k !== Bahasa.kode) Bahasa.pilih(b.dataset.k); }; });
-$("bMini").onclick = () => MiniGames.buka(); $("bLain").onclick = bukaLain;
+$("dKoleksi").addEventListener("click", e => { if (e.target === $("dKoleksi") || e.target.closest(".tutup")) $("dKoleksi").hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("dKoleksi").hidden = true; });
+function bukaKoleksi() { Lobby.koleksi($("koleksi")); tampil($("dKoleksi"), true); }
+$("bMini").onclick = () => MiniGames.buka(); $("bKoleksi").onclick = bukaKoleksi;
 
 Lobby.hapusKemajuan($("reset"), () => { segarkan(); kartu(); Lobby.koleksi($("koleksi")); });
 
