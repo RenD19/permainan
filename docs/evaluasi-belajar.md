@@ -51,6 +51,8 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Pintasan keyboard** (2026-12-25, `bersama/pintasan/`): di laptop, tombol 1–4 memilih pilihan jawaban di Level 1–4, dengan angka kecil di sudut kiri atas tiap pilihan. Perangkat sentuh tidak berubah.
 
+- **Tanda jawaban benar** (2026-12-25, `bersama/kunci-jawaban.js`): hanya di mode pratinjau, pilihan "Jawaban benar" di menu Pengaturan memberi ✓ pada jawaban benar di semua level dan Mini Games. Siswa tidak pernah melihatnya.
+
 ## Dimensi yang dinilai
 
 Setiap briefing menyentuh dimensi yang relevan saja. Dimensi yang tidak tersentuh boleh ditulis "tidak berubah".
@@ -1627,6 +1629,19 @@ Permintaan j: shortcut keyboard untuk pilihan di laptop, dengan angka kecil di t
 
 **Diuji:** Level 1, 2, dan 3 sampai menang serta empat bagian Level 4, dengan semua pilihan jawaban ditekan lewat tombol angka. Belum dicoba di laptop dan Smartboard asli.
 **Cara mengukur berikutnya:** di kelas, bandingkan jumlah "waktu habis" siswa yang memakai keyboard dan trackpad, dan tanya apakah ada yang mengira angka kecil itu bagian dari jawaban.
+
+### 2026-12-25: tanda jawaban benar di mode pratinjau
+
+Untuk mempercepat review (permintaan j). Pilihannya di menu Pengaturan, bawaan Sembunyi, dan hanya ada di mode pratinjau.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Pengalaman siswa | Tidak berubah | Tanpa mode pratinjau, pilihan yang sengaja disimpan "Tampil" tidak memunculkan menu maupun tanda di Level 1–4, dua puzzle, dan Jejak Parabola | ✅ |
+| Review lebih cepat | Tidak perlu menghitung tiap soal | Program menang di 15 pertarungan hanya dengan menekan jawaban bertanda. Waktu yang dihemat j: belum diukur | ⏳ |
+| Tanda menunjuk jawaban yang salah | Risiko | 200 dari 200 soal bertanda diterima di Level 1–4; puzzle, Jejak Parabola, Co-op, dan Time Attack juga tanpa salah | ✅ |
+| Perangkat | Tombol dan arena tetap | Letak dan ukuran sama di 360×670 dan 1366×768 (Level 4). Label untuk soal yang diketik sempat menutup judul soal di 800×360, lalu digeser ke atas arena | ⚠️ |
+
+**Cara mengukur berikutnya:** tanyakan apakah tanda ✓ membantu saat guru membahas soal di papan pintar. Belum diuji di vivo Y21 dan Smartboard asli.
 
 ## Pelajaran yang sudah terkumpul
 

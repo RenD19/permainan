@@ -107,7 +107,7 @@ const judulLatihan = n => `Latihan ${n} dari 4`;
 async function tanyaLantai(judul, teks, jawab, sesudah) {
   let pesan = teks, potret = 'menjelaskan', salah = 0;
   for (;;) {
-    const j = await pilihan(judul, '', Array.from({ length: 9 }, (_, i) => String(i)), 'jawab angka', pesan, potret);
+    const j = await pilihan(judul, '', Array.from({ length: 9 }, (_, i) => String(i)), 'jawab angka', pesan, potret, jawab);
     if (j === jawab) { ucap(sesudah, 'bangga', 'benar'); G.efek.push({ x: jawab, y: 0, t: G.t, warna: '#ffe9a0' }); await tunggu(1300); return salah; }
     salah++; potret = 'petunjuk'; pesan = `Bukan ${j}. Ikuti garis tegak dari kakinya ke lantai, lalu baca angkanya${salah > 1 ? (j < jawab ? ', lebih ke kanan' : ', lebih ke kiri') : ''}.`;
   }
@@ -131,7 +131,7 @@ async function latihan2() {
   await dialog(judulLatihan(2), 'Lompatan menyentuh lantai di 1 dan 5. Kedua angka itu disebut akar.', { potret: 'bangga' });
   G.labelLantai = null; G.jejak = null; await loncat(2); pasangBoneka(5);
   for (let L = [5, -5, 3, 7], salah = '';;) {   // melengkapi satu akar
-    const opsi = acak(L), j = await pilihan(judulLatihan(2), `<p class="soal kecil">y = ${angka(a)}(x − 2)(x − <span class="kosongAkar">?</span>)</p>`, opsi.map(neg), 'jawab', salah || 'Akar pertama sudah ada. Isi *akar kedua* supaya kamu mendarat di kaki boneka.', salah ? 'petunjuk' : 'menjelaskan'), q = opsi[j];
+    const opsi = acak(L), j = await pilihan(judulLatihan(2), `<p class="soal kecil">y = ${angka(a)}(x − 2)(x − <span class="kosongAkar">?</span>)</p>`, opsi.map(neg), 'jawab', salah || 'Akar pertama sudah ada. Isi *akar kedua* supaya kamu mendarat di kaki boneka.', salah ? 'petunjuk' : 'menjelaskan', opsi.indexOf(5)), q = opsi[j];
     if (q > 2) { await lompatLatihan({ a, p: 2, q }, q); await tunggu(500); }
     if (q === 5) { ucap('Tepat! (x − 5) karena boneka berdiri di 5.', 'bangga', 'benar'); await tunggu(1300); break; }
     G.jejakLama = G.jejak; G.jejak = null; await loncat(2); L = L.filter(v => v !== q);
@@ -155,7 +155,7 @@ async function latihan3() {
       await new Promise(r => {
         const isiA = () => { $('rumusA').innerHTML = mat(rumus({ a: L[i], p, q })); $('kurang').disabled = i === L.length - 1; $('tambah').disabled = i === 0; };
         G.mode = 'pilihan';
-        panel(`${judulLatihan(3)} · sasaran ${n + 1}`, `<p class="soal kecil" id="rumusA"></p><div class="geserA"><button type="button" id="tambah">nilai a dekat 0</button><button type="button" id="kurang">nilai a jauh dari 0</button></div><div class="aksi"><button class="play" id="lompat" type="button">Lompat!</button></div>` + nenekHtml(teks, potret));
+        panel(`${judulLatihan(3)} · sasaran ${n + 1}`, `<p class="soal kecil" id="rumusA"></p><div class="geserA"><button type="button" id="tambah">nilai a dekat 0</button><button type="button" id="kurang">nilai a jauh dari 0</button>${Kunci.teks(`a = ${angka(target)}`)}</div><div class="aksi"><button class="play" id="lompat" type="button">Lompat!</button></div>` + nenekHtml(teks, potret));
         isiA(); $('tambah').onclick = () => { i--; isiA(); }; $('kurang').onclick = () => { i++; isiA(); };
         $('lompat').onclick = () => { isi.querySelectorAll('button').forEach(b => { b.disabled = true; }); r(); };
       });
@@ -188,7 +188,7 @@ async function hitungA() {
   for (const [n, k] of LANGKAH_A.entries()) {
     let L = acak(k.opsi), teks = k.tanya, potret = 'menjelaskan';
     for (;;) {
-      const j = await pilihan(`${judul} ${n + 1}/${LANGKAH_A.length}`, `<p class="soal kecil">${k.soal}</p>`, L.map(c => c[0]), 'jawab langkah', teks, potret), alasan = L[j][1];
+      const j = await pilihan(`${judul} ${n + 1}/${LANGKAH_A.length}`, `<p class="soal kecil">${k.soal}</p>`, L.map(c => c[0]), 'jawab langkah', teks, potret, L.findIndex(c => !c[1])), alasan = L[j][1];
       if (!alasan) { ucap(k.benar, 'bangga', 'benar'); await tunggu(1400); break; }
       teks = alasan; potret = 'petunjuk'; L = L.filter((_, i) => i !== j);
     }

@@ -33,6 +33,8 @@ Bahasa.kamus({
   "Panel samping": "Side panel", "Semua soal di kolom kanan, arena lebih tinggi": "All questions in the right column, taller arena",
   "Adegan cerita": "Story scenes", "Nonaktif": "Off",
   "Gambar cerita di balik percakapan dan perjalanan antar pertarungan.": "Story pictures behind conversations and journeys between fights.", "Percakapannya selalu tampil.": "Conversations always appear.",
+  "Jawaban benar": "Correct answers", "Sembunyi": "Hide", "Tampil": "Show",
+  "Hanya di mode pratinjau.": "Preview mode only.", "Jawaban benar diberi tanda ✓ di semua level dan Mini Games.": "Correct answers are marked with ✓ in every level and in Mini Games.",
   "Hapus kemajuan": "Erase progress", "Ketuk lagi untuk menghapus": "Tap again to erase", "Kemajuan dihapus": "Progress erased",
 
   /* Papan pintar dan layar penuh */
