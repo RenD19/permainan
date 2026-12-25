@@ -39,7 +39,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Cut-in skill boss** (2026-12-24, `bersama/cut-in/`): Soul Dive, Crimson Frenzy, Crumble, dan Origin Eclipse diputar sekali tepat sebelum aturan pertarungan berganti, bisa dilewati dengan ketukan. Co-op dan Time Attack tidak memakainya.
 
-- **Level 4** (2026-12-24, `duel-kawah/`, dibuka dari papan Gunung Api di lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Serangan pertama dikerjakan bersama Nenek. Jawaban salah tidak diulang. Ren punya tiga fase, fase kebal, dan penutup Skyfall.
+- **Level 4** (2026-12-24, `duel-kawah/`, dibuka dari papan Gunung Api di lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Serangan pertama 4-1 dan 4-3 dikerjakan bersama Nenek. Jawaban salah tidak diulang. Staff of Vertex memakai dua soal Charge dari persamaan yang sama (damage 24, 30, atau 36). Ren punya tiga fase, fase kebal, dan penutup Skyfall.
 
 - **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss penuh di tepi atas layar. Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
 
@@ -122,6 +122,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-25 · Level 4: Vertex Charge dan panduan mencari puncak (cabang `claude/project-thread-kljv2y`)
+
+Pilihan j "Pasang inti dan panduan Nenek". Sebelumnya soal Charge acak, tidak mengubah damage, dan yang keliru mengurangi nyawa. Sekarang dua soal Charge diambil dari persamaan yang sedang dikerjakan, damage 24/30/36, Summit Dive ditangkis katana, dan serangan pertama 4-3 dipandu Nenek. "Simulasi" memakai andaian peluang benar, bukan data siswa.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Pemahaman konsep | Naik: x = −b dibagi 2a dan simetri dipakai di setiap serangan tongkat. | Jawaban Charge selalu sama dengan sumbu dan tempat mendarat balasan (uji-combat.js). Pemahaman siswa belum diukur. | ⏳ |
+| Beban kognitif | Satu soal tambahan per giliran, masih tentang parabola yang sama. | Benar satu soal tambahan. Rasanya bagi siswa belum diketahui. | ⏳ |
+| Hitung cepat | Lebih sulit karena ada pembagian, waktu 12 detik. | Belum ada data waktu habis. | ⏳ |
+| Siswa lemah | Nyawa tidak hilang karena Charge, 4-3 bisa 1–2 persamaan lebih panjang. | Bila semua persamaan tepat: rata-rata 6,3 persamaan tanpa Charge benar, 5,3 dengan Charge 95% benar (dulu 5). Tumbang di 4-3 pada tingkat Sulit 64% menjadi 59% (simulasi). | ⚠️ |
+| Penebak | Tidak diprediksi. | Lolos 4-3 pada tingkat Normal 8% menjadi 6% (simulasi). | ⚠️ |
+| Perangkat | Letak soal tetap. | Main otomatis 4-3 sampai 4-4 di 360×670 dan 1366×768, dua bahasa: tidak ada teks keluar kotak. Perangkat asli belum. | ⚠️ |
+| Risiko: jawaban terlihat di arena | Label puncak dan tempat mendarat membocorkan Charge. | Charge dipindah ke sebelum lompatan; label belum tampil saat soal muncul. | ✅ |
+
+**Pelajaran:** soal hitung yang tidak mengubah apa pun terasa seperti hiasan. Periksa bahwa benar dan salah memberi akibat yang berbeda.
 
 ### 2026-12-25 · Level 4: Origin Stone di (0, 0) sejak 4-1
 

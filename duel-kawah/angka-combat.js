@@ -19,7 +19,12 @@ const COMBAT = {
   },
   pendekar: { nyawa: 100 },   // penuh lagi di awal tiap bagian
 
-  pukulan: 30,   // damage tiap persamaan balasan yang tepat, sama untuk semua senjata
+  pukulan: 30,   // damage tiap persamaan balasan yang tepat dengan katana atau crossbow
+  /* Staff of Vertex: damage = dasar, ditambah tiap soal Vertex Charge yang benar. Soalnya diambil dari persamaan yang sedang dikerjakan
+     (vertexCharge di panduan.js). Keliru tidak mengurangi nyawa karena lawan tidak sedang menyerang. */
+  staff: { dasar: 24, charge: [6, 6], waktu: 12 },
+
+  sisaPenutup: 12,   // nyawa yang tersisa bila pukulan biasa cukup untuk mengalahkan lawan yang masih punya serangan penutup (Ren berserk)
 
   /* Musuh. Serangan berjalan terus sampai nyawanya habis; batas babak tiap gema ada di data-kawah.js (sampai). */
   musuh: {
@@ -39,14 +44,14 @@ const COMBAT = {
     skyfall: { musuh: 'ren',    mulai: 0,   sampai: 0,   salah: 10, balas: 0, crystal: 3 },   // crystal: jumlah yang direbut; soal terakhir tanpa damage
   },
 
-  /* Senjata menurut jenis soal. saat: hitung cepat milik pendekar, sebelum (hindar) atau sesudah persamaannya tepat. Sesudah itu lawan
+  /* Senjata menurut jenis soal. saat: hitung cepat milik pendekar: sebelum memilih (hindar), sebelum melompat (charge), atau sesudah persamaannya tepat. Sesudah itu lawan
      membalas satu kali (susulan di data-kawah.js). Terjangan hanya bisa ditangkis katana; dengan crossbow pendekar menghindar dulu. */
   senjata: {
     akar:    { pakai: 'katana',   saat: 'tebas' },
     selam:   { pakai: 'katana',   saat: 'tebas' },
     jatuh:   { pakai: 'crossbow', saat: 'isi' },
     puncak:  { pakai: 'staff',    saat: 'charge' },
-    tukik:   { pakai: 'staff',    saat: 'charge' },
+    tukik:   { pakai: 'katana',   saat: 'tebas' },    // terjangan: hanya katana
     naik:    { pakai: 'katana',   saat: 'tebas' },
     terjang: { pakai: 'katana',   saat: 'tebas' },
     tembak:  { pakai: 'crossbow', saat: 'hindar' },
