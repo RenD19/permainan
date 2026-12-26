@@ -133,7 +133,7 @@ Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset ·
 
 ### 2026-12-26 · Skala sumbu berganti dengan raungan (Level 4)
 
-Permintaan j. Sebelumnya skala berganti diam-diam pada 77–93% pergantian soal (simulasi 150 pertarungan per lawan). Sekarang lawan meraung, grid bergelombang, dan angkanya berganti di depan mata. Empat gaya dibuat untuk dipilih j.
+Permintaan j. Sebelumnya skala berganti diam-diam pada 77–93% pergantian soal (simulasi 150 pertarungan per lawan). Sekarang lawan meraung, grid bergelombang, dan angkanya berganti di depan mata. Empat gaya dibuat; j memilih satu gaya untuk tiap lawan.
 
 | Dimensi | Prediksi | Hasil | Status |
 |---|---|---|---|

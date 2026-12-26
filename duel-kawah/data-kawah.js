@@ -45,6 +45,6 @@ const CHECKPOINT = [
     penutup: { jurus: 'Ren jatuh', jenis: 'tolong', ...LANGIT } },
 ];
 /* Pergantian skala di tengah pertarungan: lawan meraung, grid bergelombang, angka sumbu berganti. gaya: 'raung', 'sedot', 'hentak', atau 'pusaran' (bersama/gelombang-skala).
-   lama = ms untuk raungan dan gelombangnya. Gaya per lawan masih usulan; ?gelombang=<gaya> mencoba satu gaya di semua lawan. */
+   lama = ms untuk raungan dan gelombangnya. Gaya per lawan DIPILIH j (2026-12-26); ?gelombang=<gaya> mencoba satu gaya di semua lawan. */
 const GELOMBANG = { gaya: { shaman: 'sedot', raja: 'raung', wyvern: 'hentak', ksatria: 'pusaran', naga: 'pusaran', skyfall: 'sedot' }, lama: { panjang: { raung: 600, gelombang: 1900 }, pendek: { raung: 250, gelombang: 950 } } };
 if (typeof module !== 'undefined') module.exports = { SKALA_Y, LEVEL_KECIL, CHECKPOINT, GELOMBANG }; else window.DATA_KAWAH = { SKALA_Y, LEVEL_KECIL, CHECKPOINT, GELOMBANG };
