@@ -183,7 +183,7 @@ const Gema = (() => {
       await gerak(lama, menujuAsal);
       if (!tepat) { await gerak(850, u => jalan(sendiri ? u * (1 - 1.2 / jauh(asal, z)) : u)); if (sendiri) return kejar(o, ke, kena); padam(z, 0); return susul(o, ke, kena); }
       if (w === 'staff' && a.ujung) { const [x0, y0] = a.ujung; H.arah = Math.sign(p - x0); pose(H, 'staff', [2, 3, 4], 130); const bola = benda('bola', x0, y0, H.arah); await gerak(800, u => { G.u = u; ikut(bola, t, x0, p, u); jalan(u / 2); }); buang(bola); pecah('bola', p, f(p)); padam(p, f(p));
-        if (sendiri) { POSE.luka(); const y1 = E.y; await gerak(420, u => { E.x = lerp(p, asal, u); E.y = lerp(y1, 0, u * u); }); Object.assign(E, { x: asal, y: 0, pijak: true }); debu(asal, 0); goyang(160); await tunggu(200); } siagaHero(); return siagaLawan(); }
+        if (sendiri) { if (G.aksi !== 'charge') POSE.luka(); const y1 = E.y; await gerak(420, u => { E.x = lerp(p, asal, u); E.y = lerp(y1, 0, u * u); }); Object.assign(E, { x: asal, y: 0, pijak: true }); debu(asal, 0); goyang(160); await tunggu(200); } siagaHero(); return siagaLawan(); }
       await lompat(a, 1100, jalan, w === 'staff' ? ['staff', 3] : undefined); padam(z, 0); if (sendiri) { Object.assign(E, { x: z, y: 0, pijak: true }); debu(z, 0); hadapHero(); } siagaLawan(); }
     const serang = (o, tepat, kena, ke) => (o.tiga ? serangTiga : SERANG[o.jenis])(o.gambar, tepat, kena, o, ke);
     /* Giliran charge: pendekar merapal, lalu melompati gelombang (serangTiga). */

@@ -57,9 +57,15 @@ Setiap serangan ksatria bisa dibalas dengan katana, crossbow, atau staff (soal j
 - Katana (`akar`): lompat ke akar asal serangan.
 - Crossbow (`lontar`): bola dari crystal ke akar asal serangan.
 - Staff (`pantul`): bola dari ujung tongkat (`TONGKAT`, 1 kotak di atas kaki) ke titik puncak serangan. Dari kaki, balasannya sama persis dengan serangannya.
-- Staff pada serangan rendah (`isi`, aturan `rendah`, Ember Slash): puncak serangan tidak melebihi ujung tongkat, jadi staff tidak menembak. Siswa mencari persamaan lompatan untuk menghindar, lalu dua hitungan charge menambah damage yang disimpan untuk serangan tepat berikutnya (`COMBAT.tukar.simpan`). Ren tidak kehilangan nyawa dan tidak menyusul.
+- Staff pada serangan rendah (`isi`, aturan `rendah`, Ember Slash): puncak serangan tidak melebihi ujung tongkat, jadi staff hanya bisa Charge dan persamaannya adalah lompatan untuk menghindar.
 
-Senjata bebas ditukar sampai pilihan jawaban dibuka (`bukaPilihan`). Jangan izinkan menukar sesudahnya: membandingkan pilihan katana dan crossbow membocorkan jawaban di 82% pasangan soal. Jawaban tepat mengisi crystal senjata itu; setelah ketiganya terisi, serangan tepat berikutnya mendapat `COMBAT.tukar.resonansi`. Hitungan ULTIMATE berserk tidak memakai crystal ini.
+Alur tiap giliran (`tampilAksi`): senjata giliran sebelumnya tetap dipakai (pertama kali katana) dan keempat persamaannya langsung tampil. Siswa memilih persamaan, lalu menekan aksi:
+
+- **Serang**: seperti serangan lain di Level 4, termasuk hitung cepat dan serangan susulan.
+- **ULTIMATE**: siap setelah ketiga senjata masing-masing pernah menyerang dengan tepat (Charge tidak dihitung). Damage bertambah `COMBAT.tukar.ultimate`, lalu crystal kosong lagi. Bila persamaannya keliru, crystal tidak hilang. Tidak berhubungan dengan ULTIMATE Ren berserk.
+- **Charge** (hanya staff, di serangan mana pun): memakai persamaan yang sama dengan Serang, lalu dua hitungan charge menambah damage yang disimpan untuk serangan tepat berikutnya (`COMBAT.tukar.simpan`, tidak menumpuk). Ren tidak kehilangan nyawa dan tidak menyusul.
+
+Senjata diganti lewat menu di ikon gear, kapan saja sebelum aksi ditekan. Membandingkan pilihan dua senjata bisa membocorkan jawaban, tetapi hanya bila kedelapan pilihannya dihitung: peluang katana dan crossbow naik dari 72% menjadi 90 sampai 95%, sedangkan mencocokkan angkanya dengan mata hanya berhasil 18 sampai 33% (menebak acak 25%). Karena cara itu lebih panjang daripada membaca serangannya, senjata tidak dikunci.
 
 Serangan dan ketiga balasannya harus bulat pada satu skala, jadi skala ksatria memakai `TIGA` (sx boleh 1, |a| sampai 12). `TOLAK` di `soal.js` menjaga supaya jawaban crossbow dan staff tidak selalu berangka terkecil. Gerakannya ada di `serangTiga` (`gema.js`), dan Weapon Swap memakai `bersama/gear/`.
 

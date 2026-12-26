@@ -84,10 +84,10 @@ const COMBAT = {
     tolong:  { pakai: 'katana' },   // soal terakhir Skyfall
     akhir:   { pakai: 'ultimate', saat: 'ultimate', hitung: 3 },   // tiga crystal; crystal terisi bila hitungannya benar, keliru diganti soal baru tanpa kehilangan nyawa
   },
-  /* Tukar senjata (soal jenis 'tiga'). Jawaban tepat mengisi crystal senjata yang dipakai. Setelah ketiganya terisi, serangan tepat berikutnya
-     mendapat tambahan damage ini, lalu ketiganya kosong lagi. */
-  tukar: { resonansi: 30,
-    simpan: { dasar: 24, charge: [8, 8] } },   // giliran charge (serangan rendah): persamaan lompatan tepat menyimpan damage dasar, ditambah tiap hitungan charge yang benar, untuk serangan tepat berikutnya. Tidak menumpuk.
+  /* Tukar senjata (soal jenis 'tiga'). Serangan tepat mengisi crystal senjata yang dipakai. Setelah ketiganya terisi, tombol ULTIMATE siap:
+     serangan itu mendapat tambahan damage ini, lalu ketiganya kosong lagi. ULTIMATE yang keliru tidak mengosongkan crystal. */
+  tukar: { ultimate: 30,
+    simpan: { dasar: 24, charge: [8, 8] } },   // Charge dengan staff, di serangan mana pun: persamaan tepat menyimpan damage dasar, ditambah tiap hitungan charge yang benar, untuk serangan tepat berikutnya. Tidak menumpuk.
   imbalanKebal: 1,   // crystal ULTIMATE yang langsung terisi bila semua lompatan saat Ren kebal tepat; tiap crystal terisi = satu soal ULTIMATE berkurang
   hitungCepat: { waktu: 9, tambah: [2, 12], kali: [2, 9], operasi: ['+', '×'] },   // menjumlah dan mengalikan dua akar
 
