@@ -86,6 +86,16 @@ Cut-in Origin Eclipse memakai modul `bersama/cut-in`. Halaman coba memuat semua 
 
 `gema.js` memindahkan pose dan urutan serangan boss Level 1–3 ke arena ini; soal, nyawa, dan damage tetap di `index.html` dan `angka-combat.js`. Ren ksatria, naga, dan Skyfall memakai cara yang sama dengan posenya sendiri (`POSE`); hanya fase berserk yang digambar di `index.html`. Lawan menunggu di `RUMAH` sampai soal dijawab, lalu bola, gelombang, batu, atau tubuhnya bergerak tepat di sepanjang persamaan soal (`SERANG`, satu fungsi per jenis soal). Jawaban salah memutar serangan yang sama sampai mengenai pendekar. Strip boss yang sudah diwarnai ada di `sprite/gema/`; strip pendekar dan efek dibaca dari `../duel-pertama/`, `../duel-werewolf/`, dan `../duel-gunung/`. Bila strip boss asli berubah, warnai ulang.
 
+## 4-2 Gema Werewolf: satu platform besar
+
+Alurnya mengikuti boss Level 2 (`werewolf.js`). Lantai datar di y = 0, jadi tidak ada pijakan yang berpindah.
+
+- Fase crossbow (nyawa 240 → 160): Hunter's Mark dihindari, pilih persamaan Crimson Volley (`bola`), lalu tangkis tiga bola. Bila persamaannya keliru, hanya satu bola datang.
+- Fase cakar: Savage Lunge (`terkam`) → Rending Claw dan Gem Crusher dihindari → Rising Slash dua tebasan → Crescent Claw (`sabit`), lalu berulang. Tumbang di fase ini mengulang dari fase cakar.
+- Jenis soalnya memakai `luas: true` di `soal.js`: siswa mendapat dua akar dan satu titik (atau tinggi puncak). Dua pilihan memenuhi akar, dua memenuhi titik, satu memenuhi keduanya.
+- Pendekar berpindah hanya karena shockwave, menghindar, atau menyerang; `tempatSerigala` memberi tahu `soal.js` di mana ia berhenti. Semua angkanya ada di `COMBAT.werewolf`.
+- Crimson Frenzy dan pemurnian crossbow tetap hanya di Level 2.
+
 ## Berkas
 
 - `skala.js`: mesin skala dengan pecahan eksak (`cari`, `syTerkecil`, `terapkan`, `dariPuncak`, `tulis`).
@@ -95,5 +105,6 @@ Cut-in Origin Eclipse memakai modul `bersama/cut-in`. Halaman coba memuat semua 
 - `angka-combat.js`: nyawa, damage, senjata, waktu, dan bantuan Nenek. USULAN, dipakai halaman coba.
 - `panduan.js`: pertanyaan panduan Nenek dan soal hitung cepat.
 - `uji-combat.js`: `node uji-combat.js` memeriksa angka itu dan memperkirakan seberapa sering siswa tumbang (peluang benarnya andaian).
-- `gema.js`: gerak Gema Shaman, Werewolf, dan Wyvern.
+- `gema.js`: gerak Gema Shaman dan Wyvern, serta gambar bersama ketiga gema.
+- `werewolf.js`: gerak dan urutan serangan Gema Werewolf (4-2).
 - `sprite/`: pijakan memakai gambar Level 3, dan `shaman`, `raja`, `wyvern` hanya untuk kartu menu. `ksatria`, `naga`, `naga-terjang`, dan `berserk` sudah memakai desain Ren yang baru. Pose serangan (`ksatria-tebas-*`, `naga-angkat-*`, `berserk-raung`) dipilih `POSE` di `index.html`.
