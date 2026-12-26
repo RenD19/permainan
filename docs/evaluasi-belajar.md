@@ -131,6 +131,32 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-26 · Tukar tiga senjata dan giliran charge Staff (4-4, Ren ksatria naga, versi coba)
+
+Permintaan j: semua giliran serangan bisa memakai senjata apa pun; j memilih mencobanya di wujud ksatria naga dulu. Staff hanya menembak bila puncak serangan cukup tinggi. Pada Ember Slash (serangan rendah) Staff mengisi tenaga sambil menghindar, dan damage berikutnya bertambah. Setiap giliran tetap memilih persamaan; j memilih persamaan lompatan pendekar untuk giliran charge. Senjata terkunci begitu pilihan jawaban dibuka.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Satu serangan dibaca tiga cara: dua akar, akar asal, dan titik puncak. | 18.900 soal acak tanpa galat, sekitar 500 soal berbeda di 4-4 awal. Pemahaman siswa belum diukur. | ⏳ |
+| Tebakan | Risiko: titik, arah, dan tinggi membocorkan jawaban. | Tertebak tanpa menghitung: katana 72%, crossbow 73%, staff 45% (dulu 67%, 69%, 30%). Sedikit lebih mudah ditebak daripada sebelumnya. Memilih angka terkecil berhasil 18 sampai 31%. | ⚠️ |
+| Beban kognitif | Naik: ada satu keputusan sebelum tiap soal. Dikurangi dengan senjata terakhir tetap terpilih. | Tanpa waktu. Belum diamati pada siswa. | ⏳ |
+| Hitung cepat | Tetap; giliran charge memakai dua soal Charge yang sama. | Salah di charge hanya mengurangi simpanan (24 sampai 40), bukan nyawa. | ✅ |
+| Siswa lemah vs kuat | Charge tidak boleh menjadi jalan pintas atau jebakan. | Simulasi dengan peluang benar andaian: siswa sedang butuh 7,4 persamaan bila bergilir, 8,7 bila charge dulu, 8,2 bila katana saja. Siswa lemah tumbang 63 sampai 73% di semua cara, jadi cara memilih senjata tidak menghukum mereka. | ✅ |
+| Perangkat | Risiko panel bertambah tinggi di ponsel. | Tanpa gulir di 360×670, 360×800, 800×360, 820×1080, dan 1366×768. vivo Y21 dan Smartboard asli belum. | ⚠️ |
+
+### 2026-12-26 · Bola arwah muncul langsung di akar (4-1 dan boss Level 1)
+
+Permintaan j: bola yang berangkat dari tangan shaman terlihat tidak natural; bola harus muncul di akar persamaan. j memilih efek Pusaran arwah dari tiga opsi, lalu meminta efek yang sama untuk boss Level 1. Di Level 1 bola dulu sudah melayang di ujung lintasan selama soal; sekarang bola baru ada setelah siswa memilih. Bola selam (a > 0) tetap dilempar dari udara.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Sedikit menguatkan: bola mulai di y = 0, tidak ada gerak mendatar di luar parabola. | Bola menempuh lintasan utuh dari akar ke akar. Pemahaman siswa belum diukur. | ⏳ |
+| Beban kognitif | Tetap; efek tidak boleh membocorkan akar yang dicari. | Permainan otomatis 4-1 dan fase sihir Level 1: efek dan bola tidak pernah tampil selama soal. | ✅ |
+| Hitung cepat | Tidak berubah. | Soal dan jam tidak disentuh. Jeda sebelum bola terbang ±1 detik, hampir sama dengan sebelumnya. | ✅ |
+| Motivasi | Serangan lebih masuk akal. | Menunggu j mencoba. | ⏳ |
+| Siswa lemah vs kuat | Sama. Risiko di Level 1: tanpa bola di ujung garis, siswa bisa mengira garisnya berakhir di sana. | Belum diamati. Ukur: berapa siswa memilih akar di ujung garis pada giliran 2 fase sihir? | ⏳ |
+| Perangkat | Risiko tertutup label di layar kecil. | Terlihat jelas di 360×670; label akar menutup tengah bola sesaat di 4-1. vivo Y21 dan Smartboard asli belum. | ⚠️ |
+
 ### 2026-12-26 · Tebakan "angka terbesar" dan "angka terkecil" ditutup (Level 4)
 
 Permintaan j: "Perbaiki juga". Hanya pilihan jawaban dan pemilihan soal yang berubah. Gema Werewolf (4-2) tidak dinilai karena pertarungannya sedang dirombak di thread lain. Peringkat = urutan besar angka jawaban benar di antara empat pilihan (|a| + |b| + |c|); tebakan acak = 25%. Diukur dengan simulasi 300–400 pertarungan per bagian.

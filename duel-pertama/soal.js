@@ -90,7 +90,7 @@ function pasangPola(tahap, P, p, sisi = 1) {
   s.sisi = sisi; s.kaki = sisi > 0 ? p : q; s.gx = q;
   if (s.selam) { s.lepas = s.titik[0]; s.gx = s.titik[0] + TANGAN_TERBANG[0]; s.gy = s.titik[1] - TANGAN_TERBANG[1]; }
   else if (s.magic) {
-    s.lepas = h + sisi * 0.4 * P.D;   // tempat bola arwah muncul
+    s.lepas = h + sisi * 0.4 * P.D;   // ujung lintasan yang digambar selama soal
     const L = X_SAMBUT[sisi].filter(x => sisi > 0 ? x >= q + 1 : x <= p - 1); s.gx = L.length ? acak(L)[0] : X_SHAMAN_SIHIR;
   }
   s.opsi = susunOpsi(s);

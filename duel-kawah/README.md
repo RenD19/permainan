@@ -118,6 +118,6 @@ Alurnya mengikuti boss Level 2 (`werewolf.js`). Lantai datar di y = 0, jadi tida
 - `angka-combat.js`: nyawa, damage, senjata, waktu, dan bantuan Nenek. USULAN, dipakai halaman coba.
 - `panduan.js`: pertanyaan panduan Nenek dan soal hitung cepat.
 - `uji-combat.js`: `node uji-combat.js` memeriksa angka itu dan memperkirakan seberapa sering siswa tumbang (peluang benarnya andaian).
-- `gema.js`: gerak Gema Shaman dan Wyvern, serta gambar bersama ketiga gema.
+- `gema.js`: gerak Gema Shaman dan Wyvern, serta gambar bersama ketiga gema. Spirit Orb muncul langsung di akar (`bersama/pusaran-arwah.js`, sama dengan boss Level 1), hanya setelah jawaban dipilih.
 - `werewolf.js`: gerak dan urutan serangan Gema Werewolf (4-2).
 - `sprite/`: pijakan memakai gambar Level 3, dan `shaman`, `raja`, `wyvern` hanya untuk kartu menu. `ksatria`, `naga`, `naga-terjang`, dan `berserk` sudah memakai desain Ren yang baru. Pose serangan (`ksatria-tebas-*`, `naga-angkat-*`, `berserk-raung`) dipilih `POSE` di `index.html`.
