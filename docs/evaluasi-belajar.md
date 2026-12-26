@@ -41,7 +41,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Level 4** (2026-12-24, `duel-kawah/`, dibuka dari papan Gunung Api di lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Serangan pertama 4-1 dan 4-3 dikerjakan bersama Nenek. Jawaban salah tidak diulang. Staff of Vertex memakai dua soal Charge dari persamaan yang sama (damage 24, 30, atau 36). Hitung cepat pada serangan sendiri hanya memengaruhi damage; nyawa hilang saat menghindar atau persamaannya keliru. Ren punya tiga fase, fase kebal, dan penutup Skyfall.
 
-- **Skala berganti dengan raungan** (2026-12-26, `bersama/gelombang-skala/`): di Level 4, bila soal berikutnya memakai skala lain, lawan meraung, grid bergelombang, dan angka sumbu berganti sebelum soal muncul. Sumbu yang berubah ditulis kuning sampai dijawab.
+- **Skala berganti dengan raungan** (2026-12-26, `bersama/gelombang-skala/`): di semua pertarungan Level 4, skala bertahan 2 soal (1 siklus), lalu lawan meraung, grid bergelombang, dan angka sumbu berganti sebelum soal muncul. Sumbu yang berubah ditulis kuning sampai dijawab.
 
 - **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss di bar selebar arena, tepat di atas arena dengan wajah boss di kirinya (sejak 2026-12-25, termasuk Ren di Level 4). Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
 
@@ -130,6 +130,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-26 · Skala berganti tiap siklus, semua pertarungan Level 4
+
+Permintaan j: "Buat perubahan skala setiap 1 cycle serangan untuk semua pertarungan"; j memilih semua pertarungan Level 4. Satu siklus = 2 soal pada skala yang sama. Level 1–3 tetap 1 kotak = 1. Angka diukur pada pembuat soal, sebelum → sesudah.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan: soal pertama membaca skala baru, soal kedua memakainya lagi. | Dalam 195.300 soal acak skala selalu tetap di dalam siklus dan berganti di awal siklus. Pemahaman siswa belum diukur. | ⏳ |
+| Beban kognitif | Turun di tiga gema dan ksatria, naik di wujud Ren lain. | Skala berganti di 77–93% pergantian soal → paling banyak separuhnya. Angka sumbu y terbesar: ksatria 1200 → 300, tetapi wujud naga 24 → 108 dan berserk 24 → 120. Batas a di tiga gema dan ksatria naik 5 → 8. | ⚠️ |
+| Ragam soal | Berkurang karena skala ditahan. | Terbantah: soal berbeda shaman 58 → 92, werewolf 72 → ±90, wyvern 498 → ±690, ksatria 116 → ±157, naga 62 → 190, berserk 116 → ±434, Skyfall 74 → 309. Pada Gema Shaman ±4% soal masih sama persis dengan soal sebelumnya sesudah jawaban tepat. | ✅ |
+| Tebakan | (Tidak diprediksi.) | Versi pertama membuat "pilih angka terkecil" berhasil 86–94% di soal jatuh ksatria; diperbaiki menjadi 25%. Rata-rata semua soal 20–21%, sama seperti sebelumnya. Yang masih tinggi: jatuh werewolf 42%, tembak naga 54%. | ⚠️ |
+| Hitung cepat | Tidak berubah. | Tidak ada jam atau soal selama gelombang di ketujuh bagian; `uji-combat.js` 0 salah. | ✅ |
+| Motivasi | Raungan lebih jarang tetapi selalu panjang, jadi lebih berkesan. | 1–4 raungan per bagian, 2,5–10 detik tambahan. Rasa bosan belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Lemah punya soal kedua untuk memperbaiki salah baca. | Belum diamati. Ukur: apakah soal kedua lebih sering benar daripada soal pertama dalam siklus? | ⏳ |
+| Perangkat | Animasi berkurang. | Membuat soal biasanya di bawah 45 ms di komputer uji, terlama 161 ms. vivo Y21 dan Smartboard asli belum. | ⚠️ |
+
+**Pelajaran:** setiap kali cara memilih soal berubah, jalankan lagi uji jalan pintas tebakan, bukan hanya uji kebenaran.
 
 ### 2026-12-26 · Skala sumbu berganti dengan raungan (Level 4)
 

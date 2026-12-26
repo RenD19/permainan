@@ -64,7 +64,13 @@ Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = 
 
 ## Skala yang berganti
 
-Bila soal berikutnya memakai skala lain, lawan meraung dan grid bergelombang sebelum soal muncul (`ubahSkala` di `index.html`, modul `../bersama/gelombang-skala/`). Versi panjang 2,5 detik untuk pergantian pertama, awal babak, dan soal yang gambarnya sama; selebihnya 1,2 detik. Gaya dan lamanya ada di `GELOMBANG` (`data-kawah.js`). Pada soal yang gambarnya sama, umpan balik menulis persamaan lama dan barunya. Ren wujud naga, berserk, dan Skyfall memakai skala tetap, jadi tidak memutar gelombang.
+Di semua bagian, skala bertahan satu siklus lalu berganti. Satu siklus = 2 soal (`SIKLUS_SKALA` di `data-kawah.js`), benar atau salah sama-sama dihitung. Sebelum soal pertama siklus baru, lawan meraung dan grid bergelombang 2,5 detik (`ubahSkala` di `index.html`, modul `../bersama/gelombang-skala/`). Gaya dan lamanya ada di `GELOMBANG`.
+
+- Serangan penutup (`akhir`, `tolong`) tidak pernah mengganti skala.
+- Origin Drift selalu soal kedua dalam siklusnya, supaya titik asal dan skala tidak berubah bersamaan. Saat mengulang tanpa fase kebal, hitungan siklus diteruskan dari soal yang dilewati.
+- Soal ketiga tiap gema memakai gambar yang sama dengan soal kedua, dengan skala baru. Umpan balik menulis persamaan lama dan barunya.
+- `rangkaian()` di `soal.js` memilih skala baru yang juga punya soal berikutnya, dari tempat mendarat maupun dari pijakan semula. Bila sangat jarang tidak ada, skala dibebaskan dan lawan tetap meraung.
+- `uji-skala.js` memeriksa semua aturan ini.
 
 ## Fase kebal
 
