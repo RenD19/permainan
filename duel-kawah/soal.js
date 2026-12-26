@@ -102,11 +102,38 @@ const SoalKawah = (() => {
      Semua pilihan melewati titik yang sudah tertulis di layar (pijakan, atau crystal), jadi memasukkan titik itu saja tidak menjawab soal:
      letak akar atau puncak serangan harus dibaca. Bila tinggi puncak disebut, dua pilihan setinggi itu.
      salah = akibat pilihan itu, ditulis sebagai sambungan "Lengkungmu …". */
+  /* ---------- Pulau: pijakan melayang yang terlihat sejak awal giliran ---------- */
+  const JARAK_PULAU = 2, TEPI_PULAU = 3;   // jarak antarpulau paling dekat, dan |x| terjauh supaya tidak menempel di pulau lawan (RUMAH)
+  /* Pertarungan yang memakai pulau. Gema Werewolf dan ksatria tidak; fase kebal punya pijakannya sendiri (g.pijakan). */
+  const berpulau = (id, g) => ['shaman', 'wyvern', 'naga', 'berserk', 'skyfall'].includes(id) && !g.luas && !g.pijakan;
+  const PULAU_LAWAN = ['shaman', 'wyvern'];
+  const batasPulau = g => g.tengah || g.melayang ? 5 : g.pijak[1] < 0 || g.arah && g.lawan ? 4 : TEPI_PULAU;
+  /* Tempat mendarat yang ditawarkan keempat pilihan (kotak), setinggi pijakan. Yang benar selalu pertama. */
+  function mendarat(o) { const g = o.gambar; if (!g.darat || g.crystal || g.nol) return []; const [x0, y0] = g.pijak, L = [g.darat[0]];
+    for (const { k: [a, b, c] } of o.pilihan) if (Math.abs(K.nilai([a, b, c], x0 * o.sx) - y0 * o.sy) < 1e-9) { const x = (-b / a / o.sx) - x0; if (Number.isInteger(x) && Math.abs(x - x0) >= JARAK_PULAU && Math.abs(x) <= 5 && L.every(v => Math.abs(v - x) >= JARAK_PULAU)) L.push(x); } return L; }
+  /* Susunan pulau untuk soal o. lama = pulau giliran sebelumnya dalam koordinat soal ini; yang pertama selalu pulau pendekar.
+     Semua tempat mendarat yang ditawarkan diberi pulau, supaya letak pulau tidak mencoret pilihan apa pun; satu pulau lain mengisi ruang yang tersisa.
+     dari = letak sebelumnya untuk digerakkan (null = muncul dari lava). Pulau tidak pernah menyeberangi pulau pendekar. hilang = pulau lama yang tenggelam. */
+  function pulau(o, lama = [], r = Math.random) {
+    const g = o.gambar, [x0, y0] = g.pijak, tepi = g.tengah ? 4 : TEPI_PULAU, P = [[x0, y0]], sisi = g.tengah || !g.sisi ? 0 : g.sisi, lega = x => !(sisi && x * sisi < -TEPI_PULAU) && P.every(p => Math.abs(p[0] - x) >= JARAK_PULAU), F = [g.q, g.t].filter(Boolean).map(q => q.map(([n, d]) => n / d));
+    for (const x of mendarat(o)) if (!(PULAU_LAWAN.includes(o.cp) && Math.abs(x) === 5)) P.push([x, g.darat[1]]);   // di x = ±5 pulau lawan sudah ada
+    const kosong = aduk(r, Array.from({ length: 2 * tepi + 1 }, (_, i) => i - tepi)), pernah = (x, y) => lama.some(p => p[0] === x && p[1] === y);
+    /* Pulau tambahan bukan tempat mendarat, jadi tingginya boleh berbeda; tempat dan tingginya berganti tiap giliran. Ia tidak boleh menghalangi lintasan. */
+    const bebas = (x, y) => F.every(([a, b, c]) => [-.7, 0, .7].every(e => { const v = a * (x + e) ** 2 + b * (x + e) + c; return v < y0 - 1.2 || v > y + .6; }));
+    const tinggi = y0 > 0 ? [0, 1, 2, 3] : [y0, y0 + 1, y0 + 2], L = aduk(r, kosong.flatMap(x => tinggi.map(y => [x, y])));
+    for (const [x, y] of [...L.filter(p => !pernah(...p)), ...L]) { if (P.length >= 4) break; if (lega(x) && !(g.nol && Math.abs(x) < 2) && bebas(x, y)) P.push([x, y]); }
+    const hasil = P.map(ke => ({ ke, dari: null })), hilang = []; if (lama.length) hasil[0].dari = lama[0];
+    for (const s of [-1, 1]) { const A = lama.slice(1).filter(p => (p[0] - lama[0][0]) * s > 0).sort((p, q) => (p[0] - q[0]) * s), B = hasil.slice(1).filter(p => (p.ke[0] - x0) * s > 0).sort((p, q) => (p.ke[0] - q.ke[0]) * s);
+      /* Urutan kiri-kanan dijaga. Kelebihan di salah satu pihak dipilih supaya jumlah geserannya paling kecil. */
+      const jodoh = (i, j) => { if (i === A.length || j === B.length) return { n: 0, L: [] }; const q = jodoh(i + 1, j + 1), C = [{ n: q.n + Math.abs(A[i][0] - B[j].ke[0]), L: [[i, j], ...q.L] }]; if (A.length - i > B.length - j) C.push(jodoh(i + 1, j)); if (B.length - j > A.length - i) C.push(jodoh(i, j + 1)); return C.sort((p, q) => p.n - q.n)[0]; };
+      const { L } = jodoh(0, 0); for (const [i, j] of L) B[j].dari = A[i]; A.forEach((p, i) => { if (!L.some(q => q[0] === i)) hilang.push(p); }); }
+    return { semua: hasil, hilang };
+  }
   const tulisN = v => String(v).replace('-', '−'), desimal = v => tulisN(Math.round(v * 100) / 100).replace('.', ','), bukan0 = k => k.every(v => Number.isInteger(v) && v);
   const susun = (B, r, kunci) => { const L = B.map(k => ({ k, salah: kunci(k) })); return new Set(B.map(k => k.join())).size === 4 && L.filter(o => !o.salah.length).length === 1 ? aduk(r, L) : null; };
-  function pilihan(jenis, g, balasan, serangan, { sx, sy }, maks, r, peringkat = null) {
+  function pilihan(jenis, g, balasan, serangan, { sx, sy }, maks, r, peringkat = null, utuh = false) {
     const [a, b, c] = balasan, [x0, y0] = [g.wajib[0][0] * sx, g.wajib[0][1] * sy], lewat = (a, b) => [a, b, y0 - a * x0 * x0 - b * x0], p = -b / (2 * a), puncak = ([a, b, c]) => [-b / (2 * a), c - b * b / (4 * a)], y = puncak(balasan)[1];
-    const batas = k => Math.abs(k[0]) <= Math.max(12, maks[0]) && Math.abs(k[1]) <= 2 * maks[1] && Math.abs(k[2]) <= 2 * maks[2] && puncak(k)[1] <= (jenis === 'geser' ? 30 : 12) * sy;
+    const batas = k => Math.abs(k[0]) <= Math.max(utuh ? 12 : 20, maks[0]) && Math.abs(k[1]) <= 2 * maks[1] && Math.abs(k[2]) <= 2 * maks[2] && puncak(k)[1] <= (jenis === 'geser' ? 30 : 12) * sy;
     const aLain = aduk(r, [2 * a, 3 * a, a / 2, a / 3, a + 1, a - 1, a + 2, a - 2, a * 4, a / 4]).filter(v => Number.isInteger(v) && v < 0 && v !== a);
     const calon = (A, buat4, kunci) => A.map(buat4).filter(B => B.every(k => batas(k) && k[0] && k.every(Number.isInteger) && (g.nol || bukan0(k)))).map(B => susun(B, r, kunci)).filter(Boolean);
     /* Urutan besar angka jawaban benar (0 = terkecil, 3 = terbesar) diundi, supaya "pilih angka terkecil", "terbesar", atau "tengah" tidak menguntungkan.
@@ -127,14 +154,14 @@ const SoalKawah = (() => {
       const L = aduk(r, [...new Set(akar)]).flatMap(w => { const A = kena(w); return Number.isInteger(A) && A ? lain.map(k => [w, A, k, ambil(r, [...lain, a].filter(q => q !== A))]) : []; });
       return cari(L, ([w, A, k, q]) => [balasan, dari(k, v), dari(A, w), dari(q, w)], k => { const w = -k[1] / k[0] - x0, e = puncak(k)[1], t = K.nilai(k, tx); return [w !== v && `${jenis === 'bola' ? 'berawal' : 'mendarat'} di x = ${tulisN(w)}`, sabit ? Math.abs(t - ty) > 1e-9 && `setinggi y = ${desimal(t)} di x = ${tulisN(tx)}` : Math.abs(e - ty) > 1e-9 && `${k[0] < 0 ? 'memuncak' : 'menyelam'} sampai y = ${desimal(e)}`].filter(Boolean); }); }
     /* Soal lain: letak puncak (atau tempat mendarat) lain yang masih di garis kotak. */
-    const d = p - x0, letak = aduk(r, [-3, -2.5, -2, -1.5, -1, -.5, .5, 1, 1.5, 2, 2.5, 3].map(v => v * sx)).filter(v => v !== d && Math.abs(x0 + 2 * v) <= 9 * sx), searah = letak.filter(v => v * d > 0);
+    const d = p - x0, bolehPulau = v => { if (utuh || g.crystal) return true; const x = (x0 + 2 * v) / sx, x1 = (x0 + 2 * d) / sx, b = batasPulau(g); return Math.abs(2 * v / sx) >= JARAK_PULAU && Math.abs(x - x1) >= JARAK_PULAU && (Math.abs(x) <= b || b === TEPI_PULAU && x * g.sisi === 5); }, letak = aduk(r, [-3, -2.5, -2, -1.5, -1, -.5, .5, 1, 1.5, 2, 2.5, 3].map(v => v * sx)).filter(v => v !== d && Math.abs(x0 + 2 * v) <= 9 * sx && bolehPulau(v)), searah = letak.filter(v => v * d > 0);
     const kunci = k => { const [u, v] = puncak(k), geser = u !== p, beda = Math.abs(v - y) > 1e-9; return g.tinggi ? [geser && `${g.crystal ? 'jatuh' : 'mendarat'} di x = ${tulisN(2 * u - x0)}`, beda && `memuncak setinggi y = ${desimal(v)}`].filter(Boolean) : geser || beda ? [`memuncak di x = ${desimal(u)}, y = ${desimal(v)}`] : []; }, titikA = L => L.map(([a, d]) => lewat(a, -2 * a * (x0 + d))), empat = (e, v) => titikA([[a, d], [v, d], [a, e], [v, e]]);
     const coba = (E, A) => E.flatMap(e => calon(A(e), v => empat(e, v), kunci));
     if (!g.tinggi) return undi(coba([...searah.slice(0, 4), ...letak.filter(v => v * d < 0).slice(0, 1)], () => aLain.slice(0, 4)));
     /* Dua pilihan setinggi puncak yang disebut dan dua pilihan di tempat yang benar: tempat lain e di sisi yang sama, atau cerminannya di sisi seberang.
        Yang sesisi didahulukan: arah lompatan dan tinggi puncak saja tidak cukup untuk menjawabnya. Nilai a kedua pengecoh lain bebas, supaya urutan besar angkanya beragam. */
     const dua = E => E.flatMap(e => { const u = a * d * d / (e * e); return Number.isInteger(u) ? aLain.flatMap(v => calon(aduk(r, [...aLain, a]).filter(w => w !== u).slice(0, 3), w => titikA([[a, d], [v, d], [u, e], [w, e]]), kunci)) : []; });
-    return undi(dua(searah)) || undi(dua([-d]));
+    return undi(dua(searah)) || undi(dua([-d].filter(bolehPulau))) || undi(dua(letak.filter(v => v * d < 0)));
   }
   /* Pendekar tetap di sekitar titik asal supaya serangan berikutnya selalu punya soal; b dan c tidak boleh 0, kecuali serangan terakhir. */
   const kurva = g => g.tiga ? [g.q, ...Object.values(g.tiga).map(v => v.t)] : g.q ? [g.q, g.t] : [g.t];
@@ -148,10 +175,10 @@ const SoalKawah = (() => {
     if (g.tiga) { const tiga = {}, serangan = s.persamaan[0]; let i = 1;
       for (const [w, v] of Object.entries(g.tiga)) { const wajib = titik(v.wajib), balasan = s.persamaan[i++]; if (!wajib.flat().every(Number.isInteger)) return null;
         /* Peringkat yang diminta berlaku untuk katana; dua senjata lain mengundi peringkatnya sendiri. */
-        let P = null; for (const n of w === 'katana' ? [aturan.peringkat ?? null] : aduk(r, [0, 1, 2, 3])) if ((P = pilihan(v.jenis, v, balasan, serangan, s, aturan.maks, r, n)) || r() < TOLAK) break; if (!P || w !== 'katana' && balasan[0] === -1 && r() < TOLAK || P.filter(o => cocok(o.k, wajib)).length !== 1) return null; tiga[w] = { jenis: v.jenis, balasan, pilihan: P, wajib, gambar: v }; }
+        let P = null; for (const n of w === 'katana' ? [aturan.peringkat ?? null] : aduk(r, [0, 1, 2, 3])) if ((P = pilihan(v.jenis, v, balasan, serangan, s, aturan.maks, r, n, !!aturan.utuh)) || r() < TOLAK) break; if (!P || w !== 'katana' && balasan[0] === -1 && r() < TOLAK || P.filter(o => cocok(o.k, wajib)).length !== 1) return null; tiga[w] = { jenis: v.jenis, balasan, pilihan: P, wajib, gambar: v }; }
       return pakai({ jurus: aturan.jurus, gerak: aturan.gerak, sama: false, sx: s.sx, sy: s.sy, naik: 0, serangan, kam, tiga }, 'katana'); }
     const wajib = titik(g.wajib), balasan = s.persamaan[g.q ? 1 : 0], serangan = g.q ? s.persamaan[0] : null;
-    const P = pilihan(jenis, g, balasan, serangan, s, aturan.maks, r, aturan.peringkat ?? null); if (!P || P.filter(o => cocok(o.k, wajib)).length !== 1) return null;
+    const P = pilihan(jenis, g, balasan, serangan, s, aturan.maks, r, aturan.peringkat ?? null, !!aturan.utuh); if (!P || P.filter(o => cocok(o.k, wajib)).length !== 1) return null;
     return { jurus: aturan.jurus, sama: !!aturan.sama, jenis, sx: s.sx, sy: s.sy, naik: aturan.naik || 0, serangan, balasan, pilihan: P, wajib, gambar: g, kam, ...(aturan.kebal && { kebal: true, hancur: aturan.hancur }) };
   }
   function buat(aturan, r = Math.random, sebelum = null, x = null, batas = 5000) {
@@ -184,7 +211,7 @@ const SoalKawah = (() => {
     const gilir = L => { const G = new Map(); for (const p of acak(r, L)) { const k = p.e.jenis + p.s.sx; if (!G.has(k)) G.set(k, []); G.get(k).push(p); } const D = acak(r, [...G.values()]), H = []; for (let i = 0; H.length < L.length; i++) for (const d of D) if (d[i]) H.push(d[i]); return H; };
     return [...gilir(depan), ...gilir(belakang)];
   }
-  const kunciAda = (a, x) => JSON.stringify([a.jenis, a.naik, a.datar, a.rendah, a.sx, a.sy, a.maks, a.sisi, a.hancur, x]);
+  const kunciAda = (a, x) => JSON.stringify([a.jenis, a.naik, a.datar, a.rendah, a.sx, a.sy, a.maks, a.sisi, a.hancur, a.utuh, x]);
   /* Peringkat ukuran angka jawaban benar di antara keempat pilihan: 0 = terkecil, 3 = terbesar. */
   const peringkat = c => { const n = k => k.reduce((n, v) => n + Math.abs(v), 0), m = n(c.balasan); return c.pilihan.filter(p => n(p.k) < m).length; };
   const aTerkecil = c => c.pilihan.every(p => Math.abs(p.k[0]) >= Math.abs(c.balasan[0]));
@@ -215,14 +242,14 @@ const SoalKawah = (() => {
       else { const b = pilihBabak(sisa); if (b !== babak) { babak = b; n = 0; } const L = cp.babak[b].siklus; aturan = L[n++ % L.length]; }
       if (aturan.kebal) aturan = { ...aturan, hancur: [...hancur] };
       bebas = { ...aturan, sama: false }; if (kini) aturan = akhir || urut % SIKLUS_SKALA ? pada(aturan, [kini.sx, kini.sy]) : { ...aturan, beda: [kini.sx, kini.sy] };
-      /* Berurutan: lawan di sisi semula, sisi bebas, tanpa syarat gambar sama, lalu contoh yang disimpan bisa(), dan paling akhir skala bebas (cadangan; lawan tetap meraung bila skalanya berganti). Soal yang persis sama dengan sebelumnya dihindari. */
+      /* Berurutan: lawan di sisi semula, sisi bebas, tanpa syarat gambar sama, lalu contoh yang disimpan bisa() (lawan di sisi semula didahulukan: sesudah crossbow tepat pendekar tidak berpindah), dan paling akhir skala bebas (cadangan; lawan tetap meraung bila skalanya berganti). Soal yang persis sama dengan sebelumnya dihindari. */
       let s = null, nilai = -9; const urutan = acak(r, [0, 1, 2, 3]), hindariA = r() < .5, kembar = c => kini && !aturan.sama && rupa(c) === rupa(kini);
-      for (const q of [...(sisi ? [{ ...aturan, sisi }] : []), aturan, ...(aturan.sama ? [{ ...aturan, sama: false }] : []), bebas]) { let i = 0; if (q === bebas && !s) { const [c] = ADA.get(kunciAda(aturan, x))?.values() || []; if (c) s = { ...c, jurus: aturan.jurus, gerak: aturan.gerak }; } if (q === bebas ? !s : nilai <= CUKUP) for (const c of calon(aturan.jenis === 'lompat' ? q : { ...q, urutan }, kini, x, r)) { if (i++ > 200 && nilai > 0) break; const v = (akhir ? 2 : lanjut(c, sisa)) * 2 - kembar(c) * 1.5 - urutan.indexOf(peringkat(c)) * .1 - (hindariA && c.gambar.luas && aTerkecil(c) ? 1.2 : 0); if (v > nilai) { s = c; nilai = v; } if (nilai > CUKUP) break; } if (nilai > 0) break; }
+      for (const q of [...(sisi ? [{ ...aturan, sisi }] : []), aturan, ...(aturan.sama ? [{ ...aturan, sama: false }] : []), bebas]) { let i = 0; if (q === bebas && !s) { const L = [{ ...aturan, sisi: sisi || kini?.gambar.sisi }, aturan].flatMap(q => [...(ADA.get(kunciAda(q, x))?.values() || [])]), c = L.find(c => !kembar(c)) || L[0]; if (c) s = { ...c, jurus: aturan.jurus, gerak: aturan.gerak }; } if (q === bebas ? !s : nilai <= CUKUP) for (const c of calon(aturan.jenis === 'lompat' ? q : { ...q, urutan }, kini, x, r)) { if (i++ > 200 && nilai > 0) break; const v = (akhir ? 2 : lanjut(c, sisa)) * 2 - kembar(c) * 1.5 - urutan.indexOf(peringkat(c)) * .1 - (hindariA && c.gambar.luas && aTerkecil(c) ? 1.2 : 0); if (v > nilai) { s = c; nilai = v; } if (nilai > CUKUP) break; } if (nilai > 0) break; }
       if (!s) throw new Error(`tidak ada soal ${cp.id} ${aturan.jenis} dari x = ${x}, skala ${aturan.sx}:${aturan.sy}`);
-      urut++; s.babak = cp.babak[babak]?.nama || ''; return kini = s;
+      urut++; s.cp = cp.id; s.babak = cp.babak[babak]?.nama || ''; return kini = s;
     }
     return { berikut };
   }
-  return { buat, rangkaian, pakai, cocok, LEBAR, TINGGI, PIJAKAN: GANJIL, RUMAH, TEBAS };
+  return { buat, rangkaian, pakai, cocok, LEBAR, TINGGI, PIJAKAN: GANJIL, RUMAH, TEBAS, berpulau, pulau, mendarat, JARAK_PULAU };
 })();
 if (typeof module !== 'undefined') module.exports = SoalKawah;

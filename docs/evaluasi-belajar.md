@@ -131,6 +131,21 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-26 · Menu senjata di ikon gear, persamaan langsung tampil (4-4, Ren ksatria naga, versi coba)
+
+Permintaan j: senjata hanya ada di menu ikon gear, giliran dimulai dengan senjata sebelumnya (pertama katana), persamaan langsung tampil, lalu Serang, ULTIMATE, dan Charge (khusus Staff). j memilih persamaan Charge sama dengan persamaan tembakan Staff bila serangan cukup tinggi. ULTIMATE siap setelah tiga senjata menyerang dengan tepat (usulan Claude). Senjata tidak lagi terkunci.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Beban kognitif | Turun: tidak ada lagi keputusan senjata sebelum tiap soal. | Satu ketukan lebih sedikit bila senjata tidak diganti. Belum diamati pada siswa. | ⏳ |
+| Ide kunci | Latihan persamaan tetap satu per giliran. Risiko: siswa tidak menemukan menu dan hanya memakai katana. | Ditahan dengan ULTIMATE yang meminta tiga senjata. Ukur jumlah senjata berbeda per pertarungan. | ⏳ |
+| Tebakan | Risiko: membandingkan pilihan tiga senjata membocorkan jawaban. | Membandingkan sekilas berhasil 18 sampai 33% (acak 25%). Dengan menghitung kedelapan pilihan 90 sampai 95%, tetapi itu lebih panjang daripada membaca serangannya. | ⚠️ |
+| Siswa lemah vs kuat | Charge tidak menjadi jalan pintas atau jebakan. | Simulasi dengan peluang andaian: siswa sedang butuh 7,4 (bergilir) sampai 8,7 persamaan (charge dulu). Siswa lemah tumbang 63 sampai 72% di semua cara. | ✅ |
+| Hitung cepat | Tetap. | Soal dan waktunya tidak diubah. | ✅ |
+| Perangkat | Risiko menu menutupi persamaan serangan. | Menu hanya menutupi pilihan jawaban. Tanpa gulir di 360×670, 360×800, 800×360, 820×1080, dan 1366×768. vivo Y21 dan Smartboard asli belum. | ⚠️ |
+
+Temuan saat menguji: sesudah tembakan crossbow yang tepat, skala kadang berganti di tengah siklus (sekitar 1 dari 10.000 soal). Sudah diperbaiki; 63.000 soal berikutnya tanpa galat.
+
 ### 2026-12-26 · Tukar tiga senjata dan giliran charge Staff (4-4, Ren ksatria naga, versi coba)
 
 Permintaan j: semua giliran serangan bisa memakai senjata apa pun; j memilih mencobanya di wujud ksatria naga dulu. Staff hanya menembak bila puncak serangan cukup tinggi. Pada Ember Slash (serangan rendah) Staff mengisi tenaga sambil menghindar, dan damage berikutnya bertambah. Setiap giliran tetap memilih persamaan; j memilih persamaan lompatan pendekar untuk giliran charge. Senjata terkunci begitu pilihan jawaban dibuka.
@@ -1772,6 +1787,19 @@ Permintaan guru (2026-12-26): alur pertarungan 4-2 tidak natural; pakai satu pla
 | Siswa lemah | Risiko lebih sering tumbang | Simulasi: 63% tumbang di percobaan pertama, jauh di atas gema lain (±30%). Damage persamaan keliru diturunkan 12 → 8, menjadi 33%. Tumbang di fase cakar mengulang dari fase cakar | ⚠️ |
 | Perangkat | Platform muat di ponsel dengan kamera bergeser | Tidak ada kesalahan di tiga ukuran. vivo Y21 dan Smartboard asli belum dicoba | ⏳ |
 
+### 2026-12-26 · Level 4: pulau bergerak tiap giliran
+
+Permintaan j: "Platform melayang dapat bergerak tiap giliran" (4-1, 4-3, 4-4 fase 2 dan 3), dengan arah "Menyamping + naik-turun". Pulau tempat pendekar berdiri hanya naik turun.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Tempat mendarat terlihat, tetapi pulau saja tidak menjawab soal | Setiap tempat mendarat yang ditawarkan punya pulau (16.200 soal, 0 salah). Tanpa aturan ini penebak benar sekitar 45% | ✅ |
+| Menebak tanpa menghitung | Tidak naik | Arah + tinggi: Spirit Orb 72 → 67%, Skyfall akar 82 → 67%. Naik di terjangan naga (29 → 40%). Memilih \|a\| terbesar di Diving Orb naik 34 → 48% | ⚠️ |
+| Ragam soal | Turun karena pengecoh harus muat di pulau | Jawaban berbeda: Spirit Orb 22 → 14, Diving Orb 16 → 8, Skyfall pertama 22 → 8. Batas a pengecoh dinaikkan 12 → 20 untuk mengembalikan sebagian | ⚠️ |
+| Beban kognitif | Bertambah sedikit; gerakan selesai sebelum soal dijawab | Pulau diam selama soal di semua permainan otomatis. Pendapat siswa belum diamati | ⏳ |
+| Hitung cepat | Tidak berubah | Tidak diubah | ✅ |
+| Perangkat | Semua pulau terlihat di ponsel | Main otomatis di 360×670, 740×340, dan 1366×768 tanpa kesalahan. Pulau di x = ±5 pada fase berserk dan x = ±4 pada fase naga terpotong sebagian di ponsel. vivo Y21 dan Smartboard asli belum dicoba | ⚠️ |
+
 ## Pelajaran yang sudah terkumpul
 
 - Menu yang bertambah panjang diuji sampai pilihan terakhir di layar pendek. Fitur yang lolos sendiri-sendiri bisa gagal sesudah digabung. *(gabungan tiga fitur)*
@@ -1808,3 +1836,4 @@ Permintaan guru (2026-12-26): alur pertarungan 4-2 tidak natural; pakai satu pla
 - Aturan gerak yang membatasi letak soal juga memangkas ragam soal. Hitung jumlah jawaban berbeda per jenis soal sebelum dan sesudah, bukan hanya gerakannya. *(gerak Level 4)*
 - **Tampilan pertarungan mengalah pada koordinat soal.** Bar, angka damage, dan kombo digambar di bawah label titik; periksa soal yang titiknya rendah dan dekat kepala pendekar.
 - Nilai soal yang dihitung dari properti opsional bisa menjadi NaN dan membuat soal level lain hilang tanpa pesan. Setelah menambah jenis soal, jalankan uji soal untuk semua lawan, bukan hanya lawan yang diubah. *(4-2 satu platform)*
+- Benda yang menunjukkan tempat jawaban (pulau mendarat) harus ada untuk semua pengecoh, bukan hanya jawaban benar. Aturan itu memangkas ragam soal, jadi hitung jawaban berbeda per jenis sebelum dan sesudah. *(pulau bergerak Level 4)*
