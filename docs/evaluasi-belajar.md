@@ -1800,6 +1800,17 @@ Permintaan j: "Platform melayang dapat bergerak tiap giliran" (4-1, 4-3, 4-4 fas
 | Hitung cepat | Tidak berubah | Tidak diubah | ✅ |
 | Perangkat | Semua pulau terlihat di ponsel | Main otomatis di 360×670, 740×340, dan 1366×768 tanpa kesalahan. Pulau di x = ±5 pada fase berserk dan x = ±4 pada fase naga terpotong sebagian di ponsel. vivo Y21 dan Smartboard asli belum dicoba | ⚠️ |
 
+### 2026-12-26 · Level 4-4 fase 1: satu platform utuh
+
+Permintaan j: "1 platform utuh: 4-2, 4-4 fase 1". Ren memecah platform itu menjadi pulau saat berubah menjadi naga. Soal, damage, dan menu senjata tidak diubah.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Sama atau sedikit lebih kuat, karena pulau tidak menunjuk tempat mendarat | Prediksi ini terlalu optimistis: di versi sebelumnya pulau mendarat baru muncul sesudah dijawab, jadi tidak pernah memberi petunjuk. Soalnya sama, peluang menebak tidak berubah | ⚠️ |
+| Beban kognitif | Turun, karena medannya lebih sederhana | Pendekar, Ren, dan crystal berdiri di lantai yang sama. Pendapat siswa belum diamati | ⏳ |
+| Siswa lemah | Kehilangan patokan tempat mendarat | Angka sumbu x terbaca di atas platform di tiga ukuran layar | ⏳ |
+| Perangkat | Risiko angka sumbu tertutup | Main otomatis di 360×670, 740×340, dan 1366×768 dengan ketiga senjata tanpa galat. vivo Y21 dan Smartboard asli belum dicoba | ⏳ |
+
 ## Pelajaran yang sudah terkumpul
 
 - Menu yang bertambah panjang diuji sampai pilihan terakhir di layar pendek. Fitur yang lolos sendiri-sendiri bisa gagal sesudah digabung. *(gabungan tiga fitur)*

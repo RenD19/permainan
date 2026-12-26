@@ -83,7 +83,7 @@ Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = 
 
 ## Pulau yang bergerak
 
-Berlaku untuk 4-1, 4-3, fase naga, fase berserk sesudah kebal, dan Skyfall (`berpulau`). 4-2 dan fase ksatria tidak memakainya.
+Berlaku untuk 4-1, 4-3, fase naga, fase berserk sesudah kebal, dan Skyfall (`berpulau`). 4-2 dan fase ksatria memakai satu platform besar (`lantaiUtuh` di `index.html`). Saat fase naga dimulai, Ren memecah platform itu menjadi pulau (`G.belah`, `platformPecah`); adegan ini dilewati saat mengulang setelah tumbang.
 
 - Pulau hanya bergerak di awal giliran, sebelum soal bisa dijawab, lalu diam. Lawan yang menggerakkannya: Shaman merapal, Wyvern memakai Rising Peak, Ren mengangkat cakarnya.
 - Pulau tempat pendekar berdiri hanya naik turun (4-3), tidak pernah bergeser ke samping. Pulau lain bergeser ke segala arah, tetapi tidak melewati pendekar.
