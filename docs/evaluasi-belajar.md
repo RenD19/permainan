@@ -131,6 +131,21 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-26 · Tebakan "angka terbesar" dan "angka terkecil" ditutup (Level 4)
+
+Permintaan j: "Perbaiki juga". Hanya pilihan jawaban dan pemilihan soal yang berubah. Gema Werewolf (4-2) tidak dinilai karena pertarungannya sedang dirombak di thread lain. Peringkat = urutan besar angka jawaban benar di antara empat pilihan (|a| + |b| + |c|); tebakan acak = 25%. Diukur dengan simulasi 300–400 pertarungan per bagian.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan: menebak dari ukuran angka tidak lagi menguntungkan. | Lompatan ksatria: terkecil 37 → 31%, terbesar 15 → 21% (38% sebelum skala per siklus). Tembakan ke naga: terkecil 54% (simulasi terpisah) → 30%. | ✅ |
+| Temuan baru | (Tidak diprediksi.) | "Pilih angka terkecil kedua" ternyata berhasil sampai 72% (bola selam shaman); kini 27%. Menebak dari titik, arah, dan tinggi tanpa membaca persamaan 63 → 53%. | ✅ |
+| Risiko: tebakan lain | Bisa muncul. | Origin Drift: jawabannya hampir selalu di ujung, terbesar 61 → 42% tetapi terkecil 23 → 41%. Axis Lift: jawaban tidak pernah terbesar. Tembakan ke naga masih 92% bisa ditebak dari arah dan tinggi puncak. | ⚠️ |
+| Risiko: ragam soal dan siklus | Bisa berkurang. | Ragam tetap atau naik (Skyfall 309 → 342, ksatria ±157 → 190; jumlah uji lebih banyak). 75.600 soal acak, 0 salah, siklus skala tidak terganggu. | ✅ |
+| Beban kognitif, hitung cepat, perangkat | Tidak berubah. | Ketujuh bagian menang otomatis tanpa galat; membuat soal paling lama 71 ms di komputer uji. | ✅ |
+| Siswa lemah vs kuat | Penebak lebih sering salah, panduan Nenek lebih cepat muncul. | Belum diamati. | ⏳ |
+
+**Pelajaran:** ukur semua peringkat (terkecil, kedua, ketiga, terbesar), bukan hanya ujungnya.
+
 ### 2026-12-26 · Skala berganti tiap siklus, semua pertarungan Level 4
 
 Permintaan j: "Buat perubahan skala setiap 1 cycle serangan untuk semua pertarungan"; j memilih semua pertarungan Level 4. Satu siklus = 2 soal pada skala yang sama. Level 1–3 tetap 1 kotak = 1. Angka diukur pada pembuat soal, sebelum → sesudah.

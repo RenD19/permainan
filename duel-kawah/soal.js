@@ -78,35 +78,38 @@ const SoalKawah = (() => {
      salah = akibat pilihan itu, ditulis sebagai sambungan "Lengkungmu …". */
   const tulisN = v => String(v).replace('-', '−'), desimal = v => tulisN(Math.round(v * 100) / 100).replace('.', ','), bukan0 = k => k.every(v => Number.isInteger(v) && v);
   const susun = (B, r, kunci) => { const L = B.map(k => ({ k, salah: kunci(k) })); return new Set(B.map(k => k.join())).size === 4 && L.filter(o => !o.salah.length).length === 1 ? aduk(r, L) : null; };
-  function pilihan(jenis, g, balasan, serangan, { sx, sy }, maks, r) {
+  function pilihan(jenis, g, balasan, serangan, { sx, sy }, maks, r, peringkat = null) {
     const [a, b, c] = balasan, [x0, y0] = [g.wajib[0][0] * sx, g.wajib[0][1] * sy], lewat = (a, b) => [a, b, y0 - a * x0 * x0 - b * x0], p = -b / (2 * a), puncak = ([a, b, c]) => [-b / (2 * a), c - b * b / (4 * a)], y = puncak(balasan)[1];
-    const batas = k => Math.abs(k[0]) <= Math.max(12, maks[0]) && Math.abs(k[1]) <= 2 * maks[1] && Math.abs(k[2]) <= 2 * maks[2] && puncak(k)[1] <= 12 * sy;
+    const batas = k => Math.abs(k[0]) <= Math.max(12, maks[0]) && Math.abs(k[1]) <= 2 * maks[1] && Math.abs(k[2]) <= 2 * maks[2] && puncak(k)[1] <= (jenis === 'geser' ? 30 : 12) * sy;
     const aLain = aduk(r, [2 * a, 3 * a, a / 2, a / 3, a + 1, a - 1, a + 2, a - 2, a * 4, a / 4]).filter(v => Number.isInteger(v) && v < 0 && v !== a);
     const calon = (A, buat4, kunci) => A.map(buat4).filter(B => B.every(k => batas(k) && k[0] && k.every(Number.isInteger) && (g.nol || bukan0(k)))).map(B => susun(B, r, kunci)).filter(Boolean);
-    /* Urutan besar angka jawaban benar diundi dulu, supaya "pilih angka terkecil" atau "terbesar" tidak menguntungkan.
-       Jawaban berangka terkecil paling sering muncul sendiri, jadi sebagian soalnya ditolak dan buat() mencari soal lain. */
-    const besarAngka = k => k.reduce((n, v) => n + Math.abs(v), 0), undi = L => { if (!L.length) return null; const per = [[], [], [], []]; for (const q of L) { const n = besarAngka(balasan); per[q.filter(o => besarAngka(o.k) < n).length].push(q); } const q = ambil(r, per.filter(q => q.length)); return q === per[0] && r() < .6 ? null : ambil(r, q); }, cari = (...v) => undi(calon(...v));
+    /* Urutan besar angka jawaban benar (0 = terkecil, 3 = terbesar) diundi, supaya "pilih angka terkecil", "terbesar", atau "tengah" tidak menguntungkan.
+       peringkat = urutan yang diminta; null dikembalikan bila gambar ini tidak bisa memenuhinya, lalu gambar lain dicoba. Tanpa permintaan, diundi dari yang ada. */
+    const besarAngka = k => k.reduce((n, v) => n + Math.abs(v), 0), undi = L => { if (!L.length) return null; const per = [[], [], [], []]; for (const q of L) { const n = besarAngka(balasan); per[q.filter(o => besarAngka(o.k) < n).length].push(q); } const rata = L => { const A = {}; for (const q of L) (A[q.filter(o => Math.abs(o.k[0]) < Math.abs(a)).length + '/' + q.filter(o => o.k[0] === a).length] ??= []).push(q); return ambil(r, ambil(r, Object.values(A))); };   // urutan besar a juga diratakan
+      if (peringkat !== null) return per[peringkat].length ? rata(per[peringkat]) : null; return rata(ambil(r, per.filter(q => q.length))); }, cari = (...v) => undi(calon(...v));
     /* Sumbu naik: bentuk lompatan tetap dan hanya c yang berubah. Pengecoh: c lama, atau lompatan lain dari pijakan yang sama. */
     if (jenis === 'naik') return cari(aLain, v => { const b2 = b + (a - v) * x0; return [balasan, [a, b, serangan[2]], [v, b2, c], [v, b2, serangan[2]]]; }, k => [k[2] !== c && `masih memakai nilai c yang lama (${tulisN(k[2])})`, k[0] !== a && 'bentuknya berbeda'].filter(Boolean));
-    /* Titik asal bergeser: a tetap. Pengecoh: b lama, atau c yang tidak cocok dengan pijakan. */
-    if (jenis === 'geser') return cari([serangan[1]], v => { const c2 = lewat(a, v)[2]; return [balasan, [a, v, c2], [a, b, c2], [a, v, c]]; }, k => [k[1] !== b && 'masih memakai nilai b yang lama', K.nilai(k, x0) !== y0 && 'tidak melewati pijakanmu'].filter(Boolean));
+    /* Titik asal bergeser: a tetap. Pengecoh: b lama atau b yang bergeser ke arah berlawanan (sama sering, supaya jawaban tidak selalu berangka terbesar), dan c yang tidak cocok dengan pijakan. */
+    if (jenis === 'geser') return cari([serangan[1], 2 * b - serangan[1]], v => { const c2 = lewat(a, v)[2]; return [balasan, [a, v, c2], [a, b, c2], [a, v, c]]; }, k => [k[1] !== b && (k[1] === serangan[1] ? 'masih memakai nilai b yang lama' : 'bergeser ke arah yang berlawanan'), K.nilai(k, x0) !== y0 && 'tidak melewati pijakanmu'].filter(Boolean));
     /* Tiga titik: satu pengecoh juga melewati titik kedua atau ketiga. */
     if (jenis === 'lompat') { const T = g.wajib.map(([x, y]) => [x * sx, y * sy]), [m] = T[1 + Math.floor(r() * 2)]; return cari(aduk(r, [a - 1, a + 1, a - 2, a + 2, a - 3, a + 3]).filter(v => v < 0), v => { const b2 = b + (a - v) * (m + x0); return [balasan, lewat(v, b2), lewat(a, b2), lewat(v, b)]; }, k => T.filter(([x, y]) => K.nilai(k, x) !== y).slice(0, 1).map(([x, y]) => `tidak melewati (${tulisN(x)}, ${tulisN(y)})`)); }
     if (jenis === 'akhir') return cari(aLain, v => [balasan, [v, b / a * v, 0], [a, -b, 0], [v, -b / a * v, 0]], k => [-k[1] / k[0] !== x0 && 'tidak melewati pijakanmu', puncak(k)[1] !== y && `memuncak setinggi y = ${desimal(puncak(k)[1])}`].filter(Boolean));
     /* Soal lain: letak puncak (atau tempat mendarat) lain yang masih di garis kotak. */
     const d = p - x0, letak = aduk(r, [-3, -2.5, -2, -1.5, -1, -.5, .5, 1, 1.5, 2, 2.5, 3].map(v => v * sx)).filter(v => v !== d && Math.abs(x0 + 2 * v) <= 9 * sx), searah = letak.filter(v => v * d > 0);
-    const kunci = k => { const [u, v] = puncak(k), geser = u !== p, beda = Math.abs(v - y) > 1e-9; return g.tinggi ? [geser && `${g.crystal ? 'jatuh' : 'mendarat'} di x = ${tulisN(2 * u - x0)}`, beda && `memuncak setinggi y = ${desimal(v)}`].filter(Boolean) : geser || beda ? [`memuncak di x = ${desimal(u)}, y = ${desimal(v)}`] : []; }, empat = (e, v) => [[a, d], [v, d], [a, e], [v, e]].map(([a, d]) => lewat(a, -2 * a * (x0 + d)));
+    const kunci = k => { const [u, v] = puncak(k), geser = u !== p, beda = Math.abs(v - y) > 1e-9; return g.tinggi ? [geser && `${g.crystal ? 'jatuh' : 'mendarat'} di x = ${tulisN(2 * u - x0)}`, beda && `memuncak setinggi y = ${desimal(v)}`].filter(Boolean) : geser || beda ? [`memuncak di x = ${desimal(u)}, y = ${desimal(v)}`] : []; }, titikA = L => L.map(([a, d]) => lewat(a, -2 * a * (x0 + d))), empat = (e, v) => titikA([[a, d], [v, d], [a, e], [v, e]]);
     const coba = (E, A) => E.flatMap(e => calon(A(e), v => empat(e, v), kunci));
     if (!g.tinggi) return undi(coba([...searah.slice(0, 4), ...letak.filter(v => v * d < 0).slice(0, 1)], () => aLain.slice(0, 4)));
-    /* Dua pilihan setinggi puncak yang disebut: mendarat di sisi yang sama dengan a lain, atau cerminannya di sisi seberang. */
-    const sama = coba(searah, e => [a * d * d / (e * e)].filter(v => v !== a)); return undi(sama.length && r() < .5 ? sama : [...sama, ...coba([-d], () => aLain)]);
+    /* Dua pilihan setinggi puncak yang disebut dan dua pilihan di tempat yang benar: tempat lain e di sisi yang sama, atau cerminannya di sisi seberang.
+       Yang sesisi didahulukan: arah lompatan dan tinggi puncak saja tidak cukup untuk menjawabnya. Nilai a kedua pengecoh lain bebas, supaya urutan besar angkanya beragam. */
+    const dua = E => E.flatMap(e => { const u = a * d * d / (e * e); return Number.isInteger(u) ? aLain.flatMap(v => calon(aduk(r, [...aLain, a]).filter(w => w !== u).slice(0, 3), w => titikA([[a, d], [v, d], [u, e], [w, e]]), kunci)) : []; });
+    return undi(dua(searah)) || undi(dua([-d]));
   }
   /* Pendekar tetap di sekitar titik asal supaya serangan berikutnya selalu punya soal; b dan c tidak boleh 0, kecuali serangan terakhir. */
   const layak = (g, kam) => (g.tengah || g.crystal || Math.abs(g.darat[0]) <= 3) && kam !== null && !(g.q && g.q.join() === g.t.join()) && (g.q ? [g.q, g.t] : [g.t]).every(k => k[1][0] && (g.nol || k[2][0]));
   /* Gambar g pada skala s = { sx, sy, persamaan } menjadi soal, atau null bila pengecohnya tidak ada. */
   function jadikan(aturan, jenis, g, kam, s, r) {
     const wajib = g.wajib.map(([x, y]) => [x * s.sx, y * s.sy]), balasan = s.persamaan[g.q ? 1 : 0], serangan = g.q ? s.persamaan[0] : null;
-    const P = pilihan(jenis, g, balasan, serangan, s, aturan.maks, r); if (!P || P.filter(o => cocok(o.k, wajib)).length !== 1) return null;
+    const P = pilihan(jenis, g, balasan, serangan, s, aturan.maks, r, aturan.peringkat ?? null); if (!P || P.filter(o => cocok(o.k, wajib)).length !== 1) return null;
     return { jurus: aturan.jurus, sama: !!aturan.sama, jenis, sx: s.sx, sy: s.sy, naik: aturan.naik || 0, serangan, balasan, pilihan: P, wajib, gambar: g, kam, ...(aturan.kebal && { kebal: true, hancur: aturan.hancur }) };
   }
   function buat(aturan, r = Math.random, sebelum = null, x = null, batas = 5000) {
@@ -122,6 +125,7 @@ const SoalKawah = (() => {
      lewatiKebal: siklusnya diteruskan dari soal yang dilewati, supaya Origin Drift tetap soal kedua. */
   const rupa = s => [s.jenis, s.gambar.q, s.gambar.t].join(), KOLAM = new Map(), ADA = new Map(), acak = (r, L) => { for (let i = L.length; i > 1;) { const j = Math.floor(r() * i--); [L[i], L[j]] = [L[j], L[i]]; } return L; };
   /* Semua gambar satu jenis serangan dari satu tempat berdiri, dikumpulkan sekali lalu disimpan. Mencari soal pada skala tertentu cukup menyaring daftar ini. */
+  const CUKUP = 2.85;   // nilai soal yang langsung diterima: siklusnya bisa dilanjutkan, tidak kembar, peringkat angka mana pun
   const TANPA_KOLAM = ['lompat', 'retak', 'geser', 'akhir'], diundi = aturan => [].concat(aturan.jenis).some(j => TANPA_KOLAM.includes(j));
   function kolam(jenis, aturan, x, r) {
     const k = [jenis, aturan.naik || 0, !!aturan.datar, x].join(); if (KOLAM.has(k)) return KOLAM.get(k); const L = new Map();
@@ -139,26 +143,28 @@ const SoalKawah = (() => {
     return [...gilir(depan), ...gilir(belakang)];
   }
   const kunciAda = (a, x) => JSON.stringify([a.jenis, a.naik, a.datar, a.sx, a.sy, a.maks, a.sisi, a.hancur, x]);
-  /* Jawaban benarnya berangka paling kecil di antara keempat pilihan: tidak boleh terlalu sering, supaya "pilih angka terkecil" tidak menguntungkan. */
-  const terkecil = c => { const n = k => k.reduce((n, v) => n + Math.abs(v), 0), m = n(c.balasan); return c.pilihan.every(p => n(p.k) >= m); };
+  /* Peringkat ukuran angka jawaban benar di antara keempat pilihan: 0 = terkecil, 3 = terbesar. */
+  const peringkat = c => { const n = k => k.reduce((n, v) => n + Math.abs(v), 0), m = n(c.balasan); return c.pilihan.filter(p => n(p.k) < m).length; };
   /* Calon soal satu per satu. */
   function* calon(aturan, sebelum, x, r) {
     if (x !== null && !aturan.sama && !diundi(aturan)) {
-      /* pilihan() menolak sebagian soal yang jawabannya berangka terkecil, jadi gambar yang ditolak baru dicoba lagi sesudah semua gambar lain. */
-      let L = pasangan(aturan, x, r); for (const kali of [1, 60]) { const tolak = []; for (const q of L) { let c = null; for (let i = 0; i < kali && !c; i++) c = jadikan(aturan, q.e.jenis, q.e.g, q.e.kam, q.s, r); if (c) yield c; else tolak.push(q); } L = tolak; } return; }
-    for (let i = 0; i < 40; i++) { const c = buat(aturan, r, sebelum, x, 1500); if (!c) return; yield c; }
+      /* aturan.urutan = peringkat yang diminta, dari yang paling diinginkan. Semua gambar dicoba untuk tiap peringkat, lalu tanpa permintaan. Pengecoh diundi, jadi gambar yang gagal dicoba lagi paling akhir. */
+      const L = pasangan(aturan, x, r), bebas = { ...aturan, peringkat: null }; for (const [atur, kali] of [...(aturan.urutan || []).map(peringkat => [{ ...aturan, peringkat }, 2]), [bebas, 1], [bebas, 60]]) for (const q of L) { if (kali > 2 && q.ada) continue; let c = null; for (let i = 0; i < kali && !c; i++) c = jadikan(atur, q.e.jenis, q.e.g, q.e.kam, q.s, r); if (c) { q.ada = true; yield c; } } return; }
+    for (const peringkat of aturan.urutan || []) for (let i = 0; i < 3; i++) { const c = buat({ ...aturan, peringkat }, r, sebelum, x, 150); if (!c) break; yield c; }
+    for (let i = 0; i < 40; i++) { const c = buat({ ...aturan, peringkat: null }, r, sebelum, x, 1500); if (!c) return; yield c; }
   }
   function rangkaian(cp, r = Math.random, lewatiKebal = false) {
     let kini = null, x = null, n = 0, babak = -1, urut = lewatiKebal ? cp.pembuka.filter(q => q.kebal).length : 0; const antre = cp.pembuka.filter(q => !lewatiKebal || !q.kebal), hancur = [];
+    const GANTI_SISI = cp.id === 'wyvern' ? 1 : 1.6;   // nilai soal yang sesudah jawaban keliru hanya ada bila lawan pindah sisi: Wyvern tidak boleh, yang lain boleh bila perlu
     const pada = (aturan, [sx, sy]) => ({ ...aturan, sx: [sx], sy: [sy], beda: null }), pilihBabak = sisa => { const b = cp.babak.findIndex(q => sisa > q.sampai + 1e-9); return b < 0 ? cp.babak.length - 1 : b; };
     /* Semua serangan yang mungkin datang sesudah ini: lanjutan babak sekarang, awal babak berikutnya, atau penutup. */
     const sesudah = sisa => { if (antre.length) return [antre[0], ...(cp.penutup && antre.length < SIKLUS_SKALA ? [cp.penutup] : [])]; const b = pilihBabak(sisa), L = cp.babak[b].siklus, i = b === babak ? n : 0; return [L[i % L.length], ...cp.babak.slice(b + 1, b + 2).map(q => q.siklus[0]), ...(cp.penutup ? [cp.penutup] : [])]; };
     /* [tempat berdiri, sisi lawan] untuk soal sesudah s: mendarat bila tepat; tetap di pijakan semula dengan lawan di sisi semula bila keliru (babaknya belum bisa berganti). */
     const tempat = s => { const g = s.gambar; return s.kebal ? [[g.darat[0]]] : [[g.crystal || !g.darat ? g.pijak[0] : g.darat[0]], [g.pijak[0], g.sisi]]; };
     /* Jawabannya bergantung pada aturan, skala, dan tempat berdiri saja, jadi cukup dihitung sekali. */
-    const bisa = (a, x, s) => { const k = kunciAda(a, x); if (!ADA.has(k)) { const L = new Map(); let i = 0; L.adil = diundi(a); for (const c of calon(a, null, x, r)) { L.set(rupa(c), c); L.adil ||= !terkecil(c); if (L.size > 1 && L.adil || i++ > 40) break; } ADA.set(k, L); } const L = ADA.get(k); return L.adil && [...L.keys()].some(q => q !== rupa(s)) ? 2 : Math.min(1, L.size); };   // 2 = ada soal lain yang jawabannya tidak selalu berangka terkecil, 1 = ada soal, 0 = tidak ada
+    const bisa = (a, x, s) => { const k = kunciAda(a, x); if (!ADA.has(k)) { const L = new Map(); let i = 0; L.adil = diundi(a); const P = new Set(); for (const c of calon(a, null, x, r)) { L.set(rupa(c), c); P.add(peringkat(c)); L.adil ||= P.size > 1; if (L.size > 1 && L.adil || i++ > 40) break; } ADA.set(k, L); } const L = ADA.get(k); return L.adil && [...L.keys()].some(q => q !== rupa(s)) ? 2 : Math.min(1, L.size); };   // 2 = ada soal lain dan peringkat angka jawabannya beragam, 1 = ada soal, 0 = tidak ada
     const lanjut = (s, sisa) => { const ganti = (urut + 1) % SIKLUS_SKALA === 0; return Math.min(...tempat(s).flatMap(([x, sisi]) => sesudah(sisa).slice(0, sisi ? 1 : 9).map(q => { const a = { ...q, ...(q.kebal && { hancur: [...hancur, s.gambar.pijak[0]] }) };
-      if (!ganti || q === cp.penutup) { const p = pada({ ...a, sama: false }, [s.sx, s.sy]); return sisi && bisa({ ...p, sisi }, x, s) || Math.min(sisi ? 1 : 2, bisa(p, x, s)); } return !q.sama || buat({ ...a, beda: [s.sx, s.sy] }, r, s, x, 40) ? 2 : 1; }))); };
+      if (!ganti || q === cp.penutup) { const p = pada({ ...a, sama: false }, [s.sx, s.sy]); return sisi && bisa({ ...p, sisi }, x, s) ? 2 : Math.min(sisi ? GANTI_SISI : 2, bisa(p, x, s)); } return !q.sama || buat({ ...a, beda: [s.sx, s.sy] }, r, s, x, 40) ? 2 : 1; }))); };
     function berikut(sisa = 1, tepat = false, penutup = false, sisi = 0) {
       if (kini) { const g = kini.gambar; x = ((tepat || kini.kebal) && !g.crystal && g.darat || g.pijak)[0]; if (kini.kebal) hancur.push(g.pijak[0]); }   // fase kebal: yang jatuh ke lava pun muncul di pijakan tujuan
       let aturan, bebas; const akhir = penutup && cp.penutup; if (akhir) aturan = cp.penutup; else if (antre.length) aturan = antre.shift();
@@ -166,8 +172,8 @@ const SoalKawah = (() => {
       if (aturan.kebal) aturan = { ...aturan, hancur: [...hancur] };
       bebas = { ...aturan, sama: false }; if (kini) aturan = akhir || urut % SIKLUS_SKALA ? pada(aturan, [kini.sx, kini.sy]) : { ...aturan, beda: [kini.sx, kini.sy] };
       /* Berurutan: lawan di sisi semula, sisi bebas, tanpa syarat gambar sama, lalu contoh yang disimpan bisa(), dan paling akhir skala bebas (cadangan; lawan tetap meraung bila skalanya berganti). Soal yang persis sama dengan sebelumnya dihindari. */
-      let s = null, nilai = -1; const hindari = !diundi(aturan) && r() < .7, kembar = c => kini && !aturan.sama && rupa(c) === rupa(kini);
-      for (const q of [...(sisi ? [{ ...aturan, sisi }] : []), aturan, ...(aturan.sama ? [{ ...aturan, sama: false }] : []), bebas]) { let i = 0; if (q === bebas && !s) { const [c] = ADA.get(kunciAda(aturan, x))?.values() || []; if (c) s = { ...c, jurus: aturan.jurus }; } if (q === bebas ? !s : nilai < 4) for (const c of calon(q, kini, x, r)) { if (i++ > 120 && nilai > 0) break; const v = (akhir ? 2 : lanjut(c, sisa)) * 2 + !kembar(c) - 1 - (hindari && terkecil(c) ? .5 : 0); if (v > nilai) { s = c; nilai = v; } if (nilai > 3) break; } if (nilai > 0) break; }
+      let s = null, nilai = -9; const urutan = acak(r, [0, 1, 2, 3]), kembar = c => kini && !aturan.sama && rupa(c) === rupa(kini);
+      for (const q of [...(sisi ? [{ ...aturan, sisi }] : []), aturan, ...(aturan.sama ? [{ ...aturan, sama: false }] : []), bebas]) { let i = 0; if (q === bebas && !s) { const [c] = ADA.get(kunciAda(aturan, x))?.values() || []; if (c) s = { ...c, jurus: aturan.jurus }; } if (q === bebas ? !s : nilai <= CUKUP) for (const c of calon(aturan.jenis === 'lompat' ? q : { ...q, urutan }, kini, x, r)) { if (i++ > 200 && nilai > 0) break; const v = (akhir ? 2 : lanjut(c, sisa)) * 2 - kembar(c) * 1.5 - urutan.indexOf(peringkat(c)) * .1; if (v > nilai) { s = c; nilai = v; } if (nilai > CUKUP) break; } if (nilai > 0) break; }
       if (!s) throw new Error(`tidak ada soal ${cp.id} ${aturan.jenis} dari x = ${x}, skala ${aturan.sx}:${aturan.sy}`);
       urut++; s.babak = cp.babak[babak]?.nama || ''; return kini = s;
     }
