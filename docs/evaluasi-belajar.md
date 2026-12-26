@@ -131,6 +131,19 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-26 · Bola arwah muncul langsung di akar (4-1 dan boss Level 1)
+
+Permintaan j: bola yang berangkat dari tangan shaman terlihat tidak natural; bola harus muncul di akar persamaan. j memilih efek Pusaran arwah dari tiga opsi, lalu meminta efek yang sama untuk boss Level 1. Di Level 1 bola dulu sudah melayang di ujung lintasan selama soal; sekarang bola baru ada setelah siswa memilih. Bola selam (a > 0) tetap dilempar dari udara.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Sedikit menguatkan: bola mulai di y = 0, tidak ada gerak mendatar di luar parabola. | Bola menempuh lintasan utuh dari akar ke akar. Pemahaman siswa belum diukur. | ⏳ |
+| Beban kognitif | Tetap; efek tidak boleh membocorkan akar yang dicari. | Permainan otomatis 4-1 dan fase sihir Level 1: efek dan bola tidak pernah tampil selama soal. | ✅ |
+| Hitung cepat | Tidak berubah. | Soal dan jam tidak disentuh. Jeda sebelum bola terbang ±1 detik, hampir sama dengan sebelumnya. | ✅ |
+| Motivasi | Serangan lebih masuk akal. | Menunggu j mencoba. | ⏳ |
+| Siswa lemah vs kuat | Sama. Risiko di Level 1: tanpa bola di ujung garis, siswa bisa mengira garisnya berakhir di sana. | Belum diamati. Ukur: berapa siswa memilih akar di ujung garis pada giliran 2 fase sihir? | ⏳ |
+| Perangkat | Risiko tertutup label di layar kecil. | Terlihat jelas di 360×670; label akar menutup tengah bola sesaat di 4-1. vivo Y21 dan Smartboard asli belum. | ⚠️ |
+
 ### 2026-12-26 · Tebakan "angka terbesar" dan "angka terkecil" ditutup (Level 4)
 
 Permintaan j: "Perbaiki juga". Hanya pilihan jawaban dan pemilihan soal yang berubah. Gema Werewolf (4-2) tidak dinilai karena pertarungannya sedang dirombak di thread lain. Peringkat = urutan besar angka jawaban benar di antara empat pilihan (|a| + |b| + |c|); tebakan acak = 25%. Diukur dengan simulasi 300–400 pertarungan per bagian.

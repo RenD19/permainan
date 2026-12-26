@@ -95,5 +95,5 @@ Cut-in Origin Eclipse memakai modul `bersama/cut-in`. Halaman coba memuat semua 
 - `angka-combat.js`: nyawa, damage, senjata, waktu, dan bantuan Nenek. USULAN, dipakai halaman coba.
 - `panduan.js`: pertanyaan panduan Nenek dan soal hitung cepat.
 - `uji-combat.js`: `node uji-combat.js` memeriksa angka itu dan memperkirakan seberapa sering siswa tumbang (peluang benarnya andaian).
-- `gema.js`: gerak Gema Shaman, Werewolf, dan Wyvern.
+- `gema.js`: gerak Gema Shaman, Werewolf, dan Wyvern. Spirit Orb muncul langsung di akar (`bersama/pusaran-arwah.js`, sama dengan boss Level 1), hanya setelah jawaban dipilih.
 - `sprite/`: pijakan memakai gambar Level 3, dan `shaman`, `raja`, `wyvern` hanya untuk kartu menu. `ksatria`, `naga`, `naga-terjang`, dan `berserk` sudah memakai desain Ren yang baru. Pose serangan (`ksatria-tebas-*`, `naga-angkat-*`, `berserk-raung`) dipilih `POSE` di `index.html`.
