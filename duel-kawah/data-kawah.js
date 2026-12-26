@@ -5,7 +5,7 @@ const SKALA_Y = [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 25, 30, 40, 50, 100
 /* Level 4 = empat level kecil yang bisa dimainkan sendiri-sendiri. Urutannya wajib: level terbuka setelah level sebelumnya tamat, dan fase Ren terbuka satu per satu. */
 const LEVEL_KECIL = [
   { id: 'shaman', kode: '4-1', nama: 'Gema Shaman', belajar: 'Membaca dua akar', bagian: ['shaman'] },
-  { id: 'raja', kode: '4-2', nama: 'Gema Werewolf', belajar: 'Membaca tempat jatuh', bagian: ['raja'] },
+  { id: 'raja', kode: '4-2', nama: 'Gema Werewolf', belajar: 'Menyusun persamaan lintasan', bagian: ['raja'] },
   { id: 'wyvern', kode: '4-3', nama: 'Gema Wyvern', belajar: 'Membaca titik puncak', bagian: ['wyvern'] },
   { id: 'ren', kode: '4-4', nama: 'Ren', belajar: 'Titik asal yang berubah', bagian: ['ksatria', 'naga', 'berserk', 'skyfall'] },
 ];
@@ -25,15 +25,17 @@ const LANGIT = { sx: [1, 2, 3], maks: [8, 60, 150] };
 const GEMA = { sx: [2, 3, 5], maks: [8, 80, 400] };       // skala tiga gema
 const TIGA = { sx: [1, 2, 3, 5], maks: [12, 120, 400] };   // skala ksatria: lebih longgar karena serangan dan ketiga balasannya harus bulat bersama
 const AWAL = { sx: [1], sy: [1, 2, 3, 4], maks: [5, 40, 100] };       // siklus pertama tiga gema
+const SY_SERIGALA = [1, 2, 3, 4, 6, 9];   // lintasan selebar 6 kotak baru bulat bila tegaknya kelipatan 3 atau 9
 const CHECKPOINT = [
   /* Boss Level 1: bola arwah dan teleport, lalu terbang dan melempar bola selam (a > 0). */
   { id: 'shaman', nama: 'Gema Shaman', susulan: 'Hindari tebasan dari belakang', pembuka: [{ jurus: 'Spirit Orb', jenis: 'akar', ...AWAL }, { jurus: 'Spirit Orb', jenis: 'akar', ...AWAL }, { jurus: 'Spirit Orb', jenis: 'akar', sx: [2], sama: true, maks: [8, 80, 400] }],
     babak: [{ sampai: 0.4, siklus: [{ jurus: 'Spirit Orb', jenis: 'akar', ...GEMA }] },
       { sampai: 0, nama: 'Shaman terbang', siklus: [{ jurus: 'Diving Orb', jenis: 'selam', ...GEMA }] }] },
-  /* Boss Level 2: fase crossbow, lalu fase cakar. */
-  { id: 'raja', nama: 'Gema Werewolf', susulan: 'Hindari Rending Claw', pembuka: [{ jurus: 'Savage Lunge', jenis: 'jatuh', ...AWAL }, { jurus: 'Savage Lunge', jenis: 'jatuh', ...AWAL }, { jurus: 'Savage Lunge', jenis: 'jatuh', sx: [2], sama: true, maks: [8, 80, 400] }],
-    babak: [{ sampai: 0.4, siklus: [{ jurus: 'Savage Lunge', jenis: 'jatuh', ...GEMA }] },
-      { sampai: 0, nama: 'Fase cakar', siklus: [{ jurus: 'Crescent Claw', jenis: 'akar', ...GEMA }, { jurus: 'Savage Lunge', jenis: 'jatuh', ...GEMA }] }] },
+  /* Boss Level 2 di satu platform besar (KEPUTUSAN j 2026-12-26): fase crossbow, lalu fase cakar, dengan alur Level 2 (werewolf.js). sampai 2/3 = nyawaFaseCakar di angka-combat.js.
+     Rending Claw, Gem Crusher, dan Rising Slash tidak punya persamaan, jadi tidak ada di daftar ini; ketiganya selalu datang sesudah Savage Lunge. */
+  { id: 'raja', nama: 'Gema Werewolf', pembuka: [{ jurus: 'Crimson Volley', jenis: 'bola', ...AWAL, sy: SY_SERIGALA }, { jurus: 'Crimson Volley', jenis: 'bola', ...AWAL, sy: SY_SERIGALA }],
+    babak: [{ sampai: 2 / 3, siklus: [{ jurus: 'Crimson Volley', jenis: 'bola', ...GEMA }] },
+      { sampai: 0, nama: 'Fase cakar', siklus: [{ jurus: 'Savage Lunge', jenis: 'terkam', ...GEMA }, { jurus: 'Crescent Claw', jenis: 'sabit', ...GEMA }] }] },
   /* Boss Level 3: melempar batu dari bukitnya, lalu terbang dan menukik. Rising Peak mengubah tinggi pijakan. */
   { id: 'wyvern', nama: 'Gema Wyvern', susulan: 'Hindari kibasan ekor', pembuka: [{ jurus: 'Boulder Toss', jenis: 'puncak', ...AWAL }, { jurus: 'Boulder Toss', jenis: 'puncak', ...AWAL }, { jurus: 'Boulder Toss', jenis: 'puncak', sx: [5], sama: true, maks: [8, 120, 900] }],
     babak: [{ sampai: 0.4, siklus: [{ jurus: 'Boulder Toss', jenis: 'puncak', ...GEMA, maks: [8, 120, 900] }] },

@@ -1733,6 +1733,19 @@ Ketiganya dibuat terpisah, lalu digabung dalam satu PR (permintaan j). Entri ini
 **Belum diuji:** tombol Esc di layar penuh pada browser sungguhan, dan perangkat asli.
 **Cara mengukur berikutnya:** di laptop, tekan Esc saat menu Pengaturan terbuka dalam layar penuh, lalu catat apakah menu dan layar penuh tertutup bersamaan.
 
+## Percobaan: 4-2 di satu platform besar (Level 4)
+
+Permintaan guru (2026-12-26): alur pertarungan 4-2 tidak natural; pakai satu platform besar supaya mekanisme boss Level 2 tidak banyak berubah. Gema Werewolf kini memakai urutan Werewolf King: Hunter's Mark, Crimson Volley, lalu fase cakar (Savage Lunge, Rending Claw, Gem Crusher, Rising Slash, Crescent Claw). Persamaan tetap dalam bentuk umum.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Alur | Setiap perpindahan punya sebab | Main otomatis di 360×670, 740×340, dan 1366×768: tokoh hanya berpindah lewat dorongan, hindaran, tebasan, dan lompatan. Pendapat siswa belum diamati | ⏳ |
+| Ide kunci | Bergeser dari membaca tempat jatuh ke menyusun persamaan dari dua akar dan satu titik | Dua akar saja atau satu titik saja menyisakan dua pilihan di semua soal uji (`uji-skala.js`, 94.500 soal, 0 salah) | ✅ |
+| Menebak tanpa menghitung | Mendekati acak | Memilih a terkecil benar 32–48% (sebelum diperbaiki 55–62%), masih di atas 25% | ⚠️ |
+| Hitung cepat | Lebih banyak daripada versi lama | 12 hitungan untuk 5 persamaan bila semua tepat | ⚠️ |
+| Siswa lemah | Risiko lebih sering tumbang | Simulasi: 63% tumbang di percobaan pertama, jauh di atas gema lain (±30%). Damage persamaan keliru diturunkan 12 → 8, menjadi 33%. Tumbang di fase cakar mengulang dari fase cakar | ⚠️ |
+| Perangkat | Platform muat di ponsel dengan kamera bergeser | Tidak ada kesalahan di tiga ukuran. vivo Y21 dan Smartboard asli belum dicoba | ⏳ |
+
 ## Pelajaran yang sudah terkumpul
 
 - Menu yang bertambah panjang diuji sampai pilihan terakhir di layar pendek. Fitur yang lolos sendiri-sendiri bisa gagal sesudah digabung. *(gabungan tiga fitur)*
@@ -1768,3 +1781,4 @@ Ketiganya dibuat terpisah, lalu digabung dalam satu PR (permintaan j). Entri ini
 - Untuk fitur yang mengganti cara menjawab (slider, pilihan): uji bahwa jawaban benar bisa dicapai lewat kontrol baru di semua bentuk soal (pecahan, cermin kiri, kelas jauh), bukan hanya bahwa UI-nya tampil. *(PR #32)*
 - Aturan gerak yang membatasi letak soal juga memangkas ragam soal. Hitung jumlah jawaban berbeda per jenis soal sebelum dan sesudah, bukan hanya gerakannya. *(gerak Level 4)*
 - **Tampilan pertarungan mengalah pada koordinat soal.** Bar, angka damage, dan kombo digambar di bawah label titik; periksa soal yang titiknya rendah dan dekat kepala pendekar.
+- Nilai soal yang dihitung dari properti opsional bisa menjadi NaN dan membuat soal level lain hilang tanpa pesan. Setelah menambah jenis soal, jalankan uji soal untuk semua lawan, bukan hanya lawan yang diubah. *(4-2 satu platform)*

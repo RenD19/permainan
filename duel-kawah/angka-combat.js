@@ -31,19 +31,34 @@ const COMBAT = {
   /* Musuh. Serangan berjalan terus sampai nyawanya habis; batas babak tiap gema ada di data-kawah.js (sampai). */
   musuh: {
     shaman:  { nama: 'Gema Shaman',   nyawa: 150 },
-    raja:    { nama: 'Gema Werewolf', nyawa: 150 },
+    raja:    { nama: 'Gema Werewolf', nyawa: 240, nyawaFaseCakar: 160 },   // fase cakar mulai saat nyawanya tinggal segini (= sampai di data-kawah.js)
     wyvern:  { nama: 'Gema Wyvern',   nyawa: 150 },
     ren:     { nama: 'Ren', nyawa: 360, boss: true },
   },
   bagian: {
     // mulai, sampai: bagian nyawa musuh di awal dan akhir bagian. salah: persamaan balasan keliru. balas: satu soal menghindar keliru.
     shaman:  { musuh: 'shaman', mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
-    raja:    { musuh: 'raja',   mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
+    raja:    { musuh: 'raja',   mulai: 1,   sampai: 0,   salah: 8 },    // lebih kecil karena persamaan keliru selalu diikuti hitungan lagi. Serangan lainnya: werewolf di bawah
     wyvern:  { musuh: 'wyvern', mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
     ksatria: { musuh: 'ren',    mulai: 1,         sampai: 210 / 360, salah: 14, balas: 5 },   // 150 nyawa: cukup panjang untuk mencoba ketiga senjata dan bonusnya
     naga:    { musuh: 'ren',    mulai: 210 / 360, sampai: 90 / 360,  salah: 14, balas: 5 },
     berserk: { musuh: 'ren',    mulai: 90 / 360,  sampai: 0,         salah: 14, balas: 5, lava: 10 },   // lava: jatuh ke lava saat Ren kebal
     skyfall: { musuh: 'ren',    mulai: 0,   sampai: 0,   salah: 10, balas: 0, crystal: 3 },   // crystal: jumlah yang direbut; soal terakhir tanpa damage
+  },
+
+  /* Serangan Gema Werewolf, nama dan urutannya sama dengan Werewolf King Level 2 (werewolf.js). damage = nyawa pendekar, kecuali yang ditandai. */
+  werewolf: {
+    // fase crossbow
+    huntersMark:   { nama: 'Hunter’s Mark',  damage: 4, waktu: 9, operasi: ['+', '−'] },
+    crimsonVolley: { nama: 'Crimson Volley', damage: 3, waktu: 9, operasi: ['×', '−', '+'], jumlahBola: 3, bolaSaatSalah: 1,   // bolaSaatSalah: jumlah bola bila persamaannya keliru
+      persamaan: 22, damageBalik: 6 },          // nyawa Werewolf: persamaan tepat, lalu tiap bola yang ditangkis
+    // fase cakar
+    skyParry:      { damage: 40 },              // nyawa Werewolf: Savage Lunge tertangkis
+    rendingClaw:   { nama: 'Rending Claw',   damage: 4, waktu: 9,  operasi: ['−'] },
+    gemCrusher:    { nama: 'Gem Crusher',    damage: 6, waktu: 11, operasi: ['+', '−'] },
+    risingSlash:   { nama: 'Rising Slash',   damage: [20, 20], waktu: 9, operasi: ['×'] },   // nyawa Werewolf, satu tebasan per soal; keliru = ditepis tanpa kehilangan nyawa
+    fallingSlash:  { damage: 40 },              // nyawa Werewolf: Crescent Claw dilompati
+    jatuh:         { damage: 6 },               // lompatan Crescent Claw terlalu tinggi
   },
 
   /* Senjata menurut jenis soal. saat: hitung cepat milik pendekar: sebelum memilih (hindar), sebelum melompat (charge), atau sesudah persamaannya tepat. Sesudah itu lawan
@@ -55,6 +70,9 @@ const COMBAT = {
     lontar:  { pakai: 'crossbow', saat: 'isi' },      // tukar senjata: bola dari crystal ke akar asal serangan
     pantul:  { pakai: 'staff',    saat: 'charge' },   // tukar senjata: bola dari ujung tongkat ke puncak serangan
     isi:     { pakai: 'staff',    saat: 'simpan' },   // tukar senjata: serangan rendah, staff mengisi tenaga sambil melompati serangan
+    bola:    { pakai: 'katana' },   // Gema Werewolf: hitungannya diatur werewolf
+    terkam:  { pakai: 'katana' },
+    sabit:   { pakai: 'katana' },
     puncak:  { pakai: 'staff',    saat: 'charge' },
     tukik:   { pakai: 'katana',   saat: 'tebas' },    // terjangan: hanya katana
     naik:    { pakai: 'katana',   saat: 'tebas' },
