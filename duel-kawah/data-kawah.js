@@ -23,6 +23,7 @@ const REN = { sx: [1, 2, 3], maks: [8, 80, 200] };        // skala Ren sesudahny
 const KEBAL = 3;   // jumlah lompatan saat Ren kebal; paling banyak 3 karena pijakannya empat dan tiap lompatan menghancurkan satu
 const LANGIT = { sx: [1, 2, 3], maks: [8, 60, 150] };
 const GEMA = { sx: [2, 3, 5], maks: [8, 80, 400] };       // skala tiga gema dan ksatria
+const UTUH = { ...GEMA, utuh: true };       // ksatria: lantainya akan utuh, jadi pengecohnya boleh mendarat di mana saja
 const AWAL = { sx: [1], sy: [1, 2, 3, 4], maks: [5, 40, 100] };       // siklus pertama tiga gema
 const SY_SERIGALA = [1, 2, 3, 4, 6, 9];   // lintasan selebar 6 kotak baru bulat bila tegaknya kelipatan 3 atau 9
 const CHECKPOINT = [
@@ -40,7 +41,7 @@ const CHECKPOINT = [
     babak: [{ sampai: 0.4, siklus: [{ jurus: 'Boulder Toss', jenis: 'puncak', ...GEMA, maks: [8, 120, 900] }] },
       { sampai: 0, nama: 'Wyvern mengudara', siklus: [{ jurus: 'Summit Dive', jenis: 'tukik', ...GEMA, maks: [8, 120, 900] }, { jurus: 'Boulder Toss', jenis: 'puncak', ...GEMA, maks: [8, 120, 900] }] }] },
   { id: 'ksatria', nama: 'Ksatria naga', susulan: 'Hindari tebasan Ren', pembuka: [],
-    babak: [{ sampai: 0, siklus: [{ jurus: 'Ember Slash', jenis: 'akar', ...GEMA }, { jurus: 'Crater Leap', jenis: 'jatuh', ...GEMA }, { jurus: 'Flame Burst', jenis: 'puncak', datar: true, ...GEMA }] }] },
+    babak: [{ sampai: 0, siklus: [{ jurus: 'Ember Slash', jenis: 'akar', ...UTUH }, { jurus: 'Crater Leap', jenis: 'jatuh', ...UTUH }, { jurus: 'Flame Burst', jenis: 'puncak', datar: true, ...UTUH }] }] },
   { id: 'naga', nama: 'Naga', susulan: 'Hindari kibasan ekor', pembuka: [{ jurus: 'Axis Lift', jenis: 'naik', naik: 2, ...KUNCI }],
     babak: [{ sampai: 0, siklus: [{ jurus: 'Dragon Rush', jenis: 'terjang', naik: 3, ...REN }, { jurus: 'Dragon Rush', jenis: 'tembak', naik: 3, ...REN }, { jurus: 'Dragon Rush', jenis: ['terjang', 'tembak'], naik: 3, ...REN }] }] },
   /* Origin Drift selalu soal kedua di siklusnya, supaya titik asal dan skala tidak berubah bersamaan. */

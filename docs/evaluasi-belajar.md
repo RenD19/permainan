@@ -1759,6 +1759,19 @@ Permintaan guru (2026-12-26): alur pertarungan 4-2 tidak natural; pakai satu pla
 | Siswa lemah | Risiko lebih sering tumbang | Simulasi: 63% tumbang di percobaan pertama, jauh di atas gema lain (±30%). Damage persamaan keliru diturunkan 12 → 8, menjadi 33%. Tumbang di fase cakar mengulang dari fase cakar | ⚠️ |
 | Perangkat | Platform muat di ponsel dengan kamera bergeser | Tidak ada kesalahan di tiga ukuran. vivo Y21 dan Smartboard asli belum dicoba | ⏳ |
 
+### 2026-12-26 · Level 4: pulau bergerak tiap giliran
+
+Permintaan j: "Platform melayang dapat bergerak tiap giliran" (4-1, 4-3, 4-4 fase 2 dan 3), dengan arah "Menyamping + naik-turun". Pulau tempat pendekar berdiri hanya naik turun.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Tempat mendarat terlihat, tetapi pulau saja tidak menjawab soal | Setiap tempat mendarat yang ditawarkan punya pulau (16.200 soal, 0 salah). Tanpa aturan ini penebak benar sekitar 45% | ✅ |
+| Menebak tanpa menghitung | Tidak naik | Arah + tinggi: Spirit Orb 72 → 67%, Skyfall akar 82 → 67%. Naik di terjangan naga (29 → 40%). Memilih \|a\| terbesar di Diving Orb naik 34 → 48% | ⚠️ |
+| Ragam soal | Turun karena pengecoh harus muat di pulau | Jawaban berbeda: Spirit Orb 22 → 14, Diving Orb 16 → 8, Skyfall pertama 22 → 8. Batas a pengecoh dinaikkan 12 → 20 untuk mengembalikan sebagian | ⚠️ |
+| Beban kognitif | Bertambah sedikit; gerakan selesai sebelum soal dijawab | Pulau diam selama soal di semua permainan otomatis. Pendapat siswa belum diamati | ⏳ |
+| Hitung cepat | Tidak berubah | Tidak diubah | ✅ |
+| Perangkat | Semua pulau terlihat di ponsel | Main otomatis di 360×670, 740×340, dan 1366×768 tanpa kesalahan. Pulau di x = ±5 pada fase berserk dan x = ±4 pada fase naga terpotong sebagian di ponsel. vivo Y21 dan Smartboard asli belum dicoba | ⚠️ |
+
 ## Pelajaran yang sudah terkumpul
 
 - Menu yang bertambah panjang diuji sampai pilihan terakhir di layar pendek. Fitur yang lolos sendiri-sendiri bisa gagal sesudah digabung. *(gabungan tiga fitur)*
@@ -1795,3 +1808,4 @@ Permintaan guru (2026-12-26): alur pertarungan 4-2 tidak natural; pakai satu pla
 - Aturan gerak yang membatasi letak soal juga memangkas ragam soal. Hitung jumlah jawaban berbeda per jenis soal sebelum dan sesudah, bukan hanya gerakannya. *(gerak Level 4)*
 - **Tampilan pertarungan mengalah pada koordinat soal.** Bar, angka damage, dan kombo digambar di bawah label titik; periksa soal yang titiknya rendah dan dekat kepala pendekar.
 - Nilai soal yang dihitung dari properti opsional bisa menjadi NaN dan membuat soal level lain hilang tanpa pesan. Setelah menambah jenis soal, jalankan uji soal untuk semua lawan, bukan hanya lawan yang diubah. *(4-2 satu platform)*
+- Benda yang menunjukkan tempat jawaban (pulau mendarat) harus ada untuk semua pengecoh, bukan hanya jawaban benar. Aturan itu memangkas ragam soal, jadi hitung jawaban berbeda per jenis sebelum dan sesudah. *(pulau bergerak Level 4)*

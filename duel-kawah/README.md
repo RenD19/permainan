@@ -62,6 +62,16 @@ Origin Stone (`bersama/origin-stone/`) ada di (0, 0) sejak 4-1. Di fase naga bat
 
 Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = tinggi sumbu x di atas pijakan (kotak). Fase 2: hanya c berubah. Fase 3: Ren adalah titik asal, jadi b dan c berubah saat ia bergeser. Ia selalu di tengah layar; pijakan, pendekar, dan latar yang bergeser. Batu di dadanya digambar tepat di (0, 0) (`BATU` di `index.html`), dan sasaran di sayapnya ada di `RETAKAN` (`soal.js`). Ubah keduanya bila gambarnya diganti.
 
+## Pulau yang bergerak
+
+Berlaku untuk 4-1, 4-3, fase naga, fase berserk sesudah kebal, dan Skyfall (`berpulau`). 4-2 dan fase ksatria tidak memakainya.
+
+- Pulau hanya bergerak di awal giliran, sebelum soal bisa dijawab, lalu diam. Lawan yang menggerakkannya: Shaman merapal, Wyvern memakai Rising Peak, Ren mengangkat cakarnya.
+- Pulau tempat pendekar berdiri hanya naik turun (4-3), tidak pernah bergeser ke samping. Pulau lain bergeser ke segala arah, tetapi tidak melewati pendekar.
+- `pulau(o, lama)` di `soal.js` memberi tiga sampai empat pulau per soal (fase berserk kadang dua): pulau pendekar, satu pulau untuk **setiap** tempat mendarat yang ditawarkan keempat pilihan, dan pulau tambahan yang tingginya boleh berbeda. Jarak antarpulau paling sedikit `JARAK_PULAU` = 2 kotak. Tempat mendarat di pulau lawan (x = ±5) tidak diberi pulau baru.
+- Pengecoh hanya boleh mendarat di tempat yang bisa diberi pulau, jadi melihat pulau saja menyisakan paling sedikit dua tempat. `utuh: true` di `data-kawah.js` membebaskan serangan dari aturan ini.
+- `uji-skala.js` memeriksa semuanya.
+
 ## Skala yang berganti
 
 Di semua bagian, skala bertahan satu siklus lalu berganti. Satu siklus = 2 soal (`SIKLUS_SKALA` di `data-kawah.js`), benar atau salah sama-sama dihitung. Sebelum soal pertama siklus baru, lawan meraung dan grid bergelombang 2,5 detik (`ubahSkala` di `index.html`, modul `../bersama/gelombang-skala/`). Gaya dan lamanya ada di `GELOMBANG`.

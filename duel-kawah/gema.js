@@ -100,8 +100,8 @@ const Gema = (() => {
     const mulut = () => [E.x + E.arah * .5, E.y + (naga() || E.udara && id === 'wyvern' ? .7 : { shaman: 1.6, raja: 2.1, wyvern: 2.7, ksatria: 2.1 }[id])];
     /* Sumbu x naik n kotak: koordinat lawan ikut dihitung ulang, letaknya di layar tetap. */
     const sumbu = n => { if (E.s) E.y -= n; }, angkat = () => satu('naga-angkat-2');
-    /* Rising Peak: wyvern menghentak, lalu pijakan pendekar naik atau turun (digerakkan index.html). */
-    async function puncakNaik() { hadapHero(); pose(E, 'wyvern', E.udara ? 1 : 7); await tunggu(260); goyang(600); fx('raung', [0], 500, ...dada()); for (const d of [-.4, 0, .4]) fx('debu', [8, 9, 10, 11], 130, G.hero.x + d, G.hero.y + G.angkat - .3); }
+    /* Lawan menggerakkan pulau (digerakkan index.html): Rising Peak dihentak wyvern, Shaman merapal, Ren mengangkat cakarnya. */
+    async function puncakNaik() { hadapHero(); if (id !== 'wyvern') { if (id === 'shaman' && !E.udara) pose(E, 'rapal', [0, 1, 2], 90); else if (naga()) satu('naga-angkat-2'); await tunggu(300); return; } pose(E, 'wyvern', E.udara ? 1 : 7); await tunggu(260); goyang(600); fx('raung', [0], 500, ...dada()); for (const d of [-.4, 0, .4]) fx('debu', [8, 9, 10, 11], 130, G.hero.x + d, G.hero.y + G.angkat - .3); }
     /* Terjangan yang dihindari sebelum soal crossbow: naga melewati pendekar ke sisi datangnya soal. */
     async function serbu(o, selamat) { const h = { ...G.hero }, s = o.gambar.sisi, [x, y] = rumah(o, s), x0 = E.x, y0 = E.y; E.arah = s; satu('naga-terjang'); goyang(120);
       await gerak(900, u => { E.x = lerp(x0, x, u); E.y = lerp(lerp(y0, y, u), h.y + .9, Math.sin(Math.PI * u) ** .8); const v = jepit((u - .2) / .6, 0, 1); G.hero = { x: h.x, y: h.y + (selamat ? 2.1 : .7) * Math.sin(Math.PI * v) }; if (!selamat && u > .5 && !E.kena) { E.kena = true; H.putih = jam() + 110; fx('cakaran', [2, 3], 90, h.x, h.y + .6); } });
