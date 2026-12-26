@@ -140,7 +140,7 @@ Permintaan j. Sebelumnya skala berganti diam-diam pada 77–93% pergantian soal 
 | Ide kunci | Menguatkan: gambar sama, a, b, c bisa berbeda. | Pada soal bergambar sama, persamaan lama dan baru ditulis berdampingan. Pemahaman siswa belum diukur. | ⏳ |
 | Beban kognitif | Turun, karena pergantian selesai sebelum soal muncul. | Uji pertarungan penuh: semua pergantian didahului gelombang, tidak ada soal atau jam selama gelombang. Efek ke siswa belum diukur. | ⚠️ |
 | Hitung cepat | Tidak berubah. | Jam tidak pernah berjalan selama gelombang; `uji-skala.js` dan `uji-combat.js` tetap 0 salah. | ✅ |
-| Motivasi | Naik; bisa membosankan bila terlalu sering panjang. | Versi pendek 1,2 detik untuk pergantian biasa. Tambahan 4–10 detik per pertarungan. Rasa bosan belum diamati. | ⏳ |
+| Motivasi | Naik; bisa membosankan bila terlalu sering panjang. | Versi pendek 1,2 detik untuk pergantian biasa. Tambahan 4–12 detik per pertarungan. Rasa bosan belum diamati. | ⏳ |
 | Siswa lemah vs kuat | Angka baru yang disorot membantu siswa lemah. | Belum diamati. Ukur: "1 kotak sekarang berapa?" setelah raungan. | ⏳ |
 | Perangkat | Garis bergelombang lebih berat. | 360×670, CPU 6× lebih lambat: ±30 bingkai/detik selama gelombang (biasa ±60). vivo Y21 dan Smartboard asli belum. | ⚠️ |
 
