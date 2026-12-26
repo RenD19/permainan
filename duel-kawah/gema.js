@@ -40,6 +40,8 @@ const Gema = (() => {
     const benda = (s, x, y, arah = 1) => { const b = { s, f: [0, 1, 2, 3], d: 80, x, y, arah, t0: jam(), tetap: true }; efek.push(b); return b; }, buang = b => { efek = efek.filter(e => e !== b); };
     /* Bola menempuh lengkung f dari a ke b sambil menghadap arah geraknya. */
     const ikut = (b, f, a, z, u) => { const s = Math.sign(z - a); b.x = lerp(a, z, u); b.y = f(b.x); b.arah = s; b.putar = Math.atan2(-(f(b.x + s * .02) - b.y), .02) * s; };
+    /* Bola arwah muncul langsung di akar p. Hanya dipanggil sesudah siswa memilih, karena akar itu tempat mendarat yang dicari. */
+    async function munculArwah(f, p, z) { if (tenang) return; const m = { s: 'muncul', f: [0], d: PusaranArwah.SISA, u: 0, t0: jam(), tetap: true }; ikut(m, f, p, z, 0); efek.push(m); await gerak(PusaranArwah.LAMA, u => { m.u = u; if (u > .7 && E.s !== 'lepas') pose(E, 'lepas', [0, 1, 2, 3], 150); }); m.u = 1; m.t0 = jam(); m.tetap = false; }
     const senjata = () => ({ crossbow: 'busur', staff: 'staff' }[COMBAT.senjata[G.o?.jenis]?.pakai] || 'diam');
     /* Strip terlempar, menangkis, dan menghindar hanya ada untuk katana; senjata lain memakai posenya sendiri. */
     const poseHero = (s, f, d) => { const w = senjata(); w === 'diam' ? pose(H, s, f, d) : pose(H, w, w === 'staff' ? 1 : 0); };
@@ -116,11 +118,11 @@ const Gema = (() => {
     /* Titik masuk lengkung: di dalam layar dan tidak lebih jauh dari RUMAH. */
     const pintu = (f, z, s, atas) => { let n = 200; while (n-- && (z * s > RUMAH || f(z) > atas)) z -= s * .05; return z; };
     const SERANG = {
-      /* Spirit Orb, Crescent Claw, Ember Slash: gelombang meluncur di tanah dari RUMAH, naik di akar yang satu, dan turun di kaki pendekar. */
+      /* Crescent Claw, Ember Slash: gelombang meluncur di tanah dari RUMAH, naik di akar yang satu, dan turun di kaki pendekar. Spirit Orb muncul langsung di akar itu. */
       async akar(a, tepat, kena, o, ke) {
         const f = kotak(a.q), [p, z] = a.rs, s = a.sisi, orb = id === 'shaman'; E.arah = -s; G.u = tepat ? 0 : 1; if (naga()) return terjangBadan(a, tepat, kena, o, ke);
-        if (orb) { pose(E, 'rapal', [0, 1, 2, 3], 110); await tunggu(420); pose(E, 'lepas', [0, 1, 2, 3], 150); } else if (id === 'ksatria') { await tunggu(260); satu('ksatria-tebas-2'); } else { pose(E, 'cakar', 0); await tunggu(300); pose(E, 'cakar', [1, 2, 3], 120); }
-        const b = benda(orb ? 'arwah' : 'cakaran', E.x - s * .9, .5, -s); if (!orb) b.f = [4, 5, 6, 7]; const [bx, by] = [b.x, b.y]; await gerak(120 + 90 * jauh(bx, p), u => { b.x = lerp(bx, p, u); b.y = lerp(by, 0, u * u); });
+        if (orb) { pose(E, 'rapal', [0, 1, 2, 3], 110); await tunggu(160); await munculArwah(f, p, z); } else if (id === 'ksatria') { await tunggu(260); satu('ksatria-tebas-2'); } else { pose(E, 'cakar', 0); await tunggu(300); pose(E, 'cakar', [1, 2, 3], 120); }
+        const b = orb ? benda('arwah', p, 0, -s) : benda('cakaran', E.x - s * .9, .5, -s); if (!orb) b.f = [4, 5, 6, 7]; const [bx, by] = [b.x, b.y]; if (!orb) await gerak(120 + 90 * jauh(bx, p), u => { b.x = lerp(bx, p, u); b.y = lerp(by, 0, u * u); });
         const jalan = u => ikut(b, f, p, z, u); if (tepat) await lompat(a, 1100, jalan); else await gerak(850, jalan); buang(b); pecah(orb ? 'arwah' : 'cakaran', z, .3); if (!orb) efek.pop(); if (!tepat) return susul(o, ke, kena); siagaLawan(); },
       /* Diving Orb: dilempar dari udara, masuk tanah di akar pertama, muncul di akar kedua. */
       async selam(a, tepat, kena, o, ke) { if (naga()) return terjangBadan(a, tepat, kena, o, ke);
@@ -205,7 +207,9 @@ const Gema = (() => {
     function gambarHero(y) { if (H.s) tempel(H.s, frame(H), G.hero.x, y, { arah: H.arah, putih: H.putih > jam() }); }
     function depan(a) { if (a.crystal) tempel('kristal', 0, a.crystal[0], a.crystal[1] + .06); if (id === 'raja') serigala.depan(); const t = jam(); efek = efek.filter(e => e.tetap || t - e.t0 < e.d * e.f.length); gambarEfek(false); }
     function gambarEfek(diBelakang) { const t = jam();
-      for (const e of efek) { if (!!e.belakang !== diBelakang) continue; const u = (t - e.t0) / e.d; if (e.s === 'raung') { g.strokeStyle = '#ffd9a0'; g.lineWidth = 3; for (let i = 0; i < 3; i++) { const r = (u * 1.3 - i * .2) * 330; if (r > 0) { g.globalAlpha = Math.max(0, 1 - r / 330); g.beginPath(); g.arc(X(e.x), Y(e.y), r, 0, 7); g.stroke(); } } g.globalAlpha = 1; }
+      for (const e of efek) { if (!!e.belakang !== diBelakang) continue; const u = (t - e.t0) / e.d; if (e.s === 'muncul') { const x = Math.round(X(e.x)), y = Math.round(Y(e.y)), q = ST.arwah;   // ekor bola baru tumbuh menjelang terbang
+          PusaranArwah.gambar(g, x, y, e.u, e.tetap ? null : Math.min(1, u), (k, n) => { g.save(); g.translate(x, y); if (e.arah < 0) g.scale(-1, 1); g.rotate(e.arah * e.putar); g.scale(k, k); g.beginPath(); g.arc(0, 0, 20 + 60 * PusaranArwah.ekor(e.u), 0, 7); g.clip(); g.drawImage(q.img, n * q.w, 0, q.w, q.h, -q.ax, -q.ay, q.w, q.h); g.restore(); }); }
+        else if (e.s === 'raung') { g.strokeStyle = '#ffd9a0'; g.lineWidth = 3; for (let i = 0; i < 3; i++) { const r = (u * 1.3 - i * .2) * 330; if (r > 0) { g.globalAlpha = Math.max(0, 1 - r / 330); g.beginPath(); g.arc(X(e.x), Y(e.y), r, 0, 7); g.stroke(); } } g.globalAlpha = 1; }
         else if (e.s === 'larut') { for (let i = 0; i < 26; i++) { const k = (i * 37 % 26) / 26, v = Math.max(0, u * 1.4 - k * .4); if (v > 0 && v < 1) { g.fillStyle = ['#fff3c4', '#ffd34d', '#ff8a2a'][i % 3]; g.globalAlpha = 1 - v; g.fillRect(Math.round((X(e.x) + (i * 53 % 130) - 65) / 4) * 4, Math.round((Y(e.y) - (i * 29 % 60) - v * 120) / 4) * 4, 6, 6); } } g.globalAlpha = 1; }
         else if (e.s === 'api') for (let i = 0; i < 26; i++) { const k = i / 26, w = Math.sin(i * 2.4 + t / 60) * 11 * (1 - k); g.fillStyle = BARA[Math.min(3, Math.floor(k * 4 + (i % 2) * .5))]; const d = Math.round(12 * (1 - k) / 4) * 4 + 4, sudut = e.putar || 0; g.fillRect(Math.round((X(e.x) - e.arah * k * 40 * Math.cos(sudut) + w * .4) / 4) * 4 - d / 2, Math.round((Y(e.y) - k * 40 * Math.sin(sudut) + w) / 4) * 4 - d / 2, d, d); }
         else if (e.s === 'percik') for (let i = 0; i < 16; i++) { const v = (i - 7.5) / 7.5; g.fillStyle = BARA[1 + i % 3]; g.fillRect(Math.round((X(e.x) + v * 70 * u) / 4) * 4, Math.round((Y(e.y) + 40 - Math.sin(Math.PI * u) * (70 - 40 * Math.abs(v))) / 4) * 4, i % 2 ? 8 : 5, i % 2 ? 8 : 5); }

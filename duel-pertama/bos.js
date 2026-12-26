@@ -4,7 +4,8 @@
    Tiga fase (batas nyawa di angka-combat.js; fase sihir dan murka = titik simpan):
      Fase melee : sama dengan Goblin Petarung, gelombangnya ungu.
      Fase sihir : lintasan bola arwah TERGAMBAR, hanya puncaknya berlabel. Giliran pertama
-       garisnya sampai ke lantai; sesudahnya berhenti di bola (akar dicari dengan simetri).
+       garisnya sampai ke lantai; sesudahnya berhenti sebelum lantai (akar dicari dengan simetri).
+       Setelah siswa memilih, bola muncul langsung di akar sisi shaman (bersama/pusaran-arwah.js).
        Kedua akar dibaca dari lantai (label muncul setelah salah). Benar:
        bola ditangkis balik, lalu tebas. Salah: bola tiba lebih dulu dan
        pendekar terhempas; soal yang sama diulang. Setelah tebasan, shaman
@@ -52,7 +53,6 @@ const EFEK = {
   auraD:  { src: 'efek-aura-depan',    w: 128, h: 171, ax: 72, ay: 154 },
   bola:   { src: 'efek-bola-arwah',    w: 96,  h: 128, ax: 62, ay: 65 },
   tele:   { src: 'efek-teleport',      w: 128, h: 171, ax: 64, ay: 151 },
-  kilat:  { src: 'efek-kilat-lepas',   w: 96,  h: 128, ax: 44, ay: 64 },
   cincin: { src: 'efek-rapal-cincin-16', w: 84, h: 59, ax: 42, ay: 29 },
   cincinB:{ src: 'efek-rapal-cincin-16-belakang', w: 84, h: 59, ax: 42, ay: 29 },
   percik: { src: 'efek-rapal-percik',  w: 96,  h: 128, ax: 46, ay: 85 },
@@ -109,15 +109,22 @@ async function munculDi(x, y = 0) {
 
 /* ---------- Fase sihir dan murka: menangkis bola arwah ---------- */
 const fBola = s => x => nilai(s, x);
-function siapkanBola() { const s = S(); G.bola = { x: s.lepas, y: fBola(s)(s.lepas), t0: G.t, diam: true, balik: G.sisi < 0 }; main(G.gob, s.selam ? 's_ancang' : 'g_siaga'); }
-/* Bola menempuh lintasan soal dari tangan shaman sampai pendekar. siap(sisa ms) dipanggil sekali saat pendekar harus mulai mengayun.
+/* Bola selam menunggu di tangan shaman. Bola biasa belum ada selama siswa memilih: ia muncul di akar, dan akar itu yang dicari. */
+function siapkanBola() { const s = S(); G.bola = !s.selam ? null : { x: s.lepas, y: fBola(s)(s.lepas), t0: G.t, diam: true, balik: G.sisi < 0 }; main(G.gob, s.selam ? 's_ancang' : 'g_siaga'); }
+/* Bola biasa muncul langsung di akar sisi shaman, sesudah jawaban dipilih. */
+async function munculkanBola(s) {
+  const B = G.bola = { x: akarMusuh(s), y: 0, t0: G.t, u: 0, balik: G.sisi < 0 };
+  await gerak(PusaranArwah.LAMA, u => { B.u = u; if (u > 0.7 && G.rapal) { main(G.gob, 's_lepas'); G.rapal = null; } });
+  B.u = null; G.sisaPusaran = { x: B.x, t: G.t };
+}
+/* Bola menempuh lintasan soal dari akar (bola selam: dari tangan shaman) sampai pendekar. siap(sisa ms) dipanggil sekali saat pendekar harus mulai mengayun.
    Bola biasa ditepis setinggi badan di depan pendekar; bola selam masuk tanah di q dan ditepis saat muncul di p. */
 async function terbangkanBola(s, V, jarakMulai, siap) {
-  const f = fBola(s), d = G.sisi, B = G.bola, t0 = G.t; let mulai = false, masuk = false, retak = false;
+  const f = fBola(s), d = G.sisi, B = G.bola, awal = s.selam ? s.lepas : akarMusuh(s), t0 = G.t; let mulai = false, masuk = false, retak = false;
   let xT = s.kaki; if (!s.selam) { xT = s.kaki + d * 0.5; while (f(xT) > 0.9) xT -= d * 0.01; }
   B.diam = false;
   for (;;) {
-    const sisa = Math.abs(s.lepas - xT) - V * (G.t - t0) / 1000;
+    const sisa = Math.abs(awal - xT) - V * (G.t - t0) / 1000;
     B.x = xT + d * Math.max(0, sisa); B.y = f(B.x);
     if (!mulai && sisa <= jarakMulai) { mulai = true; siap(); }
     if (s.selam && !masuk && B.x <= s.q) { masuk = true; G.goyang = G.t + 160; G.fx.push({ s: 'selam', f: [0, 1, 2, 3, 3, 3], d: 110, x: s.q, t0: G.t }); }
@@ -130,7 +137,7 @@ async function aksiTangkis(o, benar) {
   const s = S(), f = fBola(s), h = G.hero, go = G.gob, d = G.sisi, V = s.selam ? V_BOLA_MURKA : V_BOLA;
   G.tebakanLama = null; G.tebakan = { f: fBola(o), benar };
   if (s.selam) { main(go, 's_lempar'); const x = h.x; gerak(350, u => { h.x = lerp(x, s.p - 0.47, u); }); await tunggu(120); }   // mundur selangkah: bola muncul di p
-  else { main(go, 'g_rapal'); G.rapal = G.t; await tunggu(900); main(go, 's_lepas'); G.rapal = null; G.kilat = { t: G.t }; await tunggu(120); }
+  else { main(go, 'g_rapal'); G.rapal = G.t; await tunggu(200); await munculkanBola(s); }
   await terbangkanBola(s, V, V * (benar ? (s.selam ? 190 : STRIP.tangkis.d[0]) : 1150) / 1000, () => main(h, benar && !s.selam ? 'tangkis' : 'tebas_naik'));
   main(go, 'g_siaga'); const B = G.bola;
   if (!benar) {   // menebas menurut lintasan yang salah: bola tiba saat bilah sudah lewat
@@ -314,7 +321,7 @@ function alfaAura() {   // aura murka menyala 600 ms, padam saat tumbang
 }
 const pusatAura = () => [Math.round(SX(G.gob.x)), Math.round(SY(G.gob.y))];
 const akarMusuh = s => s.kaki === s.p ? s.q : s.p;   // akar di sisi shaman
-const sampaiLantai = s => s.tahap === FASE_SIHIR && G.giliran === 0;   // giliran pertama fase sihir: lintasan tersambung sampai lantai
+const sampaiLantai = s => s.tahap === FASE_SIHIR && (G.giliran === 0 || G.mode === 'aksi');   // lintasan tersambung sampai lantai: giliran pertama fase sihir, dan sesudah jawaban dipilih
 function magicBelakang() {
   if (G.musuh !== 'shaman') return;
   const Sx = S(); if (G.bt) bulletTime();
@@ -329,6 +336,11 @@ function magicBelakang() {
   if (G.tebakanLama) lintasanPutus(G.tebakanLama.f, Sx.lepas, Sx.kaki, 'rgba(255,110,90,0.8)', Math.max(2, sk * 0.045), [sk * 0.08, sk * 0.1]);
   if (G.tebakan) lintasanPutus(G.tebakan.f, Sx.lepas, Sx.kaki, G.tebakan.benar ? 'rgba(255,228,92,0.9)' : 'rgba(255,110,90,0.9)', Math.max(2, sk * 0.045), [sk * 0.08, sk * 0.1]);
 }
+function pusaran(x, y, u, v, balik) {
+  const p = px * 0.5, e = EFEK.bola; g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(p, p);
+  PusaranArwah.gambar(g, 0, 0, u, v, (k, f) => { g.save(); g.scale(balik ? k : -k, k); g.beginPath(); g.arc(0, 0, 20 + 60 * PusaranArwah.ekor(u), 0, 7); g.clip(); g.drawImage(e.img, f * e.w, 0, e.w, e.h, -e.ax, -e.ay, e.w, e.h); g.restore(); });
+  g.restore();
+}
 function magicDepan() {
   if (G.musuh !== 'shaman') return;
   const Sx = S();
@@ -337,23 +349,16 @@ function magicDepan() {
   }
   const aa = G.gob.y > 0.3 ? 0 : alfaAura(); if (aa > 0) { const [x, y] = pusatAura(); efek('auraD', Math.floor(G.t / 100) % 4, x, y, false, aa); }
   if (G.rapal) { const [cx, cy] = titikShaman(49, 13); efek('cincin', Math.floor((G.t - G.rapal) / 70) % 16, cx, cy, false); }
-  if (G.kilat) {   // kilatan di ujung crystal saat melepas
-    const fk = Math.floor((G.t - G.kilat.t) / 90);
-    if (fk < 4) { const [cx, cy] = titikShaman(17, 68, 108); efek('kilat', fk, cx, cy, G.sisi > 0); }
-    else G.kilat = null;
-  }
   if (G.tele) {   // asap teleport di badan shaman
     const fk = Math.min(3, Math.floor((G.t - G.tele.t) / 140)) + (G.tele.keluar ? 0 : 4);
     efek('tele', fk, Math.round(SX(G.gob.x)) - px * 0.5 * 4, Math.round(SY(G.gob.y)), false);
   }
   if (G.riak) riak();
+  const P = G.sisaPusaran; if (P) { const v = (G.t - P.t) / PusaranArwah.SISA; if (v < 1) pusaran(SX(P.x), SY(0), 1, v); else G.sisaPusaran = null; }
   const B = G.bola; if (!B) return;
   const [bx, by] = [SX(B.x), SY(B.y)];
   if (B.pecah != null) { const fk = 4 + Math.floor((G.t - B.pecah) / 90); if (fk < 8) efek('bola', fk, bx, by, !B.balik); return; }
-  if (B.diam && !(G.soal && G.soal.selam)) {   // portal rune
-    g.save(); g.strokeStyle = '#d696ff'; g.globalAlpha = 0.7; g.lineWidth = Math.max(2, sk * 0.04); g.setLineDash([sk * 0.08, sk * 0.06]); g.lineDashOffset = G.t / 30;
-    g.beginPath(); g.ellipse(bx, by, sk * 0.32, sk * 0.42, 0, 0, 7); g.stroke(); g.restore();
-  }
+  if (B.u != null) return pusaran(bx, by, B.u, null, B.balik);
   efek('bola', Math.floor(G.t / 80) % 4, bx, by + (B.diam ? Math.sin(G.t / 160) * px : 0), !B.balik, B.y < -0.1 ? 0.75 : 1);   // lembar menghadap kanan: dibalik saat terbang ke kiri
 }
 /* Api arwah: api ungu yang diam, puncaknya tepat di bawah celah (tinggi = y celah). */
