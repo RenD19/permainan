@@ -46,9 +46,22 @@ Nyawa hanya hilang di hitungan menghindar (`menghindar`: Hindari terjangan dan s
 
 ## Staff of Vertex
 
-Dipakai di Boulder Toss, Flame Burst, dan retakan sayap: serangan yang titik puncaknya harus dicari. Setelah persamaan tepat, dua soal Vertex Charge muncul **sebelum** pendekar melompat, karena sesudahnya puncak dan tempat mendarat tertulis di arena: sumbu simetri (−b dibagi 2a dari persamaan serangan), lalu titik cerminan pijakan. Pada retakan sayap puncaknya sudah disebut, jadi soal pertama diganti selisih x. Damage = `staff.dasar` + `staff.charge` tiap jawaban benar (24, 30, 36; 36 = Apex Critical). Charge yang keliru tidak mengurangi nyawa. Summit Dive adalah terjangan, jadi ditangkis katana.
+Dipakai di Boulder Toss, retakan sayap, dan Ren ksatria bila staff dipilih: serangan yang titik puncaknya harus dicari. Setelah persamaan tepat, dua soal Vertex Charge muncul **sebelum** pendekar melompat, karena sesudahnya puncak dan tempat mendarat tertulis di arena: sumbu simetri (−b dibagi 2a dari persamaan serangan), lalu titik cerminan pijakan. Pada retakan sayap puncaknya sudah disebut, jadi soal pertama diganti selisih x. Damage = `staff.dasar` + `staff.charge` tiap jawaban benar (24, 30, 36; 36 = Apex Critical). Charge yang keliru tidak mengurangi nyawa. Summit Dive adalah terjangan, jadi ditangkis katana.
 
 Karena damage-nya berubah-ubah, nyawa Ren berserk ditahan di `sisaPenutup` sampai serangan terakhir, supaya soal penutup selalu muncul.
+
+## Tukar senjata (Ren ksatria, versi coba)
+
+Setiap serangan ksatria bisa dibalas dengan katana, crossbow, atau staff (soal jenis `tiga`, `GAMBAR.tiga` di `soal.js`). Serangannya selalu jatuh di kaki pendekar:
+
+- Katana (`akar`): lompat ke akar asal serangan.
+- Crossbow (`lontar`): bola dari crystal ke akar asal serangan.
+- Staff (`pantul`): bola dari ujung tongkat (`TONGKAT`, 1 kotak di atas kaki) ke titik puncak serangan. Dari kaki, balasannya sama persis dengan serangannya.
+- Staff pada serangan rendah (`isi`, aturan `rendah`, Ember Slash): puncak serangan tidak melebihi ujung tongkat, jadi staff tidak menembak. Siswa mencari persamaan lompatan untuk menghindar, lalu dua hitungan charge menambah damage yang disimpan untuk serangan tepat berikutnya (`COMBAT.tukar.simpan`). Ren tidak kehilangan nyawa dan tidak menyusul.
+
+Senjata bebas ditukar sampai pilihan jawaban dibuka (`bukaPilihan`). Jangan izinkan menukar sesudahnya: membandingkan pilihan katana dan crossbow membocorkan jawaban di 82% pasangan soal. Jawaban tepat mengisi crystal senjata itu; setelah ketiganya terisi, serangan tepat berikutnya mendapat `COMBAT.tukar.resonansi`. Hitungan ULTIMATE berserk tidak memakai crystal ini.
+
+Serangan dan ketiga balasannya harus bulat pada satu skala, jadi skala ksatria memakai `TIGA` (sx boleh 1, |a| sampai 12). `TOLAK` di `soal.js` menjaga supaya jawaban crossbow dan staff tidak selalu berangka terkecil. Gerakannya ada di `serangTiga` (`gema.js`), dan Weapon Swap memakai `bersama/gear/`.
 
 ## Serangan pertama 4-1 dan 4-3
 

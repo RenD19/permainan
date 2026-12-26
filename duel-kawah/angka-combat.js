@@ -33,16 +33,16 @@ const COMBAT = {
     shaman:  { nama: 'Gema Shaman',   nyawa: 150 },
     raja:    { nama: 'Gema Werewolf', nyawa: 150 },
     wyvern:  { nama: 'Gema Wyvern',   nyawa: 150 },
-    ren:     { nama: 'Ren', nyawa: 300, boss: true },
+    ren:     { nama: 'Ren', nyawa: 360, boss: true },
   },
   bagian: {
     // mulai, sampai: bagian nyawa musuh di awal dan akhir bagian. salah: persamaan balasan keliru. balas: satu soal menghindar keliru.
     shaman:  { musuh: 'shaman', mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
     raja:    { musuh: 'raja',   mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
     wyvern:  { musuh: 'wyvern', mulai: 1,   sampai: 0,   salah: 12, balas: 4 },
-    ksatria: { musuh: 'ren',    mulai: 1,   sampai: 0.7, salah: 14, balas: 5 },
-    naga:    { musuh: 'ren',    mulai: 0.7, sampai: 0.3, salah: 14, balas: 5 },
-    berserk: { musuh: 'ren',    mulai: 0.3, sampai: 0,   salah: 14, balas: 5, lava: 10 },   // lava: jatuh ke lava saat Ren kebal
+    ksatria: { musuh: 'ren',    mulai: 1,         sampai: 210 / 360, salah: 14, balas: 5 },   // 150 nyawa: cukup panjang untuk mencoba ketiga senjata dan bonusnya
+    naga:    { musuh: 'ren',    mulai: 210 / 360, sampai: 90 / 360,  salah: 14, balas: 5 },
+    berserk: { musuh: 'ren',    mulai: 90 / 360,  sampai: 0,         salah: 14, balas: 5, lava: 10 },   // lava: jatuh ke lava saat Ren kebal
     skyfall: { musuh: 'ren',    mulai: 0,   sampai: 0,   salah: 10, balas: 0, crystal: 3 },   // crystal: jumlah yang direbut; soal terakhir tanpa damage
   },
 
@@ -52,6 +52,9 @@ const COMBAT = {
     akar:    { pakai: 'katana',   saat: 'tebas' },
     selam:   { pakai: 'katana',   saat: 'tebas' },
     jatuh:   { pakai: 'crossbow', saat: 'isi' },
+    lontar:  { pakai: 'crossbow', saat: 'isi' },      // tukar senjata: bola dari crystal ke akar asal serangan
+    pantul:  { pakai: 'staff',    saat: 'charge' },   // tukar senjata: bola dari ujung tongkat ke puncak serangan
+    isi:     { pakai: 'staff',    saat: 'simpan' },   // tukar senjata: serangan rendah, staff mengisi tenaga sambil melompati serangan
     puncak:  { pakai: 'staff',    saat: 'charge' },
     tukik:   { pakai: 'katana',   saat: 'tebas' },    // terjangan: hanya katana
     naik:    { pakai: 'katana',   saat: 'tebas' },
@@ -63,6 +66,10 @@ const COMBAT = {
     tolong:  { pakai: 'katana' },   // soal terakhir Skyfall
     akhir:   { pakai: 'ultimate', saat: 'ultimate', hitung: 3 },   // tiga crystal; crystal terisi bila hitungannya benar, keliru diganti soal baru tanpa kehilangan nyawa
   },
+  /* Tukar senjata (soal jenis 'tiga'). Jawaban tepat mengisi crystal senjata yang dipakai. Setelah ketiganya terisi, serangan tepat berikutnya
+     mendapat tambahan damage ini, lalu ketiganya kosong lagi. */
+  tukar: { resonansi: 30,
+    simpan: { dasar: 24, charge: [8, 8] } },   // giliran charge (serangan rendah): persamaan lompatan tepat menyimpan damage dasar, ditambah tiap hitungan charge yang benar, untuk serangan tepat berikutnya. Tidak menumpuk.
   imbalanKebal: 1,   // crystal ULTIMATE yang langsung terisi bila semua lompatan saat Ren kebal tepat; tiap crystal terisi = satu soal ULTIMATE berkurang
   hitungCepat: { waktu: 9, tambah: [2, 12], kali: [2, 9], operasi: ['+', '×'] },   // menjumlah dan mengalikan dua akar
 

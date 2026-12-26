@@ -25,8 +25,8 @@ const Gema = (() => {
   const HADAP = { shaman: -1, raja: 1, wyvern: 1, ksatria: -1, naga: -1, skyfall: -1 }, KEPAK = [2, 3, 4, 3], BARA = ['#fff3c4', '#ffd34d', '#ff8a2a', '#d8361c'], JARAK = 1.75;   // arah hadap gambar asli; jarak kaki lawan saat menyerang dari dekat
   const lerp = (a, b, u) => a + (b - a) * u, halus = u => u * u * (3 - 2 * u), jepit = (v, a, b) => Math.max(a, Math.min(b, v)), kotak = q => { const [A, B, C] = q.map(([n, d]) => n / d); return x => A * x * x + B * x + C; };
 
-  function buat({ g, G, gerak, jam, tenang, X, Y }) {
-    const E = {}, H = {}; let id = '', efek = [], guncang = 0, muat = Promise.resolve();
+  function buat({ g, G, gerak, jam, tenang, X, Y, batas }) {
+    const E = {}, H = {}; let gear = null, id = '', efek = [], guncang = 0, muat = Promise.resolve();
     /* ---------- Alat ---------- */
     const pose = (o, s, f, d = 120, ulang = false, napas = false) => Object.assign(o, { s, f: [].concat(f), d, ulang, napas, t0: jam() });
     const frame = o => { const i = Math.floor((jam() - o.t0) / o.d); return o.f[o.ulang ? (tenang ? 0 : i % o.f.length) : Math.min(i, o.f.length - 1)]; };
@@ -84,7 +84,7 @@ const Gema = (() => {
       if (!E.s) { Object.assign(E, { x, y, udara, pijak: !udara, alfa: 1 }); hadapHero(); siagaLawan(); }
       if (mengamuk) await raung(true, 600);
       if (jauh(E.x, x) > .2 || jauh(E.y, y) > .2) { if (udara || E.udara) POSE.lompat(); else POSE.mundur(); if (naga()) satu('naga'); await terbang(x, y, udara); hadapHero(); siagaLawan(); }
-      const J = o.jenis; if (jatuhnya) { E.arah = o.gambar.arah; satu('naga-jatuh-1'); } else if (id === 'raja') J === 'jatuh' ? pose(E, 'terjang', 0, 420, false, true) : pose(E, 'cakar', 0, 420, false, true); else if (id === 'shaman' && !E.udara) pose(E, 'rapal', [1, 2, 3, 2], 240, true); else if (id === 'shaman') pose(E, 'terbang', 2); else if (id === 'ksatria') satu({ akar: 'ksatria-tebas-1', jatuh: 'ksatria-lompat-1', puncak: 'ksatria-api-1' }[J]); else if (naga()) satu(J === 'naik' ? 'naga-angkat-1' : 'naga-serbu-1'); else siagaLawan();
+      const J = o.jenis; if (jatuhnya) { E.arah = o.gambar.arah; satu('naga-jatuh-1'); } else if (id === 'raja') J === 'jatuh' ? pose(E, 'terjang', 0, 420, false, true) : pose(E, 'cakar', 0, 420, false, true); else if (id === 'shaman' && !E.udara) pose(E, 'rapal', [1, 2, 3, 2], 240, true); else if (id === 'shaman') pose(E, 'terbang', 2); else if (id === 'ksatria') satu({ tebas: 'ksatria-tebas-1', lompat: 'ksatria-lompat-1', api: 'ksatria-api-1' }[o.gerak]); else if (naga()) satu(J === 'naik' ? 'naga-angkat-1' : 'naga-serbu-1'); else siagaLawan();
     }
     /* Raungan di tempat. Posenya ditahan sampai siap() dipanggil lagi. panjang = awal babak atau pergantian skala yang pertama. */
     async function raung(panjang, ms) {
@@ -164,7 +164,28 @@ const Gema = (() => {
       const pergi = async () => { const [x, y] = rumah(o, ke), x0 = E.x, y0 = E.y; E.dalam = false; E.alfa = 1; E.arah = Math.sign(x - x0) || E.arah; await gerak(300 + 70 * jauh(x0, x), u => { E.x = lerp(x0, x, u); E.y = lerp(y0, y, halus(u)); }); hadapHero(); siagaLawan(); };
       if (!tepat) { await gerak(900, u => badan(f, z0, puncak ? p : z1, u)); E.dalam = false; E.alfa = 1; return kejarTerbang(o, ke, kena); }
       let kena1 = false; await lompat(a, 1300, u => { badan(f, z0, z1, u); if (puncak && u >= .5 && !kena1) { kena1 = true; E.putih = jam() + 120; fx('cakaran', [9, 10], 90, p, a.wajib[1][1]); goyang(160); } }); await pergi(); }
-    const serang = (o, tepat, kena, ke) => SERANG[o.jenis](o.gambar, tepat, kena, o, ke);
+    /* Tukar senjata (Ren ksatria): satu serangan naik dari tanah di akar asal dan jatuh di kaki pendekar. Ember Slash = gelombang, Flame Burst = api yang memantul di tanah,
+       Crater Leap = Ren sendiri. Katana melompatinya, crossbow memadamkannya di akar asal, staff menghantamnya di puncak. */
+    async function serangTiga(a, tepat, kena, o, ke) {
+      const f = kotak(a.q), t = kotak(a.t), [asal, z] = a.rs, s = a.sisi, h = { ...G.hero }, w = senjata(), sendiri = o.gerak === 'lompat', api = o.gerak === 'api', p = (asal + z) / 2; E.arah = -s; G.u = tepat ? 0 : 1; let b = null, dari = null;
+      if (sendiri) { POSE.lompat(); await terbang(asal, 0, false, { naik: .25 }); satu('ksatria-lompat-1'); await tunggu(260); }
+      else { await tunggu(280); satu(api ? 'ksatria-api-2' : 'ksatria-tebas-2'); b = benda(api ? 'api' : 'cakaran', E.x - s * .8, api ? E.y + 1.6 : .5, -s); if (!api) b.f = [4, 5, 6, 7]; dari = [b.x, b.y]; }
+      const menujuAsal = u => { if (b) { b.x = lerp(dari[0], asal, u); b.y = lerp(dari[1], 0, u * u); if (api) b.putar = .5 * u * b.arah; } }, lama = b ? 120 + 90 * jauh(dari[0], asal) : 1;
+      const jalan = u => { if (b) return ikut(b, f, asal, z, u); if (E.pijak) { E.pijak = false; debu(asal, 0); satu('ksatria-lompat-2'); } E.x = lerp(asal, z, u); E.y = f(E.x); }, padam = (x, y) => { if (b) { buang(b); pecah('cakaran', x, Math.max(.3, y)); } goyang(150); };
+      if (tepat && w === 'busur') { const [k] = a.crystal; H.arah = Math.sign(k - h.x); pose(H, 'busur', [1, 2, 0], 170); await tunggu(160); const n = benda('panah', h.x, .7, H.arah), x0 = h.x + .8 * H.arah; await gerak(260, u => { n.x = lerp(x0, k, u); n.y = lerp(.7, .35, u); }); buang(n); pecah('bola', k, .4);
+        const bola = benda('bola', k, 0), mulai = Math.max(0, 1 - lama / 950); await gerak(950, u => { G.u = u; ikut(bola, t, k, asal, u); menujuAsal(Math.max(0, (u - mulai) / (1 - mulai))); }); buang(bola); pecah('bola', asal, .4); padam(asal, 0); if (sendiri) { POSE.luka(); await tunggu(420); } return siagaLawan(); }
+      await gerak(lama, menujuAsal);
+      if (!tepat) { await gerak(850, u => jalan(sendiri ? u * (1 - 1.2 / jauh(asal, z)) : u)); if (sendiri) return kejar(o, ke, kena); padam(z, 0); return susul(o, ke, kena); }
+      if (w === 'staff' && a.ujung) { const [x0, y0] = a.ujung; H.arah = Math.sign(p - x0); pose(H, 'staff', [2, 3, 4], 130); const bola = benda('bola', x0, y0, H.arah); await gerak(800, u => { G.u = u; ikut(bola, t, x0, p, u); jalan(u / 2); }); buang(bola); pecah('bola', p, f(p)); padam(p, f(p));
+        if (sendiri) { POSE.luka(); const y1 = E.y; await gerak(420, u => { E.x = lerp(p, asal, u); E.y = lerp(y1, 0, u * u); }); Object.assign(E, { x: asal, y: 0, pijak: true }); debu(asal, 0); goyang(160); await tunggu(200); } siagaHero(); return siagaLawan(); }
+      await lompat(a, 1100, jalan, w === 'staff' ? ['staff', 3] : undefined); padam(z, 0); if (sendiri) { Object.assign(E, { x: z, y: 0, pijak: true }); debu(z, 0); hadapHero(); } siagaLawan(); }
+    const serang = (o, tepat, kena, ke) => (o.tiga ? serangTiga : SERANG[o.jenis])(o.gambar, tepat, kena, o, ke);
+    /* Giliran charge: pendekar merapal, lalu melompati gelombang (serangTiga). */
+    const rapal = () => pose(H, 'staff', [2, 3], 200);
+    /* Tenaga yang tersimpan: butir cahaya naik di sekitar pendekar sampai dipakai. */
+    function tenaga(y) { for (let i = 0; i < 7; i++) { const u = tenang ? i / 7 : (jam() / 900 + i / 7) % 1; g.globalAlpha = 1 - u; g.fillStyle = i % 2 ? '#d8fbff' : '#ffe296'; g.fillRect(Math.round((X(G.hero.x) + (i * 37 % 60) - 30) / 3) * 3, Math.round((Y(y) - 8 - 78 * u) / 3) * 3, 6, 6); } g.globalAlpha = 1; }
+    /* Senjata baru diambil dari gear (digambar gambarHero). Pendekar menghadap crystal bila memakai crossbow, selain itu menghadap lawan. */
+    function tukar(o) { H.arah = o.gambar.crystal ? Math.sign(o.gambar.crystal[0] - G.hero.x) : o.gambar.sisi; siagaHero(); }
 
     /* ---------- Balasan pendekar setelah hitung cepat, sesuai senjatanya. kena() dipanggil saat lawan terpukul. ---------- */
     async function hantam(kena) {
@@ -182,7 +203,7 @@ const Gema = (() => {
     async function balas(selamat, o) {
       const h = { ...G.hero }, s = Math.sign(E.x - h.x) || 1; POSE.tebas(); goyang(140); fx('cakaran', [0, 1, 2, 3], 80, h.x + s * .4, h.y + .7, { arah: -s }); let terpental = false;
       if (!selamat) { H.putih = jam() + 110; poseHero('terhempas', [0, 1, 2, 4, 5], 110); await gerak(560, u => { G.hero = { x: h.x, y: h.y + .6 * Math.sin(Math.PI * Math.min(1, u * 2)) }; }); }
-      else if (id === 'shaman' || id === 'ksatria') { terpental = true; poseHero('tangkis', [1, 1, 3], 160); fx('cakaran', [9, 10], 90, h.x + s * .6, h.y + .7); await gerak(300, u => { G.hero = { x: h.x - s * .2 * Math.sin(Math.PI * u), y: h.y }; }); }
+      else if (id === 'shaman' || id === 'ksatria' && senjata() === 'diam') { terpental = true; poseHero('tangkis', [1, 1, 3], 160); fx('cakaran', [9, 10], 90, h.x + s * .6, h.y + .7); await gerak(300, u => { G.hero = { x: h.x - s * .2 * Math.sin(Math.PI * u), y: h.y }; }); }
       else { poseHero('lolos', [2, 3, 4, 5], 130); await gerak(520, u => { G.hero = { x: h.x - s * .35 * Math.sin(Math.PI * u), y: h.y + 1.1 * Math.sin(Math.PI * u) }; }); }
       G.hero = h; siagaHero(); await pulang(o, s, terpental); }
     /* Soal terakhir Skyfall: Ren jatuh menuju tempat yang dihitung siswa. */
@@ -198,7 +219,8 @@ const Gema = (() => {
     const napas = o => o.napas && !tenang && Math.floor(jam() / 420) % 2 === 1;
     function belakang(pij) { if (E.gelap) { g.fillStyle = 'rgba(14,10,52,.5)'; g.fillRect(-9, -9, 600, 460); } if (E.s && !naga()) for (const x of [-RUMAH, RUMAH]) pij('pijakan-M', x, dasar()); if (!E.s || E.hilang) return; if (E.pijak && jauh(Math.abs(E.x), RUMAH) > .1) { g.globalAlpha = E.alfa; pij('pijakan-M', E.x, E.y); g.globalAlpha = 1; }
       const [bx, by] = [E.x + (E.getar && !tenang ? Math.sin(jam() / 14) * .03 : 0), E.y + (E.udara && !tenang && !E.dalam ? Math.sin(jam() / 260) * .05 : 0)]; tempel(E.s, frame(E), bx, by, { arah: E.arah * HADAP[id], alfa: E.alfa, napas: napas(E), putih: E.putih > jam() }); }
-    function gambarHero(y) { if (H.s) tempel(H.s, frame(H), G.hero.x, y, { arah: H.arah, putih: H.putih > jam() }); }
+    /* Gear menyusul senjata yang dipilih, jadi menekan tombol senjata berkali-kali tetap berakhir di senjata yang benar. */
+    function gambarHero(y) { if (G.simpan) tenaga(y); if (gear && H.s) { const t = jam(), p = { x: G.hero.x, y, arah: H.arah }, o = { t, SX: X, SY: Y, skala: 1, tenang: tenang || G.mode === 'hitung', batas: batas() }; if (gear.senjata !== G.senjata && !gear.menukar(t)) gear.tukar(G.senjata, tenang ? t - 5000 : t); gear.gambar(g, p, o); if (gear.gambarPendekar(g, p, o)) return; } if (H.s) tempel(H.s, frame(H), G.hero.x, y, { arah: H.arah, putih: H.putih > jam() }); }
     function depan(a) { if (a.crystal) tempel('kristal', 0, a.crystal[0], a.crystal[1] + .06); const t = jam(); efek = efek.filter(e => e.tetap || t - e.t0 < e.d * e.f.length);
       for (const e of efek) { const u = (t - e.t0) / e.d; if (e.s === 'raung') { g.strokeStyle = '#ffd9a0'; g.lineWidth = 3; for (let i = 0; i < 3; i++) { const r = (u * 1.3 - i * .2) * 330; if (r > 0) { g.globalAlpha = Math.max(0, 1 - r / 330); g.beginPath(); g.arc(X(e.x), Y(e.y), r, 0, 7); g.stroke(); } } g.globalAlpha = 1; }
         else if (e.s === 'larut') { for (let i = 0; i < 26; i++) { const k = (i * 37 % 26) / 26, v = Math.max(0, u * 1.4 - k * .4); if (v > 0 && v < 1) { g.fillStyle = ['#fff3c4', '#ffd34d', '#ff8a2a'][i % 3]; g.globalAlpha = 1 - v; g.fillRect(Math.round((X(e.x) + (i * 53 % 130) - 65) / 4) * 4, Math.round((Y(e.y) - (i * 29 % 60) - v * 120) / 4) * 4, 6, 6); } } g.globalAlpha = 1; }
@@ -207,8 +229,8 @@ const Gema = (() => {
         else tempel(e.s, e.f[e.tetap ? Math.floor(Math.max(0, u)) % e.f.length : Math.min(e.f.length - 1, Math.floor(u))], e.x, e.y, e); } }
     /* Letak bar nyawa lawan: [x, tinggi di atas titik acuan dalam piksel]. */
     const kepala = () => [E.x, E.y, naga() ? 0 : E.udara && id === 'wyvern' ? 100 : id === 'shaman' ? 118 : 138];
-    function mulai(baru) { id = SERANGAN[baru] ? baru : ''; efek = []; guncang = 0; for (const o of [E, H]) for (const k in o) delete o[k]; H.arah = 1; E.alfa = 1; if (id) muat = Promise.all(Object.values(ST).map(s => s.muat ??= new Promise(ya => { s.img = new Image(); s.img.onload = s.img.onerror = ya; s.img.src = s.src + '.png'; }))); }
-    return { aktif: () => !!id, mulai, siap, serang, hantam, ancam, balas, serbu, sumbu, angkat, puncakNaik, raung, mulut, masuk, jatuh, tumbang, belakang, hero: gambarHero, depan, kepala, hilang: () => !!E.hilang, goyang: () => guncang > jam() ? Math.round(Math.sin(jam() / 11) * 3) : 0, uji: { E, H, ST } };
+    function mulai(baru) { id = SERANGAN[baru] ? baru : ''; efek = []; guncang = 0; for (const o of [E, H]) for (const k in o) delete o[k]; H.arah = 1; E.alfa = 1; gear = id === 'ksatria' ? GearParabola.buat({ senjata: 'katana', crystal: ['ungu', 'biru', 'putih'] }) : null; if (id) muat = Promise.all(Object.values(ST).map(s => s.muat ??= new Promise(ya => { s.img = new Image(); s.img.onload = s.img.onerror = ya; s.img.src = s.src + '.png'; }))); }
+    return { aktif: () => !!id, mulai, tukar, rapal, siap, serang, hantam, ancam, balas, serbu, sumbu, angkat, puncakNaik, raung, mulut, masuk, jatuh, tumbang, belakang, hero: gambarHero, depan, kepala, hilang: () => !!E.hilang, goyang: () => guncang > jam() ? Math.round(Math.sin(jam() / 11) * 3) : 0, uji: { E, H, ST } };
   }
   const SERANGAN = { shaman: 'Bola arwahnya mengenaimu.', raja: 'Cakarnya mengenaimu.', wyvern: 'Serangannya mengenaimu.', ksatria: 'Serangannya mengenaimu.', naga: 'Serangannya mengenaimu.', skyfall: 'Serangannya mengenaimu.' };   // kalimat saat jawaban keliru
   return { buat, SERANGAN };

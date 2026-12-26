@@ -45,7 +45,7 @@ if (ms) await tunggu(ms);
 - Selama crossbow dipakai, crystal biru tidak tampak di gear karena sedang memberi tenaga pada crossbow.
 - Tanpa crystal, gear berwarna kusam dan Weapon Swap tidak bisa dipakai.
 
-Semua ukuran dan waktu ada di `ANGKA`, dan daftar senjata ada di `SENJATA`, di awal `gear.js`. Staff of Vertex belum ada karena bentuknya belum dipilih; nanti cukup menambah satu baris `SENJATA` dan posenya.
+Semua ukuran dan waktu ada di `ANGKA`, dan daftar senjata ada di `SENJATA`, di awal `gear.js`. Staff of Vertex belum punya sel larut, jadi tongkatnya muncul di balik cahaya gear.
 
 ## Sprite
 
@@ -53,5 +53,5 @@ Semua ukuran dan waktu ada di `ANGKA`, dan daftar senjata ada di `SENJATA`, di a
 | --- | --- |
 | `gear.png` | 8 sel 48×48: kusam, emas, cahaya 1–4, cakar depan kusam, cakar depan emas |
 | `crystal.png` | 3 sel 16×24: ungu (Curve Crystal), biru (Root Crystal), putih (Vertex Crystal) |
-| `swap.png` | 6 sel 128×96, telapak (64, 90): katana ke gear, tangan kosong ke gear, crossbow ke gear, crossbow diayun, katana diayun, siaga tanpa senjata |
+| `swap.png` | 8 sel 128×96, telapak (64, 90): katana ke gear, tangan kosong ke gear, crossbow ke gear, crossbow diayun, katana diayun, siaga tanpa senjata, staff siaga, staff merapal |
 | `larut.png` | 4 sel 128×96: katana larut 60% dan 100%, crossbow larut 60% dan 100% |

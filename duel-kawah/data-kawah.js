@@ -22,7 +22,8 @@ const KUNCI = { sx: [1], sy: [4], maks: [8, 80, 200] };   // skala awal Ren wuju
 const REN = { sx: [1, 2, 3], maks: [8, 80, 200] };        // skala Ren sesudahnya
 const KEBAL = 3;   // jumlah lompatan saat Ren kebal; paling banyak 3 karena pijakannya empat dan tiap lompatan menghancurkan satu
 const LANGIT = { sx: [1, 2, 3], maks: [8, 60, 150] };
-const GEMA = { sx: [2, 3, 5], maks: [8, 80, 400] };       // skala tiga gema dan ksatria
+const GEMA = { sx: [2, 3, 5], maks: [8, 80, 400] };       // skala tiga gema
+const TIGA = { sx: [1, 2, 3, 5], maks: [12, 120, 400] };   // skala ksatria: lebih longgar karena serangan dan ketiga balasannya harus bulat bersama
 const AWAL = { sx: [1], sy: [1, 2, 3, 4], maks: [5, 40, 100] };       // siklus pertama tiga gema
 const CHECKPOINT = [
   /* Boss Level 1: bola arwah dan teleport, lalu terbang dan melempar bola selam (a > 0). */
@@ -37,8 +38,11 @@ const CHECKPOINT = [
   { id: 'wyvern', nama: 'Gema Wyvern', susulan: 'Hindari kibasan ekor', pembuka: [{ jurus: 'Boulder Toss', jenis: 'puncak', ...AWAL }, { jurus: 'Boulder Toss', jenis: 'puncak', ...AWAL }, { jurus: 'Boulder Toss', jenis: 'puncak', sx: [5], sama: true, maks: [8, 120, 900] }],
     babak: [{ sampai: 0.4, siklus: [{ jurus: 'Boulder Toss', jenis: 'puncak', ...GEMA, maks: [8, 120, 900] }] },
       { sampai: 0, nama: 'Wyvern mengudara', siklus: [{ jurus: 'Summit Dive', jenis: 'tukik', ...GEMA, maks: [8, 120, 900] }, { jurus: 'Boulder Toss', jenis: 'puncak', ...GEMA, maks: [8, 120, 900] }] }] },
+  /* Tukar senjata: tiap serangan bisa dibalas katana, crossbow, atau staff (jenis 'tiga' di soal.js). Ketiga jurus memakai jenis soal yang sama; gerak = cara Ren melakukannya (gema.js).
+     rendah: puncak serangan tidak melebihi ujung tongkat, jadi staff tidak bisa menembak: ia mengisi tenaga sambil melompati serangan (ide j 2026-12-26). */
+  /* Urutannya membuat staff mengisi tenaga di satu dari tiga giliran. */
   { id: 'ksatria', nama: 'Ksatria naga', susulan: 'Hindari tebasan Ren', pembuka: [],
-    babak: [{ sampai: 0, siklus: [{ jurus: 'Ember Slash', jenis: 'akar', ...GEMA }, { jurus: 'Crater Leap', jenis: 'jatuh', ...GEMA }, { jurus: 'Flame Burst', jenis: 'puncak', datar: true, ...GEMA }] }] },
+    babak: [{ sampai: 0, siklus: [['Ember Slash', 'tebas', true], ['Crater Leap', 'lompat'], ['Flame Burst', 'api']].map(([jurus, gerak, rendah]) => ({ jurus, gerak, rendah, jenis: 'tiga', ...TIGA })) }] },
   { id: 'naga', nama: 'Naga', susulan: 'Hindari kibasan ekor', pembuka: [{ jurus: 'Axis Lift', jenis: 'naik', naik: 2, ...KUNCI }],
     babak: [{ sampai: 0, siklus: [{ jurus: 'Dragon Rush', jenis: 'terjang', naik: 3, ...REN }, { jurus: 'Dragon Rush', jenis: 'tembak', naik: 3, ...REN }, { jurus: 'Dragon Rush', jenis: ['terjang', 'tembak'], naik: 3, ...REN }] }] },
   /* Origin Drift selalu soal kedua di siklusnya, supaya titik asal dan skala tidak berubah bersamaan. */

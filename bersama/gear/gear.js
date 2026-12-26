@@ -35,6 +35,7 @@ const GearParabola = (() => {
   const SENJATA = {
     katana:   { pose: 0, maju: 4, larut: 0, crystal: null },
     crossbow: { pose: 2, maju: 3, larut: 2, crystal: 'biru' },   // crystal pindah dari gear ke crossbow selama dipakai
+    staff:     { pose: 6, maju: 7, larut: null, crystal: 'putih' },   // larut null: tongkat muncul di balik cahaya gear tanpa sel larut
   };
   /* Letak dasar crystal di sel gear. Selalu sama, juga saat pendekar menghadap kiri: ungu kiri, biru kanan, putih puncak. */
   const CRYSTAL = { ungu: { f: 0, x: 10, y: 36 }, biru: { f: 1, x: 38, y: 36 }, putih: { f: 2, x: 24, y: 9 } };
@@ -137,7 +138,7 @@ const GearParabola = (() => {
         const pose = l.pose === 'kosong' ? KOSONG : l.pose === 'maju' ? s.tujuan.maju : s[l.pose].pose;
         g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(o.SX(p.x)), Math.round(o.SY(p.y))); g.scale((p.arah < 0 ? -1 : 1) * z, z);
         sel(g, B.swap, pose, 128, 96, -64, -90);
-        if (l.larut) {                                           // senjata larut: hanya tampak di depan bidang cahaya gear
+        if (l.larut && s[l.larut[0]].larut !== null) {                                           // senjata larut: hanya tampak di depan bidang cahaya gear
           const [siapa, geser, tahap] = l.larut;
           g.beginPath(); g.rect(-ANGKA.belakang - 3, -96, 200, 120); g.clip();
           sel(g, B.larut, s[siapa].larut + tahap, 128, 96, -64 - geser, -90 - Math.round(geser * 0.4));

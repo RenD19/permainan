@@ -35,16 +35,16 @@ const Panduan = (() => {
   }
   /* Vertex Charge: sumbu simetri, lalu titik cerminan pijakan. Bila puncaknya sudah disebut di soal, yang pertama diganti selisih x. */
   function vertexCharge(o, r = Math.random) {
-    const [[x0], [h]] = o.wajib, k = v => v < 0 ? `(${n(v)})` : n(v), c = 2 * h - x0, L = [];
+    const [x0] = o.wajib[0], [h] = o.wajib[o.jenis === 'isi' ? 2 : 1], k = v => v < 0 ? `(${n(v)})` : n(v), c = 2 * h - x0, L = [];
     if (o.serangan) { const [a, b] = o.serangan; L.push({ nama: 'sumbu simetri', ...angka(r, `${n(-b)} : ${k(2 * a)} = ?`, h, [-h, 2 * h, -2 * h], `Sumbu simetri: x = −b dibagi 2a = ${n(h)}.`) }); }
     else L.push({ nama: 'selisih x', ...angka(r, `${n(h)} − ${k(x0)} = ?`, h - x0, [x0 - h, h + x0, -h - x0], `Jarak mendatar dari pijakan ke puncak: ${n(h - x0)}.`) });
     L.push({ nama: 'titik cerminan', ...angka(r, `2 · ${k(h)} − ${k(x0)} = ?`, c, [2 * h + x0, -c, h - x0], `Cerminan pijakanmu ada di x = ${n(c)}.`) }); return L;
   }
   function langkah(o, r = Math.random) {
     const a = o.gambar;
-    if (['akar', 'selam'].includes(o.jenis)) return [akar(r, o.serangan), besarA(r, o)];
-    if (['jatuh', 'tembak', 'tolong'].includes(o.jenis)) return [akar(r, o.serangan)];
-    if (['puncak', 'tukik', 'terjang'].includes(o.jenis)) { const [x, y] = puncak(o.serangan), [p, b, c] = o.serangan, nama = p > 0 ? 'terendah' : 'puncak';
+    if (['akar', 'selam', 'isi'].includes(o.jenis)) return [akar(r, o.serangan), besarA(r, o)];
+    if (['jatuh', 'tembak', 'tolong', 'lontar'].includes(o.jenis)) return [akar(r, o.serangan)];
+    if (['puncak', 'pantul', 'tukik', 'terjang'].includes(o.jenis)) { const [x, y] = puncak(o.serangan), [p, b, c] = o.serangan, nama = p > 0 ? 'terendah' : 'puncak';
       return [angka(r, `Titik ${nama} ada di x = −b dibagi 2a. Berapa *nilai x*?`, x, [-x, -b / p, 2 * x], `x = ${n(x)}.`), angka(r, `Masukkan x = ${n(x)} ke persamaan serangan. Berapa *nilai y*?`, y, [c, -y, y + o.sy, y - o.sy], `Titik ${nama}nya (${n(x)}, ${n(y)}).`)]; }
     if (o.jenis === 'naik') return [soal(r, `Semua tinggi berkurang ${o.naik * o.sy}, tetapi bentuk dan letak kiri-kanannya tetap. *Koefisien mana* yang berubah?`, 'c saja', ['a saja', 'b saja', 'a, b, dan c'], 'Hanya nilai c yang berubah.')];
     if (o.jenis === 'geser') { const k = a.pindah * o.sx, [x] = puncak(o.serangan); return [angka(r, `Puncak lompatan lama di x = ${n(x)}. Setelah titik asal bergeser ${Math.abs(k)} ke ${k > 0 ? 'kanan' : 'kiri'}, sekarang di x berapa?`, x - k, [x + k, x, -x], `Puncaknya sekarang di x = ${n(x - k)}.`)]; }
