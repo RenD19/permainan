@@ -62,6 +62,10 @@ Origin Stone (`bersama/origin-stone/`) ada di (0, 0) sejak 4-1. Di fase naga bat
 
 Pada fase 2 dan 3 Ren, koordinat dihitung dari Origin Stone yang baru. `naik` = tinggi sumbu x di atas pijakan (kotak). Fase 2: hanya c berubah. Fase 3: Ren adalah titik asal, jadi b dan c berubah saat ia bergeser. Ia selalu di tengah layar; pijakan, pendekar, dan latar yang bergeser. Batu di dadanya digambar tepat di (0, 0) (`BATU` di `index.html`), dan sasaran di sayapnya ada di `RETAKAN` (`soal.js`). Ubah keduanya bila gambarnya diganti.
 
+## Skala yang berganti
+
+Bila soal berikutnya memakai skala lain, lawan meraung dan grid bergelombang sebelum soal muncul (`ubahSkala` di `index.html`, modul `../bersama/gelombang-skala/`). Versi panjang 2,5 detik untuk pergantian pertama, awal babak, dan soal yang gambarnya sama; selebihnya 1,2 detik. Gaya dan lamanya ada di `GELOMBANG` (`data-kawah.js`). Pada soal yang gambarnya sama, umpan balik menulis persamaan lama dan barunya. Ren wujud naga, berserk, dan Skyfall memakai skala tetap, jadi tidak memutar gelombang.
+
 ## Fase kebal
 
 Awal fase berserk. Ren tidak kehilangan nyawa dan pendekar hanya berpindah pijakan, tiga kali (`KEBAL` di `data-kawah.js`, paling banyak 3 karena pijakannya empat). Sebelum tiap lompatan Ren menaik-turunkan pijakan yang masih utuh, lalu Dragon Breath menghancurkan pijakan yang ditinggalkan. Lompatan ditentukan tiga titik: pijakan asal, celah api, dan pijakan tujuan. Jawaban salah = jatuh ke lava, kehilangan `lava` nyawa (`angka-combat.js`), lalu muncul di pijakan tujuan. Fase ini dilewati saat mengulang setelah tumbang. Bila semua lompatan tepat, `imbalanKebal` crystal ULTIMATE langsung terisi, jadi soal ULTIMATE berkurang sebanyak itu; isinya tetap ada setelah tumbang.

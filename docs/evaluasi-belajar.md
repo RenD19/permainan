@@ -41,6 +41,8 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Level 4** (2026-12-24, `duel-kawah/`, dibuka dari papan Gunung Api di lobby): empat level kecil berurutan (gema Shaman, Werewolf, Wyvern, lalu Ren), semua jawaban bentuk umum. Serangan pertama 4-1 dan 4-3 dikerjakan bersama Nenek. Jawaban salah tidak diulang. Staff of Vertex memakai dua soal Charge dari persamaan yang sama (damage 24, 30, atau 36). Hitung cepat pada serangan sendiri hanya memengaruhi damage; nyawa hilang saat menghindar atau persamaannya keliru. Ren punya tiga fase, fase kebal, dan penutup Skyfall.
 
+- **Skala berganti dengan raungan** (2026-12-26, `bersama/gelombang-skala/`): di Level 4, bila soal berikutnya memakai skala lain, lawan meraung, grid bergelombang, dan angka sumbu berganti sebelum soal muncul. Sumbu yang berubah ditulis kuning sampai dijawab.
+
 - **Bar nyawa dan angka damage** (2026-12-24, `bersama/bar-nyawa/`): nyawa dan kombo pemain di atas sprite, nyawa boss di bar selebar arena, tepat di atas arena dengan wajah boss di kirinya (sejak 2026-12-25, termasuk Ren di Level 4). Satu angka per pukulan tanpa simbol operasi; hijau = pemulihan.
 
 - **Pilihan bahasa** (2026-12-25, `bersama/bahasa/`): Indonesia (bawaan) atau Inggris, dipilih di menu Pengaturan dan diingat di perangkat. Berlaku untuk lobby, Level 1–4, percakapan, dan Mini Games. Soal, angka, dan waktu sama di kedua bahasa.
@@ -128,6 +130,19 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-26 · Skala sumbu berganti dengan raungan (Level 4)
+
+Permintaan j. Sebelumnya skala berganti diam-diam pada 77–93% pergantian soal (simulasi 150 pertarungan per lawan). Sekarang lawan meraung, grid bergelombang, dan angkanya berganti di depan mata. Empat gaya dibuat untuk dipilih j.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan: gambar sama, a, b, c bisa berbeda. | Pada soal bergambar sama, persamaan lama dan baru ditulis berdampingan. Pemahaman siswa belum diukur. | ⏳ |
+| Beban kognitif | Turun, karena pergantian selesai sebelum soal muncul. | Uji pertarungan penuh: semua pergantian didahului gelombang, tidak ada soal atau jam selama gelombang. Efek ke siswa belum diukur. | ⚠️ |
+| Hitung cepat | Tidak berubah. | Jam tidak pernah berjalan selama gelombang; `uji-skala.js` dan `uji-combat.js` tetap 0 salah. | ✅ |
+| Motivasi | Naik; bisa membosankan bila terlalu sering panjang. | Versi pendek 1,2 detik untuk pergantian biasa. Tambahan 4–10 detik per pertarungan. Rasa bosan belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Angka baru yang disorot membantu siswa lemah. | Belum diamati. Ukur: "1 kotak sekarang berapa?" setelah raungan. | ⏳ |
+| Perangkat | Garis bergelombang lebih berat. | 360×670, CPU 6× lebih lambat: ±30 bingkai/detik selama gelombang (biasa ±60). vivo Y21 dan Smartboard asli belum. | ⚠️ |
 
 ### 2026-12-26 · Level 4: tidak ada lagi perpindahan tanpa alasan (cabang `claude/project-thread-m22llx`)
 

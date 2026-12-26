@@ -59,6 +59,8 @@ Tombol roda gigi di lobby dan di Level 1 sampai 4 membuka satu menu Pengaturan: 
 
 ## Origin Stone
 
+`bersama/gelombang-skala/` berisi pergantian skala sumbu di tengah pertarungan (lawan meraung, grid bergelombang, angka berganti), dipakai di Level 4. Aturan dan gayanya ada di README folder itu.
+
 `bersama/origin-stone/` berisi batu titik (0, 0) yang dipakai semua pertarungan baru: grid menyebar darinya, batu berdenyut saat pendekar melewati 0, dan langkah dihitung dari sana sebagai bantuan. Cara memasangnya ada di `bersama/origin-stone/README.md`.
 
 ## Kemajuan

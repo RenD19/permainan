@@ -5,7 +5,7 @@
    - Serangan jarak jauh dilepas dari RUMAH. Lawan meninggalkannya hanya untuk menerjang, lalu serangan yang sama membawanya kembali.
    - Lawan berganti sisi hanya dengan menyerang melewati pendekar: serangan susulan (ancam) atau tebasan lewat (lewat) setelah jawaban keliru.
    ke = sisi lawan untuk soal berikutnya, jadi soal berikutnya dibuat sebelum gerakan terakhir.
-   buat({ g, G, gerak, jam, tenang, X, Y }) → { aktif, mulai, siap, serang, hantam, ancam, balas, serbu, sumbu, angkat, puncakNaik, tumbang, belakang, hero, depan, kepala, goyang } */
+   buat({ g, G, gerak, jam, tenang, X, Y }) → { aktif, mulai, siap, serang, hantam, ancam, balas, serbu, sumbu, angkat, puncakNaik, raung, mulut, tumbang, belakang, hero, depan, kepala, goyang } */
 'use strict';
 const Gema = (() => {
   const U = 52, { RUMAH } = SoalKawah, L1 = '../duel-pertama/sprite/', L2 = '../duel-werewolf/sprite/', L3 = '../duel-gunung/sprite/', GM = 'sprite/gema/';
@@ -82,10 +82,16 @@ const Gema = (() => {
     async function siap(o, mengamuk) {
       await muat; await tunggu(1); siagaHero(); const jatuhnya = o.jenis === 'tolong', [x, y, udara] = jatuhnya ? [...o.gambar.lawan, true] : rumah(o, masuk(o)); H.arah = o.gambar.crystal ? Math.sign(o.gambar.crystal[0] - o.gambar.pijak[0]) : Math.sign(x - G.hero.x);
       if (!E.s) { Object.assign(E, { x, y, udara, pijak: !udara, alfa: 1 }); hadapHero(); siagaLawan(); }
-      if (mengamuk) { hadapHero(); if (id === 'shaman') { pose(E, 'murka', [0, 1, 2, 3, 4], 170); await tunggu(700); } else if (id === 'raja') { pose(E, 'cakar', 0); E.getar = true; } else pose(E, 'wyvern', 7); goyang(500); fx('raung', [0], 700, ...dada()); await tunggu(600); E.getar = false; }
+      if (mengamuk) await raung(true, 600);
       if (jauh(E.x, x) > .2 || jauh(E.y, y) > .2) { if (udara || E.udara) POSE.lompat(); else POSE.mundur(); if (naga()) satu('naga'); await terbang(x, y, udara); hadapHero(); siagaLawan(); }
       const J = o.jenis; if (jatuhnya) { E.arah = o.gambar.arah; satu('naga-jatuh-1'); } else if (id === 'raja') J === 'jatuh' ? pose(E, 'terjang', 0, 420, false, true) : pose(E, 'cakar', 0, 420, false, true); else if (id === 'shaman' && !E.udara) pose(E, 'rapal', [1, 2, 3, 2], 240, true); else if (id === 'shaman') pose(E, 'terbang', 2); else if (id === 'ksatria') satu({ akar: 'ksatria-tebas-1', jatuh: 'ksatria-lompat-1', puncak: 'ksatria-api-1' }[J]); else if (naga()) satu(J === 'naik' ? 'naga-angkat-1' : 'naga-serbu-1'); else siagaLawan();
     }
+    /* Raungan di tempat. Posenya ditahan sampai siap() dipanggil lagi. panjang = awal babak atau pergantian skala yang pertama. */
+    async function raung(panjang, ms) {
+      hadapHero(); if (id === 'shaman') { if (E.udara) pose(E, 'terbang', 3); else { pose(E, 'murka', panjang ? [0, 1, 2, 3, 4] : 3, 170); if (panjang) await tunggu(700); } } else if (id === 'raja') { pose(E, 'cakar', 0); E.getar = true; } else if (id === 'ksatria') satu('ksatria-api-1'); else if (naga()) satu('naga-angkat-2'); else pose(E, 'wyvern', E.udara ? 1 : 7);
+      goyang(ms); fx('raung', [0], ms + 100, ...mulut()); await tunggu(ms); E.getar = false; }
+    /* Letak mulut lawan, pusat gelombang raungannya. */
+    const mulut = () => [E.x + E.arah * .5, E.y + (naga() || E.udara && id === 'wyvern' ? .7 : { shaman: 1.6, raja: 2.1, wyvern: 2.7, ksatria: 2.1 }[id])];
     /* Sumbu x naik n kotak: koordinat lawan ikut dihitung ulang, letaknya di layar tetap. */
     const sumbu = n => { if (E.s) E.y -= n; }, angkat = () => satu('naga-angkat-2');
     /* Rising Peak: wyvern menghentak, lalu pijakan pendekar naik atau turun (digerakkan index.html). */
@@ -202,7 +208,7 @@ const Gema = (() => {
     /* Letak bar nyawa lawan: [x, tinggi di atas titik acuan dalam piksel]. */
     const kepala = () => [E.x, E.y, naga() ? 0 : E.udara && id === 'wyvern' ? 100 : id === 'shaman' ? 118 : 138];
     function mulai(baru) { id = SERANGAN[baru] ? baru : ''; efek = []; guncang = 0; for (const o of [E, H]) for (const k in o) delete o[k]; H.arah = 1; E.alfa = 1; if (id) muat = Promise.all(Object.values(ST).map(s => s.muat ??= new Promise(ya => { s.img = new Image(); s.img.onload = s.img.onerror = ya; s.img.src = s.src + '.png'; }))); }
-    return { aktif: () => !!id, mulai, siap, serang, hantam, ancam, balas, serbu, sumbu, angkat, puncakNaik, masuk, jatuh, tumbang, belakang, hero: gambarHero, depan, kepala, hilang: () => !!E.hilang, goyang: () => guncang > jam() ? Math.round(Math.sin(jam() / 11) * 3) : 0, uji: { E, H, ST } };
+    return { aktif: () => !!id, mulai, siap, serang, hantam, ancam, balas, serbu, sumbu, angkat, puncakNaik, raung, mulut, masuk, jatuh, tumbang, belakang, hero: gambarHero, depan, kepala, hilang: () => !!E.hilang, goyang: () => guncang > jam() ? Math.round(Math.sin(jam() / 11) * 3) : 0, uji: { E, H, ST } };
   }
   const SERANGAN = { shaman: 'Bola arwahnya mengenaimu.', raja: 'Cakarnya mengenaimu.', wyvern: 'Serangannya mengenaimu.', ksatria: 'Serangannya mengenaimu.', naga: 'Serangannya mengenaimu.', skyfall: 'Serangannya mengenaimu.' };   // kalimat saat jawaban keliru
   return { buat, SERANGAN };

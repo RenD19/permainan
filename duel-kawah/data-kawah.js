@@ -44,4 +44,7 @@ const CHECKPOINT = [
   { id: 'skyfall', nama: 'Skyfall', pembuka: [], babak: [{ sampai: 2 / 3, siklus: [{ jurus: 'Rebut Curve Crystal', jenis: 'selam', ...LANGIT }] }, { sampai: 1 / 3, siklus: [{ jurus: 'Rebut Root Crystal', jenis: 'akar', ...LANGIT }] }, { sampai: 0, siklus: [{ jurus: 'Rebut Vertex Crystal', jenis: 'puncak', datar: true, ...LANGIT }] }],
     penutup: { jurus: 'Ren jatuh', jenis: 'tolong', ...LANGIT } },
 ];
-if (typeof module !== 'undefined') module.exports = { SKALA_Y, LEVEL_KECIL, CHECKPOINT }; else window.DATA_KAWAH = { SKALA_Y, LEVEL_KECIL, CHECKPOINT };
+/* Pergantian skala di tengah pertarungan: lawan meraung, grid bergelombang, angka sumbu berganti. gaya: 'raung', 'sedot', 'hentak', atau 'pusaran' (bersama/gelombang-skala).
+   lama = ms untuk raungan dan gelombangnya. Gaya per lawan masih usulan; ?gelombang=<gaya> mencoba satu gaya di semua lawan. */
+const GELOMBANG = { gaya: { shaman: 'sedot', raja: 'raung', wyvern: 'hentak', ksatria: 'pusaran', naga: 'pusaran', skyfall: 'sedot' }, lama: { panjang: { raung: 600, gelombang: 1900 }, pendek: { raung: 250, gelombang: 950 } } };
+if (typeof module !== 'undefined') module.exports = { SKALA_Y, LEVEL_KECIL, CHECKPOINT, GELOMBANG }; else window.DATA_KAWAH = { SKALA_Y, LEVEL_KECIL, CHECKPOINT, GELOMBANG };
